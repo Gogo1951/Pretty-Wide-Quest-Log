@@ -695,8 +695,6 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] =
 L["ROUTES_ZONE_OBJECTIVES"] = "Текущие цели"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "Ещё +%d"
--- TRANSLATORS: beside ROUTES_CLICK on a zone's disc on the continent and world maps
-L["ROUTES_CLICK_OPEN_ZONE_MAP"] = "Открыть карту зоны"
 -- TRANSLATORS: %s is a quest link or a list of them
 L["ROUTES_SKIPPED"] = "Маршрут игнорирует %s до сброса зоны."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers

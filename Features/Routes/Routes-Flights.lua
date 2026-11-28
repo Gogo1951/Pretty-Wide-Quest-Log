@@ -327,13 +327,13 @@ end
 -- A flight master's blobs in the zone, worked out once for the zone they were worked out in
 local function FlightMasterBlobs(master, start, yield)
 	local cached = master.blobs
-	if cached and cached.zone == start.zone and cached.instance == start.instance then
+	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
 		return cached.blobs
 	end
 	local points = NewPoints()
 	AddSpawns(points, master.spawns, master.name, start, yield, true)
 	local blobs = Cluster(points, yield)
-	master.blobs = { zone = start.zone, instance = start.instance, blobs = blobs }
+	master.blobs = { zone = start.zone, city = start.city, instance = start.instance, blobs = blobs }
 	return blobs
 end
 

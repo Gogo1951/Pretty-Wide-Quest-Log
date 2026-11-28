@@ -142,8 +142,19 @@ local function Place()
 	end
 end
 
+--[[
+	Whether the marker still takes the mouse: a zone's disc takes hovers without clicks (AddZonePin,
+	Routes-Map.lua), which keeps its menu open
+]]
+local function TakesMouse(marker)
+	if marker.IsMouseMotionEnabled then
+		return marker:IsMouseMotionEnabled()
+	end
+	return marker:IsMouseEnabled()
+end
+
 menu:SetScript("OnUpdate", function(self, elapsed)
-	if not (owner and owner:IsVisible() and owner:IsMouseEnabled()) then
+	if not (owner and owner:IsVisible() and TakesMouse(owner)) then
 		self:Hide()
 		return
 	end

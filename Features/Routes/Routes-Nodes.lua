@@ -12,7 +12,8 @@ local _, ns = ...
 	Only the zone the player is in counts, with the caves and cities inside it and a zone linked to it
 	(routes.IsInZone): an objective's spawns or a turn-in elsewhere are left out, whichever zone the quest
 	is filed under, so a quest from another zone with mobs in this one is on the route, and a quest of this
-	zone's whose mobs are all elsewhere isn't
+	zone's whose mobs are all elsewhere isn't. Of a city and the zone around it, only the side of the walls
+	the player is on (start.city): in Undercity only Undercity's places, out in Tirisfal Glades only Tirisfal's
 ]]
 
 local routes = ns.routes
@@ -44,11 +45,18 @@ local blobCache = setmetatable({}, { __mode = "k" })
 
 local function CachedBlobs(owner, version, start, yield, Make)
 	local cached = blobCache[owner]
-	if cached and cached.zone == start.zone and cached.instance == start.instance and cached.version == version then
+	if
+		cached
+		and cached.zone == start.zone
+		and cached.city == start.city
+		and cached.instance == start.instance
+		and cached.version == version
+	then
 		return cached.blobs
 	end
 	local blobs = Make(owner, start, yield)
-	blobCache[owner] = { zone = start.zone, instance = start.instance, version = version, blobs = blobs }
+	blobCache[owner] =
+		{ zone = start.zone, city = start.city, instance = start.instance, version = version, blobs = blobs }
 	return blobs
 end
 
@@ -173,11 +181,12 @@ function routes.BuildNodes(yield)
 	if not routes.IsQuestieReady() then
 		return nil
 	end
-	local x, y, instance, zone, corpse = routes.Origin()
+	local x, y, instance, zone, corpse, city = routes.Origin()
 	if not (x and instance and zone) then
 		return nil
 	end
-	local start = { x = x, y = y, instance = instance, zone = zone, corpse = corpse }
+	-- city: the side of a city's walls the route keeps to (Routes-Blobs.lua's AddSpawns), nil outside one
+	local start = { x = x, y = y, instance = instance, zone = zone, corpse = corpse, city = city }
 	routes.NoteLeftCamps(x, y)
 	local skipped = routes.skipped
 	local timed = routes.TimedQuests()

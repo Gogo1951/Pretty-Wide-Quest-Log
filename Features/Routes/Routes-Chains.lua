@@ -47,12 +47,6 @@ local Candidates = routes.Candidates
 local QueryQuest = helpers.QueryQuest
 local QuestPlan = routes.QuestPlan -- Routes-Quest-Plans.lua
 
-local MAX_CHAIN_STARTS = 16 -- Quests available now that are planned whole, by area, then nearest giver first
-local MAX_PLANNED_QUESTS = 24 -- Quests planned whole at most, those and their follow-ups, so a plan stays quick
-local MAX_CHAIN_DEPTH = 6 -- Follow-ups planned at most after any one quest
-
-routes.MAX_CHAIN_STARTS = MAX_CHAIN_STARTS
-
 -- Fields that make a quest one this can't plan ahead, as Questie checks them against the character
 local UNPLANNABLE = {
 	"requiredSkill",
@@ -379,8 +373,8 @@ end
 --[[
 	With Plan Ahead, plans whole each quest Routes-Pick-Ups.lua put on the route from across the
 	zone (chainStarts, by area, then nearest first), and then the quests that follow the log's quests and those, each
-	follow-up's pick-up waiting on the turn-in that unlocks it (WaitsOn), up to MAX_PLANNED_QUESTS in all
-	and MAX_CHAIN_DEPTH after any one quest. A follow-up is the zone's to finish (routes.IsChainQuest),
+	follow-up's pick-up waiting on the turn-in that unlocks it (WaitsOn), every one the zone has and however far
+	down its chain, so the route knows the whole zone. A follow-up is the zone's to finish (routes.IsChainQuest),
 	its giver in the zone, one the character could take (CouldTake), and one the What to Route
 	settings put on the route. Then, in a party, the same from the party's own quests' turn-ins, for a member
 	who has the quest: those follow-ups are theirs (MemberCouldTake), and one the player's own chains plan
@@ -405,30 +399,27 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 	end
 
 	--[[
-		The quests whose follow-ups come next, each { questID, depth }: the player's (queue), the log's first,
+		The quests whose follow-ups come next, each { questID }: the player's (queue), the log's first,
 		by quest ID, then the chain starts; and the party's (partyQueue), each also with the units who have the
 		quest it grew from and that quest (holdersOf), whose holders an ignore is for. Every one of the player's
 		goes before any of the party's, so a member a quest ahead in a chain doesn't take the player's own
 		follow-up (planned) as theirs
 	]]
-	local queue, partyQueue, planned, count = {}, {}, {}, 0
+	local queue, partyQueue, planned = {}, {}, {}
 	local logged = {}
 	for questID in pairs(turnInOf) do
 		logged[#logged + 1] = questID
 	end
 	table.sort(logged)
 	for _, questID in ipairs(logged) do
-		queue[#queue + 1] = { questID = questID, depth = 0 }
+		queue[#queue + 1] = { questID = questID }
 	end
 	for _, pickUp in ipairs(chainStarts) do
-		if count < MAX_PLANNED_QUESTS then
-			count = count + 1
-			planned[pickUp.questID] = true
-			local turnIn = PlanQuest(QuestieDB, pickUp, start, yield, nodes)
-			if turnIn then
-				turnInOf[pickUp.questID] = turnIn
-				queue[#queue + 1] = { questID = pickUp.questID, depth = 0 }
-			end
+		planned[pickUp.questID] = true
+		local turnIn = PlanQuest(QuestieDB, pickUp, start, yield, nodes)
+		if turnIn then
+			turnInOf[pickUp.questID] = turnIn
+			queue[#queue + 1] = { questID = pickUp.questID }
 		end
 	end
 	local partyQuests = {}
@@ -439,13 +430,12 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 	for _, questID in ipairs(partyQuests) do
 		local units = routes.PartyQuestHolderUnits(questID)
 		if #units > 0 then
-			partyQueue[#partyQueue + 1] =
-				{ questID = questID, depth = 0, party = true, units = units, holdersOf = questID }
+			partyQueue[#partyQueue + 1] = { questID = questID, party = true, units = units, holdersOf = questID }
 		end
 	end
 
 	local head, partyHead = 1, 1
-	while count < MAX_PLANNED_QUESTS and (head <= #queue or partyHead <= #partyQueue) do
+	while head <= #queue or partyHead <= #partyQueue do
 		local item
 		if head <= #queue then
 			item, head = queue[head], head + 1
@@ -470,8 +460,7 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 			]]
 			local key = questID .. (party and ":pp" or ":pickUp")
 			if
-				count < MAX_PLANNED_QUESTS
-				and not planned[questID]
+				not planned[questID]
 				and not onRoute[key]
 				and not onRoute[questID .. ":pickUp"]
 				and not routes.skipped[key]
@@ -527,7 +516,6 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 					nodes[#nodes + 1] = pickUp
 					onRoute[key] = true
 					planned[questID] = true
-					count = count + 1
 					local turnIn = PlanQuest(QuestieDB, pickUp, start, yield, nodes)
 					if turnIn then
 						if party then
@@ -535,16 +523,13 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 						else
 							turnInOf[questID] = turnIn
 						end
-						if item.depth + 1 < MAX_CHAIN_DEPTH then
-							local into = party and partyQueue or queue
-							into[#into + 1] = {
-								questID = questID,
-								depth = item.depth + 1,
-								party = party,
-								units = item.units,
-								holdersOf = item.holdersOf,
-							}
-						end
+						local into = party and partyQueue or queue
+						into[#into + 1] = {
+							questID = questID,
+							party = party,
+							units = item.units,
+							holdersOf = item.holdersOf,
+						}
 					end
 				end
 			end

@@ -27,7 +27,8 @@ local CITY_ZONES = ns.CITY_ZONE_MAP_IDS
 
 --[[
 	A map, or the zone a micro map (a cave, a building) sits in. A city counts as the zone it's in
-	(CITY_ZONES), so standing in Stormwind the route still covers Elwynn Forest and sends the player back out
+	(CITY_ZONES): the zone's quests and the city's are planned as one (routes.IsInZone), but the route keeps
+	to the side of the city's walls the player is on (routes.CityOf, Routes-Blobs.lua's AddSpawns)
 ]]
 local function OutOfMicro(mapID)
 	local info = mapID and C_Map.GetMapInfo(mapID)
@@ -46,10 +47,16 @@ local function ZoneOf(mapID)
 end
 routes.ZoneOf = ZoneOf -- The zone a map's pick-ups belong to, a city's its zone's (Routes-Map-Zones.lua)
 
+-- The city a map is, or is inside, its own map, or nothing outside one
+local function CityOf(mapID)
+	mapID = OutOfMicro(mapID)
+	return mapID and CITY_ZONES[mapID] and mapID or nil
+end
+routes.CityOf = CityOf
+
 -- The city the player is standing in, its own map, or nothing outside one (Routes-Cities.lua)
 function routes.PlayerCity()
-	local mapID = OutOfMicro(C_Map.GetBestMapForUnit("player"))
-	return mapID and CITY_ZONES[mapID] and mapID or nil
+	return CityOf(C_Map.GetBestMapForUnit("player"))
 end
 
 -- The zone the player is in, the one the route covers
@@ -101,7 +108,7 @@ function routes.UnitWorldPosition(unit)
 end
 
 --[[
-	While the player is a ghost, where their corpse lies: world yards, continent and zone. Asked of the
+	While the player is a ghost, where their corpse lies: world yards, continent, zone and city. Asked of the
 	zone the ghost is in first, then each map above it, since the graveyard can be a zone away. Nothing
 	where the client won't say, as for a corpse in a dungeon
 ]]
@@ -117,9 +124,10 @@ function routes.CorpsePosition()
 		if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 and (x > 0 or y > 0) then
 			local worldX, worldY, instance = hereBeDragons:GetWorldCoordinatesFromZone(x, y, mapID)
 			if worldX then
-				-- The deepest map at the corpse, as a zone
+				-- The deepest map at the corpse, as a zone and a city
 				local info = C_Map.GetMapInfoAtPosition(mapID, x, y)
-				return worldX, worldY, instance, ZoneOf(info and info.mapID or mapID)
+				local at = info and info.mapID or mapID
+				return worldX, worldY, instance, ZoneOf(at), CityOf(at)
 			end
 		end
 		local info = C_Map.GetMapInfo(mapID)
@@ -130,15 +138,15 @@ end
 
 --[[
 	Where the route sets out from: the player, or a ghost's corpse, where they'll be once they've run back
-	to it. corpse says which
+	to it. corpse says which; city is the city it's in, or nothing outside one
 ]]
 function routes.Origin()
-	local x, y, instance, zone = routes.CorpsePosition()
+	local x, y, instance, zone, city = routes.CorpsePosition()
 	if x then
-		return x, y, instance, zone, true
+		return x, y, instance, zone, true, city
 	end
 	x, y, instance = routes.PlayerPosition()
-	return x, y, instance, routes.PlayerZone(), false
+	return x, y, instance, routes.PlayerZone(), false, routes.PlayerCity()
 end
 
 -- Whether a map's parents, followed up to a continent, reach the zone: a cave or building inside it

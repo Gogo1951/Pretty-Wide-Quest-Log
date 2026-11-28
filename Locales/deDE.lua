@@ -656,8 +656,6 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "Verfügbare Gruppen-, Dungeon- und Schlachtz
 L["ROUTES_ZONE_OBJECTIVES"] = "Aktuelle Ziele"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d weitere"
--- TRANSLATORS: beside ROUTES_CLICK on a zone's disc on the continent and world maps
-L["ROUTES_CLICK_OPEN_ZONE_MAP"] = "Zonenkarte öffnen"
 -- TRANSLATORS: %s is a quest link or a list of them
 L["ROUTES_SKIPPED"] = "Die Route ignoriert %s, bis du die Zone zurücksetzt."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers

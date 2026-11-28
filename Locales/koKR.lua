@@ -663,8 +663,6 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "수락 가능한 파티, 던전 및 공격�
 L["ROUTES_ZONE_OBJECTIVES"] = "현재 목표"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d개 더"
--- TRANSLATORS: beside ROUTES_CLICK on a zone's disc on the continent and world maps
-L["ROUTES_CLICK_OPEN_ZONE_MAP"] = "지역 지도 열기"
 -- TRANSLATORS: %s is a quest link or a list of them
 L["ROUTES_SKIPPED"] = "지역을 초기화할 때까지 %s 항목을 무시합니다."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers

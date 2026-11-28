@@ -75,12 +75,17 @@ local function ForEachSpawn(spawns, yield, keepMap, add)
 end
 
 --[[
-	Adds each spawn to points, in world yards, where it's in the zone. With outdoors, a spawn on a
-	dungeon's or raid's map is left out too (routes.IsInstanceMap), as the route can't lead there
+	Adds each spawn to points, in world yards, where it's in the zone, on the side of a city's walls the
+	route keeps to: in the city (start.city) only the city's spawns, outside it none of the city's. The
+	city's quests still count as the zone's (routes.IsInZone), but the route sends the player only where
+	they can walk on the map they're on, not from deep in Undercity straight up to Brill. With outdoors, a
+	spawn on a dungeon's or raid's map is left out too (routes.IsInstanceMap), as the route can't lead there
 ]]
 local function AddSpawns(points, spawns, name, start, yield, outdoors)
 	ForEachSpawn(spawns, yield, function(mapID)
-		return IsInZone(mapID, start.zone) and not (outdoors and IsInstanceMap(mapID))
+		return IsInZone(mapID, start.zone)
+			and routes.CityOf(mapID) == start.city
+			and not (outdoors and IsInstanceMap(mapID))
 	end, function(x, y, instance)
 		if instance == start.instance then
 			AddPoint(points, x, y, name)

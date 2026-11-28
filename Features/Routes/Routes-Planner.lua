@@ -239,8 +239,11 @@ local function Plan(keepFirst)
 	snapshot.zone, snapshot.instance = start.zone, start.instance
 	local order = Shown(solved)
 	routes.BringTurnInsForward(order, start)
+	--[[
+		No gate waypoints (routes.AddCityExitStops): the route keeps to the side of a city's walls the player
+		is on (Routes-Blobs.lua's AddSpawns), so no leg crosses them
+	]]
 	local stops = routes.AddFlightStops(routes.MakeStops(order, start), start)
-	stops = routes.AddCityExitStops(stops, start) -- Through a city's gate, not its walls (Routes-Cities.lua)
 	return stops, start, nodes, engaged, routes.BuildCamps(Yield), snapshot
 end
 

@@ -207,7 +207,7 @@ local function StarterBlobs(QuestieDB, questID, start, yield)
 		wipe(starterCache) -- A new zone: the last one's givers go, so they don't pile up over a session
 	end
 	local cached = starterCache[questID]
-	if cached and cached.zone == start.zone and cached.instance == start.instance then
+	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
 		return cached.blobs
 	end
 	local points = NewPoints()
@@ -215,7 +215,7 @@ local function StarterBlobs(QuestieDB, questID, start, yield)
 		AddSpawns(points, spawns, name, start, yield, true)
 	end)
 	local blobs = Cluster(points, yield)
-	starterCache[questID] = { zone = start.zone, instance = start.instance, blobs = blobs }
+	starterCache[questID] = { zone = start.zone, city = start.city, instance = start.instance, blobs = blobs }
 	return blobs
 end
 
@@ -806,28 +806,12 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	if planChains then
 		onRoute = OrderByArea(onRoute, nodes, QuestieDB, start, yield)
 	end
-	--[[
-		Past the nearest MAX_CHAIN_STARTS planned whole, a quest from across the zone waits for a later plan,
-		on the map off the route ("far") as any giver past the Search Range is, so Questie's own icon for it is
-		hidden too; one within the Search Range is picked up as any other nearby
-	]]
+	-- With Plan Ahead, every quest the zone can finish is planned whole, however many: only the log's room limits them
 	local chainStarts, added = {}, 0
 	local free = FreeQuestSlots(log)
 	for _, entry in ipairs(onRoute) do
 		local task = entry.task
-		local starters -- A chain start past the limit with no giver in range: all its givers
-		if task.chained and #chainStarts >= routes.MAX_CHAIN_STARTS then
-			starters = task.blobs
-			task.chained = nil
-			task.blobs = (task.shared or task.wanted or task.added) and task.blobs
-				or nearby and InRange(task.blobs, start, range)
-				or {}
-			task.candidates = #task.blobs > 0 and Candidates(task.blobs, start, false) or nil
-		end
-		if starters and not task.candidates and #starters > 0 then
-			task.offRoute = "far"
-			mapOnly[#mapOnly + 1] = { task = task, blobs = starters, instance = start.instance }
-		elseif added < free and task.candidates then
+		if added < free and task.candidates then
 			added = added + 1
 			nodes[#nodes + 1] = task
 			if task.chained then

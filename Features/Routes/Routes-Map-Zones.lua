@@ -459,10 +459,10 @@ end
 --[[
 	A zone's menu: its name with PWQL on the right, then a spacer; how many group, dungeon and raid quests there are to pick up
 	in blue, then how many of each level color, each in its color, any count of 0 left out; the objectives still to do there, the first OBJECTIVE_LIMIT by quest level with their
-	counts on the right and the rest counted; then Open Zone Map as a row, done with a click on the disc too.
-	openZone opens the zone's map
+	counts on the right and the rest counted. No click row: a click on the disc opens the zone's map, and a row
+	could only open it from add-on code, which leaves the map's pins blocked in combat for the session
 ]]
-function routes.ZoneMenuEntries(group, openZone)
+function routes.ZoneMenuEntries(group)
 	local rows = routes.MapMenuRows()
 	rows:Add({ kind = "header", left = group.name, right = L["ADDON_SHORT_NAME"], rightColor = "MUTED" })
 	rows:Add({ kind = "spacer" })
@@ -522,6 +522,5 @@ function routes.ZoneMenuEntries(group, openZone)
 			rows:AddLine(ROW_INDENT .. more, ns.GetColorRGB("MUTED"))
 		end
 	end
-	rows:AddHints({ { nil, L["ROUTES_CLICK_OPEN_ZONE_MAP"], openZone } })
 	return rows.entries
 end
