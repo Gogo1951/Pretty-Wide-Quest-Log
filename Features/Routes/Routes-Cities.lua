@@ -1,7 +1,11 @@
 local _, ns = ...
 
 --[[
-	Routes: a city's gates as waypoints. A city counts as the zone it's in (Routes-Geography.lua), so one
+	Routes: a city's gates as waypoints. Not added to the route now (Routes-Planner.lua): the route keeps to
+	the side of a city's walls the player is on (Routes-Blobs.lua's AddSpawns), so no leg crosses them. The
+	city's signature below still plans again as the player steps through a gate.
+
+	What it did: a city counts as the zone it's in (Routes-Geography.lua), so one
 	route covers both, and a leg between the city and the zone around it would be drawn straight through
 	the city's walls. Each such leg goes through a gate instead: a waypoint of its own, kind "exit", at
 	the gate Leatrix Maps marks (ns.CITY_EXITS, the flavor's Game-IDs file), which says where it leads:

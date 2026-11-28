@@ -12,7 +12,7 @@ Pretty Wide Quest Log turns the quest log into one wide window and, with Questie
 4. With Questie on, take a quest whose item comes from somewhere else, like Need for a Cure or The Demon Seed; the route should send you to get it first.
 5. With Questie on, follow the route through a zone; it should pick up every quest for an area before sending you there to work it.
 6. With Questie on, walk straight toward an objective the Quest Arrow isn't pointing at for about 10 seconds; the arrow should switch to it.
-7. Leave a city with the Quest Arrow pointing at its gate; once through, it should point on into the zone, not back at the gate.
+7. Stand in Undercity with quests both in the city and out in Tirisfal Glades; the route should show only Undercity's waypoints, and once you walk out, only Tirisfal's.
 
 ## Everything Else
 

@@ -83,7 +83,7 @@ end
 local blobCache = {}
 local function ItemBlobs(itemID, start, yield)
 	local cached = blobCache[itemID]
-	if cached and cached.zone == start.zone and cached.instance == start.instance then
+	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
 		return cached.blobs
 	end
 	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
@@ -107,7 +107,7 @@ local function ItemBlobs(itemID, start, yield)
 	end
 	local blobs = Cluster(points, yield)
 	blobs.spawns = { x = points.x, y = points.y, count = points.count }
-	blobCache[itemID] = { zone = start.zone, instance = start.instance, blobs = blobs }
+	blobCache[itemID] = { zone = start.zone, city = start.city, instance = start.instance, blobs = blobs }
 	return blobs
 end
 

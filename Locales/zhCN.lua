@@ -639,8 +639,6 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "可接的组队、地下城和团队副本�
 L["ROUTES_ZONE_OBJECTIVES"] = "当前目标"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "还有 +%d 个"
--- TRANSLATORS: beside ROUTES_CLICK on a zone's disc on the continent and world maps
-L["ROUTES_CLICK_OPEN_ZONE_MAP"] = "打开区域地图"
 -- TRANSLATORS: %s is a quest link or a list of them
 L["ROUTES_SKIPPED"] = "忽略 %s，直到重置区域。"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers

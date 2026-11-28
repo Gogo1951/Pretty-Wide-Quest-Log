@@ -238,20 +238,6 @@ end
 -- A zone's disc, on a continent's or the world's map
 --------------------------------------------------------------------------------
 
---[[
-	Opens a zone's map from its disc, or its menu's row; nothing in combat, where the map's layers would make
-	their pins from add-on code and SetPassThroughButtons on them is blocked
-]]
-local function OpenZoneMap(zoneID)
-	return function()
-		routes.CloseMapMenu()
-		if InCombatLockdown() then
-			return
-		end
-		WorldMapFrame:SetMapID(zoneID)
-	end
-end
-
 -- Opens the zone's menu (routes.ZoneMenuEntries); nothing once the pin shows another zone, which closes it
 local function OnZoneEnter(pin)
 	local group = pin.zoneGroup
@@ -259,14 +245,8 @@ local function OnZoneEnter(pin)
 		if pin.zoneGroup ~= group then
 			return nil
 		end
-		return routes.ZoneMenuEntries(group, OpenZoneMap(group.zoneID))
+		return routes.ZoneMenuEntries(group)
 	end)
-end
-
-local function OnZoneMouseUp(pin, button)
-	if button == "LeftButton" and pin.zoneGroup then
-		OpenZoneMap(pin.zoneGroup.zoneID)()
-	end
 end
 
 -- Questie's icon of a type (Questie.ICON_TYPE_AVAILABLE and the rest), in the user's Questie icon theme
@@ -284,7 +264,6 @@ local function AddZonePin(map, group)
 	if not pin.routeReady then
 		pin.routeReady = true
 		pin:SetScript("OnEnter", OnZoneEnter) -- The menu closes itself once the mouse has left it and the pin
-		pin:SetScript("OnMouseUp", OnZoneMouseUp)
 		pin.disc = pin:CreateTexture(nil, "ARTWORK", nil, 0)
 		pin.disc:SetTexture(DISC_TEXTURE)
 		pin.disc:SetAllPoints()
@@ -302,6 +281,15 @@ local function AddZonePin(map, group)
 
 	pin:SetAlpha(1)
 	pin:EnableMouse(true)
+	--[[
+		Hovers only: a click falls through to the world map, which opens the zone under the cursor itself.
+		Opening a zone's map from add-on code (WorldMapFrame:SetMapID) has the map's layers make their pins as
+		add-on code, and they stay so for the session: opening the map in combat later then blames this addon,
+		as WoW blocks SetPassThroughButtons and SetPropagateMouseClicks on them
+	]]
+	if pin.SetMouseClickEnabled then
+		pin:SetMouseClickEnabled(false)
+	end
 	pin:UseFrameLevelType(CAMP_LEVEL)
 	pin:ApplyFrameLevel()
 	pin:SetPosition(group.position.x, group.position.y)

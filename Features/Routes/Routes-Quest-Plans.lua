@@ -115,7 +115,7 @@ end
 local function TurnInBlobs(QuestieDB, questID, start, yield)
 	ForgetOtherZones(start)
 	local cached = turnInCache[questID]
-	if cached and cached.zone == start.zone and cached.instance == start.instance then
+	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
 		return cached.blobs
 	end
 	local points = NewPoints()
@@ -129,17 +129,17 @@ local function TurnInBlobs(QuestieDB, questID, start, yield)
 		end
 	end
 	local blobs = Cluster(points, yield)
-	turnInCache[questID] = { zone = start.zone, instance = start.instance, blobs = blobs }
+	turnInCache[questID] = { zone = start.zone, city = start.city, instance = start.instance, blobs = blobs }
 	return blobs
 end
 
 function routes.QuestPlan(QuestieDB, questID, start, yield)
 	ForgetOtherZones(start)
 	local cached = planCache[questID]
-	if cached and cached.zone == start.zone and cached.instance == start.instance then
+	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
 		return cached
 	end
-	local plan = { zone = start.zone, instance = start.instance, objectives = {} }
+	local plan = { zone = start.zone, city = start.city, instance = start.instance, objectives = {} }
 	for _, spec in ipairs(ObjectiveSpecs(QuestieDB, questID)) do
 		local points = NewPoints()
 		for _, source in ipairs(spec.sources) do

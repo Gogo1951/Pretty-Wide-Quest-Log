@@ -660,8 +660,6 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "Misiones de grupo, mazmorra y banda disponib
 L["ROUTES_ZONE_OBJECTIVES"] = "Objetivos actuales"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d más"
--- TRANSLATORS: beside ROUTES_CLICK on a zone's disc on the continent and world maps
-L["ROUTES_CLICK_OPEN_ZONE_MAP"] = "Abrir el mapa de la zona"
 -- TRANSLATORS: %s is a quest link or a list of them
 L["ROUTES_SKIPPED"] = "Ignorando %s hasta que restablezcas la zona."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers

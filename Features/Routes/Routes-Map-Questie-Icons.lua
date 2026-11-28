@@ -3,7 +3,8 @@ local _, ns = ...
 --[[
 	Routes: Questie's own map icons for what the route's markers stand in for, and its ! for every quest to
 	pick up but a many-source drop, hidden on every map while the Routes map shows, but for the hovered
-	marker's, and those in other zones on a zone's map, and the textures the markers borrow from them
+	marker's, and those in other zones on a zone's map, and the textures the markers borrow from them.
+	Questie's townsfolk and other manual icons are never hidden
 ]]
 
 local routes = ns.routes
@@ -176,17 +177,20 @@ end
 	objective and for every quest to pick up but a many-source drop (IsHiddenPickUp), but for the hovered
 	stop's, and every one in another zone on a zone's map (IsOtherZonePin), and shows again any it hid
 	before that no longer are. The pins are HereBeDragons', which Questie never shows or hides itself, so
-	Questie's own icon state is left alone, and a pin handed out again shows on its own
+	Questie's own icon state is left alone, and a pin handed out again shows on its own.
+	Only quest icons are ever hidden: Questie's manual icons (townsfolk, trainers, vendors, Show on Map) are
+	never touched, wherever they stand
 ]]
 local function ApplyToPin(pin, current)
 	local data = pin.icon and pin.icon.data
+	local isQuestIcon = data ~= nil and data.Type ~= "manual"
 	local covered = false
-	if data then
+	if isQuestIcon then
 		local onRoute = IsRouteIcon(data, current.objectives, current.turnIns, current.pickUps)
 		local hovered = IsRouteIcon(data, current.hoveredObjectives, current.hoveredTurnIns, current.hoveredPickUps)
 		covered = (onRoute or IsPartyIcon(data) or IsHiddenPickUp(data, current)) and not hovered
 	end
-	local hidden = current.hide and (covered or IsOtherZonePin(pin, current.zoneMapID))
+	local hidden = current.hide and isQuestIcon and (covered or IsOtherZonePin(pin, current.zoneMapID))
 	if hidden then
 		pin:Hide()
 		pin.hiddenByRoute = true
