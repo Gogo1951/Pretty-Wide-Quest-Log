@@ -291,6 +291,20 @@ local function HoldEmpty(stops, start)
 	return hold
 end
 
+--[[
+	The zone of the last plan with somewhere to go. A plan of that same zone with nowhere left says once in chat
+	that the zone is done, so an arrow that goes away reads as finished, not broken. Arriving in a zone with
+	nothing to do says nothing
+]]
+local routedZone
+
+local function SayZoneDone(zone)
+	local info = zone and C_Map.GetMapInfo(zone)
+	if info and info.name then
+		ns:PrintMessage(string.format(ns.L["ROUTES_ZONE_DONE"], info.name))
+	end
+end
+
 -- Nothing plans in combat (the watcher drops a plan underway as the fight starts); this covers the frame between
 planner:SetScript("OnUpdate", function(self, elapsed)
 	if InCombatLockdown() then
@@ -307,6 +321,9 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 	if not ok then
 		geterrorhandler()(stops)
 	elseif stops and not HoldEmpty(stops, start) then
+		local zone = start and start.zone
+		local finished = #stops == 0 and zone ~= nil and zone == routedZone
+		routedZone = #stops > 0 and zone or nil
 		-- Together, so the watcher never compares a new plan's pins with the old plan's nodes
 		routes.stops, routes.start, routes.nodes, routes.engaged = stops, start, nodes, engaged
 		routes.camps = camps
@@ -315,6 +332,9 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 			SaveStart(snapshot)
 		end
 		Notify()
+		if finished then
+			SayZoneDone(zone)
+		end
 	end
 	if replanQueued then
 		replanQueued = nil
@@ -498,6 +518,54 @@ local settling
 local groupSettleUntil, groupSize = 0, nil
 
 --[[
+	A quest picked up or turned in plans as soon as Questie's log has caught up, without the settle, so the
+	arrow doesn't point the old way for seconds. A plan underway is dropped: it read the log from before
+]]
+local QUEST_CATCH_UP = 2 -- Seconds a pick-up or turn-in waits at most for Questie's log before it plans anyway
+local questChanges = {} -- questID = true picked up, false turned in, until Questie's log shows it
+local questChangedAt = 0
+
+-- QUEST_ACCEPTED has the quest ID last: after the quest log index on clients that send one
+local function LastArgument(...)
+	return (select(select("#", ...), ...))
+end
+
+function routes.PlanForQuestChange(questID, inLog)
+	if type(questID) ~= "number" then
+		return
+	end
+	questChanges[questID] = inLog
+	questChangedAt = GetTime()
+end
+
+function routes:OnQuestAccepted(...)
+	routes.PlanForQuestChange(LastArgument(...), true)
+end
+
+local function QuestieCaughtUp()
+	local log = routes.QuestLog()
+	for questID, inLog in pairs(questChanges) do
+		if (log[questID] ~= nil) ~= inLog then
+			return false
+		end
+	end
+	return true
+end
+
+local function PlanQuestChange()
+	if not QuestieCaughtUp() and GetTime() - questChangedAt < QUEST_CATCH_UP then
+		return
+	end
+	wipe(questChanges)
+	if job then
+		job, replanQueued = nil, nil
+		planner:Hide()
+	end
+	sincePlan, settling = 0, nil
+	routes.RequestPlan()
+end
+
+--[[
 	Every CHECK_INTERVAL: plans again when what's in the log has changed in a way that moves the route (a
 	quest picked up, dropped or done, an objective done, Questie having placed an objective's spawns) and
 	settled, when the player has walked into or out of one of the route's blobs (routes.PinEngaged), and
@@ -526,6 +594,9 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
 	SetInCombat(InCombatLockdown() and true or false)
 	if inCombat then
 		return
+	end
+	if next(questChanges) and not onTaxi and routes.IsWanted() and routes.IsQuestieReady() then
+		PlanQuestChange()
 	end
 	checkElapsed, sincePlan = checkElapsed + elapsed, sincePlan + elapsed
 	if checkElapsed < CHECK_INTERVAL then

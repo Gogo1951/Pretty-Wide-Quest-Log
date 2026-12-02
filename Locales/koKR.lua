@@ -37,7 +37,7 @@ L["OPTIONS_FEATURES_HEADER"] = "기능"
 L["ENABLE_WIDE_QUEST_LOG"] = "넓은 퀘스트 목록 사용"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"블리자드 퀘스트 목록을 지도가 옆에 붙은 넓은 퀘스트 목록으로 바꿉니다. UI를 다시 불러온 후에 적용됩니다."
-L["ENABLE_QUALITY_OF_LIFE"] = "편의 기능 사용"
+L["ENABLE_QUALITY_OF_LIFE"] = "파티 퀘스트 공유 사용"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"파티원이 내 퀘스트를 받도록 돕습니다. 공유 속도 조절, 공유를 놓친 파티원에게 귓속말, 던전 퀘스트 알림과 공유가 포함됩니다. 퀘스트 목록에서 지역마다 있는 퀘스트 공유 버튼은 이 설정을 꺼도 작동합니다."
 L["QUEST_TOOLTIPS"] = "퀘스트 툴팁"
@@ -164,6 +164,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] =
 	"퀘스트 NPC의 퀘스트 목록에 %s 같은 퀘스트 목록의 레벨 태그를 붙입니다."
+L["PICK_BEST_REWARD"] = "최고의 보상 선택"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"보상을 골라야 하는 퀘스트를 완료할 때, 클릭하기 전에 하나를 미리 선택합니다: Pawn이 업그레이드라고 판단한 첫 번째 보상, 없으면 가장 비싸게 팔리는 보상입니다. 다른 보상을 클릭하면 그 보상을 받습니다."
+L["MARK_BEST_REWARD"] = "가장 값진 보상 표시"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"가장 비싸게 팔리는 보상에 금화 아이콘을 표시합니다. 퀘스트 NPC 창과 퀘스트 목록에 모두 표시됩니다."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"글꼴은 퀘스트 NPC 창 정리의 일부이므로, 그 설정을 켜야 합니다."
 
@@ -206,12 +212,11 @@ L["FONT_RESET_CONFIRM"] = "이 글꼴의 서체, 크기, 외곽선, 그림자, S
 L["FONT_RESET_DESCRIPTION"] = "이 글꼴의 설정을 기본값으로 되돌립니다."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "편의 기능"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"퀘스트 목록 바깥에서 돕는 작은 기능들입니다. 파티원과의 퀘스트 공유와 던전을 위한 기능이 있습니다."
+L["TAB_QUALITY_OF_LIFE"] = "파티 퀘스트 공유"
+L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "필드와 던전에서 파티원이 내 퀘스트를 받도록 돕습니다."
 L["QUEST_SHARING_HEADER"] = "퀘스트 공유"
 L["QUEST_SHARING_INTRO"] =
 	"퀘스트 목록에서 지역 이름에 마우스를 올리고 퀘스트 공유를 클릭하면 그 지역에서 공유할 수 있는 퀘스트를 모두 하나씩 차례로 파티에 제안합니다. 이 설정에서 그 속도와 누군가 퀘스트를 놓쳤을 때 어떻게 할지 정합니다."
@@ -223,6 +228,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "공유 실패 시 귓속말"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"파티원이 다른 일을 하고 있거나, 너무 멀리 있거나, 퀘스트 목록이 가득 찼을 때 공유하려던 퀘스트를 귓속말로 알려 주고 다시 말해 달라고 부탁합니다. 파티원이 퀘스트를 받을 자격이 없거나, 이미 진행 중이거나, 이미 완료했다면 아무것도 보내지 않습니다."
+L["SHARE_ON_PICK_UP"] = "수락한 퀘스트 공유"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"파티 중에 수락한 퀘스트를 아직 없는 파티원에게 공유하고, 받은 사람을 대화창 한 줄로 알려줍니다."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "%s 공유함: %s"
 L["ZONE_SHARE_OFFERS"] = "새 파티원에게 필요한 퀘스트 알림"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"누군가 파티에 들어오면, 이 지역의 내 퀘스트 중 그 사람에게 없고 내가 공유할 수 있는 퀘스트 수를 대화창에 알려 주어 퀘스트 공유를 누를 수 있게 합니다. 누구에게도 메시지를 보내지 않습니다. 던전이나 공격대에서는 알리지 않습니다."
@@ -241,6 +251,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "던전 퀘스트 자동 공유"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"방금 들어간 던전의 퀘스트를, 퀘스트 공유에서 정한 속도로, 그 퀘스트가 없는 파티원 모두에게 공유합니다. 파티원마다 던전당 한 번 받으므로 늦게 들어온 사람도 받습니다."
+L["DUNGEON_MISSED"] = "놓친 던전 퀘스트"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"던전에 들어가면, 받을 수 있었지만 갖고 있지 않은 그 던전의 퀘스트와 각 퀘스트를 주는 대상을 대화창 한 줄로 알려줍니다."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "갖고 있지 않은 %s 퀘스트: %s"
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -516,6 +533,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "공유 불가"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "필요한 퀘스트"
 L["ZONE_INFO_LINK_ITEM"] = "대화창에 링크"
+L["ZONE_INFO_IN_BAGS"] = "가방에 있음"
 L["ZONE_INFO_MENU_QUEST"] = "이 퀘스트"
 L["ZONE_INFO_MENU_HERE"] = "현재 위치"
 L["ZONE_INFO_MENU_LOG"] = "내 퀘스트"
@@ -541,8 +559,6 @@ L["RESIZE_TOOLTIP"] = "끌어서 퀘스트 목록 크기를 조절합니다."
 L["SHARE_QUESTS"] = "퀘스트 공유"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"이 지역에서 게임이 공유를 허용하고 아직 없는 파티원이 있는 퀘스트를 %d초마다 하나씩 파티에 제안합니다."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "전투가 끝나면 %s 퀘스트를 공유합니다."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "%s의 퀘스트 1개를 공유합니다."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -565,6 +581,7 @@ L["ROUTES_ARRIVED"] = "도착"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "다른 지도에 있는 경유지"
 L["ROUTES_OBJECTIVE_AREA"] = "현재 목표 구역"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "던전 목표"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "다음으로 가기 전에 여기서 마치세요"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -574,7 +591,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "다음 목표"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "여기 온 김에"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "타이머 작동 중!"
+L["ROUTES_TIMED_QUESTS"] = "시간제한 퀘스트"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s: 5분 남았습니다."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -635,6 +652,7 @@ L["ROUTES_CLICK_DRAG"] = "끌기"
 L["ROUTES_CLICK_RIGHT"] = "오른쪽 클릭"
 L["ROUTES_CLICK_MIDDLE"] = "가운데 클릭"
 L["ROUTES_CLICK"] = "클릭"
+L["ROUTES_CLICK_SHIFT"] = "Shift-클릭"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "아이템 사용"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -667,6 +685,13 @@ L["ROUTES_ZONE_MORE"] = "+%d개 더"
 L["ROUTES_SKIPPED"] = "지역을 초기화할 때까지 %s 항목을 무시합니다."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "경로 재계산 중..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "경로와 목표"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "숨기면 Questie 자체 아이콘이 대신 표시됩니다."
+L["ROUTES_MAP_HIDE_ZONE"] = "지역 지도에서 숨기기"
+L["ROUTES_MAP_SHOW_ZONE"] = "지역 지도에 표시"
+L["ROUTES_MAP_HIDE_WIDE"] = "대륙 및 세계 지도에서 숨기기"
+L["ROUTES_MAP_SHOW_WIDE"] = "대륙 및 세계 지도에 표시"
 L["ROUTES_ZONE_RESET"] = "지역 초기화: 이곳에서 무시한 목표가 다시 경로에 포함되었습니다."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
 	"파티를 떠났습니다: 무시한 파티 목표와 파티원이 다시 경로에 포함되었습니다."
@@ -705,6 +730,18 @@ L["ROUTES_MENU_OFF"] = "꺼짐"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "다른 지역"
 L["ROUTES_MENU_NO_QUESTIE"] = "Questie 없음"
 L["ROUTES_MENU_OFFLINE"] = "오프라인"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "거리"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "퀘스트 및 목표"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "퀘스트 아이템 버튼"
+L["ROUTES_MENU_OPTIONS"] = "퀘스트 화살표 옵션"
+L["ROUTES_MENU_LOCKED"] =
+	"퀘스트 화살표가 잠겨 있습니다. 끌어서 옮기려면 퀘스트 화살표 옵션에서 잠금을 해제하세요."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "지금 이 경유지에는 무시할 것이 없습니다."
+L["ROUTES_MENU_PARTY_SOLO"] = "파티원의 목표도 경로에 넣으려면 파티에 참여하세요."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s 완료: 경로에 남은 것이 없습니다."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "귀환석으로 이동: %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "%s 님의 목표"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

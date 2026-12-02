@@ -36,7 +36,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Recursos"
 L["ENABLE_WIDE_QUEST_LOG"] = "Ativar registro de missões largo"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"Troca o registro de missões da Blizzard pelo largo, com o mapa ao lado. Entra em vigor após recarregar."
-L["ENABLE_QUALITY_OF_LIFE"] = "Ativar melhorias de conveniência"
+L["ENABLE_QUALITY_OF_LIFE"] = "Ativar compartilhamento de missões em grupo"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"Ajuda seu grupo a pegar suas missões: ritmo de compartilhamento, sussurros quando um compartilhamento não chega a alguém, e anúncio e compartilhamento de missões de masmorra. O botão Compartilhar missões de uma zona no registro de missões também funciona com isto desativado."
 L["QUEST_TOOLTIPS"] = "Dicas de missões"
@@ -159,6 +159,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] =
 	"Adiciona as marcações de nível do registro de missões, como %s, à lista de missões de um PNJ."
+L["PICK_BEST_REWARD"] = "Escolher a melhor recompensa"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"Ao entregar uma missão com recompensas à escolha, escolhe uma antes do seu clique: a primeira que o Pawn considera uma melhoria ou, se não houver, a que vende pelo maior valor. Clique em outra para ficar com ela."
+L["MARK_BEST_REWARD"] = "Marcar a recompensa mais valiosa"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"Coloca uma moeda de ouro na recompensa que vende pelo maior valor, no PNJ e no registro de missões."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"A fonte faz parte de Janela de missões do PNJ organizada, então essa opção precisa estar ativada."
 
@@ -201,12 +207,11 @@ L["FONT_RESET_CONFIRM"] =
 L["FONT_RESET_DESCRIPTION"] = "Volta as configurações desta fonte aos valores padrão."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "Melhorias de conveniência"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"Pequenas ajudas fora do registro de missões em si: para compartilhar missões com o seu grupo e para masmorras."
+L["TAB_QUALITY_OF_LIFE"] = "Compartilhamento de missões em grupo"
+L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "Ajuda seu grupo a pegar suas missões, pelo mundo e nas masmorras."
 L["QUEST_SHARING_HEADER"] = "Compartilhamento de missões"
 L["QUEST_SHARING_INTRO"] =
 	"Passe o mouse sobre o nome de uma zona no registro de missões e clique em Compartilhar missões para oferecer ao seu grupo, uma após a outra, todas as missões dela que você pode compartilhar. Estas opções definem o ritmo e o que acontece quando alguém perde uma."
@@ -218,6 +223,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "Sussurrar quando um compartilhamento falhar"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"Quando um membro do grupo está ocupado, longe demais ou com o registro de missões cheio, sussurra para ele qual missão você tentou compartilhar e pede que ele te lembre. Nada é enviado quando ele não atende aos requisitos da missão, já está com ela ou já a concluiu."
+L["SHARE_ON_PICK_UP"] = "Compartilhar missões aceitas"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"Em um grupo, uma missão que você aceitar é compartilhada com os membros que ainda não a têm, e uma linha no chat diz quem a recebeu."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "%s compartilhada com %s."
 L["ZONE_SHARE_OFFERS"] = "Avisar do que os novos membros do grupo precisam"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"Quando alguém entra no seu grupo, diz no chat quantas das suas missões desta zona a pessoa não tem e você pode compartilhar, para você clicar em Compartilhar missões. Nada é enviado a ninguém. Não funciona em masmorras nem em grupos de raide."
@@ -235,6 +245,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "Compartilhamento automático de missões de masmorra"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"Compartilha cada missão da masmorra em que você acabou de entrar com cada membro do grupo que não a tem, no ritmo definido em Compartilhamento de missões. Cada membro recebe as missões uma vez por masmorra, então quem entra atrasado também recebe."
+L["DUNGEON_MISSED"] = "Missões de masmorra perdidas"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"Ao entrar em uma masmorra, uma linha no chat cita as missões dela que você poderia ter aceitado mas não tem, e quem dá cada uma."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "Missões de %s que você não tem: %s."
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -510,6 +527,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "Não compartilhável"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Necessário para"
 L["ZONE_INFO_LINK_ITEM"] = "Linkar no chat"
+L["ZONE_INFO_IN_BAGS"] = "Nas suas bolsas"
 L["ZONE_INFO_MENU_QUEST"] = "Esta missão"
 L["ZONE_INFO_MENU_HERE"] = "Onde você está"
 L["ZONE_INFO_MENU_LOG"] = "Suas missões"
@@ -535,8 +553,6 @@ L["RESIZE_TOOLTIP"] = "Arraste para redimensionar o registro de missões."
 L["SHARE_QUESTS"] = "Compartilhar missões"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"Oferece ao seu grupo as missões desta zona que o jogo deixa você compartilhar e que ainda faltam para alguém, uma a cada %d segundos."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "Compartilhando %s quando o combate terminar."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "Compartilhando 1 missão de %s."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -558,6 +574,7 @@ L["ROUTES_ARRIVED"] = "Você chegou"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "Ponto de passagem em outro mapa"
 L["ROUTES_OBJECTIVE_AREA"] = "Área do objetivo atual"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "Objetivos da masmorra"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Termine aqui antes de seguir"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -567,7 +584,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "Próximo objetivo"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "Já que você está aqui"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "Cronômetro ativo!"
+L["ROUTES_TIMED_QUESTS"] = "Missões com tempo"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s tem 5 minutos restantes."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -628,6 +645,7 @@ L["ROUTES_CLICK_DRAG"] = "Arrastar"
 L["ROUTES_CLICK_RIGHT"] = "Clique direito"
 L["ROUTES_CLICK_MIDDLE"] = "Clique do meio"
 L["ROUTES_CLICK"] = "Clique"
+L["ROUTES_CLICK_SHIFT"] = "Shift-clique"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usar item"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -660,6 +678,13 @@ L["ROUTES_ZONE_MORE"] = "+%d a mais"
 L["ROUTES_SKIPPED"] = "Ignorando %s até você redefinir a zona."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalculando a rota..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "Rota e objetivos"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "Quando ocultos, os ícones do próprio Questie aparecem no lugar."
+L["ROUTES_MAP_HIDE_ZONE"] = "Ocultar nos mapas de zona"
+L["ROUTES_MAP_SHOW_ZONE"] = "Mostrar nos mapas de zona"
+L["ROUTES_MAP_HIDE_WIDE"] = "Ocultar nos mapas de continente e do mundo"
+L["ROUTES_MAP_SHOW_WIDE"] = "Mostrar nos mapas de continente e do mundo"
 L["ROUTES_ZONE_RESET"] = "Zona redefinida: os objetivos ignorados aqui voltaram para a rota."
 L["ROUTES_GROUP_LEFT_CLEARED"] = "Você saiu do grupo: os objetivos de grupo e membros ignorados voltaram para a rota."
 -- TRANSLATORS: %s is a party member's name, or a list of them
@@ -696,6 +721,18 @@ L["ROUTES_MENU_OFF"] = "Desligado"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Fora da zona"
 L["ROUTES_MENU_NO_QUESTIE"] = "Sem Questie"
 L["ROUTES_MENU_OFFLINE"] = "Desconectado"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distância"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "Missões e objetivos"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Botões de itens de missão"
+L["ROUTES_MENU_OPTIONS"] = "Opções da seta de missão"
+L["ROUTES_MENU_LOCKED"] =
+	"A seta de missão está travada. Destrave-a nas opções da seta de missão para arrastá-la."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "Nada para ignorar neste ponto agora."
+L["ROUTES_MENU_PARTY_SOLO"] = "Entre em um grupo para incluir também os objetivos dos seus companheiros."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s está concluída: nada mais na rota."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "Pedra de regresso para %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Objetivos de %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

@@ -41,12 +41,13 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 * **Best Reward, Already Picked** // A gold coin marks the reward that sells for the most, and it's picked for you at turn-in, or Pawn's upgrade if you run Pawn.
 * **Your Look, Your Call** // Pick the font for quest giver and gossip windows, or switch the cleanup off.
 
-### Quest Sharing
+### Party Quest Sharing
 
 <img width="800" alt="README-Infographic-Quest-Sharing" src="https://github.com/user-attachments/assets/93f4dbe3-5672-4f37-b3a4-795e62b64d2a" />
 
 * **Dungeon Quests, Sorted** // Walk into a dungeon and your party hears which of your quests are inside, then gets every one they're missing.
-* **A Whole Zone in One Click** // Share all of a zone's quests from the quest log, skipping any your whole party already has.
+* **No Quest Left Behind** // Walk into a dungeon and see which of its quests you never picked up, and who gives them.
+* **Share as You Go** // Quests you pick up go straight to party members who need them, and one click shares a whole zone's.
 * **Welcome to the Party** // When someone joins, you see how many of your quests in the zone they could use, ready to share.
 * **Your Call** // Each helper has its own switch, and you set the pace between shares.
 

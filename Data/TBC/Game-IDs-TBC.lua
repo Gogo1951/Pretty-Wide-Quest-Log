@@ -80,11 +80,14 @@ ns.SUB_QUEST_IDS = {
 	[8731] = 8732, -- Field Duty: Field Duty Papers
 }
 
+-- itemId -- Item Name
+ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-01, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, plus The Exodar, Silvermoon City and Shattrath City, each
@@ -108,8 +111,10 @@ Notes
 	- Found in QuestieDB: a sub-quest Questie lists as a child of the quest, offered only while the quest is
 	  in the log, whose reward is an item the quest asks for, with no drop or vendor for that item.
 	- Left out: quests that need several sub-quests, since a row holds one (The Green Hills of Stranglethorn's
-	  four chapters, The Warsong Reports' three updates, and the Hallow's End treats for Jesper and Spoops, four
-	  each), and Catch of the Day's Fish in a Bucket, which Questie's corrections no longer tie to that quest.
+	  four chapters, The Warsong Reports' three updates, The Test of Righteousness's Kor Gem and ore shipment,
+	  and the Hallow's End treats for Jesper and Spoops, four each), and Catch of the Day's Fish in a Bucket, which Questie's corrections no longer tie to that quest.
+	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
+	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -119,6 +124,7 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/UiMap?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.70577
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcNpcDB.lua

@@ -14,7 +14,7 @@ ns.SAMPLE_ZONE_AREA_ID = 40 -- Westfall
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
 
 Notes
 	- Three quests from The Deadmines, a dungeon every current client has, that the Quality of Life panel's

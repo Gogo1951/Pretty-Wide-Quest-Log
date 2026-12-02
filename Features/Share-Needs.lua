@@ -2,8 +2,7 @@ local _, ns = ...
 
 --[[
 	Every client: who in the group needs a quest shared, for Share Quests, the dungeon share and the Zone
-	Share Offer to leave out those who have it, and on WoW Forever only, sharing one asked for in combat once
-	combat ends
+	Share Offer to leave out those who have it, and on the quest ID clients, sharing one quest
 ]]
 
 --------------------------------------------------------------------------------
@@ -59,43 +58,12 @@ function ns.PartyNeedsQuest(questID, questLogIndex, units)
 end
 
 --------------------------------------------------------------------------------
--- Sharing After Combat
+-- Sharing One Quest
 --------------------------------------------------------------------------------
 
+-- The quest ID clients share through Blizzard's own share call, in combat too; the rest use Quest-Log-API.lua's
 if C_QuestLog.GetInfo then
-	--[[
-		WoW Forever blocks QuestLogPushQuest in combat for add-on code, a click on the add-on's own button
-		included, and no secure button or slash command shares a quest. So a share asked for in combat says
-		so in chat and goes out when combat ends (Core's EVENTS, owner "shareNeeds"), if the quest is still
-		shareable and the party still there; a second one asked for meanwhile takes its place
-	]]
-	local pendingShare
-	ns.shareNeeds = {}
-
-	function ns.shareNeeds:OnPlayerRegenEnabled()
-		local questID = pendingShare
-		pendingShare = nil
-		if
-			questID
-			and C_QuestLog.GetLogIndexForQuestID(questID)
-			and C_QuestLog.IsPushableQuest(questID)
-			and IsInGroup()
-		then
-			ns.TrackerTaintStep(
-				"QuestMapQuestOptions_ShareQuest after combat",
-				QuestMapQuestOptions_ShareQuest,
-				questID
-			)
-		end
-	end
-
-	-- Mists shares in combat as it is asked, so only WoW Forever holds it
 	function ns.ShareQuest(questID)
-		if ns.FLAVOR == "Camelot" and InCombatLockdown() then
-			pendingShare = questID
-			ns:PrintMessage(ns.L["CHAT_SHARING_AFTER_COMBAT"]:format(C_QuestLog.GetTitleForQuestID(questID) or questID))
-			return
-		end
 		ns.TrackerTaintStep("QuestMapQuestOptions_ShareQuest", QuestMapQuestOptions_ShareQuest, questID)
 	end
 end

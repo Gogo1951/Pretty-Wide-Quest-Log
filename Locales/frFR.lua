@@ -36,7 +36,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Fonctionnalités"
 L["ENABLE_WIDE_QUEST_LOG"] = "Activer le journal de quêtes large"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"Remplace le journal de quêtes de Blizzard par le journal large, avec la carte à côté. Prend effet après un rechargement."
-L["ENABLE_QUALITY_OF_LIFE"] = "Activer les améliorations de confort"
+L["ENABLE_QUALITY_OF_LIFE"] = "Activer le partage de quêtes en groupe"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"Aide votre groupe à prendre vos quêtes : rythme de partage, chuchotements quand un partage rate quelqu'un, et annonce et partage des quêtes de donjon. Le bouton Partager les quêtes d'une zone dans le journal de quêtes fonctionne aussi quand cette option est désactivée."
 L["QUEST_TOOLTIPS"] = "Infobulles de quête"
@@ -160,6 +160,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] =
 	"Ajoute les repères de niveau du journal de quêtes, comme %s, à la liste de quêtes d'un donneur de quêtes."
+L["PICK_BEST_REWARD"] = "Choisir la meilleure récompense"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"Quand vous rendez une quête avec un choix de récompenses, en choisit une avant votre clic : la première que Pawn considère comme une amélioration, sinon celle qui se vend le plus cher. Cliquez sur une autre pour la prendre à la place."
+L["MARK_BEST_REWARD"] = "Marquer la récompense la plus précieuse"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"Place une pièce d'or sur la récompense qui se vend le plus cher, chez le donneur de quêtes et dans le journal de quêtes."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"La police fait partie de Fenêtre de donneur de quêtes épurée, qui doit donc être activée."
 
@@ -203,12 +209,11 @@ L["FONT_RESET_CONFIRM"] =
 L["FONT_RESET_DESCRIPTION"] = "Remet les paramètres de cette police à leurs valeurs par défaut."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "Améliorations de confort"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"De petites aides en dehors du journal de quêtes lui-même : pour partager des quêtes avec votre groupe et pour les donjons."
+L["TAB_QUALITY_OF_LIFE"] = "Partage de quêtes en groupe"
+L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "Aide votre groupe à prendre vos quêtes, dans le monde comme dans les donjons."
 L["QUEST_SHARING_HEADER"] = "Partage de quêtes"
 L["QUEST_SHARING_INTRO"] =
 	"Survolez le nom d'une zone dans le journal de quêtes et cliquez sur Partager les quêtes pour proposer à votre groupe, l'une après l'autre, toutes ses quêtes que vous pouvez partager. Ces options règlent le rythme et ce qui se passe quand quelqu'un en rate une."
@@ -220,6 +225,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "Chuchoter quand un partage échoue"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"Quand un membre du groupe est occupé, trop loin ou a un journal de quêtes plein, lui chuchote la quête que vous avez essayé de partager et lui demande de vous la rappeler. Rien n'est envoyé s'il ne remplit pas les conditions de la quête, l'a déjà ou l'a déjà terminée."
+L["SHARE_ON_PICK_UP"] = "Partager les quêtes acceptées"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"En groupe, une quête que vous acceptez est partagée avec les membres qui ne l'ont pas encore, et une ligne de discussion indique qui l'a reçue."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "%s partagée avec %s."
 L["ZONE_SHARE_OFFERS"] = "Me dire ce qu'il manque aux nouveaux membres du groupe"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"Quand quelqu'un rejoint votre groupe, vous indique dans le chat combien de vos quêtes de cette zone il n'a pas et que vous pouvez partager, pour que vous puissiez cliquer sur Partager les quêtes. Rien n'est envoyé à personne. Pas dans les donjons ni dans les groupes de raid."
@@ -238,6 +248,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "Partage automatique des quêtes de donjon"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"Partage chaque quête du donjon où vous venez d'entrer avec chaque membre du groupe qui ne l'a pas, au rythme réglé dans Partage de quêtes. Chaque membre les reçoit une fois par donjon, donc quelqu'un qui arrive en retard les reçoit aussi."
+L["DUNGEON_MISSED"] = "Quêtes de donjon manquées"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"En entrant dans un donjon, une ligne de discussion nomme les quêtes pour celui-ci que vous auriez pu prendre mais que vous n'avez pas, et qui donne chacune."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "Quêtes pour %s que vous n'avez pas : %s."
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -513,6 +530,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "Non partageable"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Requis pour"
 L["ZONE_INFO_LINK_ITEM"] = "Lier dans la discussion"
+L["ZONE_INFO_IN_BAGS"] = "Dans vos sacs"
 L["ZONE_INFO_MENU_QUEST"] = "Cette quête"
 L["ZONE_INFO_MENU_HERE"] = "Où vous êtes"
 L["ZONE_INFO_MENU_LOG"] = "Vos quêtes"
@@ -538,8 +556,6 @@ L["RESIZE_TOOLTIP"] = "Faites glisser pour redimensionner le journal de quêtes.
 L["SHARE_QUESTS"] = "Partager les quêtes"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"Propose à votre groupe les quêtes de cette zone que le jeu vous laisse partager et qu'il manque encore à quelqu'un, une toutes les %d secondes."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "Partage de %s à la fin du combat."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "Partage de 1 quête de %s."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -561,6 +577,7 @@ L["ROUTES_ARRIVED"] = "Vous y êtes"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "Point de passage sur une autre carte"
 L["ROUTES_OBJECTIVE_AREA"] = "Zone d'objectif actuelle"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "Objectifs du donjon"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Terminez ici avant de continuer"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -570,7 +587,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "Objectif suivant"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "Tant que vous êtes là"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "Minuteur actif !"
+L["ROUTES_TIMED_QUESTS"] = "Quêtes chronométrées"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "Il reste 5 minutes pour %s."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -631,6 +648,7 @@ L["ROUTES_CLICK_DRAG"] = "Glisser"
 L["ROUTES_CLICK_RIGHT"] = "Clic droit"
 L["ROUTES_CLICK_MIDDLE"] = "Clic milieu"
 L["ROUTES_CLICK"] = "Clic"
+L["ROUTES_CLICK_SHIFT"] = "Maj-clic"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Utiliser l'objet"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -663,6 +681,13 @@ L["ROUTES_ZONE_MORE"] = "+%d de plus"
 L["ROUTES_SKIPPED"] = "L'itinéraire ignore %s jusqu'à ce que vous réinitialisiez la zone."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalcul de l'itinéraire..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "Itinéraire et objectifs"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "Quand ils sont masqués, les icônes de Questie s'affichent à la place."
+L["ROUTES_MAP_HIDE_ZONE"] = "Masquer sur les cartes de zone"
+L["ROUTES_MAP_SHOW_ZONE"] = "Afficher sur les cartes de zone"
+L["ROUTES_MAP_HIDE_WIDE"] = "Masquer sur les cartes de continent et du monde"
+L["ROUTES_MAP_SHOW_WIDE"] = "Afficher sur les cartes de continent et du monde"
 L["ROUTES_ZONE_RESET"] = "Zone réinitialisée : les objectifs ignorés ici sont de retour sur l'itinéraire."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
 	"Groupe quitté : les objectifs de groupe et membres ignorés sont de retour sur l'itinéraire."
@@ -701,6 +726,18 @@ L["ROUTES_MENU_OFF"] = "Désactivé"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Hors de la zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "Sans Questie"
 L["ROUTES_MENU_OFFLINE"] = "Hors ligne"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distance"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "Quêtes et objectifs"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Boutons d'objets de quête"
+L["ROUTES_MENU_OPTIONS"] = "Options de la flèche de quête"
+L["ROUTES_MENU_LOCKED"] =
+	"La flèche de quête est verrouillée. Déverrouillez-la dans les options de la flèche de quête pour la déplacer."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "Rien à ignorer à ce point de passage pour l'instant."
+L["ROUTES_MENU_PARTY_SOLO"] = "Rejoignez un groupe pour inclure aussi les objectifs de vos coéquipiers."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s est terminée : plus rien sur l'itinéraire."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "Pierre de foyer vers %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Objectifs de %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

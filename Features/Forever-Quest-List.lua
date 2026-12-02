@@ -99,23 +99,84 @@ local function ColorRow(row, highlighted)
 	row.Selected:SetVertexColor(color.r, color.g, color.b)
 end
 
-local function OpenQuestMenu(row)
-	local questID = row.data.questID
-	MenuUtil.CreateContextMenu(row, function(_, root)
-		-- The same rules as the Track, Share and Abandon buttons (ns.QuestActions)
-		local actions = ns.QuestActions(questID)
-		root:CreateButton(actions.tracked and UNTRACK_QUEST or TRACK_QUEST, function()
-			ns.ToggleTracking(questID)
-		end):SetEnabled(actions.canTrack)
-		root:CreateButton(SHARE_QUEST, function()
-			ns.ShareQuest(questID)
-		end):SetEnabled(actions.canShare)
-		if ns.CanAbandonQuest(questID) then
-			root:CreateButton(ABANDON_QUEST, function()
-				ns.AskToAbandonQuest(questID)
-			end):SetEnabled(actions.canAbandon)
+-- The right-click menu, on the Quest Arrow menu's plate: made on first use, as Routes loads after this file
+local QUEST_MENU_CLOSE_DELAY = 0.5
+local questMenu, questMenuOver = nil, 0
+
+local function QuestMenu()
+	if questMenu then
+		return questMenu
+	end
+	questMenu = ns.routes.arrowMenuPanels.NewPanel("PrettyWideQuestLogQuestMenu", nil, "FULLSCREEN_DIALOG")
+	questMenu.OnAction = function()
+		questMenu:Hide()
+	end
+	questMenu:SetScript("OnUpdate", function(self)
+		if not frame:IsVisible() then
+			self:Hide()
+		elseif ns.routes.IsCursorOver(self) then
+			questMenuOver = GetTime()
+		elseif GetTime() - questMenuOver > QUEST_MENU_CLOSE_DELAY then
+			self:Hide()
 		end
 	end)
+	return questMenu
+end
+
+local function OpenQuestMenu(row)
+	local data = row.data
+	local questID = data.questID
+	-- The same rules as the Track, Share and Abandon buttons (ns.QuestActions)
+	local actions = ns.QuestActions(questID)
+	local tagID, elite = ns.GetQuestTagByID(questID)
+	local color = GetQuestColor(data)
+	local entries = {
+		{
+			kind = "header",
+			left = ns.QuestListTitle(data.difficultyLevel or data.level, data.title, ns.QuestSuffix(tagID, elite)),
+			leftColor = { color.r, color.g, color.b },
+			right = L["ADDON_SHORT_NAME"],
+			rightColor = "MUTED",
+		},
+		{ kind = "spacer" },
+		{
+			kind = "action",
+			left = actions.tracked and UNTRACK_QUEST or TRACK_QUEST,
+			disabled = not actions.canTrack,
+			action = function()
+				ns.ToggleTracking(questID)
+			end,
+		},
+		{
+			kind = "action",
+			left = SHARE_QUEST,
+			disabled = not actions.canShare,
+			action = function()
+				ns.ShareQuest(questID)
+			end,
+		},
+	}
+	if ns.CanAbandonQuest(questID) then
+		entries[#entries + 1] = {
+			kind = "action",
+			left = ABANDON_QUEST,
+			disabled = not actions.canAbandon,
+			action = function()
+				ns.AskToAbandonQuest(questID)
+			end,
+		}
+	end
+	local menu = QuestMenu()
+	local panels = ns.routes.arrowMenuPanels
+	menu.shownKey = nil
+	panels.Fill(menu, entries, panels.EntriesKey(entries))
+	-- The cursor SPACE.TIGHT inside its top left corner, so it opens over the menu
+	local scale = UIParent:GetEffectiveScale()
+	local x, y = GetCursorPosition()
+	menu:ClearAllPoints()
+	menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - SPACE.TIGHT, y / scale + SPACE.TIGHT)
+	questMenuOver = GetTime()
+	menu:Show()
 end
 
 local function Row_OnClick(self, button)

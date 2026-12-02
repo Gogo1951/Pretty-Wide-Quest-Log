@@ -101,16 +101,7 @@ local function RestoreSelection()
 	ns.RequestUpdate()
 end
 
---[[
-	Shares each quest, ns.GetShareInterval() apart as it was when the run began; the game reports each
-	result in chat. A quest is asked about again at its turn, and one everyone among units (every other
-	group member when none are given) has by then is passed over without waiting, so a quest picked up
-	from someone else meanwhile isn't offered again. ns.sharingQuests is set until the last one goes, so a
-	second run can't start alongside; each share runs through securecall, so one that errors is reported
-	and the run still reaches its end. WoW Forever blocks QuestLogPushQuest in combat, so a share due then
-	waits, checking every interval, until combat ends; the run picks up where it stopped. Leaving the
-	group ends the run
-]]
+-- Each quest is asked about again at its turn, so one picked up from someone meanwhile isn't offered again
 local function ShareOne(questID, units)
 	if
 		questID
@@ -132,12 +123,6 @@ function ns.ShareQuests(questIDs, units)
 	local function Share(position)
 		if not IsInGroup() then
 			ns.sharingQuests = nil
-			return
-		end
-		if InCombatLockdown() then
-			C_Timer.After(interval, function()
-				Share(position)
-			end)
 			return
 		end
 		-- An error inside returns nothing, which counts as shared, so the pace holds

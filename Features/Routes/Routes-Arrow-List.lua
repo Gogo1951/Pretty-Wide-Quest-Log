@@ -92,6 +92,71 @@ local nextShown = false -- Whether the Next Objective is laid out, which ListQue
 local titleRows = { rows = {}, left = 0, version = 0 }
 routes.arrowTitleRows = titleRows
 
+--------------------------------------------------------------------------------
+-- Hearth to the town where only turn-ins are left
+--------------------------------------------------------------------------------
+
+local HEARTHSTONE = ns.HEARTHSTONE_ITEM_ID -- Data/{Game}/Game-IDs-{Game}.lua
+local HEARTH_NEAR = 200 -- Yards from where the player stood in the Hearthstone's town that count as in it
+local HEARTH_FAR = 600 -- Yards from that town the player is at least, so the Hearthstone saves a walk
+routes.HEARTH_ROW = "hearth" -- The Hearth line's place in titleRows, where its Hearthstone button goes
+
+local function Yards(ax, ay, bx, by)
+	local dx, dy = ax - bx, ay - by
+	return math.sqrt(dx * dx + dy * dy)
+end
+
+--[[
+	The town the Hearthstone goes to, when everything left on the route is a turn-in there, the player is
+	HEARTH_FAR or more away and the Hearthstone is in the bags and ready; nil otherwise. The game names the
+	town (GetBindLocation) but not where it is, so the player's position is kept, for the character, each time
+	they stand in a place of that name (char.hearthSpot), and nothing shows until they have
+]]
+local function HearthTown()
+	local town = GetBindLocation and GetBindLocation()
+	local char = ns.db and ns.db.char
+	if type(town) ~= "string" or town == "" or not char then
+		return nil
+	end
+	local x, y, instance = routes.PlayerPosition()
+	if not x then
+		return nil
+	end
+	if GetSubZoneText() == town or GetZoneText() == town then
+		char.hearthSpot = { name = town, x = x, y = y, instance = instance }
+	end
+	local spot = char.hearthSpot
+	if not (spot and spot.name == town and spot.instance == instance) then
+		return nil
+	end
+	if Yards(x, y, spot.x, spot.y) < HEARTH_FAR or #routes.stops == 0 then
+		return nil
+	end
+	for _, stop in ipairs(routes.stops) do
+		if stop.instance ~= spot.instance or Yards(stop.x, stop.y, spot.x, spot.y) > HEARTH_NEAR then
+			return nil
+		end
+		for _, task in ipairs(stop.tasks) do
+			if task.kind ~= "turnIn" and routes.IsTaskLeft(task) and not routes.skipped[task.key] then
+				return nil
+			end
+		end
+	end
+	local ok, count = pcall(C_Item.GetItemCount, HEARTHSTONE)
+	if not (ok and type(count) == "number" and count > 0) then
+		return nil
+	end
+	local cooldownOK, start, duration = pcall(C_Container.GetItemCooldown, HEARTHSTONE)
+	if not cooldownOK or not ns.IsReadable(start, duration) then
+		return nil
+	end
+	if type(duration) == "number" and duration > 2 then
+		return nil
+	end
+	return town
+end
+routes.HEARTHSTONE = HEARTHSTONE
+
 --[[
 	view is what the list is about; note goes under "Current Objective Area"; passing is a stop's worth of
 	objectives on the way, listed dimmed under "While You're Here"; nextStop is where the route goes after
@@ -156,14 +221,10 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		Add("timer", SecondsToTime(math.floor(seconds)), red, green, blue, nil, dim, nil, isNext)
 	end
 	--[[
-		A stop's quests, dimmed under "While You're Here" when on the way. Each quest's title has its own
-		little arrow, to the middle of its objective area, or to the giver of one to pick up
-		(routes.ForEachStopLine), so in an area with several the player sees which way each one is. Under the
-		big arrow, the first quest has none, nor its room: the big arrow is its arrow, and its title sits flush
-		with the list's edge. Under the eye it keeps its own. A timed quest at the waypoint itself has "Timer
-		Active!" in blue over its title, as it would under the timed quests' own heading
+		Under the big arrow the first quest gets no little arrow, nor its room: the big arrow is its arrow. Under
+		the eye it keeps its own. A timed quest at the waypoint gets the "Timed Quests" heading over its title
 	]]
-	local listedQuests = {} -- The quests listed under the arrow itself, so Timer Active! doesn't list them again
+	local listedQuests = {} -- The quests listed under the arrow itself, so Timed Quests doesn't list them again
 	local function AddStop(stop, dim, skipFirst)
 		routes.ForEachStopLine(
 			stop,
@@ -188,8 +249,36 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		)
 	end
 	--[[
+		A quest as the list writes one away from the route: its title, its time left under it, then what's
+		left of it, its objectives with their counts, or once they're done, "Turn in" it in the turn-in's gold
+	]]
+	local function AddQuestLeft(questID, quest)
+		local task = { quest = quest, questID = questID, questName = quest.name or tostring(questID) }
+		local left = {}
+		for _, objective in ipairs(routes.QuestObjectives({ task = task, here = {} })) do
+			if type(objective) == "table" and not objective.Completed then
+				left[#left + 1] = objective
+			end
+		end
+		if #left == 0 then
+			local red, green, blue = ns.GetColorRGB("TITLE")
+			local text = string.format(L["ROUTES_TURN_IN_QUEST"], routes.QuestTitle(task))
+			Add("title", text, red, green, blue, nil, false, nil, nil, questID)
+			AddTimer(questID, false)
+			return
+		end
+		local text, red, green, blue = routes.QuestTitle(task)
+		Add("title", text, red, green, blue, nil, false, nil, nil, questID)
+		AddTimer(questID, false)
+		for _, objective in ipairs(left) do
+			local progress = objective.Needed and routes.CountText(objective.Collected, objective.Needed)
+			red, green, blue = ns.GetColorRGB("TEXT")
+			Add("objective", routes.ObjectiveName(objective), red, green, blue, progress or nil)
+		end
+	end
+	--[[
 		Every quest on a ticking clock not listed above, wherever it's done, this zone or another: under
-		"Timer Active!" in blue, the one with the least time left first, each as the list writes a quest, its time left
+		"Timed Quests" in blue, the one with the least time left first, each as the list writes a quest, its time left
 		under its title, then what's left of it, its objectives with their counts, or once they're done, "Turn
 		in" it in the turn-in's gold
 	]]
@@ -211,32 +300,46 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		end)
 		Add("section", L["ROUTES_TIMED_QUESTS"], ns.GetColorRGB("INFO"))
 		for _, questID in ipairs(order) do
-			local quest = log[questID]
-			local task = { quest = quest, questID = questID, questName = quest.name or tostring(questID) }
-			local left = {}
-			for _, objective in ipairs(routes.QuestObjectives({ task = task, here = {} })) do
-				if type(objective) == "table" and not objective.Completed then
-					left[#left + 1] = objective
-				end
-			end
-			if #left == 0 then
-				local red, green, blue = ns.GetColorRGB("TITLE")
-				local text = string.format(L["ROUTES_TURN_IN_QUEST"], routes.QuestTitle(task))
-				Add("title", text, red, green, blue, nil, false, nil, nil, questID)
-				AddTimer(questID, false)
-			else
-				local text, red, green, blue = routes.QuestTitle(task)
-				Add("title", text, red, green, blue, nil, false, nil, nil, questID)
-				AddTimer(questID, false)
-				for _, objective in ipairs(left) do
-					local progress = objective.Needed and routes.CountText(objective.Collected, objective.Needed)
-					red, green, blue = ns.GetColorRGB("TEXT")
-					Add("objective", routes.ObjectiveName(objective), red, green, blue, progress or nil)
-				end
-			end
+			AddQuestLeft(questID, log[questID])
 		end
 	end
-	if meet then
+	--[[
+		In a dungeon or raid (Routes-Arrow.lua), under the eye: each quest in the log with something left to
+		do there, in quest log order, as the list writes a quest, then the timed quests not among them
+	]]
+	local function AddDungeonQuests(questIDs)
+		local log = routes.QuestLog()
+		for _, questID in ipairs(questIDs) do
+			if type(log[questID]) == "table" then
+				AddQuestLeft(questID, log[questID])
+				listedQuests[questID] = true
+			end
+		end
+		AddTimedQuests()
+	end
+	-- Only turn-ins left, in the Hearthstone's town: "Hearth to Sentinel Hill" first, its Hearthstone beside it
+	local dungeonQuests = routes.arrowDungeonQuests -- In a dungeon or raid (Routes-Arrow.lua)
+	local hearthTown = settings.showQuests and not meet and not dungeonQuests and HearthTown()
+	if hearthTown then
+		local red, green, blue = ns.GetColorRGB("TITLE")
+		Add(
+			"title",
+			string.format(L["ROUTES_HEARTH_TO"], hearthTown),
+			red,
+			green,
+			blue,
+			nil,
+			false,
+			nil,
+			nil,
+			routes.HEARTH_ROW
+		)
+	end
+	if dungeonQuests then
+		if settings.showQuests then
+			AddDungeonQuests(dungeonQuests)
+		end
+	elseif meet then
 		Add("title", L["ROUTES_GROUP_UP"], ns.GetColorRGB("TITLE"))
 		if settings.showQuests then
 			AddTimedQuests()

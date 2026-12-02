@@ -39,7 +39,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Функции"
 L["ENABLE_WIDE_QUEST_LOG"] = "Включить широкий журнал заданий"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"Заменяет журнал заданий Blizzard широким, с картой рядом. Вступает в силу после перезагрузки интерфейса."
-L["ENABLE_QUALITY_OF_LIFE"] = "Включить удобные функции"
+L["ENABLE_QUALITY_OF_LIFE"] = "Включить обмен заданиями в группе"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	'Помогает группе получить ваши задания: темп передачи, шёпот тем, до кого передача не дошла, а также объявление и передача заданий подземелья. Кнопка "Поделиться заданиями" у зоны в журнале заданий работает и при выключенном параметре.'
 L["QUEST_TOOLTIPS"] = "Подсказки заданий"
@@ -169,6 +169,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] =
 	"Добавляет метки уровня из журнала заданий, например %s, в список заданий НИП."
+L["PICK_BEST_REWARD"] = "Выбирать лучшую награду"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"При сдаче задания с выбором награды выбирает одну ещё до вашего щелчка: первую, которую Pawn считает улучшением, а если такой нет, ту, что продаётся дороже всех. Щёлкните другую, чтобы взять её."
+L["MARK_BEST_REWARD"] = "Отмечать самую ценную награду"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"Ставит золотую монету на награду, которая продаётся дороже всех, у НИП и в журнале заданий."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	'Шрифт входит в параметр "Улучшенное окно заданий НИП", поэтому тот должен быть включён.'
 
@@ -214,12 +220,12 @@ L["FONT_RESET_DESCRIPTION"] =
 	"Возвращает параметры этого шрифта к значениям по умолчанию."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "Удобные функции"
+L["TAB_QUALITY_OF_LIFE"] = "Обмен заданиями в группе"
 L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"Небольшие помощники вне самого журнала заданий: для передачи заданий группе и для подземелий."
+	"Помогает группе получить ваши задания, и в открытом мире, и в подземельях."
 L["QUEST_SHARING_HEADER"] = "Передача заданий"
 L["QUEST_SHARING_INTRO"] =
 	'Наведите курсор на название зоны в журнале заданий и нажмите "Поделиться заданиями", чтобы по очереди предложить группе все её задания, которыми можно поделиться. Эти параметры задают темп и то, что происходит, если кто-то пропустит задание.'
@@ -231,6 +237,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "Шептать, если передача не удалась"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"Если участник группы занят, слишком далеко или его журнал заданий заполнен, ему отправляется шёпот с названием задания, которое вы пытались передать, и просьбой напомнить вам. Ничего не отправляется, если задание ему недоступно, он уже выполняет его или уже выполнил."
+L["SHARE_ON_PICK_UP"] = "Делиться взятыми заданиями"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"В группе взятое задание передаётся участникам, у которых его ещё нет, а одна строка в чате называет, кто его получил."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "%s: передано %s."
 L["ZONE_SHARE_OFFERS"] = "Сообщать, что нужно новым участникам группы"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	'Когда кто-то вступает в вашу группу, сообщает вам в чате, скольких ваших заданий в этой зоне у него нет и какими вы можете поделиться, чтобы вы могли нажать "Поделиться заданиями". Никому ничего не отправляется. Не работает в подземельях и рейдовых группах.'
@@ -250,6 +261,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "Автоматическая передача заданий подземелья"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"Передаёт каждое задание подземелья, куда вы только что вошли, каждому участнику группы, у которого его нет, в темпе, заданном в разделе Передача заданий. Каждый участник получает их один раз за подземелье, поэтому тот, кто присоединится позже, тоже их получит."
+L["DUNGEON_MISSED"] = "Пропущенные задания подземелья"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"При входе в подземелье одна строка в чате называет задания для него, которые вы могли взять, но не взяли, и кто их выдаёт."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "Задания для %s, которых у вас нет: %s."
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -543,6 +561,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "Нельзя передать"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Нужно для"
 L["ZONE_INFO_LINK_ITEM"] = "Ссылка в чат"
+L["ZONE_INFO_IN_BAGS"] = "В сумках"
 L["ZONE_INFO_MENU_QUEST"] = "Это задание"
 L["ZONE_INFO_MENU_HERE"] = "Где вы сейчас"
 L["ZONE_INFO_MENU_LOG"] = "Ваши задания"
@@ -568,8 +587,6 @@ L["RESIZE_TOOLTIP"] = "Перетащите, чтобы изменить раз�
 L["SHARE_QUESTS"] = "Поделиться заданиями"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"Предлагает группе задания этой зоны, которые игра позволяет передать и которых ещё нет у кого-то из группы, по одному каждые %d сек."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "Задание %s будет передано после окончания боя."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "Передаётся 1 задание из зоны %s."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -596,6 +613,7 @@ L["ROUTES_ARRIVED"] = "Вы на месте"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "Путевая точка на другой карте"
 L["ROUTES_OBJECTIVE_AREA"] = "Текущая область цели"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "Цели в подземелье"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Закончите здесь, прежде чем идти дальше"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -605,7 +623,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "Следующая цель"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "Раз уж вы здесь"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "Таймер запущен!"
+L["ROUTES_TIMED_QUESTS"] = "Задания на время"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s: осталось 5 минут."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -666,6 +684,7 @@ L["ROUTES_CLICK_DRAG"] = "Перетаскивание"
 L["ROUTES_CLICK_RIGHT"] = "Правый щелчок"
 L["ROUTES_CLICK_MIDDLE"] = "Средний щелчок"
 L["ROUTES_CLICK"] = "Щелчок"
+L["ROUTES_CLICK_SHIFT"] = "Shift-щелчок"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Использовать предмет"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -699,6 +718,14 @@ L["ROUTES_ZONE_MORE"] = "Ещё +%d"
 L["ROUTES_SKIPPED"] = "Маршрут игнорирует %s до сброса зоны."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Пересчёт маршрута..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "Маршрут и цели"
+L["ROUTES_MAP_TOGGLE_NOTE"] =
+	"Когда они скрыты, вместо них видны значки самого Questie."
+L["ROUTES_MAP_HIDE_ZONE"] = "Скрыть на картах зон"
+L["ROUTES_MAP_SHOW_ZONE"] = "Показать на картах зон"
+L["ROUTES_MAP_HIDE_WIDE"] = "Скрыть на картах континентов и мира"
+L["ROUTES_MAP_SHOW_WIDE"] = "Показать на картах континентов и мира"
 L["ROUTES_ZONE_RESET"] =
 	"Зона сброшена: цели, игнорируемые здесь, снова на маршруте."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
@@ -738,6 +765,19 @@ L["ROUTES_MENU_OFF"] = "Выкл."
 L["ROUTES_MENU_OUT_OF_ZONE"] = "В другой зоне"
 L["ROUTES_MENU_NO_QUESTIE"] = "Нет Questie"
 L["ROUTES_MENU_OFFLINE"] = "Не в сети"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "Расстояние"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "Задания и цели"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Кнопки предметов заданий"
+L["ROUTES_MENU_OPTIONS"] = "Настройки стрелки заданий"
+L["ROUTES_MENU_LOCKED"] =
+	"Стрелка заданий закреплена. Открепите её в настройках стрелки заданий, чтобы перетащить."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "В этой точке сейчас нечего пропускать."
+L["ROUTES_MENU_PARTY_SOLO"] =
+	"Вступите в группу, чтобы прокладывать маршрут и по целям спутников."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s: всё сделано, на маршруте ничего не осталось."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "Камень возвращения: %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Цели участника %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

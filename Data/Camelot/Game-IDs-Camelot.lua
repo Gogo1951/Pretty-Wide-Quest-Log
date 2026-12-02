@@ -60,13 +60,17 @@ ns.SUB_QUEST_IDS = {
 	[7643] = 7645, -- Ancient Equine Spirit: Manna-Enriched Horse Feed
 	[8507] = 8508, -- Field Duty: Field Duty Papers
 	[8731] = 8732, -- Field Duty: Field Duty Papers
+	[95036] = 95042, -- A Moon-Kissed Blade: Seeking the Kor Gem
 }
+
+-- itemId -- Item Name
+ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 
 --[[
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, each city's own map ID to the map ID of the zone it sits in
@@ -89,10 +93,14 @@ Notes
 	  the route does the sub-quest first and holds every waypoint of the quest it's for until then.
 	- Found in QuestieDB: a sub-quest Questie lists as a child of the quest, offered only while the quest is
 	  in the log, whose reward is an item the quest asks for, with no drop or vendor for that item.
+	- A Moon-Kissed Blade, WoW Forever's own paladin quest, asks for a Purified Kor Gem, which only Seeking the
+	  Kor Gem hands out; Questie's WoW Forever data ties the two (foreverBaseItem, foreverQuestFixes).
 	- Left out: quests that need several sub-quests, since a row holds one (The Green Hills of Stranglethorn's
-	  four chapters, The Warsong Reports' three updates, and the Hallow's End treats for Jesper and Spoops, four
-	  each), and Call of Water's Water Sapta and Catch of the Day's Fish in a Bucket, which Questie's corrections
+	  four chapters, The Warsong Reports' three updates, The Test of Righteousness's Kor Gem and ore shipment,
+	  and the Hallow's End treats for Jesper and Spoops, four each), and Call of Water's Water Sapta and Catch of the Day's Fish in a Bucket, which Questie's corrections
 	  no longer tie to those quests.
+	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
+	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -102,6 +110,7 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/UiMap?build=1.60.1.71139
+	https://wago.tools/db2/Item?build=1.60.1.71139
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicNpcDB.lua
@@ -109,5 +118,6 @@ QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicQuestFixes.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseQuest.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseItem.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/foreverQuestFixes.lua
 ]]

@@ -187,7 +187,7 @@ end
 function ns.BuildAskForSharesMessage(quests, room, partyCount)
 	local references = {}
 	local function Message(list)
-		return L["ZONE_INFO_ASK_MESSAGE"]:format(table.concat(list, ", "))
+		return L["ZONE_INFO_ASK_MESSAGE"]:format(table.concat(list, L["LIST_SEPARATOR"]))
 	end
 	for _, quest in ipairs(quests) do
 		if quest.shareable and partyCount(quest.questID) == 0 then

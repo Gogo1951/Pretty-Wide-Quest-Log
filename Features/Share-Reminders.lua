@@ -4,8 +4,8 @@ local _, ns = ...
 	Every client: when a quest share fails for a reason the party member can fix, a whisper telling them
 	which quest it was and asking them to remind you. Each later failure for the same player gets a short
 	line naming just the quest, until you next join or leave a group. Failures they can't fix (not
-	eligible, already on it, already done) get none. Party only: nothing is whispered in a raid, a
-	battleground or an arena.
+	eligible, already on it, already done) get none, and nor does a failure in combat. Party only: nothing
+	is whispered in a raid, a battleground or an arena.
 ]]
 
 --------------------------------------------------------------------------------
@@ -107,8 +107,11 @@ local function PartyUnitNamed(name)
 end
 
 function ns:OnChatMsgSystem(message)
-	-- On WoW Forever a chat line can arrive secret, during chat lockdown or not, and can't be read
-	if not ns.IsReadable(message) or C_ChatInfo.InChatMessagingLockdown() then
+	--[[
+		On WoW Forever a chat line can arrive secret, during chat lockdown or not, and can't be read. A share
+		that fails in combat gets no whisper, on every client
+	]]
+	if not ns.IsReadable(message) or C_ChatInfo.InChatMessagingLockdown() or InCombatLockdown() then
 		return
 	end
 	local profile = ns.db.profile

@@ -117,6 +117,9 @@ function ns.CreateRewardButtons(parent)
 		details are drawn again once it arrives (AskForItem)
 	]]
 	function set.MarkBest(first, choices)
+		if not ns.rewardCoin.IsOn() then
+			return
+		end
 		local list = {}
 		for index, reward in ipairs(choices) do
 			list[index] = { item = reward.kind == "item" and reward.itemID or false, amount = reward.count }

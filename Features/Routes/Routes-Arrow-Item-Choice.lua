@@ -124,6 +124,13 @@ local function Wanted()
 	end
 	local log, shown = routes.QuestLog(), {}
 	for _, row in ipairs(titleRows.rows) do
+		-- The Hearth line's own button, the Hearthstone (Routes-Arrow-List.lua)
+		if row.questID == routes.HEARTH_ROW and Owned(routes.HEARTHSTONE) and not shown[routes.HEARTHSTONE] then
+			shown[routes.HEARTHSTONE] = true
+			local size = row.room + SPACE.GROUP >= BUTTON_SIZE + SPACE.LINE and BUTTON_SIZE or SMALL_BUTTON_SIZE
+			wanted[#wanted + 1] =
+				{ itemID = routes.HEARTHSTONE, size = size, x = titleRows.left - SPACE.GROUP - size, top = row.top }
+		end
 		local quest = log[row.questID]
 		if type(quest) == "table" and not quest.party and routes.IsOnQuest(row.questID) then
 			local size = row.room + SPACE.GROUP >= BUTTON_SIZE + SPACE.LINE and BUTTON_SIZE or SMALL_BUTTON_SIZE

@@ -92,7 +92,6 @@ local SHARED_FUNCTIONS = {
 	"UnitLevel",
 	"StaticPopup_Show",
 	"StaticPopup_Hide",
-	"MenuUtil.CreateContextMenu",
 	"GameTooltip_SetTitle",
 	"GameTooltip_AddNormalLine",
 	"C_ChatInfo.SendChatMessage",
@@ -315,6 +314,10 @@ local ROUTES_FUNCTIONS = {
 	"C_Container.GetContainerItemID",
 	-- Where the player heads is noted only while alive (Routes-Heading.lua)
 	"UnitIsDeadOrGhost",
+	-- The Hearth line's town, and the zone and subzone names its spot is noted in (Routes-Arrow-List.lua)
+	"GetBindLocation",
+	"GetSubZoneText",
+	"GetZoneText",
 }
 
 -- The font a tooltip's objective checks are set in (Routes-Map-Tooltip.lua)
@@ -857,7 +860,8 @@ end
 	own, so its source reaches it through the quest table's file and names the constant in a DATA_ column.
 	The Wowhead address and the corpse icon's coords are single settings, not tables of IDs, so each prints
 	its value itself ("value"). The Game-IDs map tables hold uiMapIDs, which C_Map.GetMapInfo looks up
-	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other").
+	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other");
+	and its Hearthstone is one item ID, read as a one-row table keyed by its constant's name.
 	The quest item counts are one string, a line a quest, so their quests and items are read out of it.
 ]]
 local function KeyId(id)
@@ -970,6 +974,8 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 					},
 				},
 			},
+			-- The Quest Arrow's Hearth line (Routes-Arrow-List.lua)
+			{ table = "HEARTHSTONE_ITEM_ID", kind = "item", rowId = ListedId },
 		},
 	},
 	{
@@ -1671,6 +1677,13 @@ function ns:BuildQuestLogContextReport()
 		end
 		lines[#lines + 1] = string.format("World map: %s", Shown(WorldMapFrame))
 		lines[#lines + 1] = string.format("Quest log window: %s", Shown(ns.questLogFrame))
+		-- A quest's right-click menu is built on the Quest Arrow menu's plate, which Routes loads (Forever-Quest-List.lua)
+		local menuPanels = ns.routes and ns.routes.arrowMenuPanels
+		lines[#lines + 1] = string.format(
+			"Quest right-click menu's plate (Routes): %s",
+			(type(menuPanels) == "table" and type(menuPanels.NewPanel) == "function") and "found"
+				or "missing, so right-clicking a quest opens nothing"
+		)
 		-- The quest log closes as one of Blizzard's windows opens on the left (Forever-Quest-Log.lua)
 		local leftPanel = GetUIPanel("left") or GetUIPanel("doublewide")
 		lines[#lines + 1] = string.format(
@@ -1790,6 +1803,8 @@ function ns:BuildQuestLogContextReport()
 	Setting(lines, "Welcome message", "showWelcome")
 	Setting(lines, "Quest giver window cleanup", "giverCleanup")
 	Setting(lines, "Quest levels at quest givers", "giverLevels")
+	Setting(lines, "Pick the best reward", "pickBestReward")
+	Setting(lines, "Mark the most valuable reward", "markBestReward")
 	-- Its own switch on the NPC Dialogue panel; Quality of Life's no longer counts (Quest-Giver.lua)
 	lines[#lines + 1] = string.format("Quest giver window cleanup in effect: %s", YesNo(ns.IsQuestGiverCleanupOn()))
 	--[[
@@ -2015,6 +2030,39 @@ local function QuestState(quest)
 end
 
 --[[
+	The Missed Dungeon Quests line as it would read now (Dungeon-Missed-Quests.lua): the quests Questie marks
+	available that it places in this dungeon, leaving out those in the log and world event quests. The line
+	is said a few seconds after the loading screen in, once a visit, and never after a login or reload inside
+]]
+local function MissedDungeonLines(lines, dungeon)
+	local availableQuests = ns.ImportQuestieModule("AvailableQuests")
+	local available = availableQuests and availableQuests.__availableQuests
+	local questieDB = ns.ImportQuestieModule("QuestieDB")
+	if type(available) ~= "table" or not (questieDB and type(questieDB.QueryQuestSingle) == "function") then
+		lines[#lines + 1] =
+			"Missed dungeon quests: Questie's available quests or QuestieDB not found, so none are named"
+		return
+	end
+	local missed = {}
+	for questID in pairs(available) do
+		if
+			type(questID) == "number"
+			and not ns.GetLogIndexForQuestID(questID)
+			and not ns.IsEventQuest(questID)
+			and ns.QuestieQuestIn(questID, dungeon)
+		then
+			local found, title = pcall(questieDB.QueryQuestSingle, questID, "name")
+			missed[#missed + 1] = string.format("%d %s", questID, tostring(found and title or nil))
+		end
+	end
+	table.sort(missed)
+	lines[#lines + 1] = string.format("Missed dungeon quests the line on the way in names: %d", #missed)
+	for _, quest in ipairs(missed) do
+		lines[#lines + 1] = "  " .. quest
+	end
+end
+
+--[[
 	The state behind "the dungeon quests weren't announced or shared" reports
 	(Dungeon-Quests.lua): the switches, the dungeon as Questie knows it, which
 	quests count and why, and the announcement as it would go out
@@ -2023,6 +2071,7 @@ local function DungeonQuestLines(lines)
 	lines[#lines + 1] = ""
 	Setting(lines, "Announce dungeon quests", "dungeonAnnounce")
 	Setting(lines, "Share dungeon quests", "dungeonShare")
+	Setting(lines, "Missed dungeon quests", "dungeonMissed")
 	lines[#lines + 1] = string.format("Group chat channel: %s", ns:GetGroupChatChannel() or "none (not in a group)")
 	-- Without ZoneDB the dungeon is known by name alone; without these queries only the quest log header places a quest (Dungeon-Quest-Lookup.lua)
 	local zoneDB = ns.ImportQuestieModule("ZoneDB")
@@ -2113,6 +2162,7 @@ local function DungeonQuestLines(lines)
 	for _, message in ipairs(messages) do
 		lines[#lines + 1] = string.format("  %s (%d bytes)", message, #message)
 	end
+	MissedDungeonLines(lines, dungeon)
 end
 
 --[[
@@ -2166,6 +2216,41 @@ local function ZoneShareLines(lines, zoneTitle)
 end
 
 --[[
+	What Share Quests You Pick Up would do had the selected quest just been taken (Share-On-Pick-Up.lua): party
+	only, nothing while a run of shares is going or once an online member has it, else a share to each member
+	who needs it, if the game lets you share it
+]]
+local function PickUpShareLine(lines, questID)
+	if not IsInGroup() then
+		return
+	end
+	local logIndex = ns.GetLogIndexForQuestID(questID)
+	local needs, someoneHas = 0, false
+	for index = 1, GetNumSubgroupMembers() do
+		local unit = "party" .. index
+		if ns.PartyNeedsQuest(questID, logIndex, { unit }) then
+			needs = needs + 1
+		else
+			local connected = UnitIsConnected(unit)
+			someoneHas = someoneHas or (ns.IsReadable(connected) and connected and true or false)
+		end
+	end
+	local outcome
+	if IsInRaid() then
+		outcome = "no, not in a raid group"
+	elseif ns.sharingQuests then
+		outcome = "no, not while a run of shares is going"
+	elseif someoneHas then
+		outcome = "no, someone in the party has it already"
+	elseif needs == 0 then
+		outcome = "no, nobody needs it"
+	else
+		outcome = string.format("yes, to %d members, if the game lets you share it", needs)
+	end
+	lines[#lines + 1] = string.format("  Share Quests You Pick Up, had you just taken it: %s", outcome)
+end
+
+--[[
 	The state behind "Share Quests is grayed out or shares nothing", "no
 	whisper went out when a share failed" and dungeon quest reports. Reads only: nothing is shared or sent,
 	and the quest log's selection and zones are left as they are.
@@ -2176,8 +2261,8 @@ function ns:BuildSharingContextReport()
 	-- Share Quests is grayed out while solo and while a run of shares is still going (Zone-Share.lua)
 	lines[#lines + 1] = string.format("In a group: %s", YesNo(IsInGroup()))
 	lines[#lines + 1] = string.format("Share run in progress: %s", YesNo(ns.sharingQuests))
-	-- A share due in combat waits until combat ends (Classic-Zone-Actions.lua, Forever-Zone-Actions.lua)
-	lines[#lines + 1] = string.format("In combat, where the next share waits: %s", YesNo(InCombatLockdown()))
+	-- Shares go out in combat, but a share that fails then gets no whisper (Share-Reminders.lua)
+	lines[#lines + 1] = string.format("In combat, where a failed share gets no whisper: %s", YesNo(InCombatLockdown()))
 	lines[#lines + 1] = string.format("Seconds between shares in use: %s", tostring(ns.db and ns.GetShareInterval()))
 	local questID = SelectedQuest()
 	SelectedQuestLine(lines)
@@ -2203,6 +2288,7 @@ function ns:BuildSharingContextReport()
 				YesNo(ns.PartyNeedsQuest(questID, select(3, SelectedQuest())))
 			)
 		end
+		PickUpShareLine(lines, questID)
 		ZoneShareLines(lines, QuestZone(questID))
 	end
 
@@ -2210,6 +2296,7 @@ function ns:BuildSharingContextReport()
 	lines[#lines + 1] = ""
 	Setting(lines, "Quality of Life switch", "enableQualityOfLife")
 	Setting(lines, "Whisper when a share fails", "shareWhispers")
+	Setting(lines, "Share quests you pick up", "shareOnPickUp")
 	Setting(lines, "Tell me when new members are missing zone quests", "zoneShareOffer")
 	Setting(lines, "Zone quests notice sound", "zoneShareOfferSound")
 	-- Each party member's zone check: due, done or waiting, and why the last try did what it did (Zone-Share-Offer.lua)
@@ -2929,6 +3016,36 @@ local function RouteStopLines(lines, label, stop)
 	TaskLines(lines, stop.tasks)
 end
 
+--[[
+	The Hearth line under the arrow (Routes-Arrow-List.lua): the Hearthstone's town, the spot noted for the
+	character as they stood in it, which the line needs, and how far away that is (it shows from 600 yards,
+	once everything left on the route is a turn-in there), and whether the Hearthstone is in the bags and ready
+]]
+local function HearthLines(lines)
+	local town = _G.GetBindLocation and _G.GetBindLocation()
+	local spot = ns.db and ns.db.char.hearthSpot
+	local x, y, instance = ns.routes.PlayerPosition()
+	local noted = type(spot) == "table" and spot.name == town
+	lines[#lines + 1] = string.format(
+		"Hearthstone town: %s; its spot noted: %s",
+		tostring(town),
+		noted and WorldPosition(spot.x, spot.y, spot.instance) or "no, so no Hearth line until you stand in it"
+	)
+	if noted and x and spot.instance == instance then
+		lines[#lines + 1] =
+			string.format("  You are %.0f yards from it", math.sqrt((x - spot.x) ^ 2 + (y - spot.y) ^ 2))
+	end
+	local itemID = ns.HEARTHSTONE_ITEM_ID
+	local countRead, count = pcall(C_Item.GetItemCount, itemID)
+	local cooldownRead, _, duration = pcall(C_Container.GetItemCooldown, itemID)
+	lines[#lines + 1] = string.format(
+		"Hearthstone %s in the bags: %s; cooldown: %s",
+		tostring(itemID),
+		(countRead and ns.IsReadable(count)) and tostring(count) or "(unreadable)",
+		(cooldownRead and ns.IsReadable(duration)) and string.format("%s seconds", tostring(duration)) or "(unreadable)"
+	)
+end
+
 local function ArrowLines(lines)
 	local routes = ns.routes
 	local arrow = _G.PrettyWideQuestLogRouteArrow
@@ -2961,6 +3078,16 @@ local function ArrowLines(lines)
 	else
 		lines[#lines + 1] = "Arrow showing: (nothing)"
 	end
+	--[[
+		In a dungeon or raid with quests left there the eye lists them in place of the route, and shows even with
+		Hide in instances on (Routes-Arrow.lua)
+	]]
+	local dungeonQuests = routes.arrowDungeonQuests
+	lines[#lines + 1] = string.format(
+		"Dungeon Objectives under the eye: %s",
+		type(dungeonQuests) == "table" and string.format("%d quests", #dungeonQuests)
+			or "(not in a dungeon or raid with quests left)"
+	)
 	if arrow then
 		local point, _, relativePoint, x, y = arrow:GetPoint(1)
 		lines[#lines + 1] = string.format(
@@ -2986,6 +3113,7 @@ local function ArrowLines(lines)
 	RouteSetting(lines, "Lock the arrow", "lockArrow")
 	RouteSetting(lines, "Show distance", "showDistance")
 	RouteSetting(lines, "Show quests under the arrow", "showQuests")
+	HearthLines(lines)
 	RouteSetting(lines, "Quests listed at most", "questsListed")
 	RouteSetting(lines, "Show quest item buttons", "showItemButtons")
 	-- The Use Item buttons beside the listed quests, and whether any wait on combat to move (Routes-Arrow-Items.lua)
@@ -3139,6 +3267,20 @@ local function ZoneMapLines(lines)
 	lines[#lines + 1] = string.format(
 		"Quests to pick up on the last map's zone discs or other zone markers: %d",
 		CountKeys(ns.routes.zoneDiscQuests or {})
+	)
+	--[[
+		The map's button that shows or hides the route sits in the stack of map buttons Questie and RareScanner
+		share, or on its own at the map's top left without their library, once the world map has loaded
+		(Routes-Map-Toggle.lua)
+	]]
+	local mapButtons = LibStub and LibStub("Krowi_WorldMapButtons-1.4", true)
+	lines[#lines + 1] = string.format(
+		"Route button's stack of map buttons (Krowi_WorldMapButtons-1.4): %s",
+		mapButtons and "found"
+			or string.format(
+				"not found; its own button at the map's top left built: %s",
+				YesNo(_G.PrettyWideQuestLogRouteMapToggle)
+			)
 	)
 	--[[
 		Full Size Map turns the map's own miniWorldMap setting off (0), never in combat, as the map closes
