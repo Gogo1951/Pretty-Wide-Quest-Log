@@ -299,6 +299,10 @@ ns.ZoneQuests = ns.DungeonQuests
 -- For Dungeon-Quests.lua and the Sharing Context report
 ns.CurrentDungeon = CurrentDungeon
 
+-- For the missed dungeon quests line (Dungeon-Missed-Quests.lua): whether Questie places a quest in the dungeon
+ns.QuestieQuestIn = QuestieQuestIn
+ns.IsEventQuest = IsEventQuest
+
 --[[
 	The names the current dungeon's quest log header can carry, nil outside one, for the current-zone mark
 	(Quest-Sort.lua). The quest list asks for every header on every repaint, so the names are kept until

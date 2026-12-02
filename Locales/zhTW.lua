@@ -36,7 +36,7 @@ L["OPTIONS_FEATURES_HEADER"] = "功能"
 L["ENABLE_WIDE_QUEST_LOG"] = "啟用寬版任務日誌"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"將暴雪任務日誌換成寬版任務日誌，地圖就在旁邊。重新載入介面後生效。"
-L["ENABLE_QUALITY_OF_LIFE"] = "啟用便利功能"
+L["ENABLE_QUALITY_OF_LIFE"] = "啟用隊伍任務分享"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"幫助隊友接到你的任務：分享節奏、分享漏掉某人時的密語，以及地城任務的通報和分享。即使關閉此項，任務日誌中每個區域的分享任務按鈕仍然可用。"
 L["QUEST_TOOLTIPS"] = "任務滑鼠提示"
@@ -152,6 +152,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 	"讓任務NPC視窗的文字排版與任務日誌一致，使用相同的標題和行距，並在任務下方顯示連結到 Wowhead 的任務ID。"
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] = "在任務NPC的任務清單中加上任務日誌的等級標籤，例如 %s。"
+L["PICK_BEST_REWARD"] = "選擇最佳獎勵"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"交付有獎勵可選的任務時，在你點擊之前先選好一個：Pawn認為是提升的第一個，否則選售價最高的那個。點擊其他獎勵即可改選。"
+L["MARK_BEST_REWARD"] = "標記最值錢的獎勵"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"在售價最高的獎勵上顯示一枚金幣，任務NPC視窗和任務日誌中都會顯示。"
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "此字型是任務NPC視窗整理的一部分，因此需要開啟該功能。"
 
 --------------------------------------------------------------------------------
@@ -190,12 +196,11 @@ L["FONT_RESET_CONFIRM"] = "要將此字型的字體、大小、外框、陰影�
 L["FONT_RESET_DESCRIPTION"] = "將此字型的設定恢復為預設值。"
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "便利功能"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"任務日誌本身之外的小幫手：用於與隊伍分享任務，以及用於地城。"
+L["TAB_QUALITY_OF_LIFE"] = "隊伍任務分享"
+L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "幫助隊友接到你的任務，無論在野外還是在地城。"
 L["QUEST_SHARING_HEADER"] = "任務分享"
 L["QUEST_SHARING_INTRO"] =
 	"在任務日誌中將滑鼠游標停在區域名稱上並點擊分享任務按鈕，即可把該區域中你能分享的所有任務逐一分享給隊伍。這些選項設定分享的節奏，以及有人錯過任務時該怎麼辦。"
@@ -207,6 +212,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "分享失敗時密語"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"當隊友正忙、距離太遠或任務日誌已滿時，密語告訴對方你嘗試分享的任務，並請對方提醒你。如果對方不符合任務條件、已經接了該任務或已經完成，則不傳送任何訊息。"
+L["SHARE_ON_PICK_UP"] = "分享接受的任務"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"在隊伍中時，你接受的任務會分享給還沒有該任務的隊友，並用一行聊天訊息說明誰收到了。"
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "已將%s分享給%s。"
 L["ZONE_SHARE_OFFERS"] = "告訴我新隊友需要什麼"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"有人加入你的隊伍時，在聊天框告訴你：你在這個區域的任務中，有多少是對方沒有而你可以分享的，方便你點擊分享任務。不會向任何人發送訊息。在地城或團隊中不會提醒。"
@@ -224,6 +234,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "地城任務自動分享"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"依任務分享中設定的節奏，把你剛進入的地城裡的每個任務分享給還沒有該任務的每位隊友。每位隊友在每個地城只會收到一次，所以晚加入的人也會收到。"
+L["DUNGEON_MISSED"] = "錯過的地城任務"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"進入地城時，用一行聊天訊息列出你本可以接取但沒有的該地城任務，以及各自的任務發布者。"
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "你沒有的%s任務：%s。"
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -493,6 +510,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "不可分享"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "需要它的任務"
 L["ZONE_INFO_LINK_ITEM"] = "在聊天中連結"
+L["ZONE_INFO_IN_BAGS"] = "背包中"
 L["ZONE_INFO_MENU_QUEST"] = "此任務"
 L["ZONE_INFO_MENU_HERE"] = "你所在的位置"
 L["ZONE_INFO_MENU_LOG"] = "你的任務"
@@ -518,8 +536,6 @@ L["RESIZE_TOOLTIP"] = "拖曳以調整任務日誌大小。"
 L["SHARE_QUESTS"] = "分享任務"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"把本區域中遊戲允許分享、且有隊友還沒有的任務提供給隊伍，每 %d 秒一個。"
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "戰鬥結束後分享 %s。"
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "正在分享 %s 的 1 個任務。"
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -541,6 +557,7 @@ L["ROUTES_ARRIVED"] = "已到達"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "路徑點在另一張地圖上"
 L["ROUTES_OBJECTIVE_AREA"] = "目前目標範圍"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "地城目標"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "完成這裡再繼續"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -550,7 +567,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "下一個目標"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "順路可做"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "計時進行中！"
+L["ROUTES_TIMED_QUESTS"] = "限時任務"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s剩餘5分鐘。"
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -611,6 +628,7 @@ L["ROUTES_CLICK_DRAG"] = "拖曳"
 L["ROUTES_CLICK_RIGHT"] = "右鍵點擊"
 L["ROUTES_CLICK_MIDDLE"] = "中鍵點擊"
 L["ROUTES_CLICK"] = "點擊"
+L["ROUTES_CLICK_SHIFT"] = "Shift-點擊"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "使用物品"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -643,6 +661,13 @@ L["ROUTES_ZONE_MORE"] = "還有 +%d 個"
 L["ROUTES_SKIPPED"] = "忽略 %s，直到重設區域。"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "正在重新規劃路線..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "路線和目標"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "隱藏後，改為顯示Questie自己的圖示。"
+L["ROUTES_MAP_HIDE_ZONE"] = "在區域地圖上隱藏"
+L["ROUTES_MAP_SHOW_ZONE"] = "在區域地圖上顯示"
+L["ROUTES_MAP_HIDE_WIDE"] = "在大陸和世界地圖上隱藏"
+L["ROUTES_MAP_SHOW_WIDE"] = "在大陸和世界地圖上顯示"
 L["ROUTES_ZONE_RESET"] = "區域已重設：在此忽略的目標已回到路線上。"
 L["ROUTES_GROUP_LEFT_CLEARED"] = "已離開隊伍：已忽略的隊伍目標和隊友已回到路線上。"
 -- TRANSLATORS: %s is a party member's name, or a list of them
@@ -679,6 +704,17 @@ L["ROUTES_MENU_OFF"] = "關閉"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "不在本區域"
 L["ROUTES_MENU_NO_QUESTIE"] = "無 Questie"
 L["ROUTES_MENU_OFFLINE"] = "離線"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "距離"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "任務與目標"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "任務物品按鈕"
+L["ROUTES_MENU_OPTIONS"] = "任務箭頭選項"
+L["ROUTES_MENU_LOCKED"] = "任務箭頭已鎖定。在任務箭頭選項中解鎖後才能拖曳。"
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "此路徑點目前沒有可忽略的內容。"
+L["ROUTES_MENU_PARTY_SOLO"] = "加入隊伍後，也可將隊友的目標加入路線。"
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s已完成：路線上沒有剩餘內容。"
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "爐石回到%s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "%s 的目標"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

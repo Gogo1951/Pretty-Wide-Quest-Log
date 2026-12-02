@@ -76,8 +76,16 @@ local function Mark(page, button)
 	marked[page][button] = true
 end
 
+-- Whether Mark the Most Valuable Reward (NPC Dialogue panel) is on; off, no page gets a coin
+function rewardCoin.IsOn()
+	return ns.db.profile.markBestReward and true or false
+end
+
 -- The choice to mark among choices, { item, amount } each, and notes the page waiting while an item hasn't loaded
 local function Best(page, choices)
+	if not rewardCoin.IsOn() then
+		return nil
+	end
 	local best, missing = rewardPick.MostValuable(choices)
 	if missing then
 		waiting[page] = true

@@ -36,6 +36,9 @@ ns.SUB_QUEST_IDS = {
 	[812] = 813, -- Need for a Cure: Finding the Antidote
 }
 
+-- itemId, -- Item Name: the Quest Arrow's Hearth line (Routes-Arrow-List.lua)
+ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
+
 --[[
 How We Got the Data
 

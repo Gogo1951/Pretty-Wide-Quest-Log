@@ -28,7 +28,10 @@ local WRAP_WIDTH = 256 -- A wrapping row's text, a sentence such as the "…" ma
 local EDGE = SPACE.GROUP -- From the plate's edge to the text, on every side
 local ROW_INSET = SPACE.NEAR -- From the plate's edge to a row's highlight
 local TEXT_INSET = EDGE - ROW_INSET -- From a row's edge to its text
-local PANEL_INSET = EDGE - SPACE.LINE -- Above the first row and below the last: a row's own SPACE.LINE makes up EDGE
+local PANEL_INSET = EDGE - SPACE.NEAR -- Above the first row and below the last: a row's own SPACE.NEAR makes up EDGE
+local ROW_PAD = SPACE.NEAR -- Above and below every row's line: a 12-point line makes a 28-tall row (Style Guide → MENUS → Rows)
+local OPTION_INDENT = SPACE.LINE -- A switch, a choice or a task sits this far further in than a label (entry.indent)
+local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
 --[[
 	A flyout overlaps its menu, as the game's own do: its edge sits FLYOUT_OVERLAP inside the menu's, where a
 	row's highlight ends and clear of its arrow, and it rises FLYOUT_RISE so its first row meets the row that
@@ -133,7 +136,15 @@ routes.arrowMenuPanels = panels
 function panels.EntriesKey(entries)
 	local parts = {}
 	for index, entry in ipairs(entries) do
-		parts[index] = entry.kind .. "|" .. (entry.left or "") .. "|" .. (entry.right or "")
+		parts[index] = entry.kind
+			.. "|"
+			.. (entry.left or "")
+			.. "|"
+			.. (entry.right or "")
+			.. "|"
+			.. tostring(entry.disabled)
+			.. "|"
+			.. tostring(entry.checked)
 	end
 	return table.concat(parts, "\n")
 end
@@ -185,6 +196,9 @@ local function Row(panel, index)
 		row.right:SetWordWrap(false)
 		row.arrow = row:CreateTexture(nil, "OVERLAY")
 		row.arrow:SetTexture(ARROW_TEXTURE)
+		-- A choice's check, on the left of its name; a choice not picked keeps the room, empty
+		row.check = row:CreateTexture(nil, "OVERLAY")
+		row.check:SetTexture(CHECK_TEXTURE)
 		row.line = row:CreateTexture(nil, "ARTWORK")
 		row.line:SetHeight(1)
 		row.line:SetPoint("LEFT", TEXT_INSET, 0)
@@ -192,7 +206,9 @@ local function Row(panel, index)
 		red, green, blue = ns.GetColorRGB("SEPARATOR")
 		row.line:SetColorTexture(red, green, blue, 0.35)
 		row:SetScript("OnClick", function(self)
-			if self.submenu then
+			if self.disabled then
+				return
+			elseif self.submenu then
 				OpenSubmenu(self)
 			elseif self.action then
 				self.action()
@@ -218,6 +234,12 @@ local function Row(panel, index)
 				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 				GameTooltip:SetItemByID(self.itemID)
 				GameTooltip:Show()
+			elseif self.tooltip then
+				-- A gray row says why it can't be used now: its name in gold, the reason under it
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				GameTooltip:SetText(self.tooltip.title, ns.GetColorRGB("TITLE"))
+				GameTooltip:AddLine(self.tooltip.body, 1, 1, 1, true)
+				GameTooltip:Show()
 			end
 			if self.submenu then
 				OpenSubmenu(self)
@@ -239,7 +261,7 @@ local function Row(panel, index)
 			end
 		end)
 		row:SetScript("OnDragStart", function(self)
-			if self.drag then
+			if self.drag and not self.disabled then
 				routes.DragArrowFromMenu()
 			end
 		end)
@@ -251,8 +273,8 @@ end
 
 --[[
 	Sizes the menu to its rows, PANEL_INSET above the first and below the last: each as tall as a line and
-	SPACE.LINE above and below, a group's label SPACE.GROUP above instead to set its group apart (SPACE.NEAR
-	where a spacer already does, and only SPACE.LINE where it opens the plate), the spacers SPACE.GROUP and the
+	ROW_PAD above and below, 28 tall in all, a group's label SPACE.GROUP above instead to set its group apart
+	(ROW_PAD where a spacer already does or it opens the plate), the spacers SPACE.GROUP and the
 	separators SPACE.NEAR. A label that opens a flyout is a row like any other, so every row to click is the
 	same height. Every row is the same size of type; a label is told apart by its gold alone. No panel is wider
 	than MAX_WIDTH: a row's name that would make it so wraps, its right side level with the first line. On a
@@ -274,7 +296,14 @@ local function Layout(panel, entries)
 			or kind == "choice"
 			or entry.submenu ~= nil
 			or entry.action ~= nil
-		row:EnableMouse(clickable or entry.drag or entry.itemID ~= nil)
+		-- A gray row (entry.disabled) does nothing, but keeps the mouse for its tooltip saying why
+		if entry.disabled then
+			clickable = false
+		end
+		row.disabled = entry.disabled
+		row.tooltip = entry.tooltip
+		row.highlight:SetShown(clickable)
+		row:EnableMouse(clickable or entry.drag or entry.itemID ~= nil or entry.tooltip ~= nil)
 		if entry.drag then
 			row:RegisterForDrag("LeftButton")
 		else
@@ -284,6 +313,7 @@ local function Layout(panel, entries)
 		row.itemID = entry.itemID
 		row.line:SetShown(kind == "separator")
 		row.arrow:Hide()
+		row.check:Hide()
 		row.hover = entry.hover
 		row.submenu = entry.submenu
 		if entry.submenu then
@@ -297,21 +327,22 @@ local function Layout(panel, entries)
 		else
 			row.left:SetFontObject(kind == "header" and "GameFontNormal" or "GameFontHighlight")
 			row.right:SetFontObject("GameFontHighlight")
-			local leftColor = entry.leftColor
+			local leftColor = entry.disabled and "MUTED"
+				or entry.leftColor
 				or (kind == "header" or kind == "section") and "TITLE"
 				or kind == "hint" and "INFO"
 				or "TEXT"
-			local rightColor = entry.rightColor or (kind == "hint" and "INFO") or "TEXT"
+			local rightColor = entry.disabled and "MUTED" or entry.rightColor or (kind == "hint" and "INFO") or "TEXT"
 			row.look = { left = entry.left, leftColor = leftColor, right = entry.right, rightColor = rightColor }
 			local _, size = row.left:GetFont()
-			local above = SPACE.LINE
+			local above = ROW_PAD
 			-- A label that opens a flyout (Route, Show, Ignored) is a row to use, as tall as the rows it opens
 			if kind == "section" and not entry.submenu then
 				local before = entries[index - 1]
-				above = before == nil and SPACE.LINE or before.kind == "spacer" and SPACE.NEAR or SPACE.GROUP
+				above = (before == nil or before.kind == "spacer") and ROW_PAD or SPACE.GROUP
 			end
 			row.above = above
-			height = (size or 12) + above + SPACE.LINE
+			height = (size or 12) + above + ROW_PAD
 			-- Measured on one line first, to see whether it fits
 			row.left:SetWordWrap(false)
 			row.left:SetWidth(0)
@@ -329,7 +360,11 @@ local function Layout(panel, entries)
 			local arrowSize = size or 12
 			local arrowRoom = hasArrows and SPACE.LINE + arrowSize or 0
 			local rightRoom = (rightWidth > 0 or entry.submenu) and SPACE.GROUP + rightWidth or 0
-			local insets = 2 * (TEXT_INSET + ROW_INSET) + arrowRoom
+			-- Set in: a switch, choice or task by OPTION_INDENT a level, and a choice past its check's room
+			local indent = (entry.indent or 0) * OPTION_INDENT
+			local checkRoom = kind == "choice" and arrowSize + SPACE.LINE or 0
+			local textLeft = TEXT_INSET + indent + checkRoom
+			local insets = 2 * (TEXT_INSET + ROW_INSET) + arrowRoom + indent + checkRoom
 			--[[
 				A wrapping row: a sentence WRAP_WIDTH wide, or a name too long for MAX_WIDTH in what's left beside
 				its right side, as many lines tall as it takes, its first line at the top
@@ -346,19 +381,26 @@ local function Layout(panel, entries)
 				row.left:SetWordWrap(true)
 				row.left:SetWidth(wrapWidth)
 				row.left:SetText(row.left:GetText()) -- Laid out again at that width
-				row.left:SetPoint("TOPLEFT", TEXT_INSET, -above)
+				row.left:SetPoint("TOPLEFT", textLeft, -above)
 				row.right:SetPoint("TOPRIGHT", -(TEXT_INSET + arrowRoom), -above)
 				row.arrow:SetPoint("TOPRIGHT", -TEXT_INSET, -above)
 				textWidth = math.min(textWidth, wrapWidth)
-				height = math.max(height, (row.left:GetStringHeight() or 0) + above + SPACE.LINE)
+				height = math.max(height, (row.left:GetStringHeight() or 0) + above + ROW_PAD)
 			else
 				-- Centered on the line, not the row, so a label's extra room is all above it
-				local drop = (above - SPACE.LINE) / 2
-				row.left:SetPoint("LEFT", TEXT_INSET, -drop)
+				local drop = (above - ROW_PAD) / 2
+				row.left:SetPoint("LEFT", textLeft, -drop)
 				row.right:SetPoint("RIGHT", -(TEXT_INSET + arrowRoom), -drop)
 				row.arrow:SetPoint("RIGHT", -TEXT_INSET, -drop)
 			end
 			row.arrow:SetShown(entry.submenu ~= nil)
+			if kind == "choice" then
+				row.check:ClearAllPoints()
+				row.check:SetSize(arrowSize, arrowSize)
+				row.check:SetPoint("RIGHT", row.left, "LEFT", -SPACE.LINE, 0)
+				row.check:SetShown(entry.checked == true)
+				row.check:SetDesaturated(entry.disabled == true)
+			end
 			width = math.max(width, math.min(textWidth + rightRoom + insets, MAX_WIDTH))
 			if row.hover and routes.IsCursorOver(row) then
 				Dress(row, true)
@@ -396,8 +438,8 @@ local function PlaceSubmenu(row)
 	submenu:ClearAllPoints()
 	-- From the row's edge, which sits ROW_INSET inside the menu's
 	local offset = ROW_INSET - FLYOUT_OVERLAP
-	-- Down by the label's room above it past SPACE.LINE, so the flyout's first row stays level with its text
-	local top = FLYOUT_RISE - ((row.above or SPACE.LINE) - SPACE.LINE)
+	-- Down by the label's room above it past ROW_PAD, so the flyout's first row stays level with its text
+	local top = FLYOUT_RISE - ((row.above or ROW_PAD) - ROW_PAD)
 	local right = menu:GetRight() or 0
 	local scale = menu:GetEffectiveScale() / UIParent:GetEffectiveScale()
 	if (right - FLYOUT_OVERLAP + submenu:GetWidth()) * scale > UIParent:GetWidth() then

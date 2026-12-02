@@ -106,9 +106,11 @@ Features/Classic-Quest-Log.lua
 Features/Classic-Zone-Actions.lua
 Features/Zone-Share.lua
 Features/Share-Reminders.lua
+Features/Share-On-Pick-Up.lua
 Features/Zone-Share-Offer.lua
 Features/Dungeon-Quest-Lookup.lua
 Features/Dungeon-Quests.lua
+Features/Dungeon-Missed-Quests.lua
 Features/Player-Map-Pin.lua
 Features/Quest-Map.xml
 Features/Quest-Map.lua

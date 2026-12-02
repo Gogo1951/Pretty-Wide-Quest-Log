@@ -341,6 +341,7 @@ end
 
 function routes:OnQuestTurnedIn(questID)
 	ForgetQuest(questID, true)
+	routes.PlanForQuestChange(questID, false) -- Planned at once (Routes-Planner.lua)
 end
 
 -- Leaves a party member's quests out of the route, or takes them back in, from the Quest Arrow's menu

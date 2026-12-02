@@ -122,6 +122,8 @@ function ns.BuildQualityOfLifeOptions()
 		shareWhisperExample = ns.OptionsExample(29, function()
 			return Hidden() or not ns.db.profile.shareWhispers
 		end, ShareWhisperExample),
+		spaceShareOnPickUp = Kit.Spacer(29.05, Hidden),
+		shareOnPickUp = Toggle("shareOnPickUp", "SHARE_ON_PICK_UP", 29.1),
 		spaceZoneShareOffer = Kit.Spacer(29.2, Hidden),
 		zoneShareOffer = Toggle("zoneShareOffer", "ZONE_SHARE_OFFERS", 29.4),
 		zoneShareOfferSoundRow = ZoneShareSoundRow(29.5),
@@ -136,6 +138,8 @@ function ns.BuildQualityOfLifeOptions()
 		dungeonShareExample = ns.OptionsExample(39, function()
 			return Hidden() or not ns.db.profile.dungeonShare
 		end, SharePrintExample),
+		spaceDungeonMissed = Kit.Spacer(39.5, Hidden),
+		dungeonMissed = Toggle("dungeonMissed", "DUNGEON_MISSED", 40),
 	}
 	Kit.Section(args, "QuestSharing", 20, L["QUEST_SHARING_HEADER"], nil, Hidden)
 	args.descQuestSharing = Kit.Desc(L["QUEST_SHARING_INTRO"], 23, Hidden)

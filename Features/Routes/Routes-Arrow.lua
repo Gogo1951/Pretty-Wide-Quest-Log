@@ -1,40 +1,9 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Routes: the Quest Arrow, as TomTom's does it, pointing at the first stop on the route with a task left
-	outside the area the player is in. Under it, how far the stop is, then every quest at the stop,
-	centered under the arrow as a block: its level and name, and indented under it what's to do there, its
-	objectives with their counts or "Turn In Quest" (routes.ForEachStopLine).
-
-	The arrow is green while it points within ON_COURSE degrees of straight ahead, yellow out to
-	OFF_COURSE either side, and red beyond, behind the player: which way to turn, at a glance. It turns
-	with the player's facing, and its color follows where they're going: their facing, or while they back
-	up or strafe, the way they're moving (ColorHeading), so closing in backwards isn't red. It points
-	to the next stop, all the way to one that's one place (an NPC, an object, the corpse), and becomes a
-	blue eye that breathes within 10 yards of an NPC or object, "You're There". The corpse keeps the arrow,
-	with "You're There" once within its radius.
-
-	Heading for an area, it points at the camp's nearest spawn and counts down to its edge, routes.AREA_REACH
-	short of it, where the eye takes over. In an area (within routes.AREA_REACH of an objective's spawns) it
-	tells working from passing through.
-	The objectives of the waypoint the route sent the player to, or one pinned there for being worked,
-	are "work here": the eye, "Current Objective Area", over a note, "Finish Here Before Moving On" where
-	one of them can be done nowhere else or "More Along the Route" where the route passes more of each,
-	and the list. Any other objective the player is among is on the way: the arrow keeps pointing, and it's
-	listed dimmed under "While You're Here", to tag without stopping; with many, only the nearest
-	(Routes-Arrow-Survey.lua).
-
-	Under the list, dimmed, with showNextObjective, the Next Objective: the waypoint after the area, or
-	heading to a waypoint, the one after that, past what "While You're Here" already lists. On the left a 32px arrow, half the big one, turning toward it, colored as the
-	big one is, with how far it is under it; on the right "Next Objective", its first quest and what's to
-	do there, with counts (and in a party, who needs each).
-
-	Drag it to move it, held by its top so the list grows and shrinks below it; the mouse over it opens its
-	menu (Routes-Arrow-Menu.lua), to ignore one objective
-	at a time, here or at the Next Objective; middle-click resets the zone, putting back what was ignored in it. By default it
-	hides in a raid group and in instances (dungeons, raids, battlegrounds), where it isn't questing that's
-	under way. Its size, lock, text and hiding are the Quest Arrow panel's settings
-	(Options/Options-Quest-Arrow.lua)
+	Routes: the Quest Arrow, as TomTom's does it. Its color follows where the player is going (ColorHeading),
+	not only their facing, so backing or strafing toward the target doesn't read red. Held by its top, so the
+	list grows and shrinks below it
 ]]
 
 local routes = ns.routes
@@ -442,6 +411,74 @@ local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instanc
 	end
 end
 
+--[[
+	In a dungeon or raid: the log's quests with something left there, nil with none. Kept DUNGEON_INTERVAL
+	per instance, as this runs on every turn of the arrow and asks Questie about every quest in the log
+]]
+local DUNGEON_INTERVAL = 5
+local DUNGEON_INSTANCE_TYPES = { party = true, raid = true } -- As ns.CurrentDungeon counts a dungeon
+local dungeonQuestIDs, dungeonKey, dungeonCheckedAt
+
+local function DungeonQuestIDs()
+	local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
+	if not (DUNGEON_INSTANCE_TYPES[instanceType] and ns.CurrentDungeon) then
+		dungeonQuestIDs, dungeonKey, dungeonCheckedAt = nil, nil, nil
+		return nil
+	end
+	local now = GetTime()
+	if instanceID == dungeonKey and dungeonCheckedAt and now - dungeonCheckedAt < DUNGEON_INTERVAL then
+		return dungeonQuestIDs
+	end
+	local dungeon = ns.CurrentDungeon()
+	if not dungeon then
+		dungeonQuestIDs, dungeonKey, dungeonCheckedAt = nil, nil, nil
+		return nil
+	end
+	dungeonKey, dungeonCheckedAt = dungeon.key, now
+	local log, questIDs = routes.QuestLog(), {}
+	for _, quest in ipairs(ns.DungeonQuests(dungeon)) do
+		local logQuest = log[quest.questID]
+		if type(logQuest) == "table" and routes.QuestState(logQuest) ~= 1 then
+			questIDs[#questIDs + 1] = quest.questID
+		end
+	end
+	dungeonQuestIDs = #questIDs > 0 and questIDs or nil
+	return dungeonQuestIDs
+end
+
+--[[
+	In a dungeon with quests left there: the eye, upright and breathing, over "Dungeon Objectives", and under
+	it what's left of each (Routes-Arrow-List.lua). There's no route inside to point along
+]]
+local function PointInDungeon(questIDs, rewrite)
+	routes.arrowDungeonQuests = questIDs
+	if sinceList >= LIST_INTERVAL then
+		sinceList = 0
+		listed, listedNext, listedMeet = nil, nil, nil
+		routes.arrowTarget, routes.arrowNext = nil, nil
+		nextShown = routes.ListArrowQuests(nil, nil, nil, nil, nil)
+	end
+	away:Hide()
+	HideLittleArrows()
+	arrow:Show()
+	if not showingEye then
+		showingEye = true
+		arrow:SetTexture(EYE_TEXTURE)
+		rewrite = true
+	end
+	local breath = (1 - math.cos(2 * math.pi * GetTime() / BREATH_PERIOD)) / 2
+	local size = ARROW_SIZE * (1 + BREATH_GROWTH * breath)
+	arrow:SetSize(size, size)
+	arrow:SetRotation(0)
+	arrow:SetVertexColor(ns.GetColorRGB("INFO"))
+	local label = L["ROUTES_DUNGEON_OBJECTIVES"]
+	if rewrite or label ~= eyeLabel then
+		eyeLabel = label
+		distance:SetText(label)
+		distance:SetTextColor(ns.GetColorRGB("INFO"))
+	end
+end
+
 local function Point(self, elapsed)
 	sinceTurn, sinceText, sinceList = sinceTurn + elapsed, sinceText + elapsed, sinceList + elapsed
 	if sinceTurn < TURN_INTERVAL then
@@ -451,6 +488,14 @@ local function Point(self, elapsed)
 	local rewrite = sinceText >= TEXT_INTERVAL
 	if rewrite then
 		sinceText = 0
+	end
+
+	local dungeonQuests = DungeonQuestIDs()
+	if dungeonQuests then
+		return PointInDungeon(dungeonQuests, rewrite)
+	end
+	if routes.arrowDungeonQuests then
+		routes.arrowDungeonQuests, sinceList = nil, LIST_INTERVAL -- Out of the dungeon: the route's list at once
 	end
 
 	local stop = routes.stops[1]
@@ -611,11 +656,14 @@ frame:SetScript("OnUpdate", Point)
 -- Showing it
 --------------------------------------------------------------------------------
 
--- In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer
+--[[
+	In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer.
+	A dungeon or raid with quests left in it isn't away: the eye lists them (PointInDungeon)
+]]
 local function IsAway(settings)
 	return routes.IsOnTaxi()
 		or (settings.hideInRaids and IsInRaid())
-		or (settings.hideInInstances and (IsInInstance()) == true)
+		or (settings.hideInInstances and (IsInInstance()) == true and not DungeonQuestIDs())
 end
 
 --[[
@@ -643,7 +691,7 @@ local appliedScale
 local function Refresh()
 	local settings = routes.Settings()
 	local shown = settings.showArrow
-		and (routes.stops[1] ~= nil or routes.groupUpTarget ~= nil or HasTimedQuests(settings))
+		and (routes.stops[1] ~= nil or routes.groupUpTarget ~= nil or HasTimedQuests(settings) or DungeonQuestIDs())
 		and not IsAway(settings)
 	if appliedScale ~= settings.arrowScale then
 		appliedScale = settings.arrowScale

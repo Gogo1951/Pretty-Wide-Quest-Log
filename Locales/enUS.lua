@@ -35,7 +35,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Features"
 L["ENABLE_WIDE_QUEST_LOG"] = "Enable Wide Quest Log"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"Swaps Blizzard's quest log for the wide one, with the map beside it. Takes effect after a reload."
-L["ENABLE_QUALITY_OF_LIFE"] = "Enable Quality of Life"
+L["ENABLE_QUALITY_OF_LIFE"] = "Enable Party Quest Sharing"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"Helps your party get on your quests: share pacing, whispers when a share misses someone, and dungeon quest announcements and sharing. A zone's Share Quests button in the quest log works with this off too."
 L["QUEST_TOOLTIPS"] = "Quest Tooltips"
@@ -151,6 +151,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 	"Lays out the quest giver window's text like the quest log's, with the same headings and line spacing, and shows the quest ID, linked to Wowhead, under the quest."
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] = "Adds the quest log's level tags, like %s, to a quest giver's list of quests."
+L["PICK_BEST_REWARD"] = "Pick the Best Reward"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"When you turn in a quest with a choice of rewards, picks one before you click: the first one Pawn calls an upgrade, or else the one that sells for the most. Click another to take it instead."
+L["MARK_BEST_REWARD"] = "Mark the Most Valuable Reward"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"Puts a gold coin on the reward that sells for the most, at the quest giver and in the quest log."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "The font is part of Quest Giver Window Cleanup, so it needs that turned on."
 
 --------------------------------------------------------------------------------
@@ -191,12 +197,11 @@ L["FONT_RESET_CONFIRM"] = "Put this font's typeface, size, outline, shadow, and 
 L["FONT_RESET_DESCRIPTION"] = "Puts this font's settings back to their defaults."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "Quality of Life"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"Small helpers outside the quest log itself: for sharing quests with your party and for dungeons."
+L["TAB_QUALITY_OF_LIFE"] = "Party Quest Sharing"
+L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "Helps your party get on your quests, out in the world and in dungeons."
 L["QUEST_SHARING_HEADER"] = "Quest Sharing"
 L["QUEST_SHARING_INTRO"] =
 	"Hover a zone name in the quest log and click Share Quests to offer your party all of its quests you can share, one after another. These settings control the pace and what happens when someone misses one."
@@ -208,6 +213,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "Whisper When a Share Fails"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"When a party member is busy, too far away, or has a full quest log, whispers them which quest you tried to share and asks them to remind you. Nothing is sent when they aren't eligible for the quest, are already on it, or have done it."
+L["SHARE_ON_PICK_UP"] = "Share Quests You Pick Up"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"While in a party, a quest you pick up is shared with the members who don't have it yet, and one chat line names who got it."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "Shared %s with %s."
 L["ZONE_SHARE_OFFERS"] = "Tell Me What New Party Members Need"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"When someone joins your party, tells you in chat how many of your quests in this zone they don't have and you can share, so you can click Share Quests. Nothing is sent to anyone. Not in dungeons or raid groups."
@@ -225,6 +235,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "Automatic Dungeon Quest Sharing"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"Shares every quest for the dungeon you just entered with each party member who doesn't have it, at the pace set under Quest Sharing. Each member gets them once per dungeon, so someone who joins late gets them too."
+L["DUNGEON_MISSED"] = "Missed Dungeon Quests"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"When you enter a dungeon, one chat line names the quests for it you could have picked up but don't have, and who gives each."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "Quests for %s you don't have: %s."
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -494,6 +511,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "Not Shareable"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Needed For"
 L["ZONE_INFO_LINK_ITEM"] = "Link in Chat"
+L["ZONE_INFO_IN_BAGS"] = "In Your Bags"
 L["ZONE_INFO_MENU_QUEST"] = "This Quest"
 L["ZONE_INFO_MENU_HERE"] = "Where You Are"
 L["ZONE_INFO_MENU_LOG"] = "Your Quests"
@@ -519,8 +537,6 @@ L["RESIZE_TOOLTIP"] = "Drag to resize the quest log."
 L["SHARE_QUESTS"] = "Share Quests"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"Offers your party the quests in this zone the game lets you share and someone doesn't have yet, one every %d seconds."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "Sharing %s when combat ends."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "Sharing 1 quest from %s."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -542,6 +558,7 @@ L["ROUTES_ARRIVED"] = "You're There"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "Waypoint on Another Map"
 L["ROUTES_OBJECTIVE_AREA"] = "Current Objective Area"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "Dungeon Objectives"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Finish Here Before Moving On"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -551,7 +568,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "Next Objective"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "While You're Here"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "Timer Active!"
+L["ROUTES_TIMED_QUESTS"] = "Timed Quests"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s has 5 minutes left."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -612,6 +629,7 @@ L["ROUTES_CLICK_DRAG"] = "Drag"
 L["ROUTES_CLICK_RIGHT"] = "Right-Click"
 L["ROUTES_CLICK_MIDDLE"] = "Middle-Click"
 L["ROUTES_CLICK"] = "Click"
+L["ROUTES_CLICK_SHIFT"] = "Shift-Click"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Use Item"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -644,6 +662,13 @@ L["ROUTES_ZONE_MORE"] = "+%d More"
 L["ROUTES_SKIPPED"] = "Ignoring %s until you reset the zone."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Rerouting..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "Route and Objectives"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "When hidden, Questie's own icons show instead."
+L["ROUTES_MAP_HIDE_ZONE"] = "Hide on Zone Maps"
+L["ROUTES_MAP_SHOW_ZONE"] = "Show on Zone Maps"
+L["ROUTES_MAP_HIDE_WIDE"] = "Hide on Continent and World Maps"
+L["ROUTES_MAP_SHOW_WIDE"] = "Show on Continent and World Maps"
 L["ROUTES_ZONE_RESET"] = "Zone reset: objectives ignored here are back on the route."
 L["ROUTES_GROUP_LEFT_CLEARED"] = "Left the group: party objectives and members you ignored are back on the route."
 -- TRANSLATORS: %s is a party member's name, or a list of them
@@ -680,6 +705,17 @@ L["ROUTES_MENU_OFF"] = "Off"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Out of Zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "No Questie"
 L["ROUTES_MENU_OFFLINE"] = "Offline"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distance"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests and Objectives"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Quest Item Buttons"
+L["ROUTES_MENU_OPTIONS"] = "Quest Arrow Options"
+L["ROUTES_MENU_LOCKED"] = "The Quest Arrow is locked. Unlock it in Quest Arrow Options to drag it."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "Nothing at this waypoint to ignore right now."
+L["ROUTES_MENU_PARTY_SOLO"] = "Join a party to route your party members' objectives too."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s is done: nothing left on the route."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "Hearth to %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Objectives from %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

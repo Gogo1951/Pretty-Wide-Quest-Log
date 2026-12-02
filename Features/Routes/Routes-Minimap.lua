@@ -1,12 +1,8 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Routes: the route's waypoints on the minimap, the zone map's markers made small, while Show Waypoint
-	Markers on the Mini-Map is on (Maps & Objectives > Mini-Map). Off by default: Questie's own minimap icons
-	show each spawn and drop exactly, where a waypoint stands for a whole camp, so Questie's icons are never
-	hidden here. Placed through Questie's copy of HereBeDragons-Pins, as Questie places its own, so they turn
-	and zoom with the minimap. Hovering one lists its quests, as the zone map's markers do; the minimap takes
-	no clicks for them, so a click still pings the minimap
+	Routes: the route's waypoints on the minimap. Off by default, and Questie's icons are never hidden here:
+	they show each spawn and drop exactly, where a waypoint stands for a whole camp
 ]]
 
 local routes = ns.routes
@@ -22,6 +18,7 @@ local NO_TEXTURES = { objectives = {}, turnIns = {}, pickUps = {} } -- Questie's
 
 local markers = {} -- Every marker made, handed out again in order
 local hereBeDragonsPins
+local refreshAfterCombat = false -- A waypoint went without a marker in combat, so Refresh runs again once it ends
 
 local function Pins()
 	hereBeDragonsPins = hereBeDragonsPins or ns.QuestieHereBeDragonsPins()
@@ -29,13 +26,11 @@ local function Pins()
 end
 
 local function OnMarkerEnter(marker)
-	GameTooltip:SetOwner(marker, "ANCHOR_RIGHT")
-	routes.AddStopTooltip(GameTooltip, marker.stop)
-	GameTooltip:Show()
+	routes.OnMinimapStopEnter(marker) -- Routes-Map-Clicks.lua
 end
 
-local function OnMarkerLeave()
-	GameTooltip:Hide()
+local function OnMarkerMouseUp(marker, button)
+	routes.OnStopMouseUp(marker, button) -- Routes-Map-Clicks.lua
 end
 
 -- A marker as the zone map's stop template draws one (Routes.xml): the disc, the ring over it, the icon on top
@@ -50,8 +45,12 @@ local function NewMarker()
 	marker.Icon = marker:CreateTexture(nil, "ARTWORK", nil, 2)
 	marker.Icon:SetPoint("CENTER")
 	marker:SetScript("OnEnter", OnMarkerEnter)
-	marker:SetScript("OnLeave", OnMarkerLeave)
-	marker:EnableMouseMotion(true) -- Hovered for its tooltip, clicked through to the minimap
+	marker:SetScript("OnMouseUp", OnMarkerMouseUp)
+	marker:EnableMouse(true)
+	-- A left-click still reaches the minimap, to ping it; right and middle clicks are the marker's
+	if marker.SetPassThroughButtons then
+		pcall(marker.SetPassThroughButtons, marker, "LeftButton")
+	end
 	marker:Hide() -- HereBeDragons-Pins shows it, once it's placed
 	return marker
 end
@@ -76,6 +75,11 @@ local function Refresh()
 	local count = 0
 	for _, stop in ipairs(routes.stops) do
 		if stop.x and stop.y and stop.instance then
+			-- SetPassThroughButtons is protected, so a marker made in combat is blocked and the error names the add-on
+			if not markers[count + 1] and InCombatLockdown() then
+				refreshAfterCombat = true
+				return
+			end
 			count = count + 1
 			local marker = markers[count] or NewMarker()
 			markers[count] = marker
@@ -92,3 +96,13 @@ end
 
 routes.AddListener(Refresh)
 routes.OnLogin(Refresh)
+
+ns.routesMinimap = {}
+
+-- Core's EVENTS (owner "routesMinimap")
+function ns.routesMinimap:OnPlayerRegenEnabled()
+	if refreshAfterCombat then
+		refreshAfterCombat = false
+		Refresh()
+	end
+end

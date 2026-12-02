@@ -457,7 +457,7 @@ ns.AddWideQuestLogPart(function()
 			local wanted = data.IsWanted(quest.questID)
 			rows:AddHints({
 				{
-					nil,
+					L["ROUTES_CLICK"],
 					L[wanted and "ROUTES_TAKE_OFF_ROUTE" or "ROUTES_ADD_TO_ROUTE"],
 					function()
 						if row.quest == quest then
@@ -467,6 +467,8 @@ ns.AddWideQuestLogPart(function()
 				},
 			})
 		end
+		-- The quest's title opens the menu as its header, PWQL on the right, as every menu does
+		rows:MakeHeader()
 		return rows.entries
 	end
 
@@ -482,13 +484,22 @@ ns.AddWideQuestLogPart(function()
 		local have = data.ItemCount(item.itemID)
 		local name = data.GetItemInfo(item.itemID) or item.name or L["ZONE_INFO_ITEM_LOADING"]:format(item.itemID)
 		local red, green, blue = ItemColor(item.itemID)
+		-- The item opens the menu as its header, PWQL on the right; how many the bags hold is the row under it
 		rows:Add({
-			kind = "status",
+			kind = "header",
 			left = "|T" .. (data.ItemIcon(item.itemID) or 134400) .. ":0|t " .. name,
 			leftColor = { red, green, blue },
+			right = L["ADDON_SHORT_NAME"],
+			rightColor = "MUTED",
+			itemID = item.itemID,
+		})
+		rows:Add({ kind = "spacer" })
+		rows:Add({
+			kind = "status",
+			left = L["ZONE_INFO_IN_BAGS"],
+			leftColor = "TEXT",
 			right = ("%d / %d"):format(have, item.need),
 			rightColor = have >= item.need and "ON" or "TEXT",
-			itemID = item.itemID,
 		})
 		rows:AddSection(L["ZONE_INFO_NEEDED_FOR"])
 		for _, quest in ipairs(item.quests) do
@@ -496,7 +507,7 @@ ns.AddWideQuestLogPart(function()
 		end
 		rows:AddHints({
 			{
-				nil,
+				L["ROUTES_CLICK_SHIFT"],
 				L["ZONE_INFO_LINK_ITEM"],
 				function()
 					LinkItem(item.itemID)

@@ -637,6 +637,7 @@ local function AddToWorldMap()
 	provider = CreateFromMixins(providerMixin)
 	WorldMapFrame:AddDataProvider(provider)
 	HookBlizzardQuests(WorldMapFrame) -- Blizzard's quest markers and objective areas, hidden for the route too
+	routes.AddMapToggle(WorldMapFrame) -- The button that shows or hides the route (Routes-Map-Toggle.lua)
 
 	-- Questie's pins come and go as it draws; the ones the route stands in for stay hidden
 	local _, pins = Libraries()

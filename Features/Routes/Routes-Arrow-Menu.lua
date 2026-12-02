@@ -1,27 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: the Quest Arrow's menu, laid out as WIM's whisper list is: a dark plate with angled corners and a
-	row for each thing to do. The mouse over the arrow opens it SPACE.TIGHT under the arrow's list, or above
-	the arrow in the lower half of the screen. It stays open while the cursor is on the arrow or the menu and
-	closes CLOSE_DELAY after the cursor leaves both; Escape closes it.
-
-	Under the title and a line's room, groups under small gold labels, rows indented a space as the
-	tooltips are: Current Objective, each objective or turn-in at the waypoint the arrow shows, then at its
-	Next Objective (Next on the right), with a gray Ignore on the right under the mouse, clicked to leave it
-	off the route until the zone is reset
-	(routes.IgnoreTask), then a spacer. Then three labels with the submenu arrow, each opening a flyout
-	overlapping the menu on the same plate. Route, what the route plans, What to Route's choice in light yellow on its
-	right: under What to Route, Plan Ahead's three choices (planAhead), the chosen one checked; under Also Route, Flight Paths, showFlightPaths; in a party,
-	Party Objectives, partyQuests, and with it on an Objectives From switch for each member, a space further in.
-	Show, what only the arrow draws: Next Objective, showNextObjective. A switch that's off is gray, On
-	green. Ignored, with how many, only while something is: the ignore list, each row gray, brightening with
-	Put Back on the right under the mouse, clicked to put it back on the route (routes.UnignoreTask).
-	Then a spacer, a line and the arrow's click hints, each a row to use as well as a reminder, what it does
-	in blue on the left and its click in gray on the right: Move Quest Arrow, dragged, moves the arrow
-	(routes.DragArrowFromMenu); Ignore This Objective ignores the objective the arrow shows first
-	(routes.IgnoreArrowObjective); Reset This Zone resets the zone (routes.ResetZone)
-]]
+-- Routes: the Quest Arrow's menu, laid out as WIM's whisper list is: what its rows are, opening and closing it
 
 local routes = ns.routes
 local L = ns.L
@@ -35,9 +14,6 @@ local Fill, OpenSubmenu, CloseSubmenu = panels.Fill, panels.OpenSubmenu, panels.
 
 local CLOSE_DELAY = 0.5 -- Seconds the menu stays once the cursor leaves it and the arrow, forgiving a slip
 local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing
-local INDENT = " " -- Per level, as the tooltips indent their rows
--- The game's check mark, on the right of the choice that's picked
-local CHECK_MARK = "|TInterface\\Buttons\\UI-CheckBox-Check:0|t"
 
 --------------------------------------------------------------------------------
 -- What's on it
@@ -113,24 +89,26 @@ end
 local EntriesKey = panels.EntriesKey
 
 --[[
-	One choice of several, as Menu-Kit's are: the chosen one light yellow with a check on the right, matching
-	the value on the row that opened it, the others white
+	One choice of several, as Menu-Kit's are: the chosen one light yellow with a check on its left, matching
+	the value on the row that opened it, the others white, each keeping the check's room
 ]]
 local function ChoiceEntry(left, chosen, action)
 	return {
 		kind = "choice",
-		left = INDENT .. left,
+		left = left,
+		indent = 1,
+		checked = chosen,
 		leftColor = chosen and "VALUE" or "BODY",
-		right = chosen and CHECK_MARK or nil,
 		action = action,
 	}
 end
 
--- A switch: On in green, or Off with its name gray too, so what's off sits back
-local function ToggleEntry(left, on, action)
+-- A switch, a level in (or indent levels): On in green, or Off with its name gray too, so what's off sits back
+local function ToggleEntry(left, on, action, indent)
 	return {
 		kind = "toggle",
 		left = left,
+		indent = indent or 1,
 		leftColor = not on and "MUTED" or nil,
 		right = on and L["ROUTES_MENU_ON"] or L["ROUTES_MENU_OFF"],
 		rightColor = on and "ON" or "MUTED",
@@ -204,7 +182,8 @@ local function Entries()
 				offered[task.key] = true
 				ignoreRows[#ignoreRows + 1] = {
 					kind = "action",
-					left = INDENT .. routes.TaskLabel(task),
+					left = routes.TaskLabel(task),
+					indent = 1,
 					right = isNext and L["ROUTES_MENU_NEXT"] or nil,
 					rightColor = "MUTED",
 					hover = { right = L["ROUTES_MENU_IGNORE"], rightColor = "MUTED" },
@@ -241,30 +220,46 @@ local function Entries()
 	]]
 	Add({ kind = "spacer" })
 	Separator()
-	if not routes.Settings().lockArrow then
-		Add({
-			kind = "hint",
-			left = L["ROUTES_DRAG_MOVE"],
-			right = L["ROUTES_CLICK_DRAG"],
-			rightColor = "MUTED",
-			drag = true,
-		})
-	end
-	if not routes.groupUpTarget and ArrowObjective() then
-		Add({
-			kind = "hint",
-			left = L["ROUTES_RIGHT_CLICK_IGNORE"],
-			right = L["ROUTES_CLICK_RIGHT"],
-			rightColor = "MUTED",
-			action = routes.IgnoreArrowObjective,
-		})
-	end
+	-- A click that can't be used now stays, gray, its tooltip saying why (Style Guide → MENUS)
+	local locked = routes.Settings().lockArrow
+	Add({
+		kind = "hint",
+		left = L["ROUTES_DRAG_MOVE"],
+		right = L["ROUTES_CLICK_DRAG"],
+		rightColor = "MUTED",
+		drag = not locked,
+		disabled = locked,
+		tooltip = locked and { title = L["ROUTES_DRAG_MOVE"], body = L["ROUTES_MENU_LOCKED"] } or nil,
+	})
+	local canIgnore = not routes.groupUpTarget and ArrowObjective() ~= nil
+	Add({
+		kind = "hint",
+		left = L["ROUTES_RIGHT_CLICK_IGNORE"],
+		right = L["ROUTES_CLICK_RIGHT"],
+		rightColor = "MUTED",
+		action = canIgnore and routes.IgnoreArrowObjective or nil,
+		disabled = not canIgnore,
+		tooltip = not canIgnore
+				and { title = L["ROUTES_RIGHT_CLICK_IGNORE"], body = L["ROUTES_MENU_NOTHING_TO_IGNORE"] }
+			or nil,
+	})
 	Add({
 		kind = "hint",
 		left = L["ROUTES_MIDDLE_CLICK_RESET_ZONE"],
 		right = L["ROUTES_CLICK_MIDDLE"],
 		rightColor = "MUTED",
 		action = routes.ResetZone,
+	})
+	-- The rest of the arrow's settings, a click away: its page of the options
+	Add({
+		kind = "hint",
+		left = L["ROUTES_MENU_OPTIONS"],
+		right = L["ROUTES_CLICK"],
+		rightColor = "MUTED",
+		action = function()
+			menu:Hide()
+			ns:OpenOptionsPanel("QuestArrow")
+		end,
 	})
 
 	return entries, EntriesKey(entries)
@@ -293,13 +288,13 @@ local function RouteEntries()
 	-- Also Route: the switches, a space in as the choices are
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "section", left = L["ROUTES_MENU_SECTION_ALSO_ROUTE"] }
-	entries[#entries + 1] = ToggleEntry(INDENT .. L["ROUTES_MENU_SHOWN_FLIGHTS"], settings.showFlightPaths, function()
+	entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_FLIGHTS"], settings.showFlightPaths, function()
 		routes.SetSetting("showFlightPaths", not routes.Settings().showFlightPaths)
 		routes.RequestPlan()
 	end)
 	if routes.IsInParty() then
 		local on = settings.partyQuests
-		entries[#entries + 1] = ToggleEntry(INDENT .. L["ROUTES_MENU_SHOWN_PARTY"], on, function()
+		entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_PARTY"], on, function()
 			routes.SetPartyQuests(not routes.Settings().partyQuests)
 		end)
 		--[[
@@ -310,30 +305,51 @@ local function RouteEntries()
 		for _, member in ipairs(on and routes.PartyMembers(true) or {}) do
 			local included = routes.ignoredMembers[member.name] == nil
 			local name = Colored(member.name, routes.ClassColor(member.unit))
-			local left = INDENT .. INDENT .. string.format(L["ROUTES_MENU_MEMBER_OBJECTIVES"], name)
+			local left = string.format(L["ROUTES_MENU_MEMBER_OBJECTIVES"], name)
 			local reason = member.offline and L["ROUTES_MENU_OFFLINE"]
 				or not routes.MemberHasQuestie(member.name) and L["ROUTES_MENU_NO_QUESTIE"]
 				or routes.IsUnitOutOfZone(member.unit) and L["ROUTES_MENU_OUT_OF_ZONE"]
 				or nil
 			if reason then
-				entries[#entries + 1] = { kind = "status", left = left, right = reason, rightColor = "MUTED" }
+				entries[#entries + 1] =
+					{ kind = "status", left = left, indent = 2, right = reason, rightColor = "MUTED" }
 			else
 				entries[#entries + 1] = ToggleEntry(left, included, function()
 					routes.SetMemberIgnored(member.name, included)
-				end)
+				end, 2)
 			end
 		end
+	else
+		-- Out of a party it has nothing to route: gray, saying why, rather than gone
+		entries[#entries + 1] = {
+			kind = "toggle",
+			left = L["ROUTES_MENU_SHOWN_PARTY"],
+			indent = 1,
+			right = L["ROUTES_MENU_OFF"],
+			disabled = true,
+			tooltip = { title = L["ROUTES_MENU_SHOWN_PARTY"], body = L["ROUTES_MENU_PARTY_SOLO"] },
+		}
 	end
 	return entries, EntriesKey(entries)
 end
 
--- Show's flyout: what only the arrow draws. Next Objective, the showNextObjective setting, as Options switches it
+-- Show's flyout: what only the arrow draws, each switch the same setting Options switches (Options-Quest-Arrow.lua)
+local SHOW_SWITCHES = {
+	{ key = "showDistance", nameKey = "ROUTES_MENU_SHOWN_DISTANCE" },
+	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS" },
+	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS" },
+}
+
 local function ShowEntries()
-	local entries = {
-		ToggleEntry(L["ROUTES_NEXT_OBJECTIVE"], routes.Settings().showNextObjective, function()
-			routes.SetSetting("showNextObjective", not routes.Settings().showNextObjective)
-		end),
-	}
+	local entries = {}
+	for _, switch in ipairs(SHOW_SWITCHES) do
+		entries[#entries + 1] = ToggleEntry(L[switch.nameKey], routes.Settings()[switch.key], function()
+			routes.SetSetting(switch.key, not routes.Settings()[switch.key])
+		end)
+	end
+	entries[#entries + 1] = ToggleEntry(L["ROUTES_NEXT_OBJECTIVE"], routes.Settings().showNextObjective, function()
+		routes.SetSetting("showNextObjective", not routes.Settings().showNextObjective)
+	end)
 	return entries, EntriesKey(entries)
 end
 

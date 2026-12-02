@@ -35,11 +35,14 @@ ns.SUB_QUEST_IDS = {
 	[812] = 813, -- Need for a Cure: Finding the Antidote
 }
 
+-- itemId -- Item Name
+ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, plus The Exodar, Silvermoon City and Shattrath City, each
@@ -63,6 +66,8 @@ Notes
 	  doesn't come into play here, nor for any other pair the older clients carry. The only quests here with
 	  sub-quests that hand out their items, the Hallow's End treats for Jesper and Spoops and Up To The
 	  Challenge, need several each, and a row holds one.
+	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
+	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -72,6 +77,7 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/UiMap?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71089
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopNpcDB.lua

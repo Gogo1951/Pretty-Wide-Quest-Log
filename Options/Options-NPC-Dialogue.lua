@@ -3,9 +3,9 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	The NPC Dialogue panel, under Wide Quest Log: the quest giver window cleanup (Quest-Giver.lua) and the
-	font of the quest giver and gossip windows' text. Neither follows the Quest Log switch, so they work
-	alongside Blizzard's quest log too
+	The NPC Dialogue panel, under Wide Quest Log: the quest giver window cleanup (Quest-Giver.lua), the reward
+	pick and coin switches, and the font of the quest giver and gossip windows' text. None follows the Quest
+	Log switch, so they work alongside Blizzard's quest log too
 ]]
 
 local function CleanupOff()
@@ -55,10 +55,25 @@ local function FontNeedsCleanupText()
 	end
 end
 
+-- A reward setting: the pick (Quest-Reward-Pick.lua) and the coin (Quest-Reward-Coin.lua) read it as each page opens
+local function RewardToggle(key, nameKey, order)
+	return {
+		type = "toggle",
+		name = L[nameKey],
+		desc = L[nameKey .. "_DESCRIPTION"],
+		width = "full",
+		order = order,
+		get = Kit.Get("profile", key),
+		set = Kit.Set("profile", key),
+	}
+end
+
 function ns.BuildNPCDialogueOptions()
 	local args = {
 		descIntro = Kit.Desc(L["TAB_NPC_DIALOGUE_DESCRIPTION"], 1),
 		giverCleanupRow = Kit.Row(15, nil, { GiverCleanupToggle(), GiverLevelsToggle() }),
+		pickBestReward = RewardToggle("pickBestReward", "PICK_BEST_REWARD", 16),
+		markBestReward = RewardToggle("markBestReward", "MARK_BEST_REWARD", 17),
 	}
 	Kit.Section(args, "QuestGivers", 10, L["QUEST_GIVERS_HEADER"], L["QUEST_GIVERS_DESCRIPTION"])
 	--[[

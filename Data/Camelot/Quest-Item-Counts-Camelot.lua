@@ -2845,7 +2845,7 @@ ns.QUEST_ITEM_COUNTS = "\n"
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- How many of each item a quest asks the player to bring, for Zone Info's Things to Bring column

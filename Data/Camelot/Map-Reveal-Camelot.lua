@@ -666,7 +666,7 @@ ns.MAP_REVEAL_OVERLAYS = {
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- Every area of a zone's map that starts hidden until the character explores it, so the quest map can show the

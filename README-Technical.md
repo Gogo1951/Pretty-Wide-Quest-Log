@@ -44,13 +44,15 @@ Pretty-Wide-Quest-Log/
 │   ├── Announcements.lua                   Player prints, red center-screen refusals (ns:Notice), messages for others with the marker, quest references within 255 bytes, whisper names, Ask for Shares
 │   ├── Key-Bindings.lua                    Set Key's route to the game's Key Bindings list, General panel repaint
 │   ├── Quest-Log-API.lua                   Quest log by quest ID on every client: entries, select, share, abandon, tags, titles
-│   ├── Share-Needs.lua                     Who in the group needs a quest shared; WoW Forever's share held until combat ends
+│   ├── Share-Needs.lua                     Who in the group needs a quest shared; the quest ID clients' single share
 │   ├── Quest-Details-Data.lua              WoW Forever and Mists: the selected quest's details as plain data
 │   ├── Quest-Sort.lua                      The sort rules both quest logs share, the frozen zone order, the current zone's match
 │   ├── Quest-Display.lua                   Level tags and their legend, quest titles, quest ID
 │   ├── Quest-Objectives.lua                Objective lines on both quest logs: check, count column, inline icons, inset
 │   ├── Quest-Info-Style.lua                Quest text styling: headings, spacing, Blizzard's style kept to put back
 │   ├── Quest-Rewards.lua                   Experience and gold styling, reward button and rewards block spacing
+│   ├── Quest-Reward-Pick.lua               The reward chosen before the player clicks: Pawn's upgrade, else the most valuable
+│   ├── Quest-Reward-Coin.lua               The gold coin on the reward choice worth the most, unless Pawn or ElvUI marks one
 │   ├── Tracking-Mark.lua                   The tracking mark in the list, and whether Questie's tracker has taken over
 │   ├── Wowhead-Link.lua                    Clickable quest IDs and the Wowhead address copy popup
 │   ├── Quest-Chain-Data.lua                The selected quest's chain from Questie's database, each part's label and color
@@ -89,9 +91,11 @@ Pretty-Wide-Quest-Log/
 │   ├── Mists-Quest-Portrait.lua            Mists: the quest giver's model under or beside the map, or beside the window
 │   ├── Zone-Share.lua                      The Share Quests button on a hovered zone name, every client
 │   ├── Share-Reminders.lua                 The whisper when a quest share fails for a reason the member can fix
+│   ├── Share-On-Pick-Up.lua                Shares a quest the player takes with party members who don't have it
 │   ├── Zone-Share-Offer.lua                On joining a party, whispers members in your zone how many of its quests they lack
 │   ├── Dungeon-Quest-Lookup.lua            The current dungeon or zone, and which logged quests are its
 │   ├── Dungeon-Quests.lua                  In a party dungeon, announces its quests and shares them with each member once
+│   ├── Dungeon-Missed-Quests.lua           On the way into a dungeon, one chat line naming its quests you could take and don't have
 │   ├── Player-Map-Pin.lua                  The docked map's player arrow: position and facing
 │   ├── Quest-Map.xml                       The docked map's canvas frame and pin templates, which only XML can build
 │   ├── Quest-Map.lua                       The map beside the window: layout, Map Scale, Show Map / Hide Map, pin mixin
@@ -102,6 +106,7 @@ Pretty-Wide-Quest-Log/
 │   ├── Questie-Map-Areas.lua               Each objective's spawns clustered into the shapes of its areas
 │   ├── Questie-Map-Area-Layer.lua          The map-sized pin the objective areas are shaded on
 │   ├── Quest-Map-Reveal.lua                The docked map's unexplored areas, drawn so the whole zone shows
+│   ├── Timer-Warnings.lua                  A chat line as a timed quest's clock reaches 5 minutes and 1 minute (after Routes.xml)
 │   ├── Questie-Tooltips.lua                Quest Tooltips: Questie's quest lines on mob, object, item and map icon tooltips, in the Quest Arrow's layout
 │   ├── Zone-Info-Data.lua                  Zone Info's lists for a zone from Questie, a few quests a frame; the route's wanted pick-ups
 │   ├── Zone-Info.lua                       Zone Info: the box under the map, its zone menu and its two columns
@@ -116,14 +121,18 @@ Pretty-Wide-Quest-Log/
 │       ├── Routes-Group-Up.lua             Joining up with the group when anyone is off the minimap
 │       ├── Routes-Geography.lua            Position and zone in world yards, a ghost's corpse, maps within a zone
 │       ├── Routes-Questie.lua              Questie's log, escorts, timers, instance quests, the replan signature
+│       ├── Routes-Timed-Items.lua          Quest items that run out, read from their tooltip's duration line, as timed quests
 │       ├── Routes-Blobs.lua                Spawns into blobs, and each objective's candidate places
+│       ├── Routes-Missing-Items.lua        A quest's needed item not in the bags: a node to get one, ahead of the quest
 │       ├── Routes-Nodes.lua                Own and party quests into objective and turn-in nodes
 │       ├── Routes-Pick-Ups.lua             Quests to pick up: What to Route's levels and quest types, free quest slots
 │       ├── Routes-Quest-Plans.lua          A quest not yet taken: its objectives and turn-in from Questie's database
 │       ├── Routes-Chains.lua               Quest chains planned ahead: predicted objectives, turn-ins, follow-ups
+│       ├── Routes-Sub-Quests.lua           A quest whose item another quest hands out: that quest done first
 │       ├── Routes-Flights.lua              Flight paths to discover, and known ones as shortcuts: read from flight maps
 │       ├── Routes-Cities.lua               A city's gates as waypoints (not added now) and the city in the route's signature
 │       ├── Routes-Pinning.lua              Progress, camps worked and left, and the node pinned first
+│       ├── Routes-Heading.lua              The objective the player is heading straight for, planned first
 │       ├── Routes-Overlaps.lua             Two objectives at once: riders where spawns overlap, shared camp credit
 │       ├── Routes-Stops.lua                Ordered nodes merged into waypoints, and each task's text and color
 │       ├── Routes-Stop-Lines.lua           A waypoint's quests as lines, for the Quest Arrow and the map tooltip
@@ -133,33 +142,38 @@ Pretty-Wide-Quest-Log/
 │       ├── Routes-Map-Line.lua             The route's marching line of dots on the world map
 │       ├── Routes-Map-Questie-Icons.lua    Questie's icons hidden under the markers, and the textures they borrow
 │       ├── Routes-Map-Blizzard-Quests.lua  Blizzard's quest markers and objective areas hidden under the route
-│       ├── Routes-Map-Tooltip.lua          A waypoint's or camp's quest lines, for its world map menu and the minimap tooltip
+│       ├── Routes-Map-Tooltip.lua          A waypoint's or camp's quest lines, for its world map and minimap menus
 │       ├── Routes-Map-Zones.lua            A zone's level disc on continent and world maps and its menu; pick-up markers on zone maps; level colors
-│       ├── Routes-Map.lua                  The route's markers on the world map: data provider, clicks, frame levels, the "…" marker
+│       ├── Routes-Map-Placement.lua        World map markers spread apart, and held still while the map is open
+│       ├── Routes-Map.lua                  The route's markers on the world map: data provider, frame levels, what draws
+│       ├── Routes-Map-Clicks.lua           A world map or minimap marker's hover menu, right-click and middle-click
+│       ├── Routes-Map-More.lua             Waypoints Shown: the "…" marker and the rest of the route
 │       ├── Routes-Map-Meet.lua             The join-up marker on the world map
 │       ├── Routes-Minimap.lua              The route's waypoints on the minimap, off by default
 │       ├── Routes-Arrow-Survey.lua         What the Quest Arrow sees: the areas the player is in, what's next, where to point
-│       ├── Routes-Arrow.lua                The Quest Arrow: when it shows, pointing, its colors, the eye, dragging
-│       ├── Routes-Arrow-List.lua           The quest list under the Quest Arrow, and the title rows item buttons read
+│       ├── Routes-Arrow.lua                The Quest Arrow: when it shows, pointing, its colors, the eye, a dungeon's quests, dragging
+│       ├── Routes-Arrow-List.lua           The quest list under the Quest Arrow, the Hearth line, and the title rows item buttons read
 │       ├── Routes-Arrow-Item-Choice.lua    Which items get a Use Item button, and where
 │       ├── Routes-Arrow-Items.lua          The secure Use Item buttons, their combat holds and the binding's names
 │       ├── Routes-Arrow-Shade.lua          The edgeless shade behind the Quest Arrow on hover
 │       ├── Routes-Arrow-Menu-Panel.lua     The Quest Arrow menu's plates, row layout and flyout placement
 │       ├── Routes-Arrow-Menu.lua           The Quest Arrow menu's rows, opening and closing, right-click ignore
-│       ├── Routes-Map-Menu.lua             The world map markers' hover menu, on the Quest Arrow menu's plate
+│       ├── Routes-Map-Menu.lua             The map menu: world map and minimap markers, the map button, on the Quest Arrow menu's plate
 │       ├── Routes-Map-Reroute.lua          The world map's Rerouting bar while a plan from map clicks runs
+│       ├── Routes-Map-Toggle.lua           The world map's button that shows or hides the route and its objectives
 │       └── Routes-TomTom.lua               TomTom's own quest arrow stood down while the Quest Arrow shows
 ├── Includes/
 │   ├── Images/                             Icon, window art (PWQL_*), party icon, Routes art (Route-*), Menu-Kit's flyout chevron (Menu-Arrow)
 │   └── Libraries/                          Vendored LibStub, CallbackHandler, Ace3 and LibSharedMedia, never edited
 ├── Locales/                                The enUS.lua source of truth and ten more locales
 ├── Options/
+│   ├── Options-Kit.lua                     Shared kit, copied unchanged from Common-Core
 │   ├── Options-Utilities.lua               Shared rows: feature and Routes switches, status lines, Example lines, reload prompt
 │   ├── Options-Fonts.lua                   The Font section each Wide Quest Log and NPC Dialogue panel ends with
 │   ├── Options-General.lua                 Root panel: welcome, the feature switches, Use Quest Item key row
 │   ├── Options-Quest-Log.lua               Wide Quest Log panel and its Quest List, Quest Details, Window & Map panels
 │   ├── Options-NPC-Dialogue.lua            NPC Dialogue panel: quest giver window cleanup, its levels, dialogue font
-│   ├── Options-Quality-of-Life.lua         Quality of Life panel: sharing, whispers, zone offers, dungeon quests
+│   ├── Options-Quality-of-Life.lua         Quality of Life panel: sharing, whispers, pick-up shares, zone offers, dungeon quests
 │   ├── Options-Routes-Map.lua              Quest Route panel: the line, What to Route, party, joining up
 │   ├── Options-Quest-Arrow.lua             Quest Arrow panel: size, lock, text, item buttons, hiding
 │   ├── Options-Maps.lua                    Maps & Objectives panel and its Mini-Map, Zone Map, Continent & World Map panels
@@ -187,9 +201,9 @@ Retired, so don't bring them back: an unsuffixed TOC; the root-level `Legacy.lua
   - WoW Forever: `Forever-Tracking.lua`, `Forever-Quest-Log.lua`, shared `Quest-Log-Key.lua`, `Forever-Quest-Log-Key.lua`, then list entries, list party, list, details rewards, details, quest giver, VoiceOver, zone actions; `Forever-Quest-Map.lua` after the shared map files.
   - Mists: the WoW Forever set with `Mists-Tracking.lua`, `Mists-Quest-Log-Key.lua`, `Classic-Zone-Actions.lua` (its quest log calls are by index), and `Mists-Quest-Portrait.lua` after `Routes.xml`.
   - `Quest-Details-Data.lua` is in the WoW Forever and Mists TOCs only.
-- **Quest log access by quest ID**: the `ns` accessors in `Features/Quest-Log-API.lua` (`ns.GetQuestLogEntry`, `ns.GetLogIndexForQuestID`, `ns.SelectQuest`, `ns.SetQuestZoneCollapsed`, `ns.IsPushableQuest`, `ns.ShareQuest`, `ns.AskToAbandonQuest`, `ns.GetQuestTagByID`, `ns.GetQuestTitleByID`, `ns.IsUnitOnQuest`, `ns.IsDailyFrequency`, …), loaded everywhere. Client's own calls where `C_QuestLog.GetInfo` exists (WoW Forever); elsewhere they walk the log by index, and those that act select, act, then put the selection back (`WithQuestSelected`). Each call is chosen once at load. WoW Forever's `ns.ShareQuest` lives in `Share-Needs.lua` (held through combat, see Combat Lockdown).
+- **Quest log access by quest ID**: the `ns` accessors in `Features/Quest-Log-API.lua` (`ns.GetQuestLogEntry`, `ns.GetLogIndexForQuestID`, `ns.SelectQuest`, `ns.SetQuestZoneCollapsed`, `ns.IsPushableQuest`, `ns.ShareQuest`, `ns.AskToAbandonQuest`, `ns.GetQuestTagByID`, `ns.GetQuestTitleByID`, `ns.IsUnitOnQuest`, `ns.IsDailyFrequency`, …), loaded everywhere. Client's own calls where `C_QuestLog.GetInfo` exists (WoW Forever); elsewhere they walk the log by index, and those that act select, act, then put the selection back (`WithQuestSelected`). Each call is chosen once at load. WoW Forever's `ns.ShareQuest` lives in `Share-Needs.lua`.
 - **Details data** (WoW Forever and Mists): `ns.GetSelectedQuestDetails` (`Quest-Details-Data.lua`) returns text, objectives and rewards as plain tables; `Forever-Quest-Details.lua` draws them (see Taint, Quest Text).
-- **Feature tests, not flavor tests.** Shared code tests for the API or mixin (`FogOfWarFrameMixin`, `C_QuestLog.GetNextWaypointForMap`, `C_QuestInfoSystem`, …). Feature code reads `ns.FLAVOR` only for `"Camelot"`: the marker in group chat (`BuildSent`, `Announcements.lua`), the dungeon quests' range check, the single share's combat hold (`ns.ShareQuest`, `Share-Needs.lua`), and Routes' party names (`routes.UnitFullName`). Diagnostics reads it for labels and a few client-only rows. `ns.EXPANSION` is defined but read by nothing. Data differences come from the TOC's data folder, never a flavor check.
+- **Feature tests, not flavor tests.** Shared code tests for the API or mixin (`FogOfWarFrameMixin`, `C_QuestLog.GetNextWaypointForMap`, `C_QuestInfoSystem`, …). Feature code reads `ns.FLAVOR` only for `"Camelot"`: the marker in group chat (`BuildSent`, `Announcements.lua`), the dungeon quests' range check, and Routes' party names (`routes.UnitFullName`). Diagnostics reads it for labels and a few client-only rows. `ns.EXPANSION` is defined but read by nothing. Data differences come from the TOC's data folder, never a flavor check.
 - **The flavor comes from the TOC's `X-Flavor`** (`Data/Flavor.lua`), never the client: WoW Forever's `WOW_PROJECT_ID` has changed value once already. Season of Discovery shares the Era client, so the Vanilla TOC lists both `Data/Vanilla/` and `Data/Discovery/`, each file returning at once unless `ns.IS_DISCOVERY` matches; `ns.DATA_FOLDER` names the folder that built the tables. `Data/Wrath/` and `Data/Mainline/` hold full data sets with no TOC; `.pkgmeta` leaves them out of a release.
 - Shared files call whichever client files loaded through common `ns` names: `ns.SharedQuest`, `ns.ShareableZoneQuests`, `ns.ShareQuests`, `ns.LogQuests`, `ns.ToggleTracking`, `ns.SetAllTracked`, `ns.questMap.FollowQuest`, `ns.questLogFrame`, `ns.abandonButton` / `ns.shareButton`.
 - **One layout**: every client shares `ns.LAYOUT` (`Data/Data.lua`; every gap on `LAYOUT.SPACE`) and `Features/Window.lua` (title, art, resize grip, list buttons). The details column (`CONTENT_WIDTH`) is exactly `REWARD_COLUMNS_WIDTH`, two reward buttons wide, because reward buttons can't shrink; `TEXT_MARGIN` around it. The window grows by `EXTRA_WIDTH` past the classic art's parchment, and `ns.CreateWindowArt` fills it with a strip cut from the middle piece's last `STRIP_SOURCE` pixels so both seams continue the art. Numbers in the details end two spaces inside the column (`ns.TwoSpacesWide`, `Quest-Objectives.lua`): body text wraps short of the edge, and a flush number looks like it runs past.
@@ -212,7 +226,7 @@ Retired, so don't bring them back: an unsuffixed TOC; the root-level `Legacy.lua
   - No third field: handler on `ns`, called `handler(ns, ...)`, without the event name.
   - Third field: the `ns` key of an owner table, called `handler(owner, ...)`. One name on `ns` holds one function, so each further feature on the same event keeps its handler on its own table.
   - Handlers are looked up at every dispatch; a missing owner or handler is skipped; each runs through `securecall`, so one erroring doesn't stop the event's later rows.
-- Owners: `ns.keyBindings`, `ns.dungeonQuests`, `ns.zoneShareOffer`, `ns.shareReminders`, `ns.questMap`, `ns.shareNeeds`, `ns.questLogWindow`, and Routes' `ns.routes`, `ns.routesMap`, `ns.routesArrow`, `ns.routesGroupUp`, `ns.routesItems`. Read `EVENTS` for the rows. Who holds the `ns` slots is not obvious:
+- Owners: `ns.keyBindings`, `ns.dungeonQuests`, `ns.dungeonMissed`, `ns.zoneShareOffer`, `ns.shareReminders`, `ns.shareOnPickUp`, `ns.questMap`, `ns.questLogWindow`, `ns.zoneInfo`, `ns.rewardPick`, `ns.rewardCoin`, `ns.timerWarnings`, and Routes' `ns.routes`, `ns.routesMap`, `ns.routesArrow`, `ns.routesGroupUp`, `ns.routesItems`, `ns.routesMinimap`. Read `EVENTS` for the rows. Who holds the `ns` slots is not obvious:
   - The window (`Forever-Quest-Log.lua`): the quest events, `UNIT_QUEST_LOG_CHANGED`, `GROUP_ROSTER_UPDATE`, `PLAYER_LEVEL_UP`, `ZONE_CHANGED_NEW_AREA`, `PLAYER_REGEN_DISABLED`; on Classic Era and TBC `Classic-Quest-Log.lua`'s part holds the last two.
   - The dungeon quests (`Dungeon-Quests.lua`): `PLAYER_ENTERING_WORLD`, `GROUP_JOINED`, `GROUP_LEFT`; their `GROUP_ROSTER_UPDATE` is on `ns.dungeonQuests`.
   - `Share-Reminders.lua`: `CHAT_MSG_SYSTEM`. `Quest-Log-Key.lua`: `UPDATE_BINDINGS`, `PLAYER_REGEN_ENABLED`. Core: `ADDON_LOADED`, `PLAYER_LOGIN`.
@@ -220,9 +234,10 @@ Retired, so don't bring them back: an unsuffixed TOC; the root-level `Legacy.lua
   - `ADDON_LOADED` → `ns:OnAddonLoaded`, then `ns.routesMap:OnAddonLoaded` (adds the route when `Blizzard_WorldMap` loads on demand). Both run for every add-on, so each checks the name.
   - `PLAYER_REGEN_ENABLED` → the work held during combat (see Combat Lockdown).
   - `UPDATE_BINDINGS` → the quest log key's override, then `ns.keyBindings` (repaints the General panel's key row).
-  - `QUEST_REMOVED`, `QUEST_TURNED_IN` → the window, then `ns.routes` (drops that quest's saved ignores, `Routes-Ignore.lua`).
+  - `QUEST_REMOVED`, `QUEST_TURNED_IN` → the window, then `ns.routes` (drops that quest's saved ignores, `Routes-Ignore.lua`; a turn-in also plans at once), then `ns.zoneInfo`.
+  - `QUEST_ACCEPTED` → the window, `ns.routes` (plans at once, `Routes-Planner.lua`), `ns.zoneInfo`, `ns.shareOnPickUp`. The quest ID is its last argument: clients that send a log index send it first.
   - `GROUP_JOINED` / `GROUP_LEFT` → dungeon quests, zone share offer, share reminders; `GROUP_LEFT` then `ns.routes` (drops the group's ignores). `GROUP_ROSTER_UPDATE` → the window, dungeon quests, zone share offer, `ns.routes`, `ns.routesArrow`.
-  - `PLAYER_ENTERING_WORLD` → dungeon quests, zone share offer (both read `isInitialLogin` / `isReloadingUi`), then Routes' three owners.
+  - `PLAYER_ENTERING_WORLD` → dungeon quests, zone share offer (both read `isInitialLogin` / `isReloadingUi`), Routes' three owners, timer warnings, then missed dungeon quests (also reads them).
   - `TAXIMAP_OPENED`, `UI_INFO_MESSAGE` → `ns.routes` only (flight paths learned, `Routes-Flights.lua`). `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` → `ns.routes` only.
   - `BAG_UPDATE_DELAYED`, `BAG_UPDATE_COOLDOWN`, `PLAYER_TARGET_CHANGED` → `ns.routesItems` only (the Quest Arrow's Use Item buttons).
 - Routes takes events only through these rows. Each TOC lists it with the single line `Features/Routes/Routes.xml`; without it the Routes owners are nil and their rows skip.
@@ -259,13 +274,12 @@ Retired, so don't bring them back: an unsuffixed TOC; the root-level `Legacy.lua
 
 1. Quest log key's override binding (`Quest-Log-Key.lua`): bindings can't change in combat; `ns.RouteQuestLogKey` sets `routePending`.
 2. Docked map's Blizzard layers (`questMap`): the canvas calls `SetPassThroughButtons` on every pin it acquires, blocked for add-on code in combat, so each copied provider's `RefreshAllData` is wrapped to note it and return: every copied provider in `Forever-Quest-Map.lua` (`heldProviders`), the exploration layer alone in `Classic-Quest-Map.lua` (`explorationHeld`, inside a part). The add-on's own pin mixins (`PrettyWideQuestLogPinMixin`, `PrettyWideQuestLogRoutePinMixin`) make `SetPassThroughButtons` a no-op, as HereBeDragons-Pins does, so they draw in combat.
-3. A single share on WoW Forever (`ns.shareNeeds`, `Share-Needs.lua`): WoW Forever blocks `QuestLogPushQuest` for add-on code in combat even on a click. One `pendingShare` slot, replaced by a later request; `CHAT_SHARING_AFTER_COMBAT`; sent after if still in log, shareable and grouped. The hold itself tests `ns.FLAVOR == "Camelot"`. Mists and Classic share at once (`Quest-Log-API.lua`).
-4. The window's tracking controls (`ns.questLogWindow`) repaint enabled.
-5. The Quest Arrow's Use Item buttons (`ns.routesItems`, every client): secure buttons, so item, place and showing lock in combat; stale ones fade and catch up here (`pendingAfterCombat`).
+3. The window's tracking controls (`ns.questLogWindow`) repaint enabled.
+4. The Quest Arrow's Use Item buttons (`ns.routesItems`, every client): secure buttons, so item, place and showing lock in combat; stale ones fade and catch up here (`pendingAfterCombat`).
+5. Minimap markers (`ns.routesMinimap`): a new marker calls the protected `SetPassThroughButtons`, so `Refresh` stops at the first waypoint needing one in combat and sets `refreshAfterCombat`; markers already made are reused in combat.
 
 **Waits by polling**:
 
-- Share Quests and the dungeon quests' runs (`ns.ShareQuests`, both zone actions files): a share due in combat retries each share interval; leaving the group ends the run.
 - Routes: the planner watches `InCombatLockdown()`; a fight drops any plan underway, `routes.RequestPlan` in combat only flags a plan for after, and the first frame out checks at once (see Combat under Routes).
 
 **Close When Combat Starts** (`closeInCombat`) hides the window on `PLAYER_REGEN_DISABLED` with a plain `Hide` (unprotected frame). The Classic counterpart, `HideUIPanel(QuestLogFrame)` in `Classic-Quest-Log.lua`'s part, is allowed in combat for that unprotected frame; it registers on pass 2. Both quest logs work in combat.
@@ -388,7 +402,7 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
 
 #### Row Spacing
 
-- Every client: `LAYOUT.QUEST_ROW_HEIGHT` and `LAYOUT.HEADER_ROW_HEIGHT` (room for the Share Quests button), each `LAYOUT.ROW_HEIGHT` plus `ROW_PADDING` above and below; with `zoneGap`, `LAYOUT.HEADER_GAP` above every zone header but the first. Details start level with the first quest row (`LAYOUT.CONTENT_TOP`). The tracking mark sits at `LAYOUT.CHECK_X` (on the window, so does a header's +/-); text starts at `QUEST_TEXT_X` / `HEADER_TEXT_X`.
+- Every client: `LAYOUT.QUEST_ROW_HEIGHT`, the house menu row's height (Style Guide → MENUS → Rows) with the line centered, and `LAYOUT.HEADER_ROW_HEIGHT`, the Share Quests button plus `ROW_PADDING` above and below (`ROW_PADDING` is also the text's side inset); with `zoneGap`, `LAYOUT.HEADER_GAP` above every zone header but the first. Details start level with the first quest row (`LAYOUT.CONTENT_TOP`). The tracking mark sits at `LAYOUT.CHECK_X` (on the window, so does a header's +/-); text starts at `QUEST_TEXT_X` / `HEADER_TEXT_X`.
 - WoW Forever and Mists: the scroll box's extent calculator sizes rows; the gap is a spacer entry (`isSpacer`, mouse off). Rows recycle among headers, quests and spacers, so `InitRow` resets everything.
 - Classic Era and TBC: `Classic-Quest-Rows.lua`, whose `ns.CreateClassicQuestRows(hookRow)` the list's part calls (Blizzard's rows can only be measured then). Rows keep Blizzard's height; `RowTops` centers each in its padded slot below any gap. The quest slot (`ns.GetQuestRowHeight`) is the step the window's height snaps to.
   - Two counts: capacity from the window's height (`ns.SetQuestRowCount`, from `Classic-Quest-Log.lua`), and rows shown, `QUESTS_DISPLAYED`, which `RowsThatFit` lowers until the last entry fits, padding and gaps included, when scrolled to the end.
@@ -434,7 +448,7 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
 
 - One quest per `ns.GetShareInterval()` (read once at run start), a `C_Timer.After` chain; `ns.sharingQuests` set until the last position, so a second run can't start.
 - Each share re-finds the quest, re-checks shareability and `ns.PartyNeedsQuest` (against `units` if given), and runs in `securecall`. A quest nobody needs by its turn is skipped without waiting out the interval. An erroring share returns nil, counted as shared, so the pace holds.
-- Leaving the group ends the run. A share due in combat re-checks each interval, then the run resumes (WoW Forever blocks `QuestLogPushQuest` for add-on code in combat; both files wait alike).
+- Leaving the group ends the run. Shares go out in combat too, on every client; a failed one then gets no whisper (see Share Reminders).
 - Interval: Quality of Life's `shareInterval` slider bounded by `ns.SHARE_INTERVAL_MIN` / `ns.SHARE_INTERVAL_MAX`; sooner than the minimum and the game calls the member busy. Quality of Life off: the default. Only the slider enforces the range; `ns.GetShareInterval` (`Utilities.lua`) returns the saved value.
 
 #### Who Needs a Share (`Share-Needs.lua`)
@@ -443,7 +457,7 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
 - `questLogIndex` is for index clients, where `ns.IsUnitOnQuest` (`Quest-Log-API.lua`) falls back to the global by-index `IsUnitOnQuest`.
 - `ns.QuestsPartyNeeds(questIDs, units)` filters a list (each zone-actions file); the index version runs inside `WithEveryZoneOpen` so each quest has an index.
 - Callers: Share Quests (whole group), dungeon share (`newInRange` units only, so a later joiner gets only what they lack), every share in a run. WoW Forever and Mists' single Share Quest (button, right-click menu) isn't filtered: the player's own pick.
-- Also here, the quest ID clients (`if C_QuestLog.GetInfo`), holding only on WoW Forever (`ns.FLAVOR`): `ns.ShareQuest` with the after-combat hold (`ns.shareNeeds`, `pendingShare`, `QuestMapQuestOptions_ShareQuest` through `ns.TrackerTaintStep`; see Combat Lockdown). Other clients' `ns.ShareQuest` is `Quest-Log-API.lua`'s select-and-`QuestLogPushQuest`.
+- Also here, the quest ID clients (`if C_QuestLog.GetInfo`): `ns.ShareQuest`, `QuestMapQuestOptions_ShareQuest` through `ns.TrackerTaintStep`, in combat too. Other clients' `ns.ShareQuest` is `Quest-Log-API.lua`'s select-and-`QuestLogPushQuest`.
 
 #### The Zone-Actions Files
 
@@ -457,7 +471,11 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
 #### Related
 
 - Both logs' Share Quest buttons explain a solo gray-out (`ns.ExplainShareButton`, `Utilities.lua`; hooked because Classic's is Blizzard's `QuestFramePushQuestButton`).
-- Own window's right-click menu: Track / Share / Abandon enabled from `ns.QuestActions` (`canShare`: pushable and grouped), Abandon listed only when `ns.CanAbandonQuest`. Handy Clicks lists the menu click only with `ns.questLogIsOwnWindow` (`Options-Quest-Log.lua`).
+- Own window's right-click menu (`OpenQuestMenu`, `Forever-Quest-List.lua`): a panel from `routes.arrowMenuPanels.NewPanel` (`PrettyWideQuestLogQuestMenu`, `FULLSCREEN_DIALOG`), made on first use because Routes loads after the list. Header the quest's title in its difficulty color with `ADDON_SHORT_NAME`, then Track / Share / Abandon `action` rows, `disabled` per `ns.QuestActions` (`canShare`: pushable and grouped); Abandon listed only when `ns.CanAbandonQuest`. Opens under the cursor, closes `QUEST_MENU_CLOSE_DELAY` after the cursor leaves it, on a row's click (`OnAction`), on Escape, or when the window hides. Handy Clicks lists the menu click only with `ns.questLogIsOwnWindow` (`Options-Quest-Log.lua`).
+
+### Share Quests You Pick Up
+
+`Share-On-Pick-Up.lua`, owner `ns.shareOnPickUp` on `QUEST_ACCEPTED`, setting `shareOnPickUp` (Quality of Life). `SHARE_DELAY` after the accept (log and the party's Questie caught up): with `enableQualityOfLife`, in a party (not a raid), no run under way (`ns.sharingQuests`), the quest in the log and pushable, and no online member already known to have it (`SomeoneHas`, so a quest shared to the player or taken beside the party isn't passed on), `ns.ShareQuests({ questID }, units)` to the members `ns.PartyNeedsQuest` names, then `SHARE_ON_PICK_UP_PRINT` naming them. Sharing Context shows what it would do for the selected quest (`PickUpShareLine`, `Manifests.lua`).
 
 ### Share Reminders
 
@@ -466,7 +484,7 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
 - **Which results.** `FIXABLE_RESULTS` names client globals (busy, too far, log full) read via `_G`; a missing one is skipped. `NamePattern` turns each into an anchored pattern at load (`%s` / `%n$s` capture the name), so `CHAT_MSG_SYSTEM` matches in any locale. The whisper doesn't say why: the game already told them.
 - **Which quest.** Results don't name it. File-scope `hooksecurefunc("QuestLogPushQuest")` (every share path ends there; installed with the switch off too) notes it via `ns.SharedQuest`: the index passed (WoW Forever's menus pass one without selecting), else the selected quest; a header notes nothing. Each noted share resets `whispered`. A result counts within `ns.GetShareInterval()` of the last share, once per player per share.
 - **Which whisper.** First `WHISPER_SHARE_FAILED`, later `WHISPER_SHARE_FAILED_AGAIN` (quest only) per player in `told`, reset on `GROUP_JOINED` / `GROUP_LEFT` (owner `ns.shareReminders`; `ns:` handlers for those events are Dungeon-Quests').
-- **When.** `enableQualityOfLife` and `shareWhispers`; party only (`InPartyOnly`: no raid, battleground, arena), though sharing works there. The message is checked first: on WoW Forever a chat line can arrive secret in or out of chat lockdown, so an unreadable one (`ns.IsReadable`) or any during `C_ChatInfo.InChatMessagingLockdown()` is passed over.
+- **When.** `enableQualityOfLife` and `shareWhispers`; party only (`InPartyOnly`: no raid, battleground, arena), though sharing works there. The message is checked first: on WoW Forever a chat line can arrive secret in or out of chat lockdown, so an unreadable one (`ns.IsReadable`) or any during `C_ChatInfo.InChatMessagingLockdown()` or `InCombatLockdown()` is passed over: sharing works in combat, the whisper waits for none.
 - **Recipient.** The captured name is matched to a party unit (`PartyUnitNamed`: full name, first name, or `Ambiguate` short name), and the whisper goes to `ns.WhisperTarget(unit)` (`Announcements.lua`), since the result can give the first name alone, which reaches no one on WoW Forever. No readable matching unit: no whisper, and that player isn't marked `whispered`.
 - **Shape** (`Announcements.lua`): `BuildSent` = marker + body + ` // ` + `L["ADDON_SHORT_NAME"]`. `ns:BuildWhisperMessage` puts `ns.TARGET_MARKER` on every client; `ns:BuildAnnounceMessage` (group chat) leaves it off on WoW Forever, which blocks `{rtN}` in group and channel chat but allows it in whispers. Pipes kept (quest links).
 - **Quest reference.** `ns.FittingQuestReference(build, questID, title)` (whisper wrapper `ns.ShareWhisperQuestReference`) takes the best that keeps the message within `ns.CHAT_MESSAGE_MAX_LENGTH` bytes: Questie's `GetNativeQuestLinkStringById` (real link, clickable for all), `GetQuestLinkStringById` (bracketed text Questie links), `[Title]`, then `[Title...]` cut by `TrimToBytes` on a UTF-8 boundary.
@@ -515,10 +533,17 @@ Each client's tracking file defines the same `ns` surface the list and buttons c
   - World event quests (`QuestieEvent.IsEventQuest`) never count, even under the header.
   - Every Questie read `pcall`ed. No Questie, or an area it can't place: header only.
 - `ns.CurrentDungeonNames()`: the header names for the current-zone mark (`Quest-Sort.lua`), cached on instance ID + zone text + whether Questie's `ZoneDB` is there, because the list asks per header per repaint.
+- Exported for the missed quests line and its report: `ns.QuestieQuestIn`, `ns.IsEventQuest`. The Quest Arrow reads `ns.CurrentDungeon` and `ns.DungeonQuests` too (see The Quest Arrow, In a Dungeon).
+
+#### Missed Dungeon Quests (`Dungeon-Missed-Quests.lua`)
+
+- Owner `ns.dungeonMissed` on `PLAYER_ENTERING_WORLD`, setting `dungeonMissed`, with `enableQualityOfLife`. Party or not, any `ns.CurrentDungeon`.
+- Once per visit: `lastKey` holds the dungeon until a loading screen lands outside one; a login or reload inside sets it and says nothing. `CHECK_DELAY` after the loading screen (Questie redoes its available set), `Tell` checks the player is still in that dungeon.
+- The quests: Questie's `AvailableQuests.__availableQuests` not in the log, not event quests, that `ns.QuestieQuestIn` places in the dungeon; each `DUNGEON_MISSED_QUEST` with its first starter's name (`GiverName`: NPC, then object, from QuestieDB), sorted, one `DUNGEON_MISSED_QUESTS` print. None: nothing.
 
 #### Diagnostics
 
-- Sharing Context (`Manifests.lua`): group, run, combat, interval, selected quest's shareability and `ns.PartyNeedsQuest`, zone's Share Quests count (counts only on index clients); in a dungeon also Questie lookups present (`DUNGEON_QUESTIE_QUERIES`), event quests left out, instance ID, key, area IDs, raid flag, `ns.DungeonShareStatus` (ticker, announced, wait, members' range and shares), matched quests and the announcement with bytes.
+- Sharing Context (`Manifests.lua`): group, run, combat, interval, selected quest's shareability and `ns.PartyNeedsQuest`, zone's Share Quests count (counts only on index clients); in a dungeon also Questie lookups present (`DUNGEON_QUESTIE_QUERIES`), event quests left out, instance ID, key, area IDs, raid flag, `ns.DungeonShareStatus` (ticker, announced, wait, members' range and shares), matched quests and the announcement with bytes, then the missed quests the way-in line would name (`MissedDungeonLines`).
 - On index clients the report's `DungeonQuests` swaps `ns.DiagnosticLogQuests` in for `ns.LogQuests` for the call, so nothing is expanded or selected; non-selected quests read "sharing not checked", collapsed zones are counted and left out.
 
 ### Quest Text
@@ -670,7 +695,7 @@ Every client, Questie data only. `Quest-Chain-Data.lua` finds the chain; `Quest-
 
 #### Load Order
 
-Each TOC lists, after `Dungeon-Quests.lua`: `Player-Map-Pin.lua`, `Quest-Map.xml`, `Quest-Map.lua`, `Questie-Map.xml`, `Questie-Map.lua`, `Questie-Map-Tooltip.lua`, `Questie-Map-Quest-Giver.lua`, `Questie-Map-Areas.lua`, `Questie-Map-Area-Layer.lua`, the client's map file (`Classic-Quest-Map.lua` in Vanilla and TBC, `Forever-Quest-Map.lua` in Camelot and Mists), `Quest-Map-Reveal.lua`. Then `Routes/Routes.xml`, `Questie-Tooltips.lua`, `Zone-Info-Data.lua`, `Zone-Info.lua`, then `Classic-ElvUI.lua` (Vanilla, TBC) or `Mists-Quest-Portrait.lua` (Mists). Why:
+Each TOC lists, after `Dungeon-Quests.lua` and `Dungeon-Missed-Quests.lua`: `Player-Map-Pin.lua`, `Quest-Map.xml`, `Quest-Map.lua`, `Questie-Map.xml`, `Questie-Map.lua`, `Questie-Map-Tooltip.lua`, `Questie-Map-Quest-Giver.lua`, `Questie-Map-Areas.lua`, `Questie-Map-Area-Layer.lua`, the client's map file (`Classic-Quest-Map.lua` in Vanilla and TBC, `Forever-Quest-Map.lua` in Camelot and Mists), `Quest-Map-Reveal.lua`. Then `Routes/Routes.xml`, `Questie-Tooltips.lua`, `Zone-Info-Data.lua`, `Zone-Info.lua`, then `Classic-ElvUI.lua` (Vanilla, TBC) or `Mists-Quest-Portrait.lua` (Mists). Why:
 - `Player-Map-Pin.lua` (file scope, not a part) defines `ns.AddPlayerPin`, called by `Quest-Map.lua`, and `ns.AddPlayerPinLevel`, called by the client's map file, both at build.
 - `Quest-Map.lua` reads `ns.questLogFrame` and `ns.listButtons` as it builds, and defines the pin mixin both XML files name.
 - Every `Questie-Map-*` file reads `ns.questMap` as it builds. `Questie-Map-Tooltip.lua` also reads `questMap.QUESTIE_PIN_TEMPLATE`, set by `Questie-Map.lua`.
@@ -1078,10 +1103,12 @@ All in `Routes-Planner.lua`.
 
 - **Planner.** A coroutine (`Plan`) on a hidden frame: `routes.BuildNodes` → `Solver.Solve` (warm when it can) → `Solver.Snapshot` → `Shown` (drop `hidden`) → `routes.BringTurnInsForward` → `routes.MakeStops` → `routes.BuildCamps` (`Routes-Camps.lua`; see The Zone Map). `BuildNodes` returning nil keeps the route already drawn. The `Yield` passed to every stage yields once the slice passes the budget: `FRAME_SHARE` of the last frame, clamped to `MIN_BUDGET`..`MAX_BUDGET` ms (`debugprofilestop`). Why a share: a fixed budget would halve a high-refresh screen's frame rate while planning.
 - `routes.RequestPlan` records the signature as it starts. While a plan runs, a request sets `replanQueued` (one more after). On a flight path it's dropped (landing plans anyway); in combat it waits. Errors go to `geterrorhandler()`; each listener runs in its own `pcall` (`routes.Notify`).
+- **Zone done** (`routedZone`, `SayZoneDone`): a plan that lands with no stops in the same zone as the last plan that had some prints `ROUTES_ZONE_DONE` once, so the arrow going away reads as finished. Arriving in a zone with nothing to do prints nothing.
 - **Holding an empty plan** (`HoldEmpty`): a plan with no stops, within `EMPTY_HOLD` of the last `QUEST_LOG_UPDATE`, in the zone and instance of `routes.start`, while `routes.stops` still has a turn-in task whose quest is in the game's log (`routes.IsOnQuest`) and isn't in `routes.skipped`, isn't drawn: the route stays and `routes.RequestPlan` runs again `CHECK_INTERVAL` later, whose plan is drawn whatever it holds (`heldEmpty`). Why: turning in, Questie's log can trail the game's for a moment, a plan read from it then finds no turn-ins, and the Quest Arrow hid for one plan. A turn-in handed in or ignored, or a new zone, empties the route at once.
 - `routes.CancelPlan` drops the plan underway and any queued one; called by `routes.Clear`, `OnNewArea` and `routes.ResetZone` so a plan built from old state can't land.
 - **Map click hold** (`REROUTE_DELAY`). A right- or middle-click on a world map marker that changes the route calls `routes.HoldPlanForMapClick` first: it (re)starts `holdTimer`, and drops any plan underway or queued into `heldPlan`. While the timer runs `routes.RequestPlan` only sets `heldPlan`, and `RequestCamps` doesn't start. `routes.ReleasePlanHold` (the timer, or the world map's `OnHide`) plans once; `rerouting` is set while that plan runs (`routes.IsRerouting`), and `routes.ShowRerouting` (`Routes-Map-Reroute.lua`) shows the map's bar. Why: a plan per click would redraw the map between clicks, the next marker shifting or blinking under the mouse. `CancelPlan` and a fight clear `rerouting`.
 - **Flights.** The watcher reads `UnitOnTaxi("player")` and `InCombatLockdown()` every frame, because no event says reliably when a flight starts (`PLAYER_CONTROL_LOST` precedes `UnitOnTaxi`, and also fires for fears and stuns). Taking off drops any plan and notifies (`routes.IsOnTaxi`; the arrow hides). Landing is `OnNewArea`. On a flight with no camps yet (logging in mid-flight), a check builds the camps alone (`RequestCamps`/`PlanCamps`), so the map has markers in place of Questie's icons.
+- **A pick-up or turn-in plans at once** (`routes.PlanForQuestChange`, `questChanges`): `QUEST_ACCEPTED` (quest ID its last argument) and `QUEST_TURNED_IN` note the quest; every frame the watcher, out of combat and off a flight, plans as soon as Questie's log has it (or no longer has it), or `QUEST_CATCH_UP` (2) seconds on regardless. A plan underway is dropped first, and the settle and `REPLAN_INTERVAL` restart. No `QUEST_LOG_DELAY`, no `settling`: Questie's later pieces (available quests, spawns) plan again through the settled signature as before. Abandoning waits as before. Why: the settle took about 3 seconds and more with each piece Questie added, so the arrow pointed the old way well after the quest was taken.
 - **Watcher.** Runs only while wanted (`UpdateWatcher`). Every `CHECK_INTERVAL`, with Questie ready, out of combat and off a flight, it runs `routes.NoteProgress` and plans when:
   - **The signature changed and settled.** `routes.Signature()` (`Routes-Questie.lua`): each quest's state and instance/timed flags, each objective's done flag, has-spawns and helping (`h`), party objective done flags (`routes.PartyProgress`), ignored keys and members, members out of zone, Plan Ahead, `routes.LocalQuestSignature()`, `routes.FlightPathSignature()`, the zone, ghost or alive. Counts and position aren't in it. Questie's data arrives in pieces, so a change plans only when two checks in a row see the same one (`settling`); for `GROUP_SETTLE_DELAY` after the group size changes (`routes:OnGroupRosterUpdate`) it waits regardless.
     - **Trap: the signature must never ask Questie's database for spawns.** `PartyProgress` reads only the shared logs; party spawn lists, the slow part of joining a group, are worked out only inside the coroutine (`routes.PartyQuests(ownLog, yield)`).
@@ -1089,6 +1116,7 @@ All in `Routes-Planner.lua`.
   - **The player moved far:** `REPLAN_INTERVAL` since the last plan and beyond `REPLAN_DISTANCE` from `routes.start`, or another continent, or no `routes.start`. A corpse start never counts as moved.
 - **Events** (Core's `EVENTS`, owner `routes`):
   - `QUEST_LOG_UPDATE` restarts a `QUEST_LOG_DELAY` timer that calls `routes.ForgetQuestTags` and forces the next check.
+  - `QUEST_ACCEPTED`, `QUEST_TURNED_IN` (after the ignore list): `routes.PlanForQuestChange`, planned at once.
   - `PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA` → `OnNewArea` (landing too): `routes.CancelPlan` (a finishing plan would restore the old `routes.start`), clear `routes.start` and `lastSolve`, force a check counted as past `REPLAN_INTERVAL`.
   - `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` force a check.
   - `GROUP_ROSTER_UPDATE` starts the group hold on a size change and `routes.PruneGroupIgnores`. `GROUP_LEFT`, `QUEST_REMOVED`, `QUEST_TURNED_IN`: ignore list (`Routes-Ignore.lua`).
@@ -1123,6 +1151,7 @@ What draws (`providerMixin:RefreshAllData`):
 - On a wide map (`IsWideMap`) only turn-in camps keep their markers (each its own, gathered as any camp); no objective or pick-up marker is drawn. Each zone with quests to pick up gets one disc instead (`routes.ZoneGroups`, `Routes-Map-Zones.lua`; `AddZonePin`, `PrettyWideQuestLogRouteZonePinTemplate`, its disc and icon made in Lua at first use), at `ZONE_SCALE` times a marker's size on that map: `Route-Stop` tinted the zone's level color with Questie's available ! on it. Pick-ups: the ones a zone's map draws (`routes.ZonePickUps`): every quest in Questie's available set (`pickUpHelpers.AvailableQuestIDs`, so Questie's own filters hold) not taken or done, not below Lowest Quest Level (`IsOutsideLevels` "low"), none with Your Quests Only (`routes.PlansPickUps`), in each zone a giver stands in (`QuestZones`). A group, dungeon or raid quest (`GROUP_TAGS` by `routes.QuestTagKind`) isn't given a level color: it's counted apart (`groupCount`). Each other quest's color (`ColorOf`): gray by `IsGray`, else by its level minus the player's against `RED_FROM`, `ORANGE_FROM` and `YELLOW_BELOW`; colors from the client's `QuestDifficultyColors` (`routes.ZoneColorRGB`). The disc takes the most common color, a tie by `TIE_ORDER` (nearest the player's level first); a zone with only group quests is `GROUP_COLOR`, the `ROUTE_DUNGEON_RING` blue; a zone with nothing to pick up has no disc. The same `ColorOf` tints every pick-up marker's disc (`routes.QuestColorKey`, read by `routes.TaskColor`). Objectives: the camps' objectives still to do (`routes.IsTaskLeft`; not a party member's or a predicted one), in the zone each camp stands in (`CampZone`, kept on the camp). Zone of a place (`ZoneAt`), as `IsInMapZone` decides a zone map's own markers: `C_Map.GetMapInfoAtPosition` on its continent's map (`zoneInfoData.Continents`) → `zoneInfoData.ZoneOf` → `routes.ZoneOf` (a city as its zone). A quest's zones: each giver blob's middle (`StarterWorldBlobs`), cached by quest ID once HereBeDragons is there. So a disc never counts a quest its zone's map has no marker for. Placed at the zone's middle (`C_Map.GetMapRectOnMap`; none for a zone off the map), moved off others by `SpreadPins` (key `zone:<mapID>`). The quests a disc counts are kept in `routes.zoneDiscQuests` (merged into the pick-up set in `Routes-Map-Questie-Icons.lua`), reset when the pins are removed. Hover: `routes.ZoneMenuEntries` (zone name with `ADDON_SHORT_NAME` on the right; a row per color, `ROUTES_ZONE_AVAILABLE_*` in its color with the count on the right, then `ROUTES_ZONE_AVAILABLE_GROUP` in blue; `ROUTES_ZONE_OBJECTIVES` with `OBJECTIVE_LIMIT` rows by quest level, counts on the right, then `ROUTES_ZONE_MORE`; no click row). The disc takes hovers but no clicks (`SetMouseClickEnabled(false)` in `AddZonePin`), so a left-click falls through to the world map, which opens the zone under the cursor itself (a neighbor or a city where the disc sits on one; the continent on the world's map). Add-on code calling `WorldMapFrame:SetMapID` would leave the map's pins tainted for the session (`SetPassThroughButtons`, `SetPropagateMouseClicks` blocked when the map is opened in combat). The map menu stays open on a disc taking hovers without clicks (`TakesMouse`, `Routes-Map-Menu.lua`).
 - Positions: `MapPosition` (HereBeDragons `GetZoneCoordinatesFromWorldInstance`, past-the-edge allowed). Off the map shown: no marker, the line still runs to it. Another continent: nil, that leg hides.
 - Redraws: the canvas's own refreshes; every `routes.AddListener` call while the map shows (closed, it only re-applies the icon hiding, so turning the route off brings icons back); `routes.RefreshGroupUpMarker`.
+- **Map button** (`Routes-Map-Toggle.lua`, `routes.AddMapToggle` from `AddToWorldMap`): a round minimap-style button with the add-on's avatar in the stack Questie and RareScanner share (`Krowi_WorldMapButtons-1.4` through LibStub, which places it and calls `Refresh`), else alone at the map's top left (`OnMapChanged` hooked). A click flips `showMap` on a zone's map or `showWideMapMarkers` on a wide one (`routes.SetSetting`, then `ns.RefreshSettings`); turning a wide map on turns `showMap` on too. Icon gray at `OFF_ALPHA` while `routes.IsMapShownOn` is false. Hover opens the map menu (subject `"toggle"`) with its click as a hint row.
 - Routes Context (`ZoneMapLines`, `Manifests.lua`): whether the map shown is wide and shows markers, and how many quests `routes.zoneDiscQuests` holds; the ignore lines count pick-ups put on by hand and how many wait for another zone.
 
 Camps (`Routes-Camps.lua`, `routes.camps`):
@@ -1210,7 +1239,7 @@ Settings (`ns.DATABASE_DEFAULTS.profile.routes`, written through `routes.SetSett
 - Placed through Questie's `HereBeDragonsQuestie-Pins-2.0` `AddMinimapIconWorld` under `PIN_REF`, so they turn and zoom with the minimap; each refresh `RemoveAllMinimapIcons(PIN_REF)` and places them again. No library: nothing shows.
 - Questie's own minimap icons are never hidden: they show each spawn and drop exactly, which is why the markers default off.
 - Plain frames built like `PrettyWideQuestLogRouteStopPinTemplate` (`Disc`/`Ring`/`Icon`), reused in order from `markers`, `ClearAllPoints` before each placement. Size `MARKER_SIZE`/`MARKER_ICON_SIZE` × `minimapMarkerScale` (no effective-scale correction). Look from `routes.ApplyStopLook` with `NO_TEXTURES`, so the icon is Questie's by kind.
-- `EnableMouseMotion` only: hover shows `routes.AddStopTooltip`, clicks reach the minimap. No hover restore of Questie icons, no click actions.
+- Hover opens the zone map's menu for the waypoint (`routes.OnMinimapStopEnter`, `Routes-Map-Clicks.lua`: `StopMenuEntries` without Questie's icons coming back). Right- and middle-clicks run the world map marker's (`routes.OnStopMouseUp`); `SetPassThroughButtons("LeftButton")` lets a left-click ping the minimap. That call is protected, so no marker is made in combat (Combat Lockdown, deferred row 5).
 
 #### The Quest Arrow
 
@@ -1220,7 +1249,7 @@ Files: `Routes-Arrow-Survey.lua` looks around (`routes.ArrowSurvey`, `ArrowNeare
 
 When it shows (`Refresh`):
 
-- `showArrow`, and a route or a join-up place (`routes.groupUpTarget`, `Routes-Group-Up.lua`); not `IsAway`: on a flight path (`routes.IsOnTaxi`), in a raid with `hideInRaids`, in an instance with `hideInInstances`.
+- `showArrow`, and a route, a join-up place (`routes.groupUpTarget`, `Routes-Group-Up.lua`), timed quests, or quests left in the dungeon (`DungeonQuestIDs`); not `IsAway`: on a flight path (`routes.IsOnTaxi`), in a raid with `hideInRaids`, in an instance with `hideInInstances` unless it's a dungeon or raid with quests left.
 - Runs on every listener call, `routes.RefreshArrow` (Group-Up), and after login on `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA` (owner `ns.routesArrow`).
 - Applies `arrowScale` when it changes, tracked in `appliedScale` (`GetScale()` returns a rounded value that may never equal the setting), and re-places the frame, as the saved spot is in screen units.
 - Shown: zeroes its timers so the new waypoint draws at once. Hidden: clears `routes.arrowTarget`/`arrowNext` and the menu.
@@ -1254,6 +1283,7 @@ How it points (`Point`, the frame's `OnUpdate`):
 - Each listed quest's little arrow (`PointLines`, over `routes.arrowPointingLines`): turned to its line's `point` and colored the same way; see The Quest Arrow's List.
 - No position on that continent or no facing: arrow hides, distance blank, list stays. The little arrows hide with it (`HideLittleArrows`: the Next Objective's and every title's) until `PointNext` / `PointLines` turn them again, here and when joining up has no place. Waypoint on another continent: `ROUTES_OTHER_MAP` (`away`) where the arrow would be.
 - `showDistance` off: yards blank, Next Objective's too; eye words still show.
+- **In a dungeon** (`PointInDungeon`, checked first each turn): instance type `party` or `raid` and `DungeonQuestIDs` non-nil, the log's quests `ns.DungeonQuests(ns.CurrentDungeon())` matches with something left (`routes.QuestState` not 1), in log order. Eye upright and breathing over `ROUTES_DUNGEON_OBJECTIVES`, `routes.arrowDungeonQuests` set for the list, `arrowTarget`/`arrowNext` nil. Worked out again at most every `DUNGEON_INTERVAL` or on another instance ID, because it runs every turn and asks Questie about every quest in the log. Leaving clears `routes.arrowDungeonQuests` and lists the route at once.
 - Joining up (`PointToMember`, while `routes.groupUpTarget`): points live at the place, `arrowTarget` nil (nothing to ignore at the arrow, right-click does nothing), list says `ROUTES_GROUP_UP`, Next Objective (with the setting) is the route's next waypoint. See Joining Up with the Group.
 
 Interaction:
@@ -1267,7 +1297,7 @@ TomTom (`Routes-TomTom.lua`):
 - While the arrow shows (`OnShow`/`OnHide` hooks), TomTom's quest-objective waypoint feature (`"poi"`) is suppressed through its public `SuppressFeature`/`ReleaseFeature`, owner `L["ADDON_TITLE"]`. Why: two arrows pointing at different places. Session only, TomTom's saved settings untouched.
 - Only a real TomTom (has `IsCrazyArrowEmpty`, `SuppressFeature`, `ReleaseFeature`). `routes.IsTomTomLoaded`/`IsTomTomQuestArrowSuppressed` feed Routes Context.
 
-Quest Arrow panel (`ns.BuildQuestArrowOptions`): every control hidden while `showArrow` is off. Size, lock, Reset Arrow (confirmed; gray while `routes.ArrowPoint()` is nil, the arrow where a reset puts it); text (`showDistance`, `showQuests` with sub-rows `questsListed` (`ns.OptionsRoutesSubControlRow`) and `showItemButtons`, `showNextObjective`); hiding. Tooltips format the arrow's own locale lines at load, so translations match what it shows. The ignore Example renders `routes.BuildIgnoredMessage` for the flavor's first sample quest. `showNextObjective` is the same setting the menu switches; the menu's route switches live on the Quest Route panel.
+Quest Arrow panel (`ns.BuildQuestArrowOptions`): every control hidden while `showArrow` is off. Size, lock, Reset Arrow (confirmed; gray while `routes.ArrowPoint()` is nil, the arrow where a reset puts it); text (`showDistance`, `showQuests` with sub-rows `questsListed` (`ns.OptionsRoutesSubControlRow`) and `showItemButtons`, `showNextObjective`); hiding. Tooltips format the arrow's own locale lines at load, so translations match what it shows. The ignore Example renders `routes.BuildIgnoredMessage` for the flavor's first sample quest. `showDistance`, `showQuests`, `showItemButtons` and `showNextObjective` are the same settings the menu's Show flyout switches; the menu's route switches live on the Quest Route panel. The menu's Quest Arrow Options row opens this panel (`ns:OpenOptionsPanel("QuestArrow")`).
 
 #### The Quest Arrow's List
 
@@ -1284,7 +1314,9 @@ Quest Arrow panel (`ns.BuildQuestArrowOptions`): every control hidden while `sho
 
 What `ListQuests` builds:
 
+- `routes.arrowDungeonQuests` (in a dungeon): with `showQuests`, each quest as `AddQuestLeft` writes one (title, timer, objectives left with counts, or gold `ROUTES_TURN_IN_QUEST` once done), then the timed quests not among them. Nothing else.
 - `meet`: one `ROUTES_GROUP_UP` line in `TITLE` gold, nothing else but the Next Objective.
+- **Hearth line** (`HearthTown`): with `showQuests`, not joining up or in a dungeon, a first title `ROUTES_HEARTH_TO` naming `GetBindLocation()`, its row's `questID` `routes.HEARTH_ROW` so the item buttons put the Hearthstone (`ns.HEARTHSTONE_ITEM_ID`, `Data/{Game}/Game-IDs-{Game}.lua`) beside it. Only when every stop left is within `HEARTH_NEAR` of the town and holds nothing but turn-ins left, the player is `HEARTH_FAR` or more away, and a Hearthstone is in the bags off cooldown. The game names the town but not where it is, so the player's position is saved to `ns.db.char.hearthSpot` whenever they stand in a subzone or zone of that name; nothing shows until they have.
 - With `showQuests`: the view's lines (`questsListed`), then passing under a dimmed `ROUTES_WHILE_HERE` heading with an `ICON_SIZE` eye in `INFO`, its lines at `DIM_ALPHA`.
 - Little arrows: each title with a `point` gets an `ICON_SIZE` arrow left of it (`icon = "arrow"`, the line in `pointing` / `routes.arrowPointingLines`), hidden until `PointLines` turns it, so none shows pointing the wrong way. Under the big arrow (`underArrow`), the first title has neither arrow nor its room and sits flush with the block's edge: the big arrow is its arrow. Under the eye it keeps its own. Room is reserved only on lines with an icon. The Next Objective's lines have none.
 - A timed quest's time left (`routes.TimedQuests`, `SecondsToTime`) on its own `timer` line under its title, `INFO`, `QUEST_TIMER_LOW` in the last minute; counts down because the list is rewritten each survey.
@@ -1305,6 +1337,7 @@ Which (per title row, up to `ITEMS_PER_QUEST`):
 - The client's quest item, `GetQuestLogSpecialItemInfo` (feature-tested; Classic Era and TBC lack it), while owned; once the quest is done (`routes.QuestState == 1`) only if its show-when-complete return says so.
 - While not done, items Questie's database names (`QuestieDB.GetQuest`, cached per quest): `sourceItemId`, `requiredSourceItems`, `ObjectiveData` of `Type` `"item"`; each while owned (`GetItemCount`) and usable (`GetItemSpell`) or wearable (`IsEquippableItem`).
 - One item shared by two quests shows once, by the first.
+- The Hearth line's row (`routes.HEARTH_ROW`) gets the Hearthstone while owned.
 
 Where:
 
@@ -1340,7 +1373,7 @@ Clicking and the key:
 
 `Routes-Arrow-Menu-Panel.lua` draws the plates and lays out rows; `Routes-Arrow-Menu.lua` says what the rows are and opens and closes the menu. Panels handed over in `routes.arrowMenuPanels` (`menu`, `submenu`, `Fill`, `OpenSubmenu`, `CloseSubmenu`, `submenus`, `NewPanel`, `AddPlate` (just the plate, for the map's Rerouting bar), `EntriesKey`). A row's color may be a key or `{ r, g, b }`; `wrap = true` wraps it at `WRAP_WIDTH`. A panel with `OnAction` runs it after a row's action instead of `routes.RefreshArrowMenu`.
 
-`Routes-Map-Menu.lua` (after `Routes-Arrow-Menu.lua`) makes `PrettyWideQuestLogRouteMapMenu` with `NewPanel` at `FULLSCREEN_DIALOG`, over the world map. `routes.OpenMapMenu(pin, subject, build, onClose)` opens it `SPACE.TIGHT` beside the pin (left of it where the screen hasn't the room), refreshes from `build` every `REFRESH_INTERVAL`, and closes `CLOSE_DELAY` after the cursor leaves pin and menu (`routes.IsCursorOver`), when the pin hides or stops taking the mouse, when `build` returns nothing (the pin shows another stop), or after a row's action. `routes.CloseMapMenu` closes it. `routes.MapMenuRows()` collects rows with a tooltip's `AddLine` / `AddDoubleLine`, plus `AddSection`, `AddHints` and `MakeHeader`.
+`Routes-Map-Menu.lua` (after `Routes-Arrow-Menu.lua`) makes `PrettyWideQuestLogRouteMapMenu` with `NewPanel` at `FULLSCREEN_DIALOG`, over the world map. `routes.OpenMapMenu(pin, subject, build, onClose)` opens it `SPACE.TIGHT` beside the pin (left of it where the screen hasn't the room), refreshes from `build` every `REFRESH_INTERVAL`, and closes `CLOSE_DELAY` after the cursor leaves pin and menu (`routes.IsCursorOver`), when the pin hides or stops taking the mouse, when `build` returns nothing (the pin shows another stop), or after a row's action. `routes.CloseMapMenu` closes it. `routes.MapMenuRows()` collects rows with a tooltip's `AddLine` / `AddDoubleLine`, plus `AddSection`, `AddHints` and `MakeHeader`. Its users: world map and minimap markers, the zone discs, the "…" marker, the map button (`Routes-Map-Toggle.lua`), and Zone Info's quest and item rows (each opening with the quest or item as header, `ADDON_SHORT_NAME` on the right). The own window's quest right-click menu is a `NewPanel` of its own (see Share Quests, Related).
 
 Plates (`NewPanel`): `PrettyWideQuestLogRouteMenu` and the flyout `PrettyWideQuestLogRouteSubmenu` (frame level `+20`, over the menu), `DIALOG` strata, clamped, both in `UISpecialFrames` (Escape). `AddPlate` nine-slices `Route-Menu` drawn at `PLATE_SCALE` (sharp edges), `PLATE_CORNER` corners never stretched, reaching past the panel by `PLATE_MARGIN` (its shadow), at `PLATE_ALPHA`. Menu hiding hides the flyout.
 
@@ -1350,25 +1383,27 @@ Opening and closing:
 - Stays while the cursor is over the arrow (`routes.IsMouseOverArrow`), the menu or the open flyout (`routes.IsCursorOver`); hides `CLOSE_DELAY` after leaving all, at once when the arrow hides, on Escape, and when a drag starts.
 - Refreshes every `REFRESH_INTERVAL` while open, on listener calls, after a row's click (`routes.RefreshArrowMenu`).
 
-Rows (`Entries`, each `{ kind, left, right, leftColor, rightColor, hover, action, submenu, drag }`):
+Rows (`Entries`, each `{ kind, left, right, leftColor, rightColor, hover, action, submenu, drag, indent, checked, disabled, tooltip }`):
 
 - Header `TAB_QUEST_ARROW`, `ADDON_SHORT_NAME` muted, then a `spacer` (`SPACE.GROUP`).
-- Current Objective (`ROUTES_MENU_SECTION_CURRENT` label, only with rows; each row's hover shows `ROUTES_MENU_IGNORE` in muted gray on the right): `MenuTasks` of `routes.arrowTarget` then `routes.arrowNext` (marked `ROUTES_MENU_NEXT`), each a task left and not in `routes.skipped`, in the list's quest order: flight path, objectives in log order, turn-in, pick-up. Labels `routes.TaskLabel`, indented `INDENT` (one space, as tooltips). A task in both offered once; none for the corpse. Click: `routes.IgnoreTask`. Ignored ones are filtered here because an ignored task stays at the waypoint until the next plan, which in combat waits for the fight to end.
+- Current Objective (`ROUTES_MENU_SECTION_CURRENT` label, only with rows; each row's hover shows `ROUTES_MENU_IGNORE` in muted gray on the right): `MenuTasks` of `routes.arrowTarget` then `routes.arrowNext` (marked `ROUTES_MENU_NEXT`), each a task left and not in `routes.skipped`, in the list's quest order: flight path, objectives in log order, turn-in, pick-up. Labels `routes.TaskLabel`, `indent = 1`. A task in both offered once; none for the corpse. Click: `routes.IgnoreTask`. Ignored ones are filtered here because an ignored task stays at the waypoint until the next plan, which in combat waits for the fight to end.
 - Three labels, each naming its flyout (`submenu`), what's set inside on the right in gray, then Menu-Kit's chevron (`Menu-Arrow.tga`) in the plate's arrow column: Route (with What to Route's choice, `PlanAheadName`), Show, and Ignored (with the count, only while `routes.IgnoredTasks()` has any).
-  - Route (`RouteEntries`), each `routes.SetSetting` then `routes.RequestPlan` (it changes the route): under a What to Route label (`WHAT_TO_ROUTE_HEADER`), Plan Ahead's three choices as `choice` rows (`ChoiceEntry`, `PLAN_AHEAD_CHOICES`, as Menu-Kit's: the chosen one white with the game's check mark on the right, the others gray, a click on another choosing it); a spacer, then under Also Route (`ROUTES_MENU_SECTION_ALSO_ROUTE`) the switches a space in: `showFlightPaths`. In a party (`routes.IsInParty`): `partyQuests` (`routes.SetPartyQuests`); with it on, each member (`routes.PartyMembers(true)`) as `ROUTES_MENU_MEMBER_OBJECTIVES` in class color, a space further in, On/Off via `routes.SetMemberIgnored`, or an unclickable `status` row with the first reason: Offline, No Questie (`routes.MemberHasQuestie`), Out of Zone (`routes.IsUnitOutOfZone`); the row keeps its place for when that changes.
-  - Show (`ShowEntries`), what only the arrow draws: `showNextObjective`.
+  - Route (`RouteEntries`), each `routes.SetSetting` then `routes.RequestPlan` (it changes the route): under a What to Route label (`WHAT_TO_ROUTE_HEADER`), Plan Ahead's three choices as `choice` rows (`ChoiceEntry`, `PLAN_AHEAD_CHOICES`, as Menu-Kit's: the chosen one `VALUE` with `checked`, the check drawn left of its name, the others `BODY`, each keeping the check's room; a click on another chooses it); a spacer, then under Also Route (`ROUTES_MENU_SECTION_ALSO_ROUTE`) `showFlightPaths`, then `partyQuests` (`routes.SetPartyQuests`): in a party (`routes.IsInParty`) with it on, each member (`routes.PartyMembers(true)`) as `ROUTES_MENU_MEMBER_OBJECTIVES` in class color, `indent = 2`, On/Off via `routes.SetMemberIgnored`, or an unclickable `status` row with the first reason: Offline, No Questie (`routes.MemberHasQuestie`), Out of Zone (`routes.IsUnitOutOfZone`); the row keeps its place for when that changes. Out of a party, `partyQuests` stays as a `disabled` row, `ROUTES_MENU_PARTY_SOLO` in its tooltip.
+  - Show (`ShowEntries`), what only the arrow draws: `SHOW_SWITCHES` (`showDistance`, `showQuests`, `showItemButtons`), then `showNextObjective`.
   - Ignored (`IgnoredEntries`): ignore order, gray, hover brightens the name and shows Put Back; click `routes.UnignoreTask`.
-- Toggles: On in `ON` green; Off gray with its name gray too.
-- After a `spacer` and a `separator`, the click hints as `hint` rows, what it does on the left in `INFO` blue, its click on the right in `MUTED` gray (as the mini-map menus' action rows), each usable too: Drag (only unlocked; dragging the row moves the arrow, `routes.DragArrowFromMenu`), Right-Click (only with something to ignore and not joining up; runs `routes.IgnoreArrowObjective`), Middle-Click (`routes.ResetZone`).
+- Toggles (`ToggleEntry`, `indent = 1` unless given): On in `ON` green; Off gray with its name gray too.
+- After a `spacer` and a `separator`, the click hints as `hint` rows, what it does on the left in `INFO` blue, its click on the right in `MUTED` gray (as the mini-map menus' action rows), each usable too: Drag (dragging the row moves the arrow, `routes.DragArrowFromMenu`; `disabled` with `ROUTES_MENU_LOCKED` while `lockArrow`), Right-Click (`routes.IgnoreArrowObjective`; `disabled` with `ROUTES_MENU_NOTHING_TO_IGNORE` with nothing to ignore or while joining up), Middle-Click (`routes.ResetZone`), Quest Arrow Options (`ROUTES_MENU_OPTIONS`, hides the menu and opens the Quest Arrow panel). A click that can't be used now stays, gray, its tooltip saying why (Style Guide → MENUS).
 - `routes.IgnoreArrowObjective` ignores `MenuTasks(arrowTarget)[1]`, the first Ignore row; nothing while `routes.groupUpTarget`.
 
 Layout (`Layout`, `Fill`):
 
-- Laid out to Style Guide → MENUS with Menu-Kit's sizes: text `EDGE` in from the plate on every side (`ROW_INSET` to a row's highlight, `TEXT_INSET` from there), `PANEL_INSET` above the first row and below the last. Rows are a line plus `SPACE.LINE` above and below; a group's label `SPACE.GROUP` above instead (`SPACE.NEAR` after a spacer, `SPACE.LINE` when it opens the plate; text centered on the line, extra room above); a label that opens a flyout is a row like any other; spacers `SPACE.GROUP`, separators `SPACE.NEAR`.
+- Laid out to Style Guide → MENUS with Menu-Kit's sizes: text `EDGE` in from the plate on every side (`ROW_INSET` to a row's highlight, `TEXT_INSET` from there), `PANEL_INSET` above the first row and below the last. Rows are a line plus `ROW_PAD` above and below, the house 28-tall row (Style Guide → MENUS → Rows); a group's label `SPACE.GROUP` above instead (`ROW_PAD` after a spacer or when it opens the plate; text centered on the line, extra room above); a label that opens a flyout is a row like any other; spacers `SPACE.GROUP`, separators `SPACE.NEAR`.
+- Indents: `entry.indent` levels of `OPTION_INDENT` (switches, choices, tasks a level in, a member's switch two); a `choice` adds its check's room (`row.check`, `CHECK_TEXTURE`, shown when `checked`, desaturated when `disabled`).
+- A `disabled` row draws both sides `MUTED`, no highlight, no action or drag, but keeps the mouse for its `tooltip` (`{ title, body }`: title in gold, the reason under it).
 - Width: widest row (hover's right side measured too, so Put Back never crowds the name), at least `MIN_WIDTH`, never past `MAX_WIDTH`: a longer name wraps beside its right side, which stays level with the first line. On a plate with any flyout label, every row's right side ends at the arrow column.
 - Flyout (`PlaceSubmenu`): overlaps the menu by `FLYOUT_OVERLAP` and rises `FLYOUT_RISE` so its first row meets its label (Menu-Kit's `Kit.FLYOUT_OVERLAP` / `Kit.FLYOUT_RISE`); to the left where the screen hasn't the room.
-- Fonts: header `GameFontNormal`, every other row `GameFontHighlight`; a label is told apart by its `TITLE` gold alone. Highlight `TITLE` at `HIGHLIGHT_ALPHA`. Only clickable or draggable rows take the mouse.
-- Laid out again only when `EntriesKey` (each row's kind and both texts) changes; `action`s rebound on every `Fill`, since a new plan makes new task tables.
+- Fonts: header `GameFontNormal`, every other row `GameFontHighlight`; a label is told apart by its `TITLE` gold alone. Highlight `TITLE` at `HIGHLIGHT_ALPHA`. Only clickable, draggable, item or tooltip rows take the mouse.
+- Laid out again only when `EntriesKey` (each row's kind, both texts, `disabled` and `checked`) changes; `action`s rebound on every `Fill`, since a new plan makes new task tables.
 - Flyout (`OpenSubmenu`): beside its label, first row level with it, right of the menu or left without room on screen; label keeps its highlight (`LockHighlight`). Hovering a label opens or switches it, any other menu row closes it (as a dropdown's submenu); its own rows leave it open. A refresh reopens the same one (`submenu.name`) or closes it once its label is gone; an empty flyout closes.
 
 #### Party Members' Quests
@@ -1567,7 +1602,7 @@ What the game names comes from the client, never `Locales/`; this add-on's looku
 - `PrettyWideQuestLogDB` (`ns.SAVED_VARIABLES_NAME`, every TOC's `## SavedVariables`), AceDB-3.0, the only SavedVariables table. Defaults in `ns.DATABASE_DEFAULTS` (`Data/Default-Settings.lua`).
 - **Simple model** (`AceDB:New(..., true)`): every character shares one default profile; no setting differs per character. Reset Profile returns the profile to install defaults, `routes` and `fonts` subtables included, and leaves `global` and `char` alone. README-Notes records the per-character exception.
   - **`profile`**: every setting; Routes' in `routes`, each text area's font in `fonts`; plus `giverCleanupMoved` (see Migration Chain).
-  - **`char`**: `routesIgnored`, the character's own ignored objectives by task key (`Routes-Ignore.lua`; the Quest Arrow's or a marker's middle-click resets the player's zone, `routes.ResetZone`); `routesAdded`, map-only pick-ups put on the route with a right-click, by task key, until that zone is reset (`routes.AddPickUp`); `routesFlightMasters` and `routesFlightMapSeen`, the flight paths it has (`Routes-Flights.lua`); `zoneShareOffered`, party members already offered the zone's quests in this group, kept through a reload (`Zone-Share-Offer.lua`); `zoneInfoWanted`, quests Zone Info's + put on the route until taken or done (`Zone-Info-Data.lua`).
+  - **`char`**: `routesIgnored`, the character's own ignored objectives by task key (`Routes-Ignore.lua`; the Quest Arrow's or a marker's middle-click resets the player's zone, `routes.ResetZone`); `routesAdded`, map-only pick-ups put on the route with a right-click, by task key, until that zone is reset (`routes.AddPickUp`); `routesFlightMasters` and `routesFlightMapSeen`, the flight paths it has (`Routes-Flights.lua`); `zoneShareOffered`, party members already offered the zone's quests in this group, kept through a reload (`Zone-Share-Offer.lua`); `zoneInfoWanted`, quests Zone Info's + put on the route until taken or done (`Zone-Info-Data.lua`); `hearthSpot`, where the character last stood in its Hearthstone's town, for the Quest Arrow's Hearth line (`Routes-Arrow-List.lua`).
   - **`global`**: only presentation, kept from a profile reset or switch: `scale`, `mapScale` (with defaults), `height`, `mapHidden`, `point` (the own window by its top-left corner, WoW Forever and Mists; Blizzard places Classic's) and `routesArrowPoint` (no defaults). Reset Window (`ns.ResetWindow`) and the Quest Arrow panel's Reset Arrow (`routes.ResetArrowPosition`) are the confirmed resets for those.
 - Resetting a key with a default writes the default back rather than clearing it (AceDB fills plain defaults only at load): `ns.ResetWindow`, Reset Font (`Options-Fonts.lua`).
 - `ns:ApplyProfile` (all three profile callbacks): `MoveQuestGiverCleanup`, `ns.SyncFonts`, the quest giver cleanup, the list and map while the wide quest log runs, Routes (`routes.ApplySettings`), the dungeon quests, and `NotifyChange` on every panel.
@@ -1596,7 +1631,7 @@ In run order; the dated ones are tagged `MIGRATION (remove after …)` in the co
 - **Adding a quest log part after load on Classic Era or TBC**: Core drops its queue once `ADDON_LOADED` has run the parts, so a late `ns.AddWideQuestLogPart` throws. Call it only at file scope.
 - **Reading `ns.db` at file scope**: it doesn't exist until `ADDON_LOADED`. Classic's quest log parts run after it exists, but the own-window files, the shared files and Routes build at file load. Read settings at use, as `ns.IsQuestGiverCleanupOn` and `ns.ShowTrackingMark` check `ns.db` first, or in `ns:OnDatabaseReady` on WoW Forever and Mists, or in a `routes.OnLogin` handler for Routes.
 - **Defining a handler or `ns:OnDatabaseReady` a second time**: each is one slot on `ns`, so the later file silently replaces the earlier. Put a second handler on the feature's own table and name it in its `EVENTS` row's third field.
-- **Creating an `EVENTS` owner table after the second registration pass**: an event whose only handlers live on it never registers. Create the table at file scope, as `ns.dungeonQuests`, `ns.shareReminders`, `ns.zoneShareOffer`, `ns.shareNeeds`, `ns.keyBindings` and Routes' tables are.
+- **Creating an `EVENTS` owner table after the second registration pass**: an event whose only handlers live on it never registers. Create the table at file scope, as `ns.dungeonQuests`, `ns.shareReminders`, `ns.zoneShareOffer`, `ns.keyBindings` and Routes' tables are.
 - **Registering an event a client lacks**: throws. Add events through `EVENTS` in Core, never `RegisterEvent` in a feature file, and define the handler only in that client's files.
 - **Resetting a setting that has a default by setting it to nil**: AceDB fills defaults only when the scope is first read, so the key reads nil until the next reload. `ns.ResetWindow` writes `scale` and `mapScale` from `ns.DATABASE_DEFAULTS` and clears only `height` and `point`, which have no default; Reset Font writes every default of its area back.
 - **Restyling every `QuestFrameItems_Update`**: the quest giver window lays out its rewards through it too. The hook in `Classic-Quest-Details.lua` acts only when `questState` is `"QuestLog"`.
@@ -1625,7 +1660,7 @@ In run order; the dated ones are tagged `MIGRATION (remove after …)` in the co
 - **Hiding Blizzard's side windows in combat**: some are protected, so `HideUIPanel` on them is blocked. `CloseLeftPanels` (`Forever-Quest-Log.lua`) does nothing in combat.
 - **Selecting a quest from add-on code on every repaint (WoW Forever and Mists)**: a selection can mark Blizzard's objective tracker dirty and leave its next update tainted (see Taint). `ns.SelectQuest` selects only when the selection differs, through `ns.TrackerTaintStep`.
 - **Changing the watch list in combat (WoW Forever and Mists)**: it taints the objective tracker. `ns.ToggleTracking` and `ns.SetAllTracked` refuse in combat with Blizzard's `ERR_NOT_IN_COMBAT` (`RefusedInCombat`, in both `Forever-Tracking.lua` and `Mists-Tracking.lua`), and the list's Track All and `ns.QuestActions` gray out while `InCombatLockdown()`.
-- **Sharing in combat on WoW Forever**: `QuestLogPushQuest` is blocked there for add-on code. A single share waits for `PLAYER_REGEN_ENABLED` (`ns.shareNeeds`, `Share-Needs.lua`), and every share run (both zone-actions files) re-checks each interval until combat ends.
+- **Whispering a failed share in combat**: `Share-Reminders.lua` passes over every result during `InCombatLockdown()`, on every client; shares themselves go out in combat.
 - **Loading `Quest-Log-Key.lua` before `Forever-Quest-Log.lua`**: it reads `ns.questLogFrame` as it loads, the frame that owns the override binding, and the client's key file reads `ns.questLog` too. The Camelot and Mists TOCs list it right after `Forever-Quest-Log.lua`, followed by that client's own key file.
 - **Toggling the window from WoW Forever's `ToggleQuestLog` hook without asking `ns.WasClosedForPanel`**: the world map opening has already closed the window, so a toggle would reopen it and the micro menu button could never close it. `Forever-Quest-Log-Key.lua` toggles only when the window didn't just close for `WorldMapFrame`, and Mists keeps `openBeforeToggle` for the same reason.
 - **Assuming the window means the quest ID API**: Mists has the window with only the older calls by index. Go through the `ns` accessors in `Features/Quest-Log-API.lua`, and in Diagnostics test `OWN_WINDOW` and `QUEST_ID_API` separately.
@@ -1682,6 +1717,10 @@ In run order; the dated ones are tagged `MIGRATION (remove after …)` in the co
 - **Showing a map the client has no art for**: the canvas can't draw it. `questMap.ShowMap` climbs to the nearest parent map that passes `questMap.CanShowMap`, and the quest giver's map (`AreaMapID`, `Questie-Map-Quest-Giver.lua`) skips such maps.
 - **Disabling the mouse wheel on the map to stop zooming**: the wheel then zooms the camera behind it. `SetMouseWheelZoomMode` with `MAP_CANVAS_MOUSE_WHEEL_ZOOM_BEHAVIOR_NONE` keeps it enabled.
 - **Letting the canvas acquire pins in combat**: it calls `SetPassThroughButtons` on each, which WoW blocks from add-on code in combat. The add-on's own templates use `PrettyWideQuestLogPinMixin` and `PrettyWideQuestLogRoutePinMixin`, whose `SetPassThroughButtons` does nothing. The docked map's copies of Blizzard's providers hold `RefreshAllData` in combat and run it from `questMap:OnPlayerRegenEnabled`: every provider on WoW Forever and Mists (wrapped as added, so replacing one's `RefreshAllData` afterwards drops the hold), the exploration layer on Classic Era and TBC.
+- **Making a minimap marker in combat**: `NewMarker` calls `SetPassThroughButtons` (so a left-click still pings the minimap), which is protected; the blocked call names the add-on. `Refresh` (`Routes-Minimap.lua`) stops before a new marker in combat and runs again from `routesMinimap:OnPlayerRegenEnabled`.
+- **Building the own window's quest menu at file load**: `Forever-Quest-List.lua` loads before `Routes.xml`, so `routes.arrowMenuPanels` doesn't exist yet. `QuestMenu` makes the panel on first right-click.
+- **Asking the dungeon's quests on every arrow turn**: `DungeonQuestIDs` (`Routes-Arrow.lua`) runs from `Point`, `IsAway` and `Refresh`, and `ns.DungeonQuests` asks Questie about every logged quest. It keeps its answer `DUNGEON_INTERVAL` per instance ID; keep any new caller behind that cache.
+- **The Hearth line never showing for a new character**: deliberate. `GetBindLocation` names the town but nothing gives its position, so `HearthTown` waits until the character has stood somewhere of that name (`char.hearthSpot`).
 - **Showing the canvas with no map set**: drawing with none breaks Blizzard's map code. The canvas's `OnShow` sets one first (the quest's, then the player's, then `C_Map.GetFallbackWorldMapID`), and holds `MapCanvasMixin.OnShow` until the scroll frame has zoom levels.
 - **Asking the canvas for its map with `canvas:GetMapID()`**: until a map is set it answers the player's map, so it can't tell whether the canvas has one. The quest map reads the canvas's `mapID` field (`CanvasMap`).
 - **Building objective areas from Questie's icons**: Questie thins its icons out where they crowd, so the areas would miss spawns. `Questie-Map-Areas.lua` reads every spawn from the objective's `spawnList`.

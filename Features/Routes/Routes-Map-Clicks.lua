@@ -190,6 +190,14 @@ function routes.OnStopEnter(pin)
 	end
 end
 
+-- A minimap marker's menu (Routes-Minimap.lua): the same rows and clicks, without the world map's Questie icons
+function routes.OnMinimapStopEnter(marker)
+	local stop = marker.stop
+	routes.OpenMapMenu(marker, stop, function()
+		return StopMenuEntries(marker, stop)
+	end)
+end
+
 function routes.OnStopMouseUp(pin, button)
 	if button == "RightButton" then
 		local _, action = RightClick(pin.stop)

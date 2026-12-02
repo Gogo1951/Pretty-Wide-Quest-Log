@@ -5,7 +5,7 @@ local _, ns = ...
 	while the arrow hides in an instance. So a line in the player's own chat, "PWQL // [Need for a Cure] has 5
 	minutes left.", as its time left drops to 5 minutes and again to 1 minute.
 
-	The clocks are the ones the Quest Arrow lists under Timer Active! (routes.TimedQuests): quest timers, and
+	The clocks are the ones the Quest Arrow lists under Timed Quests (routes.TimedQuests): quest timers, and
 	quest items that run out. A quest that only borrows another quest's clock gets no line of its own, so each
 	clock is named once. Each line prints once per run of a clock; a clock first seen already past a mark,
 	as after a reload, prints nothing for that mark. Checked every second only while a clock runs

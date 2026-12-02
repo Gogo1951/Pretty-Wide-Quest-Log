@@ -36,7 +36,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Funktionen"
 L["ENABLE_WIDE_QUEST_LOG"] = "Breites Questlog aktivieren"
 L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"Ersetzt Blizzards Questlog durch das breite, mit der Karte daneben. Wird nach einem Neuladen wirksam."
-L["ENABLE_QUALITY_OF_LIFE"] = "Komfortfunktionen aktivieren"
+L["ENABLE_QUALITY_OF_LIFE"] = "Quest-Teilen in der Gruppe aktivieren"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
 	"Hilft deiner Gruppe, deine Quests zu bekommen: Tempo beim Teilen, Flüsternachrichten, wenn eine geteilte Quest bei jemandem nicht ankommt, sowie Ansage und Teilen von Dungeonquests. Die Schaltfläche Quests teilen an einer Zone im Questlog funktioniert auch, wenn dies ausgeschaltet ist."
 L["QUEST_TOOLTIPS"] = "Quest-Tooltips"
@@ -157,6 +157,12 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 	"Gestaltet den Text des Questgeberfensters wie den des Questlogs, mit denselben Überschriften und Zeilenabständen, und zeigt unter der Quest die Quest-ID mit einem Link zu Wowhead."
 -- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
 L["GIVER_LEVELS_DESCRIPTION"] = "Ergänzt die Questliste eines Questgebers um die Stufenkürzel des Questlogs, etwa %s."
+L["PICK_BEST_REWARD"] = "Beste Belohnung auswählen"
+L["PICK_BEST_REWARD_DESCRIPTION"] =
+	"Wählt beim Abgeben einer Quest mit Belohnungsauswahl schon vor deinem Klick eine aus: die erste, die Pawn als Verbesserung einstuft, sonst die, die beim Händler am meisten bringt. Klicke eine andere an, um sie stattdessen zu nehmen."
+L["MARK_BEST_REWARD"] = "Wertvollste Belohnung markieren"
+L["MARK_BEST_REWARD_DESCRIPTION"] =
+	"Setzt eine Goldmünze auf die Belohnung, die beim Händler am meisten bringt, beim Questgeber und im Questlog."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"Die Schrift gehört zu Aufgeräumtes Questgeberfenster, daher muss das eingeschaltet sein."
 
@@ -199,12 +205,12 @@ L["FONT_RESET_CONFIRM"] =
 L["FONT_RESET_DESCRIPTION"] = "Setzt die Einstellungen dieser Schrift auf ihre Standardwerte zurück."
 
 --------------------------------------------------------------------------------
--- Options: Quality of Life Panel
+-- Options: Party Quest Sharing Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUALITY_OF_LIFE"] = "Komfortfunktionen"
+L["TAB_QUALITY_OF_LIFE"] = "Quest-Teilen in der Gruppe"
 L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"Kleine Helfer außerhalb des Questlogs selbst: zum Teilen von Quests mit deiner Gruppe und für Dungeons."
+	"Hilft deiner Gruppe, deine Quests zu bekommen, draußen in der Welt und in Dungeons."
 L["QUEST_SHARING_HEADER"] = "Quests teilen"
 L["QUEST_SHARING_INTRO"] =
 	"Fahre im Questlog mit der Maus über einen Zonennamen und klicke auf Quests teilen, um deiner Gruppe nacheinander alle Quests dieser Zone anzubieten, die du teilen kannst. Diese Einstellungen bestimmen das Tempo und was passiert, wenn jemand eine verpasst."
@@ -216,6 +222,11 @@ L["SHARE_INTERVAL_DESCRIPTION"] =
 L["SHARE_WHISPERS"] = "Bei fehlgeschlagenem Teilen anflüstern"
 L["SHARE_WHISPERS_DESCRIPTION"] =
 	"Ist ein Gruppenmitglied beschäftigt, zu weit weg oder hat ein volles Questlog, flüsterst du ihm, welche Quest du teilen wolltest, und bittest es, dich daran zu erinnern. Nichts wird gesendet, wenn es die Voraussetzungen für die Quest nicht erfüllt, sie schon hat oder sie bereits erledigt hat."
+L["SHARE_ON_PICK_UP"] = "Angenommene Quests teilen"
+L["SHARE_ON_PICK_UP_DESCRIPTION"] =
+	"In einer Gruppe wird eine angenommene Quest mit den Mitgliedern geteilt, die sie noch nicht haben, und eine Chatzeile nennt, wer sie bekommen hat."
+-- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
+L["SHARE_ON_PICK_UP_PRINT"] = "%s geteilt mit %s."
 L["ZONE_SHARE_OFFERS"] = "Mir sagen, was neue Gruppenmitglieder brauchen"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
 	"Wenn jemand deiner Gruppe beitritt, erfährst du im Chat, wie viele deiner Quests in dieser Zone ihm fehlen und du teilen kannst, damit du auf Quests teilen klicken kannst. An niemanden wird etwas gesendet. Nicht in Dungeons oder Schlachtzugsgruppen."
@@ -234,6 +245,13 @@ L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 L["DUNGEON_SHARE"] = "Automatisches Teilen von Dungeonquests"
 L["DUNGEON_SHARE_DESCRIPTION"] =
 	"Teilt jede Quest für den eben betretenen Dungeon mit jedem Gruppenmitglied, dem sie fehlt, in dem unter Quests teilen eingestellten Tempo. Jedes Mitglied erhält sie einmal pro Dungeon, also auch, wer später beitritt."
+L["DUNGEON_MISSED"] = "Verpasste Dungeonquests"
+L["DUNGEON_MISSED_DESCRIPTION"] =
+	"Beim Betreten eines Dungeons nennt eine Chatzeile die Quests dafür, die du hättest annehmen können, aber nicht hast, und wer sie jeweils vergibt."
+-- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
+L["DUNGEON_MISSED_QUESTS"] = "Quests für %s, die dir fehlen: %s."
+-- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
+L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -510,6 +528,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "Nicht teilbar"
 -- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Benötigt für"
 L["ZONE_INFO_LINK_ITEM"] = "Im Chat verlinken"
+L["ZONE_INFO_IN_BAGS"] = "In deinen Taschen"
 L["ZONE_INFO_MENU_QUEST"] = "Diese Quest"
 L["ZONE_INFO_MENU_HERE"] = "Wo du bist"
 L["ZONE_INFO_MENU_LOG"] = "Deine Quests"
@@ -535,8 +554,6 @@ L["RESIZE_TOOLTIP"] = "Ziehen, um die Größe des Questlogs zu ändern."
 L["SHARE_QUESTS"] = "Quests teilen"
 L["SHARE_ZONE_QUESTS_TOOLTIP"] =
 	"Bietet deiner Gruppe die Quests dieser Zone an, die das Spiel dich teilen lässt und die noch jemandem fehlen, eine alle %d Sekunden."
--- TRANSLATORS: %s is a quest's name
-L["CHAT_SHARING_AFTER_COMBAT"] = "Teile %s, sobald der Kampf endet."
 -- TRANSLATORS: %s is the zone
 L["CHAT_SHARING_ZONE_ONE"] = "Teile 1 Quest aus %s."
 -- TRANSLATORS: %d is how many quests, %s is the zone, and the last %d is the seconds between shares
@@ -558,6 +575,7 @@ L["ROUTES_ARRIVED"] = "Du bist da"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
 L["ROUTES_OTHER_MAP"] = "Wegpunkt auf einer anderen Karte"
 L["ROUTES_OBJECTIVE_AREA"] = "Aktuelles Zielgebiet"
+L["ROUTES_DUNGEON_OBJECTIVES"] = "Dungeonziele"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Hier abschließen, bevor es weitergeht"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
@@ -567,7 +585,7 @@ L["ROUTES_NEXT_OBJECTIVE"] = "Nächstes Ziel"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
 L["ROUTES_WHILE_HERE"] = "Wenn du schon hier bist"
 -- TRANSLATORS: heads the quests on a ticking clock under the Quest Arrow, a quest timer or an item that runs out
-L["ROUTES_TIMED_QUESTS"] = "Timer aktiv!"
+L["ROUTES_TIMED_QUESTS"] = "Zeitlich begrenzte Quests"
 -- TRANSLATORS: printed to chat after "PWQL //" when a timed quest has 5 minutes left; %s is the quest's link
 L["TIMER_WARNING_FIVE"] = "%s hat noch 5 Minuten."
 -- TRANSLATORS: as TIMER_WARNING_FIVE, at 1 minute left
@@ -628,6 +646,7 @@ L["ROUTES_CLICK_DRAG"] = "Ziehen"
 L["ROUTES_CLICK_RIGHT"] = "Rechtsklick"
 L["ROUTES_CLICK_MIDDLE"] = "Mittelklick"
 L["ROUTES_CLICK"] = "Klick"
+L["ROUTES_CLICK_SHIFT"] = "Umschalt-Klick"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Gegenstand benutzen"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
@@ -660,6 +679,13 @@ L["ROUTES_ZONE_MORE"] = "+%d weitere"
 L["ROUTES_SKIPPED"] = "Die Route ignoriert %s, bis du die Zone zurücksetzt."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Route wird neu berechnet..."
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+L["ROUTES_MAP_TOGGLE"] = "Route und Ziele"
+L["ROUTES_MAP_TOGGLE_NOTE"] = "Sind sie ausgeblendet, erscheinen stattdessen Questies eigene Symbole."
+L["ROUTES_MAP_HIDE_ZONE"] = "Auf Zonenkarten ausblenden"
+L["ROUTES_MAP_SHOW_ZONE"] = "Auf Zonenkarten anzeigen"
+L["ROUTES_MAP_HIDE_WIDE"] = "Auf Kontinent- und Weltkarten ausblenden"
+L["ROUTES_MAP_SHOW_WIDE"] = "Auf Kontinent- und Weltkarten anzeigen"
 L["ROUTES_ZONE_RESET"] = "Zone zurückgesetzt: hier ignorierte Ziele sind wieder auf der Route."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
 	"Gruppe verlassen: ignorierte Gruppenziele und Gruppenmitglieder sind wieder auf der Route."
@@ -697,6 +723,17 @@ L["ROUTES_MENU_OFF"] = "Aus"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Außerhalb der Zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "Kein Questie"
 L["ROUTES_MENU_OFFLINE"] = "Offline"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "Entfernung"
+L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests und Ziele"
+L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Questgegenstand-Knöpfe"
+L["ROUTES_MENU_OPTIONS"] = "Questpfeil-Optionen"
+L["ROUTES_MENU_LOCKED"] = "Der Questpfeil ist gesperrt. Entsperre ihn in den Questpfeil-Optionen, um ihn zu ziehen."
+L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "An diesem Wegpunkt gibt es gerade nichts zu ignorieren."
+L["ROUTES_MENU_PARTY_SOLO"] = "Tritt einer Gruppe bei, um auch die Ziele deiner Gruppenmitglieder einzuplanen."
+-- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
+L["ROUTES_ZONE_DONE"] = "%s ist erledigt: Auf der Route ist nichts mehr übrig."
+-- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
+L["ROUTES_HEARTH_TO"] = "Ruhestein nach %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Ziele von %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

@@ -66,11 +66,14 @@ ns.SUB_QUEST_IDS = {
 	[8731] = 8732, -- Field Duty: Field Duty Papers
 }
 
+-- itemId -- Item Name
+ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-11-25, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-01, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, each city's own map ID to the map ID of the zone it sits in
@@ -94,9 +97,14 @@ Notes
 	- Found in QuestieDB: a sub-quest Questie lists as a child of the quest, offered only while the quest is
 	  in the log, whose reward is an item the quest asks for, with no drop or vendor for that item.
 	- Left out: quests that need several sub-quests, since a row holds one (The Green Hills of Stranglethorn's
-	  four chapters, The Warsong Reports' three updates, and the Hallow's End treats for Jesper and Spoops, four
-	  each), and Call of Water's Water Sapta and Catch of the Day's Fish in a Bucket, which Questie's corrections
+	  four chapters, The Warsong Reports' three updates, The Test of Righteousness's Kor Gem and ore shipment,
+	  and the Hallow's End treats for Jesper and Spoops, four each), and Call of Water's Water Sapta and Catch of the Day's Fish in a Bucket, which Questie's corrections
 	  no longer tie to those quests.
+	- Not added: The Bad News..., Season of Discovery's own quest, asks for Decharged Void-Powered Vambraces, and
+	  Questie's corrections make The Lost Vambraces its sub-quest, but Questie's Season of Discovery items list
+	  no quest rewards, so nothing confirms The Lost Vambraces hands that item out.
+	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
+	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -106,6 +114,7 @@ Wowhead
 
 wago.tools
 	https://wago.tools/db2/UiMap?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.70576
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicNpcDB.lua
@@ -114,4 +123,5 @@ QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicQuestFixes.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodBaseQuests.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodQuestFixes.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodBaseItems.lua
 ]]

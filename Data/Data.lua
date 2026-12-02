@@ -147,12 +147,13 @@ LAYOUT.PANE_INSET = 151 -- Vertical space the panes never occupy
 LAYOUT.ROW_HEIGHT = 16 -- A quest list row's own frame: one line of text
 
 --[[
-	The quest list's rows are spaced out past that: a quest row gets ROW_PADDING above and below, and a
-	zone header room for its Share Quests button (Zone-Share.lua) with ROW_PADDING above and below it
+	The quest list's rows are spaced out past that: a quest row is the house row, QUEST_ROW_HEIGHT tall with
+	its line centered (Style Guide → MENUS → Rows), and a zone header has room for its Share Quests button
+	(Zone-Share.lua) with ROW_PADDING above and below it. ROW_PADDING is also a row's text inset at its sides
 ]]
 LAYOUT.ROW_PADDING = SPACE.TIGHT
 LAYOUT.ZONE_SHARE_BUTTON_HEIGHT = 16
-LAYOUT.QUEST_ROW_HEIGHT = LAYOUT.ROW_HEIGHT + 2 * LAYOUT.ROW_PADDING
+LAYOUT.QUEST_ROW_HEIGHT = 28
 LAYOUT.HEADER_ROW_HEIGHT = LAYOUT.ZONE_SHARE_BUTTON_HEIGHT + 2 * LAYOUT.ROW_PADDING
 
 -- The quest list on the left, and the quest details 41px to its right

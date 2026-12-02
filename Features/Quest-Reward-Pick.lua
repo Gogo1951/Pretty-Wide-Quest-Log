@@ -138,6 +138,10 @@ end
 -- Lights the chosen reward through Blizzard's own click, so Complete Quest takes it and skins follow
 local function Pick()
 	waitingForItems = false
+	-- Pick the Best Reward (NPC Dialogue panel) off: nothing is chosen until the player clicks
+	if not ns.db.profile.pickBestReward then
+		return
+	end
 	if playerChose or not onRewardPage or not QuestInfoRewardsFrame:IsVisible() then
 		return
 	end

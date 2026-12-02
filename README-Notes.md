@@ -69,3 +69,13 @@
 - **Departs from:** REQUIRED LIBRARIES → .pkgmeta, everything but `package-as` and the externals copied verbatim from Thanks for the Buff.
 - **Instead:** The `.pkgmeta` lists Questie, QuestieDB and QuestieTrace as required dependencies, so the CurseForge app installs them alongside the add-on. The TOCs keep Questie under `OptionalDeps`: a player can turn Questie off and the add-on still loads.
 - **Why:** The add-on's quest map, chains, tooltips and route read Questie's quest data, and the maintainer wants players to get Questie and its data add-ons with it. QuestieTrace stays required even though the add-on never uses it: more players running it means more reports for Questie's team. Installing is the point; turning it off afterward is the player's call.
+
+## Rejected Ideas
+
+Ideas the maintainer has turned down. No review, UX pass or feature prompt raises them again.
+
+### Time to the next waypoint
+
+- **Idea:** Show how long the walk to the next waypoint takes, beside or instead of the yards under the Quest Arrow ("62 Yards · 9 Sec"), or minutes left on the route.
+- **Answer:** <u>**No, every time. The maintainer hates this feature. Never propose it, draw it or bring it up again, in any form.**</u>
+- **Why:** The maintainer has said no in every review it came up in.
