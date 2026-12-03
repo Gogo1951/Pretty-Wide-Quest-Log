@@ -18,7 +18,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 <img width="1568" height="1003" alt="fea02be3-b311-4eb7-966c-892d1789ab91" src="https://github.com/user-attachments/assets/9a40b2b5-05fd-4c7f-ad6b-49789af4b359" />
 
 * **Always Know Where to Go** // An arrow on screen points to the next waypoint, with the distance in yards and what to do when you get there.
-* **Quest Items One Click Away** // A quest with an item to use gets a button beside it, or set one key for Use Quest Item.
+* **Items and Targets One Click Away** // A quest gets a button for its quest item and one that targets the mob you still need, or set one key for Use Quest Item.
 * **Out of the Way When It Should Be** // It hides in raids and instances, and you choose what it shows, how big it is, and where it sits.
 
 ### Wide Quest Log
@@ -46,7 +46,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 <img width="800" alt="README-Infographic-Quest-Sharing" src="https://github.com/user-attachments/assets/93f4dbe3-5672-4f37-b3a4-795e62b64d2a" />
 
 * **Dungeon Quests, Sorted** // Walk into a dungeon and your party hears which of your quests are inside, then gets every one they're missing.
-* **No Quest Left Behind** // Walk into a dungeon and see which of its quests you never picked up, and who gives them.
+* **No Quest Left Behind** // Walk into a dungeon and see which of its quests you never picked up, who gives them, and where.
 * **Share as You Go** // Quests you pick up go straight to party members who need them, and one click shares a whole zone's.
 * **Welcome to the Party** // When someone joins, you see how many of your quests in the zone they could use, ready to share.
 * **Your Call** // Each helper has its own switch, and you set the pace between shares.
