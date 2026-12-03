@@ -68,6 +68,7 @@ ns.DATABASE_DEFAULTS = {
 			showQuests = true, -- The quests and objectives under it
 			questsListed = 4, -- Quests listed at most; the rest are counted
 			showItemButtons = true, -- A Use Item button beside each listed quest with an item to use
+			showTargetButtons = false, -- A button targeting the mob each listed quest still needs; not ready, so off
 			showNextObjective = false, -- In an objective area, the waypoint after it, dimmed under the list
 			showFlightPaths = true, -- Flight masters in the zone whose flight path the character doesn't have, as waypoints
 			-- What to Route: guides pick-ups only; quests in the log are always routed (Routes-Pick-Ups.lua)

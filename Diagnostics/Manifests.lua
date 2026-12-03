@@ -2999,6 +2999,7 @@ local function ArrowLines(lines)
 		(questieDB and type(questieDB.GetQuest) == "function") and "found" or "not found, so only the client's own"
 	)
 	-- A target button follows the items beside a quest with mobs left to kill, named from Questie's database (Routes-Arrow-Item-Choice.lua)
+	RouteSetting(lines, "Show target buttons", "showTargetButtons")
 	lines[#lines + 1] = string.format(
 		"Questie mob names for the target buttons (QuestieDB.QueryNPCSingle): %s",
 		(questieDB and type(questieDB.QueryNPCSingle) == "function") and "found" or "not found, so no target buttons"
