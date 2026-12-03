@@ -23,7 +23,7 @@
 		on it runs nothing
 	-->
 	<Frame name="PrettyWideQuestLogQuestMarkerPinTemplate" mixin="PrettyWideQuestLogPinMixin" virtual="true">
-		<Size x="24" y="24"/>
+		<Size x="16" y="16"/>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="Texture" setAllPoints="true"/>

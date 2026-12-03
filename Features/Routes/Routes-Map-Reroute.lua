@@ -1,11 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: the world map's Rerouting bar. Clicks on the map's markers are planned only once they've stopped
-	for a few seconds (routes.HoldPlanForMapClick, Routes-Planner.lua); while that plan runs, "Rerouting…" and
-	a bar that sweeps back and forth sit at the bottom middle of the map, on the map menu's plate. Planning
-	has no share done to show, so the bar only says it's working. It goes once the new route is drawn, or
-	with the map. It takes no mouse, so it's never in the way of a marker
+	Routes: the world map's Rerouting bar, while the plan held for map clicks runs (routes.HoldPlanForMapClick,
+	Routes-Planner.lua). Planning has no share done to show, so the bar only sweeps. It takes no mouse, so it's
+	never in the way of a marker
 ]]
 
 local routes = ns.routes
@@ -60,7 +58,6 @@ local function Build()
 			self:Hide()
 			return
 		end
-		-- There and back, SWEEP_SECONDS each way
 		local share = (GetTime() % (2 * SWEEP_SECONDS)) / SWEEP_SECONDS
 		if share > 1 then
 			share = 2 - share

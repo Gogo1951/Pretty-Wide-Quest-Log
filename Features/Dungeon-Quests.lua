@@ -2,20 +2,15 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-	Every client: on entering a dungeon with a party, tells the party which of your quests still need
-	doing there and shares the ones the game lets you share. The announcement goes out once per dungeon
-	per group, however many times it's entered or reset. The shares go to each party member once per
-	dungeon: everyone on arrival, and anyone who joins later. Both wait until every online party member
-	is in range, or ns.DUNGEON_SHARE_MAX_WAIT seconds; WoW Forever hides party range from add-ons, so
-	there they go out on arrival. Nothing runs in a raid group, and leaving the group starts over. Which
-	dungeon, and which quests are its, is Dungeon-Quest-Lookup.lua's
+	Every client, party only: announces once per dungeon per group, shares once per member per dungeon. Both wait
+	for every online member in range or ns.DUNGEON_SHARE_MAX_WAIT (WoW Forever hides range, so at once there).
+	Leaving the group starts over. Which dungeon and quests: Dungeon-Quest-Lookup.lua.
 ]]
 
 --------------------------------------------------------------------------------
 -- Announcement
 --------------------------------------------------------------------------------
 
--- The quests not yet ready to turn in, nor failed
 local function QuestsToDo(quests)
 	local toDo = {}
 	for _, quest in ipairs(quests) do
@@ -26,12 +21,7 @@ local function QuestsToDo(quests)
 	return toDo
 end
 
---[[
-	The announcement for the dungeon's quests still to do, none when there are none: the first message
-	saying how many, then as many more as the quest names need, each a complete message under the chat
-	limit and split only between quests, so no link is ever broken. Quests are named as a share whisper
-	names them. Each message is ns:Announce's format key and arguments
-]]
+-- Each message is ns:Announce's format key and arguments, split only between quests so no link breaks
 local function DungeonAnnouncementArguments(dungeonQuests)
 	local quests = QuestsToDo(dungeonQuests)
 	local count = #quests
@@ -75,10 +65,7 @@ function ns.BuildDungeonAnnouncement(dungeonQuests)
 	return messages
 end
 
---[[
-	Announces the dungeon's quests to the group. False only during chat lockdown on WoW Forever, when
-	nothing can be sent, so the next check tries again
-]]
+-- False only during chat lockdown (WoW Forever), so the next check tries again
 local function Announce(quests)
 	if C_ChatInfo.InChatMessagingLockdown() then
 		return false
@@ -96,13 +83,7 @@ end
 -- Sharing
 --------------------------------------------------------------------------------
 
---[[
-	Shares every quest for the dungeon the game lets you share, ready to turn in or not, that one of units
-	(the members it's going to this time) doesn't have yet (ns.PartyNeedsQuest), one every
-	ns.GetShareInterval() seconds, as Share Quests does. When they have every one already, nothing is
-	shared or printed. A failed share gets the usual whisper (Share-Reminders.lua). The caller waits out a
-	run still going
-]]
+-- Shares the pushable quests units still need (ns.PartyNeedsQuest), as Share Quests does; the caller waits out a run
 local function Share(quests, dungeon, units)
 	local pushable = {}
 	for _, quest in ipairs(quests) do
@@ -132,9 +113,8 @@ local function IsInRange(unit)
 end
 
 --[[
-	The other party members who are online and known, by GUID, each with its unit and whether it's in
-	range. A slot the game hasn't filled in yet, as happens around a loading screen, is left out, so it
-	never reads as someone leaving and coming back
+	Online members by GUID. A slot not filled in yet (around a loading screen) is left out, so it never reads as
+	someone leaving and coming back.
 ]]
 local function PartyMembers()
 	local members = {}
@@ -168,13 +148,11 @@ end
 -- In a Dungeon
 --------------------------------------------------------------------------------
 
--- Whether either dungeon feature is on
 local function IsEnabled()
 	local profile = ns.db.profile
 	return profile.enableQualityOfLife and (profile.dungeonAnnounce or profile.dungeonShare)
 end
 
--- The dungeon the player is in with a party, never a raid group, while either feature is on
 local function PartyDungeon()
 	if not (IsEnabled() and IsInGroup() and not IsInRaid()) then
 		return nil
@@ -186,10 +164,8 @@ local ticker
 -- The dungeon being waited in for the party to gather, and since when
 local waitKey, waitStart
 --[[
-	After a login or reload, until the next loading screen: the party in the dungeon counts as already
-	served, as it's seen over ns.DUNGEON_LOGIN_GRACE seconds from when the first member shows up, since
-	the roster can fill in late after a login. Only a group the player was already in at the login or reload
-	counts: one formed after it is arriving
+	After a login or reload inside, a group already in at that loading screen counts as served, as seen over
+	ns.DUNGEON_LOGIN_GRACE from the first member (the roster fills in late). One formed after is arriving.
 ]]
 local adoptPending, adoptUntil, groupedAtLogin
 
@@ -202,13 +178,8 @@ local function StopWatching()
 end
 
 --[[
-	Every ns.DUNGEON_CHECK_INTERVAL seconds in a dungeon with a party. Once every online party member who
-	still needs the announcement or the shares is in range (on WoW Forever, at once), or
-	ns.DUNGEON_SHARE_MAX_WAIT seconds after the wait began, the dungeon is announced if this group hasn't had
-	it, and its quests are shared if anyone in range hasn't had them. Those already shared with are never
-	waited on, so anyone out of range then is shared with once they come in range. A run still going is
-	waited out. The checks stop once nothing is left to do; Watch starts them again on a loading screen
-	or a change to the group
+	Those already shared with are never waited on, so anyone out of range is shared with on coming in range.
+	Stops once nothing is left; Watch restarts it on a loading screen or group change.
 ]]
 local function Check()
 	local dungeon = PartyDungeon()
@@ -219,10 +190,7 @@ local function Check()
 	local state = DungeonState(dungeon.key)
 	local members = PartyMembers()
 
-	--[[
-		A login or reload inside a dungeon isn't arriving there: the group most likely had it already. A
-		group formed after it never did, so it's served as arriving
-	]]
+	-- A group formed after the login or reload is arriving
 	if adoptPending and not groupedAtLogin then
 		adoptPending, adoptUntil = false, nil
 	end
@@ -329,10 +297,7 @@ end
 -- Sharing Context
 --------------------------------------------------------------------------------
 
---[[
-	For the Sharing Context report: whether this group's dungeon was announced, each party member's
-	unit, range and whether it has had the shares, and how long the party has been waited for
-]]
+-- For the Sharing Context report
 function ns.DungeonShareStatus(dungeon)
 	local state = dungeons[dungeon.key] or { sharedWith = {} }
 	local members = {}

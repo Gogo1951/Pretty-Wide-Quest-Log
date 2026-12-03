@@ -28,11 +28,7 @@ function ns.ApplyQualityOfLifeSettings()
 	end
 end
 
---[[
-	The root panel's Features switches and each feature's own Enable switch, in tree order. The Wide Quest
-	Log's takes effect at the next /reload, which the Options window offers on close (below). The Routes
-	switches are listed only where Routes (Features/Routes) is loaded
-]]
+-- The Features switches in tree order; the Routes ones only where Routes (Features/Routes) is loaded
 ns.FEATURES = {
 	{
 		store = "profile",
@@ -91,10 +87,7 @@ ns.FEATURES[#ns.FEATURES + 1] = {
 -- Routes Settings
 --------------------------------------------------------------------------------
 
---[[
-	A Routes setting's switch. Routes is one line to leave out of the TOC (Features/Routes), so the switch
-	hides without it. hidden, if given, hides it too; disabled, if given, grays it out
-]]
+-- Routes is one TOC line to leave out (Features/Routes), so the switch hides without it
 function ns.OptionsRoutesToggle(key, nameKey, descKey, order, width, hidden, disabled)
 	return {
 		type = "toggle",
@@ -116,10 +109,7 @@ function ns.OptionsRoutesToggle(key, nameKey, descKey, order, width, hidden, dis
 	}
 end
 
---[[
-	A control for a Routes setting (key; nil for a button), for a row that sets its width and caption. hidden
-	hides it
-]]
+-- key is nil for a button
 function ns.OptionsRoutesControl(key, control, order, hidden)
 	control.name = control.name or ""
 	control.width = ns.OPTIONS_CONTROL_WIDTH
@@ -137,7 +127,6 @@ function ns.OptionsRoutesControl(key, control, order, hidden)
 	return control
 end
 
--- A Routes setting's caption beside its control, on a row of its own
 function ns.OptionsRoutesLabelRow(order, hidden, caption, desc, key, control, helper)
 	control.desc = desc
 	return Kit.LabelRow(order, hidden, caption, ns.OptionsRoutesControl(key, control), desc, helper)
@@ -149,10 +138,7 @@ function ns.OptionsRoutesSubControlRow(order, hidden, caption, desc, key, contro
 	return Kit.SubLabelRow(order, hidden, caption, ns.OptionsRoutesControl(key, control), desc)
 end
 
---[[
-	The four sizes a Waypoint Marker comes in, each times its size at Medium, for a select
-	control's values and sorting
-]]
+-- Waypoint Marker sizes, each times its size at Medium
 local SIZE_NAMES = {
 	[0.75] = "MARKER_SIZE_SMALL",
 	[1] = "MARKER_SIZE_MEDIUM",
@@ -169,10 +155,7 @@ function ns.OptionsSizeValues()
 	return values
 end
 
---[[
-	The route is planned from Questie's quest data, so without Questie there's none: a silver line under the
-	Maps & Objectives, Quest Route and Quest Arrow switches says why nothing shows
-]]
+-- No Questie, no route: this line says why nothing shows
 function ns.RoutesNeedQuestieLine(order)
 	return Kit.StatusLine(function()
 		if not C_AddOns.IsAddOnLoaded(ns.QUESTIE_ADDON_NAME) then
@@ -185,15 +168,11 @@ end
 -- Wide Quest Log Reload
 --------------------------------------------------------------------------------
 
---[[
-	Whether the Quest Log switch asks for the other quest log than this session runs: it applies only as the
-	saved settings load (Core.lua), so it waits for a reload. A client with no wide quest log yet has none to wait for
-]]
+-- The switch applies only as the saved settings load (Core.lua); a client with no wide quest log has none to wait for
 function ns.IsQuestLogReloadPending()
 	return ns.hasWideQuestLog == true and (ns.db.profile.enableWideQuestLog and true or false) ~= ns.wideQuestLogActive
 end
 
--- The silver line under the Quest Log switch, on the Wide Quest Log panel and the panels under it, while it waits for its reload
 function ns.QuestLogReloadPendingText()
 	if ns.IsQuestLogReloadPending() then
 		return L["FEATURE_QUEST_LOG_RELOAD_PENDING"]
@@ -220,15 +199,11 @@ function ns.SampleQuests()
 	return quests
 end
 
--- A client with no sample quests shows no Example lines
 function ns.NoSampleQuests()
 	return #ns.SAMPLE_QUEST_IDS == 0
 end
 
---[[
-	An Example closing its control's field set, shown only while hidden() is false and the client has sample
-	quests. getLine returns the finished line (Kit.PrintedLine, Kit.SentLine)
-]]
+-- getLine returns the finished line (Kit.PrintedLine, Kit.SentLine)
 function ns.OptionsExample(order, hidden, getLine)
 	return Kit.Example(order, function()
 		return (hidden ~= nil and hidden()) or ns.NoSampleQuests()
@@ -267,13 +242,9 @@ local function OptionsWindow(panel)
 end
 
 --[[
-	The Quest Log switch applies only as the saved settings load (Core.lua), so when the Options window
-	closes with the profile asking for the other quest log, offer the reload that switches it. Comparing
-	against this session's state covers a profile switch too, and stays quiet after a switch flipped back.
-
-	The game's Options window may not exist yet when this file loads, so it is hooked the first time one
-	of the add-on's panels shows inside it. Watching the window rather than the panels means the prompt
-	still comes when the player has moved on to another category before closing.
+	Compares with this session's state, so a profile switch counts and a switch flipped back stays quiet.
+	The Options window may not exist at load, so it's hooked on a panel's first show; watching the window,
+	not the panels, still prompts after moving on to another category
 ]]
 function ns.WatchOptionsForReload(panels)
 	local hookedWindow

@@ -1,10 +1,8 @@
 local _, ns = ...
 
 --[[
-	On the Complete Quest page, a reward chosen before the player clicks: the first choice Pawn calls an
-	upgrade, left to right and top to bottom, else the choice worth the most at a vendor (its sell price
-	times how many come). Without Pawn, the one worth the most. A reward the player clicks stays theirs.
-	While Pawn marks quest rewards, ElvUI's Mark Quest Reward coin is hidden, so only Pawn's mark shows
+	Complete Quest page: a reward chosen before the click, Pawn's first upgrade else the most vendor value; a
+	reward the player clicks stays theirs. While Pawn marks rewards, ElvUI's coin is hidden so only Pawn's shows.
 ]]
 
 local rewardPick = {}
@@ -27,7 +25,6 @@ local function PawnReady()
 	return not (PawnIsIncompatible and PawnIsIncompatible())
 end
 
--- Whether Pawn draws its upgrade arrows and coins on quest rewards
 local function PawnMarksRewards()
 	return PawnReady() and PawnCommon.ShowQuestUpgradeAdvisor and true or false
 end
@@ -53,10 +50,7 @@ local function HideElvUICoin()
 	end
 end
 
---[[
-	Whether Pawn calls a choice an upgrade, as it decides for its green arrow: usable, and better by its
-	scales, or by item level when Pawn shows item level upgrades. Nothing while Pawn can't read the item yet
-]]
+-- As Pawn decides its green arrow; nil while Pawn can't read the item yet
 local function IsPawnUpgrade(link, usable)
 	if not (usable and PawnReady()) then
 		return false
@@ -74,10 +68,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Of a quest's choices, the one worth the most at a vendor: its sell price times how many come. choices is a
-	list of { item, amount }: item a link or item ID, false for a choice that isn't an item and sells for
-	nothing, nil where it isn't known yet. Nothing with fewer than two, or none worth anything. Also returns
-	whether an item hadn't loaded yet. Shared with the coin on that choice (Quest-Reward-Coin.lua)
+	choices: { item, amount }, item a link or ID, false for a non-item, nil where not known yet. Returns the best
+	by sell price times amount and whether an item hadn't loaded. Shared with Quest-Reward-Coin.lua.
 ]]
 function rewardPick.MostValuable(choices)
 	if #choices < 2 then
@@ -138,7 +130,6 @@ end
 -- Lights the chosen reward through Blizzard's own click, so Complete Quest takes it and skins follow
 local function Pick()
 	waitingForItems = false
-	-- Pick the Best Reward (NPC Dialogue panel) off: nothing is chosen until the player clicks
 	if not ns.db.profile.pickBestReward then
 		return
 	end

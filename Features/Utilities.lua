@@ -4,7 +4,6 @@ local _, ns = ...
 -- Colors
 --------------------------------------------------------------------------------
 
--- A 6-character hex color as r, g, b from 0 to 1, for the APIs that take numbers
 local function HexToRGB(hex)
 	return tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255
 end
@@ -28,10 +27,7 @@ end
 -- Numbers
 --------------------------------------------------------------------------------
 
---[[
-	A whole number with its thousands grouped the way this locale writes them, "3,950" in English.
-	BreakUpLargeNumbers can leave them ungrouped, so the add-on groups them itself
-]]
+-- BreakUpLargeNumbers can leave thousands ungrouped, so the add-on groups them itself
 local THOUSANDS_SEPARATOR = LARGE_NUMBER_SEPERATOR or ","
 
 function ns.FormatNumber(number)
@@ -47,7 +43,7 @@ function ns.FormatNumber(number)
 	return table.concat(groups, THOUSANDS_SEPARATOR)
 end
 
--- Money as coin icons: the C_CurrencyInfo call, or the global where a client lacks it; nil on neither
+-- The global where a client lacks the C_CurrencyInfo call; nil on neither
 ns.GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 
 --------------------------------------------------------------------------------
@@ -80,10 +76,8 @@ function ns.ImportQuestieModule(name)
 end
 
 --[[
-	Questie's own copies of HereBeDragons and its map pins, or nil until Questie has loaded them. Questie
-	12.8.0 moved them from LibStub (HereBeDragonsQuestie-2.0, HereBeDragonsQuestie-Pins-2.0) to its own
-	modules (HBD, HBDPins). ImportModule hands back an empty table for a module it doesn't have, so a
-	function each one has is the test
+	Questie 12.8.0 moved its HereBeDragons copies from LibStub to its own modules (HBD, HBDPins). ImportModule
+	returns an empty table for a missing module, so a function each has is the test
 ]]
 function ns.QuestieHereBeDragons()
 	local library = LibStub("HereBeDragonsQuestie-2.0", true)
@@ -104,10 +98,9 @@ function ns.QuestieHereBeDragonsPins()
 end
 
 --[[
-	Questie's quest log, keyed by quest ID, or nil when there's none to read. Questie 12.6.3 moved it from
-	QuestiePlayer.currentQuestlog (each value the quest) to the ActiveQuests module (each value an
-	acceptance, the quest under .quest, nil for a quest Questie's database lacks). The second return says
-	which. ImportModule hands back an empty table for a module it doesn't have, so GetAll is the test
+	Questie 12.6.3 moved its log from QuestiePlayer.currentQuestlog (each value the quest) to ActiveQuests (each
+	value an acceptance, the quest under .quest, nil if Questie's database lacks it); the second return says
+	which. ImportModule returns an empty table for a missing module, so GetAll is the test
 ]]
 function ns.QuestieLogEntries()
 	local activeQuests = ns.ImportQuestieModule("ActiveQuests")
@@ -126,7 +119,6 @@ end
 -- VoiceOver
 --------------------------------------------------------------------------------
 
--- Whether VoiceOver or Spoken Quests, by any of the folder names they ship under, is loaded
 local function IsVoiceOverLoaded()
 	for _, name in ipairs(ns.VOICEOVER_ADDON_NAMES) do
 		if C_AddOns.IsAddOnLoaded(name) then
@@ -136,11 +128,7 @@ local function IsVoiceOverLoaded()
 	return false
 end
 
---[[
-	VoiceOver puts a play button in front of quest titles in the quest log, and so does Spoken Quests, its
-	fork, which keeps the VoiceOver global. Returns that global while either is loaded with its quest log
-	part switched on, else nil. rawget, as the global falls back to _G for anything it doesn't hold itself
-]]
+-- Spoken Quests, a fork, keeps the VoiceOver global; rawget, as that global falls back to _G for what it lacks
 function ns.GetVoiceOver()
 	if not IsVoiceOverLoaded() then
 		return nil
@@ -173,7 +161,7 @@ function ns.GetShareInterval()
 	return profile.enableQualityOfLife and profile.shareInterval or ns.DATABASE_DEFAULTS.profile.shareInterval
 end
 
--- Says on hover why a Share Quest button is grayed out when the player isn't in a party; hooked, as Classic's is Blizzard's
+-- Hooked, as Classic's Share Quest button is Blizzard's
 function ns.ExplainShareButton(button)
 	button:SetMotionScriptsWhileDisabled(true)
 	button:HookScript("OnEnter", function(self)

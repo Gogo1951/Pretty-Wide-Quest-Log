@@ -2,13 +2,7 @@ local _, ns = ...
 
 --[[
 	Routes: the world map's menu, on the Quest Arrow menu's plate (Routes-Arrow-Menu-Panel.lua), in place of a
-	marker's tooltip so its clicks are rows a controller's cursor reaches too. Hovering a waypoint's or camp's
-	marker, or the "…" marker, opens it beside the marker (Routes-Map-Clicks.lua, Routes-Map-More.lua): a header, its first line with PWQL
-	on the right, then a spacer and the rest of what the tooltip said, then a
-	spacer, a line and the marker's click hints, what each does on the left in blue and, on a waypoint's or
-	camp's marker, the click that does the same on the marker on the right in gray, each a row to click. It stays while the cursor is on the
-	marker or the menu, closes CLOSE_DELAY after it leaves both, once the marker is gone or a row is clicked, and on
-	Escape
+	marker's tooltip so its clicks are rows a controller's cursor reaches too
 ]]
 
 local routes = ns.routes
@@ -21,9 +15,6 @@ local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing, as
 
 -- Over the world map, whichever strata it's drawn in
 local menu = panels.NewPanel("PrettyWideQuestLogRouteMapMenu", nil, "FULLSCREEN_DIALOG")
-menu.OnAction = function()
-	menu:Hide()
-end
 
 local owner, subject, Build, OnClose
 local lastOver, sinceRefresh = 0, 0
@@ -36,10 +27,7 @@ local function Color(red, green, blue)
 	return red and { red, green, blue } or nil
 end
 
---[[
-	Takes a tooltip's AddLine and AddDoubleLine, so a stop's tooltip lines (routes.AddStopTooltip) become the
-	menu's rows: a blank line a spacer, a line with no color gold, as a tooltip's is
-]]
+-- Takes a tooltip's AddLine and AddDoubleLine, so routes.AddStopTooltip's lines become rows: a blank line a spacer
 local rowsMixin = {}
 
 function rowsMixin:NumLines()
@@ -78,9 +66,8 @@ function rowsMixin:AddSection(text)
 end
 
 --[[
-	The footer: a spacer and a line, then each hint, { click, what it does, action }, as a row: what it does
-	on the left in blue, the click on the right in gray. A hint with no click (nil) has nothing on the right:
-	only the route's markers name their clicks (README-Notes.md)
+	Each hint { click, what it does, action, tooltip } is a row; a nil click leaves the right empty, as only the
+	route's markers name their clicks (README-Notes.md)
 ]]
 function rowsMixin:AddHints(hints)
 	if #self.entries > 0 then
@@ -88,14 +75,18 @@ function rowsMixin:AddHints(hints)
 	end
 	self:Add({ kind = "separator" })
 	for _, hint in ipairs(hints) do
-		self:Add({ kind = "hint", left = hint[2], right = hint[1], rightColor = "MUTED", action = hint[3] })
+		self:Add({
+			kind = "hint",
+			left = hint[2],
+			right = hint[1],
+			rightColor = "MUTED",
+			action = hint[3],
+			tooltip = hint[4],
+		})
 	end
 end
 
---[[
-	Makes the first row the menu's header, as every menu opens: what was hovered on the left, keeping its own
-	color, PWQL on the right in gray, then a spacer
-]]
+-- Every menu opens this way: what was hovered on the left in its own color, PWQL on the right, then a spacer
 function rowsMixin:MakeHeader()
 	local first = self.entries[1]
 	if not (first and first.left) then
@@ -130,6 +121,15 @@ local function Refresh()
 	return true
 end
 
+-- A clicked row closes the menu, or shows what it changed for a switch that keeps it open (entry.keepOpen)
+menu.OnAction = function(row)
+	if row and row.keepOpen then
+		Refresh()
+	else
+		menu:Hide()
+	end
+end
+
 -- SPACE.TIGHT beside the marker, as a tooltip anchored to its right is; to its left where the screen hasn't the room
 local function Place()
 	menu:ClearAllPoints()
@@ -142,10 +142,7 @@ local function Place()
 	end
 end
 
---[[
-	Whether the marker still takes the mouse: a zone's disc takes hovers without clicks (AddZonePin,
-	Routes-Map.lua), which keeps its menu open
-]]
+-- A zone's disc takes hovers without clicks (AddZonePin, Routes-Map.lua), which keeps its menu open
 local function TakesMouse(marker)
 	if marker.IsMouseMotionEnabled then
 		return marker:IsMouseMotionEnabled()
@@ -181,11 +178,7 @@ menu:HookScript("OnHide", function()
 	end
 end)
 
---[[
-	Opens the menu beside a marker: build returns its rows, or nothing once the marker shows something else;
-	onClose runs as it closes. The same marker for the same thing, hovered again, keeps the menu as it is.
-	Returns whether it opened
-]]
+-- build returns the rows, or nothing once the marker shows something else; the same pin and subject keeps the menu
 function routes.OpenMapMenu(pin, what, build, onClose)
 	if menu:IsShown() and owner == pin and subject == what then
 		lastOver = GetTime()

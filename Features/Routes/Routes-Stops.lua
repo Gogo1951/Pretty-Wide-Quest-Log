@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: the ordered nodes as stops, turn-ins at one NPC becoming one stop, and what each task at a
-	stop asks for
-]]
+-- Routes: the ordered nodes as stops, and what each task at a stop asks for
 
 local routes = ns.routes
 local L = ns.L
@@ -18,9 +15,8 @@ local CORPSE_RADIUS = 30 -- Yards from the corpse that count as being there, ins
 --------------------------------------------------------------------------------
 
 --[[
-	A stop is an area where one of its blobs is spawns spread out, as a camp of mobs is: the arrow turns
-	into an eye there. Anywhere else it's a point, one NPC or object, or a few in one spot, and the arrow
-	points all the way to it
+	An area is spawns spread out, as a camp of mobs is: the arrow turns into an eye there. A point (an NPC,
+	or a few in one spot) the arrow points all the way to
 ]]
 local function IsArea(point)
 	return (point.count or 1) > 1 and point.radius > MIN_STOP_RADIUS
@@ -33,8 +29,7 @@ local function AtQuestGiver(node)
 end
 
 --[[
-	Whether a task joins the stop before it: only a turn-in, pick-up or flight path with others at the same
-	NPC, so the route hands in one quest giver's quests at a time. An objective never joins one, however
+	Only a turn-in, pick-up or flight path with others at the same NPC. An objective never joins one, however
 	close: each is its own waypoint, so it can be ignored on its own
 ]]
 local function JoinsStop(stop, node, point)
@@ -45,11 +40,7 @@ local function JoinsStop(stop, node, point)
 	return dx * dx + dy * dy <= SAME_PLACE * SAME_PLACE
 end
 
---[[
-	The ordered nodes as stops on start's continent. A node joins the stop before it as JoinsStop allows: a
-	turn-in only with turn-ins within SAME_PLACE, at the same NPC. Every objective is a stop of its own. A
-	ghost's route starts at their corpse, a stop of its own
-]]
+-- A ghost's route starts at their corpse, a stop of its own
 function routes.MakeStops(order, start)
 	local stops = {}
 	local instance, zone = start.instance, start.zone
@@ -120,10 +111,6 @@ function routes.TaskText(task)
 	return routes.ObjectiveText(task.objective or {})
 end
 
---[[
-	The color Questie gave the task's objective, the turn-in's gold, a flight path's, a flight's or a gate's
-	green, the corpse's white, or a pick-up's level color (routes.QuestColorKey), an escort's too
-]]
 function routes.TaskColor(task)
 	if task.kind == "corpse" then
 		return ns.GetColorRGB("TEXT")

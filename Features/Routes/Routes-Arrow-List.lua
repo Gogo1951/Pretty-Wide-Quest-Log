@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: the quest list under the Quest Arrow, laid out on the arrow's own frame (Routes-Arrow.lua): the
-	quests at the waypoint, what's on the way under "While You're Here", and the Next Objective
-]]
+-- Routes: the quest list under the Quest Arrow, laid out on the arrow's own frame (Routes-Arrow.lua)
 
 local routes = ns.routes
 local L = ns.L
@@ -16,17 +13,12 @@ local WIDTH, ARROW_SIZE = layout.WIDTH, layout.ARROW_SIZE
 local NEXT_ARROW_SIZE, EYE_TEXTURE = layout.NEXT_ARROW_SIZE, layout.EYE_TEXTURE
 local ARROW_TEXTURE = layout.ARROW_TEXTURE
 local DIM_ALPHA = layout.DIM_ALPHA
-local ICON_SIZE = 16 -- The small eye beside "While You're Here", and the arrow on each quest's title: a quarter of the big one, on the doubling scale
+local ICON_SIZE = 16 -- The small eye and each title's arrow: a quarter of the big one
 
 --------------------------------------------------------------------------------
 -- The quests at the stop
 --------------------------------------------------------------------------------
 
---[[
-	Lines of the quest list, made as needed and kept: each a quest's title, a timed quest's time left, an
-	objective, the name of someone who still needs it, the count of quests not listed, or a heading ("While
-	You're Here", "Next Objective"). Each has a left side, a count on the right where it has one, and a small icon where it has one
-]]
 local lines = {}
 local pointing = {} -- The lines with an arrow to turn, each quest's title, with line.point where it points
 routes.arrowPointingLines = pointing -- Point turns them (Routes-Arrow.lua)
@@ -57,11 +49,7 @@ local function LineHeight(fontString)
 	return size or 12
 end
 
---[[
-	How far in a line starts from the list's left edge: objectives indented under their quest, names under
-	those, and the Next Objective's lines right of its arrow column. The count of quests not listed stands
-	for whole quests, so it's flush with their titles
-]]
+-- The count of quests not listed stands for whole quests, so it's flush with their titles
 local function Indent(line)
 	local column = line.next and nextGutter or 0
 	if line.kind == "title" or line.kind == "section" or line.kind == "more" then
@@ -73,21 +61,17 @@ local function Indent(line)
 end
 
 --[[
-	Lists the stop's quests under the arrow and sizes the frame to fit. The lines are left-aligned with
-	each other and the block centered under the arrow, as wide as its widest line, each on one line, cut
-	short past WIDTH; the counts line up on the block's right edge, at least SPACE.GROUP from what's left
-	of them. The distance line keeps its room while blank, so the list doesn't jump on arrival. The frame
-	takes the mouse only over the arrow and the block, not the empty width either side
+	The distance line keeps its room while blank, so the list doesn't jump on arrival. The frame takes the
+	mouse only over the arrow and the block, not the empty width either side
 ]]
 local listedCount, listedNote -- The last list's line count and note, which with pending tells a change
 local pending = {}
 local nextShown = false -- Whether the Next Objective is laid out, which ListQuests returns
 
 --[[
-	Where each quest's title sits, for the item buttons beside it (Routes-Arrow-Items.lua): rows, each
-	{ questID, top, room, dim } in the frame's own units from its top, room being how far down the quest's
-	lines reach (16 more is clear before what comes next); left, the block's left edge from the frame's left; and
-	version, counted up on every layout. The Next Objective's quest has none, as it isn't where the player is yet
+	For the item buttons beside each title (Routes-Arrow-Items.lua): rows of { questID, top, room, dim } in
+	the frame's units from its top, room being how far the quest's lines reach; left, the block's left edge;
+	version, counted up on every layout. The Next Objective's quest has none: the player isn't there yet
 ]]
 local titleRows = { rows = {}, left = 0, version = 0 }
 routes.arrowTitleRows = titleRows
@@ -107,10 +91,8 @@ local function Yards(ax, ay, bx, by)
 end
 
 --[[
-	The town the Hearthstone goes to, when everything left on the route is a turn-in there, the player is
-	HEARTH_FAR or more away and the Hearthstone is in the bags and ready; nil otherwise. The game names the
-	town (GetBindLocation) but not where it is, so the player's position is kept, for the character, each time
-	they stand in a place of that name (char.hearthSpot), and nothing shows until they have
+	The game names the bind town (GetBindLocation) but not where it is, so the spot is learned each time the
+	character stands in it (char.hearthSpot), and nothing shows until it has
 ]]
 local function HearthTown()
 	local town = GetBindLocation and GetBindLocation()
@@ -158,25 +140,16 @@ end
 routes.HEARTHSTONE = HEARTHSTONE
 
 --[[
-	view is what the list is about; note goes under "Current Objective Area"; passing is a stop's worth of
-	objectives on the way, listed dimmed under "While You're Here"; nextStop is where the route goes after
-	the area: dimmed, its arrow and distance in a column on the left, and on the right "Next Objective",
-	its first quest and what's to do there, as the list writes a quest. A timed quest's time left goes on
-	its own line under its title, wherever it's listed, as the quest log writes it ("28 Min 46 Sec"): blue,
-	red in its last minute. The list is written every second, so it counts down. Returns whether the Next
-	Objective is laid out, so Point turns its arrow.
-
-	Joining up (Routes-Group-Up.lua): meet is the place the arrow points to, a party member or the middle of
-	everyone, listed in place of the view as "Join Up with Group"
-
-	underArrow: the big arrow points at the view, not the eye, so its first quest goes without a little arrow
+	passing: listed dimmed under "While You're Here". nextStop: where the route goes after, dimmed, its arrow
+	and distance in a left column. meet: joining up's point (Routes-Group-Up.lua), listed in place of view.
+	underArrow: the big arrow points at view. Runs every second, so timers count down. Returns whether the
+	Next Objective is laid out, so Point turns its arrow
 ]]
 local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 	local settings = routes.Settings()
 	--[[
-		The lines first, so a second with nothing changed lays nothing out again. Each line is checked
-		against the last list's line in its place, field by field, rather than written out as text to compare,
-		as this runs every second; a point counts as moved past a tenth of a yard
+		Each line is checked against the last list's field by field, not as text, as this runs every second,
+		so a second with nothing changed lays nothing out; a point counts as moved past a tenth of a yard
 	]]
 	local count, changed = 0, false
 	local function Add(kind, text, red, green, blue, right, dim, icon, isNext, questID, point)
@@ -220,10 +193,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		local red, green, blue = ns.GetColorRGB(seconds < 60 and "QUEST_TIMER_LOW" or "INFO")
 		Add("timer", SecondsToTime(math.floor(seconds)), red, green, blue, nil, dim, nil, isNext)
 	end
-	--[[
-		Under the big arrow the first quest gets no little arrow, nor its room: the big arrow is its arrow. Under
-		the eye it keeps its own. A timed quest at the waypoint gets the "Timed Quests" heading over its title
-	]]
+	-- Under the big arrow the first quest gets no little arrow, nor its room: the big arrow is its arrow
 	local listedQuests = {} -- The quests listed under the arrow itself, so Timed Quests doesn't list them again
 	local function AddStop(stop, dim, skipFirst)
 		routes.ForEachStopLine(
@@ -249,15 +219,24 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		)
 	end
 	--[[
-		A quest as the list writes one away from the route: its title, its time left under it, then what's
-		left of it, its objectives with their counts, or once they're done, "Turn in" it in the turn-in's gold
+		A quest away from the route: its objectives left, or once done "Turn in" in the turn-in's gold.
+		withParty: with Show Party Objectives, a done objective the party needs too, and who still needs each
 	]]
-	local function AddQuestLeft(questID, quest)
+	local function AddQuestLeft(questID, quest, withParty)
 		local task = { quest = quest, questID = questID, questName = quest.name or tostring(questID) }
-		local left = {}
-		for _, objective in ipairs(routes.QuestObjectives({ task = task, here = {} })) do
-			if type(objective) == "table" and not objective.Completed then
-				left[#left + 1] = objective
+		local entry = { task = task, here = {} }
+		local members = withParty and routes.ShowsParty() and routes.MemberProgress(questID) or nil
+		if members and #members == 0 then
+			members = nil
+		end
+		local left, needs = {}, {}
+		for _, objective in ipairs(routes.QuestObjectives(entry)) do
+			if type(objective) == "table" then
+				local rows = members and routes.StillNeeded(entry, objective, members) or {}
+				if not objective.Completed or #rows > 0 then
+					left[#left + 1] = objective
+					needs[objective] = rows
+				end
 			end
 		end
 		if #left == 0 then
@@ -271,17 +250,17 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		Add("title", text, red, green, blue, nil, false, nil, nil, questID)
 		AddTimer(questID, false)
 		for _, objective in ipairs(left) do
-			local progress = objective.Needed and routes.CountText(objective.Collected, objective.Needed)
+			local rows = needs[objective]
+			local progress = #rows == 0 and objective.Needed and routes.CountText(objective.Collected, objective.Needed)
 			red, green, blue = ns.GetColorRGB("TEXT")
 			Add("objective", routes.ObjectiveName(objective), red, green, blue, progress or nil)
+			for _, row in ipairs(rows) do
+				red, green, blue = routes.ClassColor(row.unit)
+				Add("name", row.name, red, green, blue, row.need and routes.CountText(row.have, row.need))
+			end
 		end
 	end
-	--[[
-		Every quest on a ticking clock not listed above, wherever it's done, this zone or another: under
-		"Timed Quests" in blue, the one with the least time left first, each as the list writes a quest, its time left
-		under its title, then what's left of it, its objectives with their counts, or once they're done, "Turn
-		in" it in the turn-in's gold
-	]]
+	-- Every timed quest not listed above, in any zone, least time left first
 	local function AddTimedQuests()
 		local log, order = routes.QuestLog(), {}
 		for questID, seconds in pairs(timed) do
@@ -303,15 +282,12 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 			AddQuestLeft(questID, log[questID])
 		end
 	end
-	--[[
-		In a dungeon or raid (Routes-Arrow.lua), under the eye: each quest in the log with something left to
-		do there, in quest log order, as the list writes a quest, then the timed quests not among them
-	]]
+	-- In a dungeon or raid (Routes-Arrow.lua): each log quest with something left there, then the timed ones
 	local function AddDungeonQuests(questIDs)
 		local log = routes.QuestLog()
 		for _, questID in ipairs(questIDs) do
 			if type(log[questID]) == "table" then
-				AddQuestLeft(questID, log[questID])
+				AddQuestLeft(questID, log[questID], true)
 				listedQuests[questID] = true
 			end
 		end
@@ -399,11 +375,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		used = used + 1
 		local line = Line(used, kind)
 		line.next = entry.next
-		--[[
-			16 above each quest, heading and the count of quests not listed, 8 under a heading as the quest
-			page leaves under its headings, and 4 between a quest's lines. In a party an objective and the
-			names under it are a group, so 8 above an objective that follows another's names
-		]]
+		-- In a party an objective and the names under it are a group, so the next objective gets more room
 		if used == 1 or kind == "section" or kind == "more" then
 			y = y + SPACE.GROUP
 		elseif previous == "section" or (kind == "objective" and previous == "name") then

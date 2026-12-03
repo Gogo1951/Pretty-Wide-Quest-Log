@@ -3,10 +3,7 @@ local L = ns.L
 
 -- WoW Forever and Mists: the two-pane quest log as a window of its own (ns.LAYOUT).
 
---[[
-	Built at once rather than on the Quest Log switch, which only decides whether the window takes over the
-	quest log key and Blizzard's quest log openings (ToggleQuestLog, the tracker, ShowUIPanel)
-]]
+-- Built at once: the Quest Log switch only decides the takeover (quest log key, ToggleQuestLog, the tracker, ShowUIPanel)
 ns.questLogIsOwnWindow, ns.hasWideQuestLog = true, true
 
 local LAYOUT = ns.LAYOUT
@@ -14,10 +11,7 @@ local BASE_WIDTH, BASE_HEIGHT, PANE_TOP, ROW_HEIGHT =
 	LAYOUT.BASE_WIDTH, LAYOUT.BASE_HEIGHT, LAYOUT.PANE_TOP, LAYOUT.QUEST_ROW_HEIGHT
 local DEFAULT_POINT = { "TOPLEFT", "UIParent", "TOPLEFT", 0, -104 }
 
---[[
-	Shared with the list and details files: the quest shown in the details, and a quest opened from
-	elsewhere that the list should bring into view
-]]
+-- Shared with the list and details files
 local state = {}
 ns.questLog = state
 
@@ -71,10 +65,7 @@ frame:SetScript("OnDragStart", function(self)
 		self:StartMoving()
 	end
 end)
---[[
-	Saved by its top left corner, whatever point the drag left it held by, so a change of height grows the
-	window downward from where the player put its title bar
-]]
+-- Saved by its top left corner, so a change of height grows the window downward
 local function HoldByTopLeft()
 	local left, top = frame:GetLeft(), frame:GetTop()
 	if not (left and top) then
@@ -110,10 +101,6 @@ local function ForSelectedQuest(action)
 	end
 end
 
---[[
-	Two at each end, mirrored: Track and Abandon on the left, the quest's own actions, in the art's left
-	slot and beside it; Share Quest and Exit on the right, Exit in the art's right slot
-]]
 local trackButton = CreateBottomButton(TRACK_QUEST_ABBREV, 125, ForSelectedQuest(ns.ToggleTracking))
 trackButton:SetPoint("BOTTOMLEFT", LAYOUT.BUTTON_LEFT, LAYOUT.BUTTON_BOTTOM)
 
@@ -132,7 +119,6 @@ shareButton:SetPoint("RIGHT", exitButton, "LEFT")
 ns.abandonButton, ns.shareButton = abandonButton, shareButton
 ns.ExplainShareButton(shareButton)
 
--- Say why the button is grayed out for quests Questie can't track
 trackButton:SetMotionScriptsWhileDisabled(true)
 trackButton:SetScript("OnEnter", function(self)
 	if self.untrackable and state.selectedQuestID then
@@ -144,11 +130,7 @@ trackButton:SetScript("OnEnter", function(self)
 end)
 trackButton:SetScript("OnLeave", GameTooltip_Hide)
 
---[[
-	What can be done with a quest right now, for the buttons below and the list's right-click menu
-	(Forever-Quest-List.lua): whether it's tracked and trackable, and whether Track, Share and Abandon are
-	enabled. A quest the game has disabled for the session can't be shared, abandoned or newly tracked
-]]
+-- For the buttons below and the list's right-click menu (Forever-Quest-List.lua)
 function ns.QuestActions(questID)
 	local disabled = ns.IsQuestDisabledForSession(questID)
 	local tracked, trackable = ns.IsTracked(questID), ns.CanTrack(questID)
@@ -204,7 +186,6 @@ function ns.ShowQuest(questID)
 	state.selectedQuestID = questID
 	state.scrollToQuestID = questID
 
-	-- Open the quest's zone if it's collapsed
 	local headerIndex = ns.GetHeaderIndexForQuest(questID)
 	local header = headerIndex and ns.GetQuestLogEntry(headerIndex)
 	if header and header.isCollapsed then
@@ -314,12 +295,8 @@ end)
 --------------------------------------------------------------------------------
 
 --[[
-	Blizzard's windows that open on the left of the screen (a quest giver, gossip, a vendor, a trainer,
-	the character pane and so on) open on top of this one. So the two make way for each other, as
-	Blizzard's own windows do: this one closes when one of those opens, and closes any that are open when it opens
-	(out of combat, when Blizzard allows it). Bags aren't such windows, so they're left alone, as is Blizzard's
-	own quest log on Mists while this window takes over from it (Mists-Quest-Log-Key.lua). The panel this
-	one last closed for is remembered until the next frame (ns.WasClosedForPanel)
+	This window and Blizzard's left-side panels make way for each other, as Blizzard's own do (closing them
+	only out of combat). Bags are left alone, as is Mists' own quest log while taken over (Mists-Quest-Log-Key.lua)
 ]]
 local LEFT_PANEL_AREAS = { "left", "doublewide" }
 local closedForPanel
@@ -355,11 +332,7 @@ local function CloseLeftPanels()
 	end
 end
 
---[[
-	The saved height is applied every time the window opens rather than when it loads, because the
-	screen size and UI scale aren't settled then and the clamp to the screen would cut it short. The
-	saved value is left alone, so a smaller screen only shrinks the window, not the setting
-]]
+-- Saved height applies on every open, not at load: screen size and UI scale aren't settled, and the clamp would cut it short
 local headersOpened
 frame:SetScript("OnShow", function()
 	ns.TrackerTaintStep("Window opened")
@@ -422,9 +395,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The saved position, the quest log takeover (Forever-Quest-Log-Key.lua, Mists-Quest-Log-Key.lua), and a refresh whenever Questie's tracker updates
-	(untracking from its own menu doesn't always touch Blizzard's watch list). Core calls this once saved
-	variables have loaded
+	Called by Core once saved variables load. Questie's tracker Update is hooked too: untracking from its own
+	menu doesn't always touch Blizzard's watch list
 ]]
 function ns:OnDatabaseReady()
 	frame:SetScale(ns.db.global.scale)

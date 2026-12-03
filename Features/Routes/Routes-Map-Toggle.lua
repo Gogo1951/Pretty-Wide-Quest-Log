@@ -1,10 +1,6 @@
 local ADDON_NAME, ns = ...
 
---[[
-	Routes: the world map's button that shows or hides the route, in the stack of map buttons Questie and
-	RareScanner share (Krowi_WorldMapButtons), so it sits with theirs and looks like theirs; without the
-	library, alone at the map's top left
-]]
+-- Routes: the world map's route toggle, stacked with Questie's and RareScanner's (Krowi_WorldMapButtons); alone at the top left without it
 
 local routes = ns.routes
 local L = ns.L
@@ -57,20 +53,22 @@ local function Update()
 	button.icon:SetAlpha(shown and 1 or OFF_ALPHA)
 end
 
+-- Its switch looks as the Quest Arrow menu's do (Routes-Arrow-Menu.lua) and flips in place, keeping the menu open
 local function MenuEntries()
 	local rows = routes.MapMenuRows()
 	rows:AddLine(L["ROUTES_MAP_TOGGLE"])
 	rows:MakeHeader()
 	local shown = routes.IsMapShownOn(MapID())
-	local wide = routes.IsWideMap(MapID())
-	local action
-	if wide then
-		action = shown and L["ROUTES_MAP_HIDE_WIDE"] or L["ROUTES_MAP_SHOW_WIDE"]
-	else
-		action = shown and L["ROUTES_MAP_HIDE_ZONE"] or L["ROUTES_MAP_SHOW_ZONE"]
-	end
-	rows:AddLine(L["ROUTES_MAP_TOGGLE_NOTE"], ns.GetColorRGB("TEXT"))
-	rows:AddHints({ { L["ROUTES_CLICK"], action, Toggle } })
+	rows:Add({
+		kind = "toggle",
+		left = routes.IsWideMap(MapID()) and L["ROUTES_MAP_WORLD_MAPS"] or L["ROUTES_MAP_ZONE_MAPS"],
+		leftColor = not shown and "MUTED" or nil,
+		right = shown and L["ROUTES_MENU_ON"] or L["ROUTES_MENU_OFF"],
+		rightColor = shown and "ON" or "MUTED",
+		action = Toggle,
+		keepOpen = true,
+	})
+	rows:AddLine(L["ROUTES_MAP_TOGGLE_NOTE"], ns.GetColorRGB("MUTED"))
 	return rows.entries
 end
 

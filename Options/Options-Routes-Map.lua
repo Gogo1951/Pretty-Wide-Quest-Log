@@ -3,12 +3,8 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	The Quest Route panel of the Options Interface, which Options.lua registers after Maps & Objectives where
-	Routes (Features/Routes) is loaded. The settings are Routes' own, on the profile (routes.Settings). The
-	Route Line hides while the switch at the top of it is off; What to Route and Party, what the route
-	takes in, show while anything follows the route (the Waypoint Markers or the Quest
-	Arrow). The Quest Route is drawn between the markers, so its switch is grayed out while they're off.
-	The markers' switch, and their settings map by map, are under Maps & Objectives (Options-Maps.lua)
+	The Quest Route panel, registered after Maps & Objectives where Routes is loaded (Options.lua). The
+	markers' switch and settings are under Maps & Objectives (Options-Maps.lua)
 ]]
 
 local function Settings()
@@ -24,7 +20,7 @@ local function RouteHidden()
 	return MarkersHidden() or not Settings().showLine
 end
 
--- What the route takes in shows for anything that follows it: the markers (and so the route) or the Quest Arrow
+-- What the route takes in shows for anything that follows it: the markers or the Quest Arrow
 local function TakenInHidden()
 	return not (Settings().showMap or Settings().showArrow)
 end
@@ -34,7 +30,6 @@ local function GroupUpHidden()
 	return TakenInHidden() or not Settings().partyQuests
 end
 
--- A full-width switch for a setting, hidden with its feature
 local function Toggle(key, nameKey, order, hidden)
 	return ns.OptionsRoutesToggle(key, nameKey, nameKey .. "_DESCRIPTION", order, nil, hidden)
 end
@@ -56,31 +51,28 @@ local LINE_SPEEDS =
 	{ [0] = "LINE_SPEED_STILL", [0.75] = "LINE_SPEED_SLOW", [1.5] = "LINE_SPEED_NORMAL", [3] = "LINE_SPEED_FAST" }
 local LINE_SPEED_ORDER = { 0, 0.75, 1.5, 3 }
 
--- The silver line under the grayed-out switch, saying what turns it back on
 local function NeedsMarkersText()
 	if MarkersHidden() then
 		return L["FEATURE_QUEST_ROUTE_NEEDS_MARKERS"]
 	end
 end
 
---[[
-	What to Route: which quests the route guides the player to pick up (Routes-Pick-Ups.lua). Quests in the
-	log are always on the route, so every setting here is about pick-ups
-]]
+-- What to Route guides pick-ups only: quests in the log are always routed (Routes-Pick-Ups.lua)
 
---[[
-	A dropdown for a setting, its caption beside it and the chosen choice's help (its name key and
-	_DESCRIPTION) in silver under it, so each choice says what it does without a tooltip
-]]
+-- The tooltip lists every choice in order, so they can be compared before picking one
 local function ChoiceRow(key, captionKey, descKey, order, nameKeys, sorting)
-	local nameKey = nameKeys[Settings()[key]]
-	return ns.OptionsRoutesLabelRow(order, TakenInHidden, L[captionKey], L[descKey], key, {
+	local lines = { L[descKey] }
+	for _, value in ipairs(sorting) do
+		local nameKey = nameKeys[value]
+		lines[#lines + 1] = Kit.Color("TITLE", L[nameKey]) .. "\n" .. L[nameKey .. "_DESCRIPTION"]
+	end
+	return ns.OptionsRoutesLabelRow(order, TakenInHidden, L[captionKey], table.concat(lines, "\n\n"), key, {
 		type = "select",
 		values = function()
 			return Choices(nameKeys)
 		end,
 		sorting = sorting,
-	}, nameKey and L[nameKey .. "_DESCRIPTION"] or nil)
+	})
 end
 
 -- Plan Ahead: how far ahead the route looks for quests to pick up
@@ -101,10 +93,6 @@ end
 local HIGHEST_LEVEL_STEPS = { 0, 3, 6, 9 }
 local LOWEST_LEVEL_STEPS = { 3, 6, 9, 0 }
 
---[[
-	A row of levels above or below the player (formatKey: "%d Levels Above You" or below), steps of 3, 6 and
-	9, and 0 named by zeroKey (Your Level, No Limit)
-]]
 local function LevelRow(args, key, nameKey, order, formatKey, steps, zeroKey)
 	args[key .. "Space"] = Kit.Spacer(order - 0.02, TakenInHidden)
 	args[key] = ns.OptionsRoutesLabelRow(order, TakenInHidden, L[nameKey], L[nameKey .. "_DESCRIPTION"], key, {
@@ -120,11 +108,7 @@ local function LevelRow(args, key, nameKey, order, formatKey, steps, zeroKey)
 	})
 end
 
---[[
-	Quest Types to Pick Up Along the Route, as this game tags quests (ns.QUEST_TAG_SUFFIXES): Elite on Era
-	and Forever, Group from TBC on, both the tag with ID 1; Dungeon named with Heroic where the game has
-	heroic quests (tag 85)
-]]
+-- Tag 1 is Elite on Era and Forever, Group from TBC on (ns.QUEST_TAG_SUFFIXES); Dungeon adds Heroic where tag 85 exists
 local function EliteNameKey()
 	return (ns.QUEST_TAG_SUFFIXES or {})[1] == "GROUP" and "PICK_UP_GROUP" or "PICK_UP_ELITE"
 end
@@ -142,16 +126,14 @@ local QUEST_TYPES = {
 	{ key = "pickUpOtherZone", nameKey = "LOCAL_OTHER_ZONE_QUESTS" },
 }
 
---[[
-	The What to Route sections, under the Quest Route switch, then Party, then the Route Line: the big choices
-	first, What to Route's own Plan Ahead and Route Focus dropdowns, then the pick-up filters, Quest Types and
-	Quest Difficulty
-]]
+-- "Durotar is done: nothing left on the route.", for the client's sample zone
+local function ZoneDoneExample()
+	local zone = C_Map.GetAreaInfo(ns.SAMPLE_ZONE_AREA_ID) or tostring(ns.SAMPLE_ZONE_AREA_ID)
+	return ns.PrintedExample(L["ROUTES_ZONE_DONE"]:format(zone))
+end
+
 local function AddWhatToRouteSection(args)
-	--[[
-		What to Route: Plan Ahead, the same setting as the Quest Arrow menu's What to Route, with its Search
-		Range under it, then Route Focus and Flight Paths
-	]]
+	-- Plan Ahead is the same setting as the Quest Arrow menu's What to Route
 	args.spaceWhat0 = Kit.Spacer(38, TakenInHidden)
 	args.headerWhat = Kit.Header(L["WHAT_TO_ROUTE_HEADER"], 38.01, TakenInHidden)
 	args.spaceWhat1 = Kit.Spacer(38.02, TakenInHidden)
@@ -173,6 +155,8 @@ local function AddWhatToRouteSection(args)
 	args.spaceFlightPaths = Kit.Spacer(38.08, TakenInHidden)
 	-- The same setting as the Quest Arrow menu's Flight Paths
 	args.showFlightPaths = Toggle("showFlightPaths", "SHOW_FLIGHT_PATHS", 38.085, TakenInHidden)
+	-- What the route prints once the zone is done (Routes-Planner.lua)
+	args.zoneDoneExample = ns.OptionsExample(38.09, TakenInHidden, ZoneDoneExample)
 
 	-- Quest Types to Pick Up Along the Route
 	args.spaceTypes0 = Kit.Spacer(38.2, TakenInHidden)
@@ -180,18 +164,23 @@ local function AddWhatToRouteSection(args)
 	args.spaceTypes1 = Kit.Spacer(38.22, TakenInHidden)
 	args.descTypes = Kit.Desc(L["QUEST_TYPES_DESCRIPTION"], 38.23, TakenInHidden)
 	args.spaceTypes2 = Kit.Spacer(38.24, TakenInHidden)
+	-- One question, which kinds to pick up, so its switches sit together two to a line
+	local toggles = {}
 	for index, questType in ipairs(QUEST_TYPES) do
 		local nameKey = type(questType.nameKey) == "function" and questType.nameKey() or questType.nameKey
 		local toggle = ns.OptionsRoutesToggle(
 			questType.key,
 			nameKey,
 			questType.descKey or (nameKey .. "_DESCRIPTION"),
-			38.25 + index / 1000,
+			index,
 			nil,
 			TakenInHidden
 		)
-		args[questType.key] = toggle
+		-- What an unchecked kind still does, said in each switch's tooltip rather than the section's intro
+		toggle.desc = toggle.desc .. " " .. L["QUEST_TYPES_UNCHECKED"]
+		toggles[index] = toggle
 	end
+	args.questTypes = Kit.Pairs(38.25, TakenInHidden, toggles)
 
 	-- Quest Difficulty
 	args.spaceLevels0 = Kit.Spacer(38.3, TakenInHidden)

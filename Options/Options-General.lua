@@ -19,10 +19,7 @@ local function BindingStatus(command)
 	return GetColor("TEXT") .. GetBindingText(key) .. "|r"
 end
 
---[[
-	The Quest Arrow's Use Quest Item key, where Routes is loaded. A binding can't be set from an AceConfig
-	panel, so the row shows the key and Set Key opens the game's list (ns:OpenKeyBindings, Key-Bindings.lua)
-]]
+-- A binding can't be set from an AceConfig panel, so Set Key opens the game's list (Key-Bindings.lua)
 local function AddKeyBindings(args, order)
 	if not ns.routes then
 		return

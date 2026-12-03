@@ -9,7 +9,6 @@ local _, ns = ...
 -- Who Needs a Share
 --------------------------------------------------------------------------------
 
--- The group's other members, as units: the raid's, or the party's
 local function GroupUnits()
 	local units = {}
 	if IsInRaid() then
@@ -27,10 +26,7 @@ local function GroupUnits()
 	return units
 end
 
---[[
-	Whether a member is known to have a quest already: the game says so (only for members in range), or
-	their Questie has shared that they do (Routes-Party.lua), from any distance
-]]
+-- The game answers only for members in range; Questie's shares (Routes-Party.lua) reach any distance
 local function IsKnownOnQuest(unit, questID, questLogIndex)
 	local onQuest = ns.IsUnitOnQuest(unit, questID, questLogIndex)
 	if ns.IsReadable(onQuest) and onQuest then
@@ -40,11 +36,8 @@ local function IsKnownOnQuest(unit, questID, questLogIndex)
 end
 
 --[[
-	Whether sharing a quest would reach anyone who doesn't have it yet: some online member among units
-	(every other group member when none are given) isn't known to have it. A member the game can't answer
-	for, out of range or kept secret, without Questie saying, counts as needing it, so a share is only left
-	out when everyone it could reach already has the quest. A caller that knows the quest's log index
-	passes it, for clients that look a unit's quests up by index (ns.IsUnitOnQuest)
+	Whether a share would reach anyone without the quest (units: every other member when nil). A member nobody
+	can answer for counts as needing it. Pass questLogIndex where known, for index clients (ns.IsUnitOnQuest).
 ]]
 function ns.PartyNeedsQuest(questID, questLogIndex, units)
 	for _, unit in ipairs(units or GroupUnits()) do

@@ -1,30 +1,8 @@
 local _, ns = ...
 
 --[[
-	Zone Info's lists for one zone (Zone-Info.lua draws them), worked out from Questie a few quests a frame.
-
-	Quests to Pick Up: quests Questie shows as available (its AvailableQuests module, the set the route's
-	pick-ups read) that work in the zone but start outside it, so the player knows what they could be on
-	before they go: "Patrick Garrett in Undercity". A quest whose giver stands in the zone is left out, as
-	the route and Questie's own icons show it once the player is there. Each needs an NPC or object to
-	start it, isn't gray, and isn't a dungeon or raid quest.
-
-	Things to Bring: every tradeable item the player should bring with them, asked for by a quest turned in
-	to someone in the zone, apart from the list above. The quests looked at are those that work in the zone
-	and are available now (wherever their giver stands), those in the log, and those of a profession the
-	character knows at any skill, then every quest that follows them, at any level, for the character's
-	race and class. Items come from the ones turned in in the zone. Questie's database names a
-	quest's items but not how many, so the count comes from the quest log when the quest is in it, then
-	from QUEST_ITEM_COUNTS (Data/{Game}/Quest-Item-Counts-{Game}.lua), then from the quest's objective
-	text. One that binds when picked up can't be bought, so it's left out once the game has loaded it; a
-	quest item that doesn't bind, as Dig Rat, is kept.
-
-	A quest works in a zone when it's filed under the zone, its giver or turn-in stands there, or one of its
-	creatures, objects, kill credits or explore spots is there. An item that drops counts for the zone only
-	when the zone holds a fair share of what drops it (ZONE_DROP_SHARE), so cloth, potions and herbs that
-	drop everywhere never pull a quest in. A chest found in several zones (WORLD_CHEST_ZONES) isn't counted
-	as a source, and an item a vendor sells never ties its quest to a zone. Questie's spawns don't move, so
-	each answer is kept for the zone
+	Zone Info's lists for one zone (Zone-Info.lua draws them), from Questie a few quests a frame. Spawns
+	don't move, so each answer is kept for the zone
 ]]
 
 local data = {}
@@ -146,7 +124,6 @@ local function IsDungeonArea(areaID)
 	return ok and dungeon == true
 end
 
--- The zones the quests in the log are filed under, A to Z
 function data.LogZones()
 	local QuestieDB = QuestieDatabase()
 	local found, zones = {}, {}
@@ -167,10 +144,7 @@ function data.LogZones()
 	return zones
 end
 
---[[
-	The zones with the most quests the character could pick up now, filed there, most first: Questie's own
-	level, faction and class filters already chose them, so this is where there's work for the character
-]]
+-- Zones with the most quests the character could pick up now (Questie's level, faction and class filters chose them)
 function data.AvailableZones(most)
 	local QuestieDB, available = QuestieDatabase(), AvailableQuestIDs()
 	local zones = {}
@@ -202,10 +176,7 @@ function data.AvailableZones(most)
 	return zones, counts
 end
 
---[[
-	Every continent the client has, each { mapID, name, zones }, its zones A to Z, the continents too.
-	Worked out once: the maps don't change in a session
-]]
+-- Every continent, each { mapID, name, zones }, worked out once a session
 local continents
 
 function data.Continents()
@@ -326,10 +297,7 @@ local function AnyObjectHere(zone, QuestieDB, ids)
 	return false
 end
 
---[[
-	Whether an object is a treasure chest: it spawns in WORLD_CHEST_ZONES zones or more, as Battered Chest.
-	Kept for the session, as it's the same for every zone
-]]
+-- Treasure chests (in WORLD_CHEST_ZONES zones or more, as Battered Chest), kept for the session
 local worldChests = {}
 
 local function IsWorldChest(QuestieDB, objectID)
@@ -347,10 +315,7 @@ local function IsWorldChest(QuestieDB, objectID)
 	return chest
 end
 
---[[
-	Whether an item drops in the zone, from enough of what drops it that it's the zone's (ZONE_DROP_SHARE).
-	Treasure chests aren't counted, and an item a vendor sells is never the zone's
-]]
+-- Treasure chests aren't counted, and an item a vendor sells is never the zone's
 local function ItemHere(zone, QuestieDB, itemID, yield)
 	if type(itemID) ~= "number" then
 		return false
@@ -389,7 +354,6 @@ local function ItemHere(zone, QuestieDB, itemID, yield)
 	return found
 end
 
--- Whether an NPC or object that starts the quest stands in the zone
 local function StarterHere(zone, QuestieDB, questID)
 	local found = zone.starters[questID]
 	if found == nil then
@@ -400,7 +364,6 @@ local function StarterHere(zone, QuestieDB, questID)
 	return found
 end
 
--- Whether an NPC or object the quest is turned in to stands in the zone
 local function TurnInHere(zone, QuestieDB, questID)
 	local found = zone.turnIns[questID]
 	if found == nil then
@@ -411,7 +374,6 @@ local function TurnInHere(zone, QuestieDB, questID)
 	return found
 end
 
--- Whether the quest works in the zone: filed there, its giver, turn-in, objectives or explore spot there
 local function QuestHere(zone, QuestieDB, questID, yield)
 	local found = zone.quests[questID]
 	if found ~= nil then
@@ -449,7 +411,6 @@ end
 -- Which quests count
 --------------------------------------------------------------------------------
 
--- A dungeon or raid quest, by its tag or the area it's filed under
 local function IsDungeonQuest(QuestieDB, questID)
 	if ns.routes.IsInstanceQuest(questID) then
 		return true
@@ -476,10 +437,7 @@ local function PrerequisitesDone(QuestieDB, questID, complete)
 	return true
 end
 
---[[
-	Whether the character could ever take a quest, its level aside: their race and class, a profession it
-	asks for known at any skill, and none of the quests it shuts out taken or done
-]]
+-- Whether the character could ever take a quest, its level aside
 local function CouldEverTake(QuestieDB, questID, context)
 	local player = ns.ImportQuestieModule("QuestiePlayer")
 	for field, check in pairs({ requiredRaces = "HasRequiredRace", requiredClasses = "HasRequiredClass" }) do
@@ -515,10 +473,7 @@ local function IsRepeatable(QuestieDB, questID)
 	return ok and repeatable == true
 end
 
---[[
-	Every quest that asks for a profession, skill ID to a list of quest IDs, read from every quest Questie
-	has once a session, a few a frame. A run stopped partway leaves it for the next to go on with
-]]
+-- Profession quests by skill ID, read from all of Questie's quests once a session; a run stopped partway resumes
 local skillIndex = { position = 0, quests = {} }
 
 local function SkillQuests(QuestieDB, yield)
@@ -559,10 +514,7 @@ end
 -- Pick-ups the player asked for
 --------------------------------------------------------------------------------
 
---[[
-	Quests Zone Info's + put on the route, quest ID to true, for the character. The route picks each up
-	from anywhere in its giver's zone (Routes-Pick-Ups.lua); taking or finishing it drops it from here
-]]
+-- Zone Info's + pick-ups for the character; the route takes each from anywhere in its giver's zone (Routes-Pick-Ups.lua)
 function data.WantedPickUps()
 	local char = ns.db and ns.db.char
 	if not char then
@@ -588,7 +540,6 @@ function data.SetWanted(questID, wanted)
 	end
 end
 
--- Drops the pick-ups the player has taken or done since
 function data.PruneWanted()
 	local list = data.WantedPickUps()
 	if not (ns.routes and next(list)) then
@@ -622,10 +573,7 @@ local function CountFromText(QuestieDB, questID, name)
 	return tonumber(count)
 end
 
---[[
-	The count QUEST_ITEM_COUNTS gives the item for the quest, nil if it has none. The table is one string, a
-	line a quest, "\nQuest ID:Item ID,Count,Item ID,Count", so the quest's line is found with a plain search
-]]
+-- QUEST_ITEM_COUNTS is one string, a line a quest ("\nQuest ID:Item ID,Count,Item ID,Count"), searched plainly
 local function CountFromTable(questID, itemID)
 	local counts = ns.QUEST_ITEM_COUNTS
 	if type(counts) ~= "string" or counts == "" then
@@ -671,10 +619,8 @@ local function Needed(QuestieDB, questID, itemID, logQuest)
 end
 
 --[[
-	Whether an item can be bought or traded, as far as is known: not one that binds when picked up or to a
-	quest. A quest item that doesn't bind, as Dig Rat, can be. Until the game has loaded it, it's kept and asked for,
-	and data.pendingItems, item ID to true, says the lists want working out again once it arrives. One the game
-	answered it doesn't have is kept and never asked for again, so it can't set off a refresh each time
+	An unloaded item is kept and asked for (data.pendingItems rebuilds the lists once it arrives); one the
+	game says it doesn't have is never asked again, so it can't set off a refresh each time
 ]]
 data.pendingItems = {}
 local unloadableItems = {}
@@ -746,10 +692,7 @@ end
 -- The lists
 --------------------------------------------------------------------------------
 
---[[
-	Where the giver stands on the zone's own map, 0 to 100 as Questie keeps it: its first spawn in an area
-	whose map is that zone. None for a spawn on a smaller map inside it, whose numbers wouldn't match the zone's
-]]
+-- None for a spawn on a smaller map inside the zone, whose 0 to 100 numbers wouldn't match the zone's
 local function GiverSpot(spawns, mapID)
 	for areaID, list in pairs(List(spawns)) do
 		local spot = List(list)[1]
@@ -782,6 +725,22 @@ local function Giver(QuestieDB, questID)
 		end
 	end
 	return nil, nil
+end
+
+-- Who gives a quest and the name of the zone they stand in, for chat lines such as Missed Dungeon Quests
+function data.QuestGiver(questID)
+	local QuestieDB = QuestieDatabase()
+	if not QuestieDB then
+		return nil, nil
+	end
+	local giver, mapID = Giver(QuestieDB, questID)
+	return giver, data.ZoneName(mapID)
+end
+
+-- Whether players can share the quest, by the game's own quest flag, so it's known before anyone has it
+function data.IsShareableQuest(questID)
+	local QuestieDB = QuestieDatabase()
+	return QuestieDB and HasFlag(QueryQuest(QuestieDB, questID, "questFlags"), QUEST_FLAG_SHARABLE) or false
 end
 
 local function QuestLevel(QuestieDB, questID)
@@ -830,10 +789,7 @@ local function Build(mapID, yield)
 			and not IsDungeonQuest(QuestieDB, questID)
 			and QuestHere(zone, QuestieDB, questID, yield)
 		then
-			--[[
-				One an item starts counts only with the item in the bags: a Craftsman's Writ that might drop
-				anywhere isn't a quest to plan for
-			]]
+			-- One an item starts counts only with the item in the bags: a Craftsman's Writ might drop anywhere
 			local startedBy = List(QueryQuest(QuestieDB, questID, "startedBy"))
 			local hasGiver = #List(startedBy[1]) > 0 or #List(startedBy[2]) > 0
 			local carried = false
@@ -960,10 +916,7 @@ end
 -- Working them out
 --------------------------------------------------------------------------------
 
---[[
-	One zone at a time, BUDGET_MS a frame: a new request drops the one underway. The callback gets the
-	lists once they're done
-]]
+-- One zone at a time: a new request drops the one underway
 local job, onDone
 local sliceStarted = 0
 
@@ -1004,7 +957,6 @@ function data.IsWorking()
 	return job ~= nil
 end
 
--- How many of the item are in the bags
 function data.ItemCount(itemID)
 	return GetItemCount(itemID, false) or 0
 end

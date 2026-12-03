@@ -3,7 +3,7 @@ local _, ns = ...
 ns.AddWideQuestLogPart(function()
 	local L = ns.L
 
-	-- Classic Era and TBC: the quest list (left pane) of Blizzard's widened quest log, sorted and spaced (Classic-Quest-Rows.lua).
+	-- Classic Era and TBC: the widened log's quest list, sorted and spaced (Classic-Quest-Rows.lua)
 
 	local LAYOUT = ns.LAYOUT
 
@@ -14,10 +14,7 @@ ns.AddWideQuestLogPart(function()
 	QuestLogNoQuestsText:ClearAllPoints()
 	QuestLogNoQuestsText:SetPoint("TOP", QuestLogListScrollFrame, 0, -96)
 
-	--[[
-		A zone name shows its Share Quests button on hover (Zone-Share.lua). The row's ID points at its
-		entry (RedrawRow)
-	]]
+	-- Share Quests on a zone row's hover (Zone-Share.lua); RedrawRow points the row's ID at its entry
 	local function ZoneTitleAt(row)
 		local title, _, _, isHeader = GetQuestLogTitle(row:GetID() + FauxScrollFrame_GetOffset(QuestLogListScrollFrame))
 		return isHeader and title or nil
@@ -47,8 +44,8 @@ ns.AddWideQuestLogPart(function()
 	local rows = ns.CreateClassicQuestRows(HookRow)
 
 	--[[
-		Blizzard puts a shift-clicked quest into the chat box as the row's text, which now leads with its level
-		tag, so the plain title takes its place. Questie inserts its own quest link instead
+		A shift-click puts the row's text in the chat box, now led by its level tag, so the plain title takes
+		its place. Questie inserts its own quest link instead
 	]]
 	hooksecurefunc("QuestLogTitleButton_OnClick", function(row)
 		local editBox = row.plainTitle and IsModifiedClick("CHATLINK") and ChatFrameUtil.GetActiveWindow()
@@ -75,11 +72,7 @@ ns.AddWideQuestLogPart(function()
 	-- Row Style
 	--------------------------------------------------------------------------------
 
-	--[[
-		Level and type before each title, and the tracking mark, drawn in Blizzard's check, in a slot in front
-		of it. Every shown row takes the quest list's copies of its fonts here (Fonts.lua), whatever the order,
-		since Blizzard's QuestLog_Update sets its own fonts on each row first
-	]]
+	-- Fonts set on every shown row each pass: QuestLog_Update sets Blizzard's own first (Fonts.lua)
 	local function StyleQuestRows(order)
 		local entryCount = GetNumQuestLogEntries()
 		local offset = FauxScrollFrame_GetOffset(QuestLogListScrollFrame)
@@ -87,7 +80,7 @@ ns.AddWideQuestLogPart(function()
 		for i = 1, math.min(QUESTS_DISPLAYED, entryCount - offset) do
 			local row, index = _G["QuestLogTitle" .. i], ns.ClassicEntryAt(order, offset + i)
 			local text, check = row.Text, _G["QuestLogTitle" .. i .. "Check"]
-			local title, level, _, isHeader, _, _, _, questID = GetQuestLogTitle(index)
+			local title, level, _, isHeader, _, isComplete, frequency, questID = GetQuestLogTitle(index)
 			local tag = _G["QuestLogTitle" .. i .. "Tag"]
 
 			ns.SetButtonAreaFonts(row, "list")
@@ -100,18 +93,29 @@ ns.AddWideQuestLogPart(function()
 				text:SetPoint("LEFT", row, "LEFT", LAYOUT.HEADER_TEXT_X, 0)
 				check:Hide()
 			else
-				local label = ns.QuestListTitle(level, title, GetQuestSuffix(questID))
+				local suffix = GetQuestSuffix(questID)
+				local label = ns.QuestListTitle(level, title, suffix)
 				row:SetText(ns.VoiceOverTitlePrefix(text, voiceOverOn) .. label)
+				--[[
+					A level tag with a letter ("[16D]") drops the type tag; (Complete), (Failed), dailies and
+					types with no letter keep theirs
+				]]
+				if
+					tag
+					and ns.db.profile.showQuestLevels
+					and (isComplete or 0) == 0
+					and suffix ~= ""
+					and not ns.IsDailyFrequency(frequency)
+				then
+					tag:SetText("")
+				end
 				text:SetPoint("LEFT", row, "LEFT", LAYOUT.QUEST_TEXT_X, 0)
 				check:ClearAllPoints()
 				check:SetPoint("LEFT", row, "LEFT", LAYOUT.CHECK_X, 0)
 				check:SetDrawLayer("ARTWORK")
 				ns.ShowTrackingMark(check, IsQuestWatched(index))
 
-				--[[
-					Blizzard sized the title for its old position and cut it short there, so measure it
-					whole, then shorten it to clear the tag ("(Complete)", "(Elite)", ...) if it has to
-				]]
+				-- Blizzard sized the title for its old spot: measure it whole, then shorten it to clear the tag
 				local tagWidth = (tag and tag:IsShown() and (tag:GetText() or "") ~= "")
 						and (tag:GetStringWidth() + LAYOUT.SPACE.NEAR)
 					or LAYOUT.SPACE.TIGHT
@@ -129,9 +133,8 @@ ns.AddWideQuestLogPart(function()
 	--------------------------------------------------------------------------------
 
 	--[[
-		They replace Blizzard's "All" toggle, inside its frame, which Blizzard hides while the log is empty.
-		Expand All runs that toggle's own click, so Blizzard's record of whether everything is collapsed
-		stays right
+		Expand All replaces it inside its frame (hidden while the log is empty) and runs its click, so
+		Blizzard's record of whether everything is collapsed stays right
 	]]
 	QuestLogCollapseAllButton:SetAlpha(0)
 	QuestLogCollapseAllButton:EnableMouse(false)
@@ -152,7 +155,6 @@ ns.AddWideQuestLogPart(function()
 		QuestLogCollapseAllButton_OnClick(QuestLogCollapseAllButton)
 	end)
 
-	-- The quest log indexes in the order the list shows them
 	local function ListedIndexes(order)
 		local indexes = {}
 		for position = 1, GetNumQuestLogEntries() do
@@ -176,7 +178,6 @@ ns.AddWideQuestLogPart(function()
 
 	local turnInLine = ns.CreateTurnInLine(QuestLogFrame)
 
-	-- The quests (log indexes, in list order) ready to turn in, each under the zone header above it
 	local function UpdateTurnInLine(indexes)
 		local ready, zone = {}, nil
 		for _, index in ipairs(indexes) do
@@ -190,11 +191,6 @@ ns.AddWideQuestLogPart(function()
 		ns.UpdateTurnInLine(turnInLine, ready)
 	end
 
-	--[[
-		Collapse All while any zone is open, Expand All once every zone is collapsed. Track All while a quest
-		could still be tracked, Untrack All once none can, enabled while any listed quest is tracked by
-		Blizzard's tracker or Questie's. indexes are the quest log indexes in list order
-	]]
 	local function UpdateListButtons(indexes)
 		expandButton:SetText(QuestLogCollapseAllButton.collapsed and L["EXPAND_ALL"] or L["COLLAPSE_ALL"])
 
@@ -208,10 +204,7 @@ ns.AddWideQuestLogPart(function()
 	-- Updating
 	--------------------------------------------------------------------------------
 
-	--[[
-		After each QuestLog_Update() while the window is open: the number of rows, sorted rows, gaps, then each
-		row's style. A change in the number of rows runs QuestLog_Update() again, which does the rest
-	]]
+	-- A change in the number of rows runs QuestLog_Update() again, which does the rest
 	local function UpdateList()
 		if not QuestLogFrame:IsShown() then
 			return
@@ -252,10 +245,7 @@ ns.AddWideQuestLogPart(function()
 	-- Window
 	--------------------------------------------------------------------------------
 
-	--[[
-		The play buttons and row styling again with the order the last update built, for VoiceOver's own update,
-		which rewrites the rows' titles after it (Classic-VoiceOver.lua). Nothing before the first update
-	]]
+	-- For VoiceOver's own update, which rewrites the rows' titles after ours (Classic-VoiceOver.lua)
 	function ns.RestyleClassicQuestRows()
 		if not (listUpdated and QuestLogFrame:IsShown()) then
 			return

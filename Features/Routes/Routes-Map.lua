@@ -1,15 +1,6 @@
 local ADDON_NAME, ns = ...
 
---[[
-	Routes: the route on the world map, as sketched in Questie issues #2498 and #2500. A
-	line of small dark gray dots, a little see-through so it doesn't clutter the map, marches from the player
-	through every stop. Each stop is one simple marker, a disc in its objective's Questie color with
-	Questie's icon for the objective on it, in place of Questie's icon on every spawn, which are hidden
-	for the objectives on the route. Hovering a marker brings back Questie's icons for its objectives,
-	every place they can be done, and lists its quests. Drawn through a data provider, as Questie and HandyNotes draw theirs, on
-	whatever map the world map shows, zone or continent. The whole route is planned, but the zone map draws
-	only the next few waypoints (Waypoints Shown) and then a "…" marker; hovering it brings in the rest
-]]
+-- Routes on the world map: a data provider, as Questie and HandyNotes use, on whatever map it shows
 
 local routes = ns.routes
 
@@ -19,10 +10,7 @@ ns.routesMap = routesMap
 
 local LINE_TEMPLATE = "PrettyWideQuestLogRouteLinePinTemplate"
 local STOP_TEMPLATE = "PrettyWideQuestLogRouteStopPinTemplate"
---[[
-	A marker and Questie's icon on it at Medium, as Routes.xml draws them. The disc's ring takes the outer
-	eighth of it on each side, so its middle is three quarters across, room for the icon, corners and all
-]]
+-- A marker and Questie's icon on it at Medium, as Routes.xml draws them
 local STOP_SIZE, STOP_ICON_SIZE = 32, 16
 local LINE_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_LINE" -- Under Questie's icons
 local STOP_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_STOP" -- Over them
@@ -39,23 +27,17 @@ local DISC_TEXTURE = IMAGES .. "Route-Stop" -- A waypoint's disc, its black ring
 local ZONE_SCALE = 2 -- A zone's disc, times a marker's size on that map, so it stands out on the parchment
 
 --[[
-	The mixin of the route's pin templates in Routes.xml, which load after this file. The map canvas lets right
-	clicks pass through every pin it makes, with SetPassThroughButtons, which WoW blocks in combat: opening the
-	map in combat then blames this addon. The stop pins take their own right clicks (skipping the stop) and the
-	line takes no mouse, so neither wants it, as HereBeDragons-Pins does for Questie's pins
+	The mixin of the route's pin templates in Routes.xml, which load after this file. The canvas calls
+	SetPassThroughButtons on every pin, which WoW blocks in combat: opening the map in combat then blames this
+	addon. Neither the stop pins nor the line needs it, so it's a no-op, as in HereBeDragons-Pins
 ]]
 PrettyWideQuestLogRoutePinMixin = CreateFromMixins(MapCanvasPinMixin)
 function PrettyWideQuestLogRoutePinMixin.SetPassThroughButtons() end
 
 --[[
-	Where the route's pins sit among the world map's layers, by the level Blizzard gave Questie's layer: the
-	line just under Questie's icons, camps just over them and the waypoints over the camps. Adding a layer to
-	the map's list moves Blizzard's layers above or below it, which rewrites their levels from add-on code for
-	the rest of the session. Every Blizzard pin reads those levels as it's placed, so each is then set up
-	tainted, and a click or hover on one of Blizzard's quest markers marks the objective tracker dirty as
-	add-on code, an error in combat (GitHub #23). So each pin works out its own level, and the route adds no
-	layers. On WoW Forever's map the levels either side of Questie's belong to layers it never draws
-	(dragonriding races, gossip, debug)
+	Each pin works out its own level from Questie's layer; never add a layer to the map's list. That rewrites
+	Blizzard's layer levels from add-on code, so its pins are set up tainted and a click on a quest marker
+	errors in combat (GitHub #23). The levels either side of Questie's belong to layers WoW Forever never draws
 ]]
 local MORE_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_MORE" -- The "…" marker, over everything, the waypoints too
 local LEVEL_OFFSETS = { [LINE_LEVEL] = -1, [CAMP_LEVEL] = 1, [STOP_LEVEL] = 2, [MORE_LEVEL] = 3 }
@@ -114,10 +96,7 @@ routes.WIDE_MAP_SCALE = WIDE_MAP_SCALE
 local IsWideMap = routes.IsWideMap
 local IsUntracked = routes.IsUntrackedStop
 
---[[
-	Whether a map shows the route: the zone it was planned in, or a cave, building or city inside it. Any
-	other map, the continent's included, shows the camps alone
-]]
+-- The zone the route was planned in, or a cave, building or city inside it; other maps show camps alone
 local function IsRouteMap(mapID)
 	local first = routes.stops[1]
 	return first ~= nil and first.mapID ~= nil and mapID ~= nil and routes.IsInZone(mapID, first.mapID)
@@ -126,11 +105,8 @@ end
 local ContinentOf = routes.ContinentOf -- Routes-Map-Zones.lua
 
 --[[
-	Whether a camp stands in the zone a zone's map is of (a cave's map counting as its zone's), with the
-	cities and caves inside it and a zone linked to it (routes.IsInZone). A zone's map reaches over its
-	neighbors' edges, and their markers there are theirs, not this map's: the Barrens' map shows none of
-	Mulgore's, Durotar's or Stonetalon's. The map under the camp is asked of the continent's map, which
-	knows where each zone ends, and kept on the camp; a camp nothing claims there, out at sea, stays
+	A zone's map reaches past its edges, and the neighbors' camps there aren't its own. The zone under a camp
+	is asked of the continent's map, which knows where each zone ends, and kept on the camp; one out at sea stays
 ]]
 local function IsInMapZone(camp, mapID)
 	local continent = ContinentOf(mapID)
@@ -157,11 +133,7 @@ local function CampAlpha(pin)
 	return pin.dimmable and not IsUntracked(pin.stop) and CAMP_ALPHA or 1
 end
 
---[[
-	Every marker on the map given its look again at once, its ring gray or black and a camp's dimming, from
-	the ignore list as it is now: what a click changed shows on the marker right away, though the route
-	isn't planned again till the clicks stop. A marker in the hidden tail stays unseen
-]]
+-- Restyled from the ignore list at once, so a click shows though the route waits for the clicks to stop
 local function RestyleMarkers()
 	if not (WorldMapFrame and WorldMapFrame:IsShown()) then
 		return
@@ -178,28 +150,23 @@ end
 routes.RestyleMarkers = RestyleMarkers -- After a click on a marker (Routes-Map-Clicks.lua)
 
 --[[
-	A marker's size on a map, times its size at Medium. Keeps its size on screen as the map zooms, as
-	Questie's pins do (HereBeDragons-Pins scales them the same). The markerScale setting (wideMarkerScale on
-	a continent's or the world's map) sizes the marker itself: SetScalingLimits' first number only sets how
-	fast a pin grows as the map zooms in, not how big it is. Classic Era and TBC draw their full-size map at
-	about 1.8 times the UI's scale, so a size in the map's scale draws a marker that much bigger there. The
-	size is in the rest of the UI's scale, so a marker looks the same size on every client
+	A marker's size on a map, times its size at Medium, in the UI's scale: Classic Era and TBC draw their
+	full-size map at about 1.8 times it. SetScalingLimits' first number sets only how fast a pin grows with
+	zoom, not its size
 ]]
 local function MarkerSize(map)
 	local settings = routes.Settings()
 	local size = settings.markerScale
 	if IsWideMap(map:GetMapID()) then
-		size = settings.wideMarkerScale * WIDE_MAP_SCALE -- Its own size there (Maps & Objectives)
+		size = settings.wideMarkerScale * WIDE_MAP_SCALE
 	end
 	return size * UIParent:GetEffectiveScale() / map:GetEffectiveScale()
 end
 routes.MapMarkerSize = MarkerSize -- The "…" marker is sized as a waypoint's (Routes-Map-More.lua)
 
 --[[
-	A waypoint's marker, or a camp's: dimmable for a camp in the route's zone, dim while the route could still
-	take it (CampAlpha). One in the route's hidden tail (Waypoints Shown) is placed but unseen and takes no
-	mouse, till the "…" marker is hovered, and isn't moved off others (routes.SpreadMarker). landing: a flight's marker
-	where it lands
+	dimmable: a camp in the route's zone (CampAlpha). tail: past Waypoints Shown, placed unseen and mouseless
+	till the "…" marker is hovered, and never spread. landing: a flight's marker where it lands
 ]]
 local function AddStopPin(map, stop, position, textures, dimmable, tail, landing)
 	position = routes.LockedMarkerPosition(map:GetMapID(), stop, position, landing) -- Routes-Map-Placement.lua
@@ -255,10 +222,7 @@ local function QuestieIconOfType(name)
 	return icons and Questie[name] and icons[Questie[name]] or nil
 end
 
---[[
-	A zone's disc, in its level color with Questie's ! on it: sized, layered and moved off others as one marker
-	is, ZONE_SCALE times a marker's size. Its disc and icon are made the first time the pin is
-]]
+-- A zone's disc: sized, layered and spread as a marker is, ZONE_SCALE times its size
 local function AddZonePin(map, group)
 	local pin = map:AcquirePin(ZONE_TEMPLATE)
 	if not pin.routeReady then
@@ -282,10 +246,8 @@ local function AddZonePin(map, group)
 	pin:SetAlpha(1)
 	pin:EnableMouse(true)
 	--[[
-		Hovers only: a click falls through to the world map, which opens the zone under the cursor itself.
-		Opening a zone's map from add-on code (WorldMapFrame:SetMapID) has the map's layers make their pins as
-		add-on code, and they stay so for the session: opening the map in combat later then blames this addon,
-		as WoW blocks SetPassThroughButtons and SetPropagateMouseClicks on them
+		Hovers only: the world map opens the zone under the cursor itself. WorldMapFrame:SetMapID from add-on
+		code taints the map's pins for the session, and opening the map in combat then blames this addon
 	]]
 	if pin.SetMouseClickEnabled then
 		pin:SetMouseClickEnabled(false)
@@ -319,15 +281,12 @@ function providerMixin:RemoveAllData()
 	routes.hoveredStop = nil -- Its pin is gone, and the mouse may never leave it
 end
 
---[[
-	The line and the waypoints, on a map of the route's zone. Past the last one Waypoints Shown lets it draw,
-	a "…" marker, and the rest placed unseen for its hover
-]]
+-- Past Waypoints Shown: a "…" marker, and the rest placed unseen for its hover
 local function DrawRoute(map, mapID, textures)
 	local stops = routes.stops
 	local positions, landings = {}, {}
 	for i, stop in ipairs(stops) do
-		-- Where its marker was drawn for since the map opened, so the line runs to the marker (routes.LockedMarkerPosition)
+		-- Where its marker was drawn since the map opened, so the line runs to it
 		positions[i] = routes.LockedMarkerPosition(mapID, stop, MapPosition(mapID, stop.x, stop.y, stop.instance))
 			or false
 		-- A fly waypoint: the leg after it runs from the flight master it lands at (Routes-Flights.lua)
@@ -356,10 +315,7 @@ local function DrawRoute(map, mapID, textures)
 		pin:ApplyFrameLevel()
 		pin:SetSize(map:GetCanvas():GetSize())
 		pin:SetPosition(0.5, 0.5)
-		--[[
-			Out of a city through the first waypoint's gate: its hidden point past the city map's edge, which
-			the line runs through once the player is at or through the gate (Routes-Cities.lua)
-		]]
+		-- A city gate's hidden point past the city map's edge, which the line runs through (Routes-Cities.lua)
 		local exit
 		local gateTask = stops[1] and stops[1].tasks[1]
 		if gateTask and gateTask.kind == "exit" and gateTask.aim then
@@ -371,10 +327,7 @@ local function DrawRoute(map, mapID, textures)
 		routes.SetRouteLine(pin)
 	end
 
-	--[[
-		A fly waypoint has its marker at both ends of the flight, the flight master it leaves from and the one
-		it lands at, so the leg after it starts at a marker rather than out of nothing
-	]]
+	-- A fly waypoint has a marker at both ends of the flight, so the next leg starts at a marker
 	for i, stop in ipairs(stops) do
 		local tail = i > lastShown
 		for end_, position in ipairs({ positions[i], landings[i] or false }) do
@@ -389,10 +342,8 @@ local function DrawRoute(map, mapID, textures)
 end
 
 --[[
-	One marker for an objective's camps on a map: around the camp with the most of its spawns within
-	GATHER_REACH, at the middle of those camps weighted by their spawns, naming what they name. So an
-	objective spread thin, objects scattered over a zone, is one marker in the thick of them rather than
-	one at a lone spawn
+	One marker for an objective's camps: around the camp with the most spawns within GATHER_REACH, at their
+	spawn-weighted middle, so a thinly spread objective is marked in the thick of it, not at a lone spawn
 ]]
 local function Gathered(camps)
 	if #camps == 1 then
@@ -446,10 +397,7 @@ local function Gathered(camps)
 	}
 end
 
---[[
-	The task keys the route draws a waypoint for: those up to the last one Waypoints Shown lets it draw. An
-	objective further on keeps its camp marker, so nothing the route will take is missing from the map
-]]
+-- Keys with a drawn waypoint (Waypoints Shown); those further on keep their camp markers
 local function RouteKeys()
 	local keys = {}
 	for i, stop in ipairs(routes.stops) do
@@ -465,11 +413,7 @@ local function RouteKeys()
 	return keys
 end
 
---[[
-	The route's quests to pick up with no waypoint drawn on this map: past Waypoints Shown, on another zone's
-	map, or on a flight. A pick-up has no camp, and Questie's icon for it is hidden, so each is drawn here as
-	a camp marker of its own rather than left off the map
-]]
+-- Route pick-ups with no waypoint drawn here: Questie's icon is hidden, so each gets a camp marker
 local function UndrawnPickUps(routeKeys)
 	local markers = {}
 	for _, stop in ipairs(routes.stops) do
@@ -490,13 +434,8 @@ local function UndrawnPickUps(routeKeys)
 end
 
 --[[
-	One marker for each objective or turn-in on a map, never one a camp: of its camps on the map, the
-	densest, where the most of its mobs or objects are. Hovering it brings back Questie's icons for every
-	one of its spawns. On the route's zone an objective the route goes to is its waypoint, so it has no
-	camp marker, and one it doesn't (ignored, or the route running back to the corpse) is dimmed behind
-	the waypoints. On every other map, the continent's too, each is at full strength and there's no route:
-	the route is the zone the player is in. On a flight path no map has the route, as it's planned again
-	from where the player lands, so every map shows each objective's marker alone
+	One marker per objective or turn-in, never one a camp. On the route's zone one the route takes is its
+	waypoint and one it doesn't is dimmed. During a flight no map has the route: it's replanned on landing
 ]]
 function providerMixin:RefreshAllData()
 	self:RemoveAllData()
@@ -526,10 +465,7 @@ function providerMixin:RefreshAllData()
 		camps[#camps + 1] = marker
 	end
 	local wide = IsWideMap(mapID)
-	--[[
-		A zone's map has a marker for each quest to pick up there its zone's disc counts (Routes-Map-Zones.lua),
-		the route's zone's too, for those the route has no marker for
-	]]
+	-- A zone's map marks each pick-up its zone's disc counts (Routes-Map-Zones.lua) that has no marker yet
 	local elsewhere = {}
 	if not wide then
 		local have = {}
@@ -560,9 +496,8 @@ function providerMixin:RefreshAllData()
 		end
 	end
 	--[[
-		A continent's or the world's map has each zone's disc in place of its pick-ups and objectives
-		(Routes-Map-Zones.lua), and a marker for each turn-in alone; Questie's ! icons for the quests the
-		discs count are hidden too, now they're known. A zone's map shows only its own markers (IsInMapZone)
+		A wide map has each zone's disc in place of its pick-ups and objectives, and turn-ins alone; the second
+		ApplyQuestieIcons hides Questie's ! icons for the quests the discs count, now they're known
 	]]
 	if wide then
 		for _, group in ipairs(routes.ZoneGroups(mapID, shown)) do
@@ -586,10 +521,7 @@ function providerMixin:RefreshAllData()
 			marker = byKey[key][1]
 			position = MapPosition(mapID, marker.x, marker.y, marker.instance)
 		end
-		--[[
-			Dim on the route's zone only while the route could take it; one it won't has its ring instead.
-			An escort to pick up later stays at full strength
-		]]
+		-- Dim on the route's zone only while the route could take it; an escort to pick up later stays full
 		local escort = marker.tasks[1].kind == "pickUp" and marker.tasks[1].escort
 		AddStopPin(map, marker, position, textures, onRoute and not escort)
 	end

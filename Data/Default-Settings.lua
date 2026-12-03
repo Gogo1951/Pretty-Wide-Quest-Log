@@ -63,17 +63,14 @@ ns.DATABASE_DEFAULTS = {
 			lineOpacity = 0.8,
 			-- Quest Arrow
 			arrowScale = 1,
-			lockArrow = false, -- Dragging it does nothing
+			lockArrow = false,
 			showDistance = true, -- The yards under it; "Current Objective Area" and "You're There" show either way
 			showQuests = true, -- The quests and objectives under it
 			questsListed = 4, -- Quests listed at most; the rest are counted
 			showItemButtons = true, -- A Use Item button beside each listed quest with an item to use
 			showNextObjective = false, -- In an objective area, the waypoint after it, dimmed under the list
 			showFlightPaths = true, -- Flight masters in the zone whose flight path the character doesn't have, as waypoints
-			--[[
-				What to Route: which quests the route guides the player to pick up. Quests in the log are always on
-				the route, whatever these say (Routes-Pick-Ups.lua)
-			]]
+			-- What to Route: guides pick-ups only; quests in the log are always routed (Routes-Pick-Ups.lua)
 			-- Plan Ahead: "yours" (Your Quests Only), "nearby" (and pick-ups near you) or "zone" (the zone planned with follow-ups)
 			planAhead = "nearby",
 			localQuestRange = 400, -- Yards a quest giver can be from the player, for Nearby Pick-Ups

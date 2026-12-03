@@ -3,6 +3,7 @@ local L = ns.L
 
 local LAYOUT = ns.LAYOUT
 local PANE_TOP = LAYOUT.PANE_TOP
+local SPACE_LINE, SPACE_NEAR = LAYOUT.SPACE.LINE, LAYOUT.SPACE.NEAR
 local frame = ns.questLogFrame
 local state = ns.questLog
 
@@ -10,8 +11,31 @@ local state = ns.questLog
 -- Quest list (left pane)
 --------------------------------------------------------------------------------
 
+-- The list starts a row lower to make room
+local SEARCH_ROW = LAYOUT.QUEST_ROW_HEIGHT
+
+local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
+searchBox:SetPoint("TOPLEFT", LAYOUT.LIST_LEFT + SPACE_NEAR, -(PANE_TOP + SPACE_LINE))
+searchBox:SetSize(LAYOUT.LIST_WIDTH - SPACE_NEAR, SEARCH_ROW - 2 * SPACE_LINE)
+searchBox:SetAutoFocus(false)
+searchBox:HookScript("OnTextChanged", function(self)
+	local search = ns.FoldSearchText((self:GetText() or ""):match("^%s*(.-)%s*$"))
+	if search ~= ns.questListSearch then
+		ns.questListSearch = search
+		ns.RequestUpdate()
+	end
+end)
+searchBox:HookScript("OnEscapePressed", function(self)
+	self:SetText("")
+	self:ClearFocus()
+end)
+frame:HookScript("OnHide", function()
+	searchBox:SetText("")
+	searchBox:ClearFocus()
+end)
+
 local listBox = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-listBox:SetPoint("TOPLEFT", LAYOUT.LIST_LEFT, -PANE_TOP)
+listBox:SetPoint("TOPLEFT", LAYOUT.LIST_LEFT, -(PANE_TOP + SEARCH_ROW))
 listBox:SetWidth(LAYOUT.LIST_WIDTH)
 
 local listBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
@@ -23,6 +47,12 @@ noQuestsText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 noQuestsText:SetPoint("TOP", listBox, "TOP", 0, -96)
 noQuestsText:SetText(QUESTLOG_NO_QUESTS_TEXT)
 noQuestsText:Hide()
+
+local noMatchText = frame:CreateFontString(nil, "OVERLAY")
+noMatchText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
+noMatchText:SetPoint("TOP", listBox, "TOP", 0, -96)
+noMatchText:SetText(L["QUEST_LOG_SEARCH_NONE"])
+noMatchText:Hide()
 
 local PLUS_TEXTURE = "Interface\\Buttons\\UI-PlusButton-Up"
 local MINUS_TEXTURE = "Interface\\Buttons\\UI-MinusButton-Up"
@@ -51,26 +81,24 @@ function ns.ExpandAllZones()
 	end
 end
 
--- The tag at the right of a quest's row: (Failed), (Complete), or its type
+-- A level tag with a letter ("[16D]") already says the type, so it isn't repeated
 local function GetQuestTag(data)
 	if data.isFailed then
 		return FAILED
 	elseif data.isComplete then
 		return COMPLETE
 	end
-	local _, isElite, tagName = ns.GetQuestTagByID(data.questID)
-	if tagName then
+	local tagID, isElite, tagName = ns.GetQuestTagByID(data.questID)
+	if ns.db.profile.showQuestLevels and ns.QuestSuffix(tagID, isElite) ~= "" then
+		return nil
+	elseif tagName then
 		return tagName
 	elseif isElite then
 		return ELITE
 	end
 end
 
---[[
-	The color the game's own quest log gives a quest: how hard the server rates it for the player, which
-	can differ from what the quest's level alone suggests. Falls back to the level, which also grays out a
-	quest disabled for the session, when the server gives no rating
-]]
+-- The server's rating can differ from the level; the level fallback also grays a quest disabled for the session
 local function GetQuestColor(data)
 	local difficulty = not ns.IsQuestDisabledForSession(data.questID)
 		and C_PlayerInfo.GetContentDifficultyQuestForPlayer
@@ -123,6 +151,19 @@ local function QuestMenu()
 	return questMenu
 end
 
+local function GrayRowTip(title, reason)
+	return reason and { title = title, body = reason } or nil
+end
+
+local function ShareBlockedReason(questID)
+	if not ns.IsPushableQuest(questID) then
+		return L["QUEST_MENU_SHARE_CANT"]
+	elseif not IsInGroup() then
+		return L["QUEST_MENU_SHARE_NO_PARTY"]
+	end
+end
+
+-- Abandon Quest comes last, in red, under a spacer and a line, away from Share where a slip would land on it
 local function OpenQuestMenu(row)
 	local data = row.data
 	local questID = data.questID
@@ -130,6 +171,7 @@ local function OpenQuestMenu(row)
 	local actions = ns.QuestActions(questID)
 	local tagID, elite = ns.GetQuestTagByID(questID)
 	local color = GetQuestColor(data)
+	local trackLabel = actions.tracked and UNTRACK_QUEST or TRACK_QUEST
 	local entries = {
 		{
 			kind = "header",
@@ -141,8 +183,12 @@ local function OpenQuestMenu(row)
 		{ kind = "spacer" },
 		{
 			kind = "action",
-			left = actions.tracked and UNTRACK_QUEST or TRACK_QUEST,
+			left = trackLabel,
+			leftColor = "INFO",
 			disabled = not actions.canTrack,
+			tooltip = not actions.canTrack
+					and GrayRowTip(trackLabel, InCombatLockdown() and L["QUEST_MENU_IN_COMBAT"] or nil)
+				or nil,
 			action = function()
 				ns.ToggleTracking(questID)
 			end,
@@ -150,16 +196,21 @@ local function OpenQuestMenu(row)
 		{
 			kind = "action",
 			left = SHARE_QUEST,
+			leftColor = "INFO",
 			disabled = not actions.canShare,
+			tooltip = not actions.canShare and GrayRowTip(SHARE_QUEST, ShareBlockedReason(questID)) or nil,
 			action = function()
 				ns.ShareQuest(questID)
 			end,
 		},
 	}
 	if ns.CanAbandonQuest(questID) then
+		entries[#entries + 1] = { kind = "spacer" }
+		entries[#entries + 1] = { kind = "separator" }
 		entries[#entries + 1] = {
 			kind = "action",
 			left = ABANDON_QUEST,
+			leftColor = "OFF",
 			disabled = not actions.canAbandon,
 			action = function()
 				ns.AskToAbandonQuest(questID)
@@ -170,7 +221,7 @@ local function OpenQuestMenu(row)
 	local panels = ns.routes.arrowMenuPanels
 	menu.shownKey = nil
 	panels.Fill(menu, entries, panels.EntriesKey(entries))
-	-- The cursor SPACE.TIGHT inside its top left corner, so it opens over the menu
+	-- The cursor just inside its top left corner, so it opens over the menu
 	local scale = UIParent:GetEffectiveScale()
 	local x, y = GetCursorPosition()
 	menu:ClearAllPoints()
@@ -200,10 +251,6 @@ local function Row_OnClick(self, button)
 	end
 end
 
---[[
-	A zone name shows its Share Quests button on hover (Zone-Share.lua); a quest lists the party
-	members who have it
-]]
 local function Row_OnEnter(self)
 	ColorRow(self, true)
 	local data = self.data
@@ -229,7 +276,6 @@ local function SetupRow(row)
 	row.Icon:SetSize(16, 16)
 	row.Icon:SetPoint("LEFT", LAYOUT.CHECK_X, 0) -- The +/- in the tracking mark's column
 
-	-- In the quest list's copies of the fonts (Fonts.lua)
 	row.Text = row:CreateFontString(nil, "ARTWORK")
 	row.Text:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
 	row.Text:SetJustifyH("LEFT")
@@ -240,7 +286,6 @@ local function SetupRow(row)
 	row.Tag:SetPoint("RIGHT", -2, 0)
 	row.Tag:SetJustifyH("RIGHT")
 
-	-- How many party members have the quest: a group icon and the count, just left of the tag
 	row.PartyCount = row:CreateFontString(nil, "ARTWORK")
 	row.PartyCount:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 	row.PartyCount:SetJustifyH("RIGHT")
@@ -270,10 +315,7 @@ local function SetupRow(row)
 	row:SetScript("OnLeave", Row_OnLeave)
 end
 
---[[
-	Rows are recycled between zone headers, quests and the blank spacers above headers, so each one is
-	set up from scratch for whatever it's showing now
-]]
+-- Rows are recycled between headers, quests and spacers, so each is set up from scratch
 local function InitRow(row, data)
 	if not row.Text then
 		SetupRow(row)
@@ -331,7 +373,6 @@ local function InitRow(row, data)
 			used = used + row.PartyCount:GetStringWidth() + SPACE.TIGHT + 16 + SPACE.LINE
 		end
 
-		-- Shorten the title if it would run into the party count or the tag
 		local room = LAYOUT.LIST_WIDTH - textX - used
 		if row.Text:GetStringWidth() > room then
 			row.Text:SetWidth(room)
@@ -378,10 +419,6 @@ trackButton:SetScript("OnClick", function(self)
 	ns.SetAllTracked(self.questIDs, self.trackAll)
 end)
 
---[[
-	Collapse All while any zone is open, Expand All once every zone is collapsed. Track All while some
-	quest Questie or the watch list can still take isn't tracked, Untrack All once none is left
-]]
 local function UpdateListButtons(quests, allCollapsed)
 	expandButton.allCollapsed = allCollapsed
 	expandButton:SetText(allCollapsed and L["EXPAND_ALL"] or L["COLLAPSE_ALL"])
@@ -406,10 +443,6 @@ end
 -- Showing the entries
 --------------------------------------------------------------------------------
 
---[[
-	Picks a quest to show when nothing (or a quest no longer in the log) is selected: the first one
-	showing, or failing that the first one under a collapsed zone
-]]
 local function ValidateSelection(entries, quests)
 	if state.selectedQuestID and ns.GetLogIndexForQuestID(state.selectedQuestID) then
 		return
@@ -427,10 +460,7 @@ end
 local function UpdateList(entries)
 	listBox:SetDataProvider(CreateDataProvider(entries), ScrollBoxConstants.RetainScrollPosition)
 
-	--[[
-		Bring a quest opened from elsewhere into view once it's in the list (its zone may still have been
-		opening)
-	]]
+	-- A quest opened from elsewhere scrolls into view once it's listed (its zone may still be opening)
 	if state.scrollToQuestID then
 		local index = listBox:FindElementDataIndexByPredicate(function(data)
 			return data.questID == state.scrollToQuestID
@@ -452,31 +482,24 @@ end
 --------------------------------------------------------------------------------
 
 function ns.SetQuestListHeight(height)
-	listBox:SetHeight(height)
+	listBox:SetHeight(height - SEARCH_ROW)
 end
 
 local turnInLine = ns.CreateTurnInLine(frame)
 
--- Rebuilds the list and settles the selection; returns how many quests the log holds
 function ns.UpdateQuestList()
-	local entries, quests, allCollapsed = ns.BuildQuestListEntries() -- Forever-Quest-List-Entries.lua
+	local entries, quests, allCollapsed, total, ready = ns.BuildQuestListEntries() -- Forever-Quest-List-Entries.lua
 	ValidateSelection(entries, quests)
-
-	local ready = {}
-	for _, quest in ipairs(quests) do
-		if quest.isComplete then
-			ready[#ready + 1] = quest
-		end
-	end
 	ns.UpdateTurnInLine(turnInLine, ready)
 
-	noQuestsText:SetShown(#quests == 0)
+	noQuestsText:SetShown(total == 0)
+	noMatchText:SetShown(total > 0 and #quests == 0)
 	-- A client whose TOC lists no map has none (Quest-Map.lua)
 	if ns.questMap then
-		ns.questMap.SetLogEmpty(#quests == 0)
+		ns.questMap.SetLogEmpty(total == 0)
 	end
 	UpdateListButtons(quests, allCollapsed)
 
 	UpdateList(entries)
-	return #quests
+	return total
 end

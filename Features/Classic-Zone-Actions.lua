@@ -1,12 +1,11 @@
 local _, ns = ...
 
--- Classic Era, TBC and Mists: the quest log calls behind Share Quests (Zone-Share.lua) and the dungeon quests, by quest ID.
+-- Classic Era, TBC and Mists: the quest log calls behind Share Quests (Zone-Share.lua) and the dungeon quests
 
 --------------------------------------------------------------------------------
 -- Finding Quests
 --------------------------------------------------------------------------------
 
--- The quest selected in Blizzard's quest log, as its quest ID and title; nothing while a zone or nothing is selected
 local function SelectedQuest()
 	local title, _, _, isHeader, _, _, _, questID = GetQuestLogTitle(GetQuestLogSelection())
 	if title and not isHeader then
@@ -25,7 +24,6 @@ function ns.SharedQuest(questLogIndex)
 	end
 end
 
--- A zone header's quest log index and whether it's collapsed, or nil when the zone isn't in the log
 local function FindZoneHeader(zoneTitle)
 	for index = 1, GetNumQuestLogEntries() do
 		local title, _, _, isHeader, isCollapsed = GetQuestLogTitle(index)
@@ -36,11 +34,8 @@ local function FindZoneHeader(zoneTitle)
 end
 
 --[[
-	The quests in a zone the game lets you share, as quest IDs, and how many quests the zone holds. Only
-	the selected quest can be asked about, so each is selected in turn and the player's selection put back.
-	The quest log lists no quests under a collapsed zone, so the zone is opened to look and closed again.
-	Closing it puts every entry back where it was, so the selection is put back by its index, a zone
-	header or nothing selected included, as WithQuestSelected in Quest-Log-API.lua does
+	Only the selected quest can be asked about, and a collapsed zone lists nothing: open it, select each,
+	close it, then restore the selection by index, as WithQuestSelected in Quest-Log-API.lua does
 ]]
 function ns.ShareableZoneQuests(zoneTitle)
 	local headerIndex, collapsed = FindZoneHeader(zoneTitle)
@@ -72,11 +67,7 @@ function ns.ShareableZoneQuests(zoneTitle)
 	return questIDs, total
 end
 
---[[
-	Runs work with every zone open, as the quest log lists no quests under a collapsed one, then closes
-	the zones that were closed (from the bottom up, so the indexes above hold) and puts the player's
-	selection back by its index, as every entry is back where it was. Returns what work returns
-]]
+-- Re-collapses bottom-up so the indexes above hold, then restores the selection by index
 local function WithEveryZoneOpen(work)
 	local selected = GetQuestLogSelection()
 	local closed = {}
@@ -104,10 +95,7 @@ local function WithEveryZoneOpen(work)
 	return result
 end
 
---[[
-	Every quest in the log, wherever its zone, as { questID, title, zoneTitle, isComplete, isFailed,
-	pushable }, pushable being whether the game lets you share it
-]]
+-- Each { questID, title, zoneTitle, isComplete, isFailed, pushable }
 function ns.LogQuests()
 	return WithEveryZoneOpen(function()
 		local quests, zoneTitle = {}, nil
@@ -131,11 +119,7 @@ function ns.LogQuests()
 	end)
 end
 
---[[
-	Of questIDs, those someone among units (every other group member when none are given) still needs
-	(ns.PartyNeedsQuest), in the same order. Units are looked up by quest log index here, so every zone is
-	opened to find each quest
-]]
+-- Every zone opened: units are looked up by quest log index here
 function ns.QuestsPartyNeeds(questIDs, units)
 	return WithEveryZoneOpen(function()
 		local needed = {}
@@ -155,11 +139,7 @@ ns.WithEveryZoneOpen = WithEveryZoneOpen
 -- Acting on Quests
 --------------------------------------------------------------------------------
 
---[[
-	The share call acts on the selected quest, so each quest is selected in turn, with every zone open so it
-	can be found. Each is asked about again at its turn, so one picked up from someone meanwhile isn't
-	offered again
-]]
+-- Rechecked at its turn, so one picked up from someone meanwhile isn't offered again
 local function ShareOne(questID, units)
 	local shared = WithEveryZoneOpen(function()
 		local index = questID and ns.GetLogIndexForQuestID(questID)

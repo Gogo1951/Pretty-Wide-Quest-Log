@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: Group Up's marker on the world map, where the player is heading to join up with the group
-	(Routes-Group-Up.lua). Routes-Map.lua's data provider adds it and takes it away with the route's pins
-]]
+-- Routes: Group Up's world map marker (Routes-Group-Up.lua); Routes-Map.lua's provider adds and removes it with the route's pins
 
 local routes = ns.routes
 local L = ns.L
@@ -17,24 +14,24 @@ local MapPosition, IsOnMap, IsWideMap = routes.MapPosition, routes.IsOnMap, rout
 local STOP_SIZE, STOP_ICON_SIZE, STOP_LEVEL = routes.STOP_SIZE, routes.STOP_ICON_SIZE, routes.STOP_LEVEL
 local WIDE_MAP_SCALE = routes.WIDE_MAP_SCALE
 
--- Hovering it: Join Up with Group, as the Quest Arrow says
-local function OnMeetEnter(pin)
+-- Its hover menu, as every map marker's (Routes-Map-Menu.lua)
+local function MeetMenuEntries()
 	if not routes.groupUpTarget then
-		return
+		return nil
 	end
-	GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-	GameTooltip:AddLine(L["ROUTES_GROUP_UP"], ns.GetColorRGB("TITLE"))
-	GameTooltip:Show()
+	local rows = routes.MapMenuRows()
+	rows:AddLine(L["ROUTES_GROUP_UP"], ns.GetColorRGB("TITLE"))
+	rows:MakeHeader()
+	local red, green, blue = ns.GetColorRGB("HELP")
+	rows:AddLine(L["ROUTES_GROUP_UP_DESC"], red, green, blue, true)
+	return rows.entries
 end
 
-local function OnMeetLeave()
-	GameTooltip:Hide()
+local function OnMeetEnter(pin)
+	routes.OpenMapMenu(pin, "groupUp", MeetMenuEntries)
 end
 
---[[
-	Follows the place as the group moves, every MEET_INTERVAL. Faded out, not hidden, while they're off this map:
-	a hidden pin gets no OnUpdate to bring it back
-]]
+-- Faded out, not hidden, while off this map: a hidden pin gets no OnUpdate to bring it back
 local function OnMeetUpdate(pin, elapsed)
 	pin.sinceMove = (pin.sinceMove or 0) + elapsed
 	if pin.sinceMove < MEET_INTERVAL then
@@ -51,11 +48,6 @@ local function OnMeetUpdate(pin, elapsed)
 	pin:EnableMouse(shown)
 end
 
---[[
-	Joining up (Routes-Group-Up.lua): a marker where the player is heading, the other member or the middle of
-	everyone, a gold disc in a party marker's white ring with the quest log's party icon in blue, the
-	size of a waypoint's and over them
-]]
 function routes.AddMeetPin(map, mapID)
 	local target = routes.groupUpTarget
 	local position = target and MapPosition(mapID, target.x, target.y, target.instance)
@@ -66,7 +58,6 @@ function routes.AddMeetPin(map, mapID)
 	if not pin.routeReady then
 		pin.routeReady = true
 		pin:SetScript("OnEnter", OnMeetEnter)
-		pin:SetScript("OnLeave", OnMeetLeave)
 		pin:SetScript("OnUpdate", OnMeetUpdate)
 		pin.Disc:SetVertexColor(ns.GetColorRGB("ROUTE_MEET"))
 		pin.Ring:SetVertexColor(ns.GetColorRGB("ROUTE_PARTY_RING"))

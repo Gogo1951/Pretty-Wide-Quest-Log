@@ -2,11 +2,7 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
---[[
-	The NPC Dialogue panel, under Wide Quest Log: the quest giver window cleanup (Quest-Giver.lua), the reward
-	pick and coin switches, and the font of the quest giver and gossip windows' text. None follows the Quest
-	Log switch, so they work alongside Blizzard's quest log too
-]]
+-- The NPC Dialogue panel: none of it follows the Quest Log switch, so it works with Blizzard's quest log too
 
 local function CleanupOff()
 	return not ns.db.profile.giverCleanup
@@ -30,14 +26,12 @@ local function Toggle(key, nameKey, order)
 	}
 end
 
--- The quest giver window cleanup's switch, at a caption's width with its one setting beside it
 local function GiverCleanupToggle(order)
 	local toggle = Toggle("giverCleanup", "GIVER_CLEANUP", order)
 	toggle.width = ns.OPTIONS_LABEL_WIDTH
 	return toggle
 end
 
--- The quest giver window cleanup's one setting, beside its switch and hidden while it's off
 local function GiverLevelsToggle(order)
 	local toggle = Toggle("giverLevels", "SHOW_QUEST_LEVELS", order)
 	toggle.desc = L["GIVER_LEVELS_DESCRIPTION"]:format(ns.LevelTag(40, L["QUEST_SUFFIX_DUNGEON"]))
@@ -72,14 +66,13 @@ function ns.BuildNPCDialogueOptions()
 	local args = {
 		descIntro = Kit.Desc(L["TAB_NPC_DIALOGUE_DESCRIPTION"], 1),
 		giverCleanupRow = Kit.Row(15, nil, { GiverCleanupToggle(), GiverLevelsToggle() }),
+		spacePickBestReward = Kit.Spacer(15.5),
 		pickBestReward = RewardToggle("pickBestReward", "PICK_BEST_REWARD", 16),
+		spaceMarkBestReward = Kit.Spacer(16.5),
 		markBestReward = RewardToggle("markBestReward", "MARK_BEST_REWARD", 17),
 	}
 	Kit.Section(args, "QuestGivers", 10, L["QUEST_GIVERS_HEADER"], L["QUEST_GIVERS_DESCRIPTION"])
-	--[[
-		The font's controls hide while the cleanup is off; its heading and the line saying why stay, so the
-		section still says where it went
-	]]
+	-- With the cleanup off the font's heading and the line saying why stay, so the section says where it went
 	ns.AddFontOptions(args, "dialogue", 20, CleanupOff)
 	args.spaceFont0.hidden, args.headerFont.hidden, args.spaceFont1.hidden = nil, nil, nil
 	args.noteFont = Kit.StatusLine(FontNeedsCleanupText, 23.5)

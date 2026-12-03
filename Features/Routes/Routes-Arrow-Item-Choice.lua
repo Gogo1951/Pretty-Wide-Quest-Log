@@ -1,13 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: which items get a Use Item button on the Quest Arrow (Routes-Arrow-Items.lua), and where. For each
-	quest the arrow lists, up to two: the client's own quest item where it has one
-	(GetQuestLogSpecialItemInfo), then the items Questie's database names for the quest (the item it
-	starts with, the items it needs to carry, its item objectives), each only while it's in the bags and
-	can be used or worn. Once the quest is done, only a client quest item that says to stay shows. One
-	item two quests share shows once, by the first
-]]
+-- Routes: which items get a Use Item button on the Quest Arrow (Routes-Arrow-Items.lua), and where
 
 local routes = ns.routes
 
@@ -34,10 +27,7 @@ local function IsUsable(itemID)
 	return worn and equippable == true
 end
 
---[[
-	The client's own item for the quest, and whether it stays once the quest is done. Only clients from
-	Wrath on have it; Classic Era and TBC go by Questie's database alone
-]]
+-- Only clients from Wrath on have it; Classic Era and TBC go by Questie's database alone
 local function ClientItem(questID)
 	if not GetQuestLogSpecialItemInfo then
 		return nil
@@ -53,10 +43,7 @@ local function ClientItem(questID)
 	end
 end
 
---[[
-	The items Questie's database names for a quest: the one it starts with, the ones it needs carried, and
-	its item objectives, in that order. They never change, so each quest's are kept once Questie has it
-]]
+-- They never change, so each quest's are kept once Questie has it
 local databaseItems = {}
 
 local function DatabaseItems(questID)
@@ -90,7 +77,24 @@ local function DatabaseItems(questID)
 	return items
 end
 
--- The items to show for one of the player's quests, in order, each in the bags
+local function TargetName(quest)
+	if routes.QuestState(quest) == 1 then
+		return nil
+	end
+	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
+	if not (QuestieDB and type(QuestieDB.QueryNPCSingle) == "function") then
+		return nil
+	end
+	for _, objective in ipairs(type(quest.Objectives) == "table" and quest.Objectives or {}) do
+		if type(objective) == "table" and objective.Type == "monster" and not objective.Completed then
+			local ok, name = pcall(QuestieDB.QueryNPCSingle, objective.Id, "name")
+			if ok and type(name) == "string" and name ~= "" then
+				return name
+			end
+		end
+	end
+end
+
 local function QuestItems(questID, quest)
 	local items = {}
 	local complete = routes.QuestState(quest) == 1
@@ -109,12 +113,8 @@ local function QuestItems(questID, quest)
 end
 
 --[[
-	What the buttons should be now, each { itemID, size, x, top, dim }: x from the arrow frame's left and
-	top down from its top, in its own units. In front of each quest's title, outside the list: the first
-	button's right edge SPACE.GROUP before the block's left edge, a second item SPACE.NEAR further left,
-	tops level with the title's. The block's left edge follows its widest line, so the buttons move with it,
-	out of combat only (Routes-Arrow-Items.lua). A party member's quest has none, as only the player's bags
-	count
+	Each { itemID or target, size, x, top, dim } in the arrow frame's units. Targets come after every item, and
+	with no item { empty = true } holds slot 1, as the Use Quest Item key clicks button 1 and must only use an item
 ]]
 local function Wanted()
 	local wanted = {}
@@ -122,7 +122,7 @@ local function Wanted()
 	if not (frame:IsShown() and settings.showQuests and settings.showItemButtons) then
 		return wanted
 	end
-	local log, shown = routes.QuestLog(), {}
+	local log, shown, targets, targeted = routes.QuestLog(), {}, {}, {}
 	for _, row in ipairs(titleRows.rows) do
 		-- The Hearth line's own button, the Hearthstone (Routes-Arrow-List.lua)
 		if row.questID == routes.HEARTH_ROW and Owned(routes.HEARTHSTONE) and not shown[routes.HEARTHSTONE] then
@@ -148,7 +148,24 @@ local function Wanted()
 					placed = placed + 1
 				end
 			end
+			local name = TargetName(quest)
+			if name and not targeted[name] then
+				targeted[name] = true
+				targets[#targets + 1] = {
+					target = name,
+					size = size,
+					x = titleRows.left - SPACE.GROUP - size - placed * (size + SPACE.NEAR),
+					top = row.top,
+					dim = row.dim,
+				}
+			end
 		end
+	end
+	if #wanted == 0 and #targets > 0 then
+		wanted[1] = { empty = true }
+	end
+	for _, target in ipairs(targets) do
+		wanted[#wanted + 1] = target
 	end
 	return wanted
 end

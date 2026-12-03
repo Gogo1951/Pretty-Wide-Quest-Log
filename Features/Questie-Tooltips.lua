@@ -1,25 +1,10 @@
 local _, ns = ...
 
 --[[
-	Every client: the quest lines on a mob's, an object's or an item's tooltip, laid out as the Quest Arrow
-	lists a waypoint (Routes-Stop-Lines.lua) instead of as Questie writes them. Questie still decides what
-	goes on the tooltip: its own handlers run as ever, and so do its ID lines and its settings. Only the lines
-	it would add for a quest are held back, while those handlers run, and our block is added in their place.
-
-	Each quest leads with its title in its level color. Alone, each objective under it is one line: the quest
-	log's check once done (or a blank the same size), its name, Questie's drop chance in gray after it, and the
-	count on the right. In a group, even where only the player has it, each objective's name (and drop chance) is
-	written once, and under it everyone who has it, the player first, each with their check, their name in
-	their class color and their count; done players stay, checked. On a quest giver, a quest to take is one
-	line, "Pick up [12] Quest Name" in its level color, and one to hand in is "Turn in [2] Quest Name" in gold,
-	the arrow's wording. A blank line comes before each quest.
-
-	Questie's handlers are wrapped at file load, before Questie hooks them to the tooltip as it starts up
-	(QuestieTooltips:Initialize), so the hooks it sets take the wrapped ones. Plater and the like call
-	Questie's GetTooltip outside those handlers and get Questie's lines as ever.
-
-	All of it runs only while Enable Quest Tooltips (questTooltips) is on, read at each hover, so the switch
-	takes effect on the next tooltip without a reload. Off, every tooltip is Questie's or the game's own.
+	Every client: a tooltip's quest lines laid out as the Quest Arrow lists a waypoint (Routes-Stop-Lines.lua).
+	Questie's handlers are wrapped at file load, before QuestieTooltips:Initialize hooks them, so its hooks take
+	the wrapped ones; Plater and the like call GetTooltip outside them and get Questie's lines as ever.
+	questTooltips is read at each hover, so the switch needs no reload
 ]]
 
 local QuestieTooltips = ns.ImportQuestieModule("QuestieTooltips")
@@ -48,7 +33,6 @@ local function On()
 	return ns.db and ns.db.profile.questTooltips and true or false
 end
 
--- A color as the code that starts it in a line's text
 local function ColorCode(red, green, blue)
 	return string.format("|cff%02x%02x%02x", red * 255, green * 255, blue * 255)
 end
@@ -88,10 +72,7 @@ local function PlayerRows(quest, name, display, red, green, blue)
 	return player.rows
 end
 
---[[
-	Whether a player already has a row for an objective: an object's name can stand for several objects
-	(Basic Campfire), each a key of its own with the same quest's rows, and an objective is listed once
-]]
+-- An object's name can stand for several keys (Basic Campfire) with the same quest's rows; list each once
 local function HasIndex(rows, index)
 	for _, row in ipairs(rows) do
 		if row.index == index then
@@ -241,10 +222,7 @@ local function AddShared(quests, key)
 	end
 end
 
---[[
-	WoW Forever's own progress for the party, from the tooltip's lines, for members without Questie: anyone
-	Questie shares a log for is already listed. Blizzard's line carries the count in its text, "2/12 Belt"
-]]
+-- WoW Forever's own party progress, for members without Questie; the count is in the text, "2/12 Belt"
 local function NativeName(text)
 	return text:match("^%s*%d+%s*/%s*%d+%s+(.+)$") or text:match("^(.-):%s*%d+%s*/%s*%d+%s*$") or text
 end
@@ -302,12 +280,10 @@ local function Checked(done, text)
 	return ns.CheckIcon(GameTooltipText, done) .. " " .. text
 end
 
--- An objective's name, with Questie's drop chance in gray after it where it knows one
 local function WithDrop(heading)
 	return heading.drop and (heading.name .. " " .. ns.GetColor("MUTED") .. heading.drop .. "|r") or heading.name
 end
 
--- A line with "4 / 12" on the right where the row counts something, in silver once done
 local function AddCounted(tooltip, left, row)
 	local red, green, blue = ns.GetColorRGB(row.done and "HELP" or "TEXT")
 	if row.need then
@@ -318,10 +294,8 @@ local function AddCounted(tooltip, left, row)
 end
 
 --[[
-	A quest's objectives here, each { name, drop, players }: players are each { display, row }, the player
-	first, then everyone else by name. Questie's shares go by the objective's place in the quest, so a
-	member's row goes under the player's objective in the same place; WoW Forever's own rows have no place,
-	so they go by name. In the quest's order, then any only another player has
+	Questie's shares go by the objective's place in the quest, so a member's row joins the player's objective
+	there; WoW Forever's own rows have no place, so they go by name
 ]]
 local function Objectives(questID, quest)
 	local objectives, byKey, byName = {}, {}, {}
@@ -372,11 +346,7 @@ local function Objectives(questID, quest)
 	return objectives
 end
 
---[[
-	Under a quest's title, as the Quest Arrow lists it: alone, each objective on one line with its check and
-	count. Named, each objective's name, then who has it under it with their own check and count, a blank
-	line before each objective after the first
-]]
+-- As the Quest Arrow lists it: alone, one line per objective; named, who has it under each objective
 local function AddObjectives(tooltip, questID, quest, named)
 	for i, heading in ipairs(Objectives(questID, quest)) do
 		if not named then
@@ -388,7 +358,7 @@ local function AddObjectives(tooltip, questID, quest, named)
 			end
 			tooltip:AddLine(ROW_INDENT .. WithDrop(heading), ns.GetColorRGB("TEXT"))
 			for _, player in ipairs(heading.players) do
-				-- The check starts under the objective's name, so the names are in by just its width, as in the quest log
+				-- The check lines up under the objective's name, as in the quest log
 				AddCounted(tooltip, ROW_INDENT .. Checked(player.row.done, player.display), player.row)
 			end
 		end
@@ -407,10 +377,7 @@ local function HasRows(quest)
 	return false
 end
 
---[[
-	Whether names show: in a group, as the Quest Arrow does, so an objective only the player has still reads as
-	theirs; alone, only where someone else is listed (a nearby player sharing with Questie)
-]]
+-- In a group, so an objective only the player has still reads as theirs; alone, only if someone else is listed
 local function Named(quests)
 	if IsInGroup() then
 		return true
@@ -488,10 +455,7 @@ QuestieTooltips.GetTooltip = function(key, playerZone, ...)
 	return nil
 end
 
---[[
-	GameTooltip's lines counted the way Questie counts them: from the first up to the first with no text, a
-	secret one counting as filled
-]]
+-- Counted as Questie counts them: up to the first line with no text, a secret one counting as filled
 local function CountTooltipLines()
 	local count = 0
 	while true do
@@ -505,11 +469,8 @@ local function CountTooltipLines()
 end
 
 --[[
-	Runs Questie's handler with its quest lines held back, then adds our block where it would have shown
-	them. Questie's errors stay its own, after the lines stop being held back. While Enable Quest Tooltips is
-	off, Questie's handler runs as ever. For the unit and item handlers (recount), Questie's saved line count
-	is set again after the block, as Questie saves it before the block exists and would otherwise skip a
-	redraw of the same tooltip, leaving it without the block
+	Questie's errors are rethrown once the lines stop being held back. recount: Questie saves its line count
+	before the block exists and would otherwise skip a redraw of the same tooltip, losing the block
 ]]
 local function Wrap(name, TooltipOf, recount)
 	local handler = handlers[name]
@@ -552,13 +513,9 @@ end)
 --------------------------------------------------------------------------------
 
 --[[
-	WoW Forever's minimap writes a tooltip of its own over a quest's objective area (its blob), on GameTooltip:
-	the quest's title, then "- 0/8 Trophy Swoop Quill" for each objective there. It's taken as the minimap's
-	when the minimap owns the tooltip or the mouse is over the minimap. It's laid out the
-	same way as the blocks above. Each title is matched to a quest in the log by its text, each objective line
-	to the quest's objective (Questie's) by its name, which gives the party's progress under it. Lines that
-	aren't a quest's (a party member, a herb) stay as they are, where they are. Nothing changes unless a quest
-	matched, so a tooltip already laid out, which no longer reads as the minimap's, is left alone
+	WoW Forever's minimap writes its own tooltip over a quest's objective area ("- 0/8 Trophy Swoop Quill").
+	Titles match log quests by text, objective lines Questie's objectives by name; other lines stay put.
+	Nothing changes unless a quest matched, so a tooltip already laid out is left alone
 ]]
 
 local function Plain(text)
@@ -589,7 +546,6 @@ local function TooltipLines(tooltip)
 	return lines
 end
 
--- The log's quests by title
 local function LogTitles()
 	local titles = {}
 	for i = 1, ns.GetNumQuestLogEntries() do
@@ -729,9 +685,8 @@ hooksecurefunc(GameTooltip, "SetText", SafeRestyle)
 hooksecurefunc(GameTooltip, "Show", SafeRestyle)
 
 --[[
-	The objective area's tooltip doesn't always come through SetText or Show above, so while the mouse is over
-	the minimap the tooltip is looked at every frame too. It's read again only when its first line or its line
-	count changes, as when the game writes its own text over ours
+	The objective area's tooltip doesn't always come through SetText or Show, so it's checked every frame over
+	the minimap, read again only when its first line or line count changes
 ]]
 local lastFirst, lastCount
 local firstLine = _G[GameTooltip:GetName() .. "TextLeft1"]
@@ -757,15 +712,10 @@ end)
 --------------------------------------------------------------------------------
 
 --[[
-	Questie's icons on the minimap and the world map: their tooltip, laid out the same way, every time; Shift
-	adds nothing. Questie still gathers what the tooltip lists, the icons around the hovered one
-	(MapIconTooltip.ShowOnTooltip, which leaves them on the tooltip as npcAndObjectOrder, questOrder and
-	manualOrder), and only how it's drawn (the tooltip's _Rebuild, which Questie calls again when a modifier
-	key changes) is ours. Each giver's name heads their quests, as several givers in a town share one tooltip
-	and the map doesn't show who stands there; under it each quest is one line, one space in: "Turn in" where
-	it's in the log, "Pick up" otherwise. Givers go by their lowest-level quest. An active quest's objectives are the ones its
-	lines name, matched to Questie's objectives by name, with everyone's progress under each. Journey's
-	townsfolk notes stay as Questie writes them. Should ours fail or have nothing to draw, Questie's own is drawn
+	Questie's map icon tooltips: Questie still gathers what they list (MapIconTooltip.ShowOnTooltip leaves
+	npcAndObjectOrder, questOrder and manualOrder on the tooltip); only _Rebuild, which it calls again when a
+	modifier changes, is ours. Each giver's name heads their quests, as a town's givers share one tooltip.
+	Should ours fail or draw nothing, Questie's own is drawn
 ]]
 
 local MapIconTooltip = Questie("MapIconTooltip")
@@ -971,7 +921,6 @@ local function DrawMapTooltip(tooltip)
 		return next(set) and QuestieLib:SortQuestIDsByLevel(set, true) or {}
 	end
 
-	-- Each giver's name, then their quests one space in; a blank line before each giver after the first
 	local rank = {}
 	for index, questID in ipairs(ByLevel(givers)) do
 		rank[questID] = index

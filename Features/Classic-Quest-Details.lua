@@ -11,7 +11,6 @@ ns.AddWideQuestLogPart(function()
 	-- Quest details (right pane)
 	--------------------------------------------------------------------------------
 
-	-- Beside the list, reaching to the right edge of the parchment
 	QuestLogDetailScrollFrame:ClearAllPoints()
 	QuestLogDetailScrollFrame:SetPoint(
 		"TOPLEFT",
@@ -23,11 +22,7 @@ ns.AddWideQuestLogPart(function()
 	QuestLogDetailScrollFrame:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.DETAIL_LEFT)
 	QuestLogDetailScrollChildFrame:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.DETAIL_LEFT)
 
-	--[[
-		Quest text as wide as two columns of reward buttons, with the same margin of parchment on the left,
-		right and top, and the title level with the first quest row of the list. Only the title is anchored
-		to the pane; everything else hangs off it
-	]]
+	-- Only the title is anchored to the pane; everything else hangs off it
 	QuestLogQuestTitle:SetPoint(
 		"TOPLEFT",
 		QuestLogDetailScrollChildFrame,
@@ -39,10 +34,7 @@ ns.AddWideQuestLogPart(function()
 	QuestLogQuestDescription:SetPoint("TOPLEFT", QuestLogDescriptionTitle, "BOTTOMLEFT", 0, -LAYOUT.HEADING_SPACE_BELOW)
 	QuestLogRewardTitleText:SetPoint("TOPLEFT", QuestLogQuestDescription, "BOTTOMLEFT", 0, -LAYOUT.HEADING_SPACE_ABOVE)
 
-	--[[
-		Quest text LAYOUT.LINE_SPACING between lines, and section headings smaller than the title; the quest log has
-		these to itself, so once is enough (objective lines follow the description, in ns.StyleObjective)
-	]]
+	-- The quest log has these to itself, so styling once is enough (objective lines: ns.StyleObjective)
 	for _, name in ipairs({
 		"QuestLogQuestTitle",
 		"QuestLogObjectivesText",
@@ -91,7 +83,6 @@ ns.AddWideQuestLogPart(function()
 		objective = objective + 1
 	end
 
-	-- Gold right-aligned two spaces in from the edge of the text column, like the objective counts
 	local function AlignMoney()
 		QuestLogMoneyFrame:ClearAllPoints()
 		QuestLogMoneyFrame:SetPoint(
@@ -103,10 +94,6 @@ ns.AddWideQuestLogPart(function()
 		)
 	end
 
-	--[[
-		Objective lines: check, name and a right-aligned count (ns.StyleObjective). The quest log has one line per
-		leaderboard entry
-	]]
 	local function StyleObjectives()
 		ns.ClearObjectiveCounts()
 		for index = 1, GetNumQuestLeaderBoards() do
@@ -130,11 +117,7 @@ ns.AddWideQuestLogPart(function()
 	-- The quest chain (Quest-Chain.lua), below the rewards; PlaceQuestID positions it
 	local chainSection = ns.CreateQuestChainSection(QuestLogDetailScrollChildFrame)
 
-	--[[
-		The quest chain and then the quest ID, right-aligned, under the rewards (or whatever comes last).
-		Blizzard hangs a spacer below the last thing in the pane, so they go inside that, made tall enough to
-		hold them
-	]]
+	-- Blizzard hangs a spacer below the last thing in the pane, so the chain and ID go inside it, made tall enough
 	local questIDText = QuestLogDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 	questIDText:SetFontObject(ns.AreaFont("details", "QuestFontNormalSmall"))
 	questIDText:SetJustifyH("RIGHT")
@@ -189,11 +172,7 @@ ns.AddWideQuestLogPart(function()
 		C_Timer.After(0, PlaceQuestID) -- Again once the pane's layout has settled
 	end
 
-	--[[
-		On TBC, a daily quest says when dailies reset, under its title, in the description's font and color.
-		The objectives hang below it while it shows, and below the title otherwise. Classic Era has no daily
-		quests, so it never shows there
-	]]
+	-- TBC dailies: the reset time under the title (Classic Era has no dailies)
 	local dailyResetText = QuestLogDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 	dailyResetText:SetFontObject(ns.AreaFont("details", "QuestFontNormalSmall"))
 	dailyResetText:SetWidth(LAYOUT.CONTENT_WIDTH)
@@ -210,10 +189,7 @@ ns.AddWideQuestLogPart(function()
 		local _, _, _, _, _, _, frequency = GetQuestLogTitle(GetQuestLogSelection())
 		local daily = ns.IsDailyFrequency(frequency) and GetQuestResetTime and GetQuestResetTime()
 		if daily and daily > 0 then
-			--[[
-				The description's font object brings its shadow, then its font on top, which a skin (ElvUI) may
-				have set apart from the object
-			]]
+			-- Font object for the shadow, then the font, which a skin (ElvUI) may have set apart from the object
 			local fontObject = QuestLogQuestDescription:GetFontObject()
 			if fontObject then
 				dailyResetText:SetFontObject(fontObject)
@@ -233,9 +209,8 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		A timed quest's timer in blue on a line of its own, a blank line above and below it, as on WoW Forever:
-		Blizzard's line keeps "Time Remaining:" and the time left goes right-aligned like the objective counts.
-		The parchment's deep blue, or the info blue when a skin (ElvUI) draws the description light
+		As on WoW Forever: Blizzard's line keeps "Time Remaining:" and the time left goes right-aligned; info blue
+		instead of the parchment's when a skin (ElvUI) draws the description light.
 	]]
 	local timerNumber = QuestLogDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 	timerNumber:SetJustifyH("RIGHT")
@@ -313,9 +288,8 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		Blizzard hangs the first reward button of each section 3px left of the text above it, and the
-		reward captions 3px in. Line them all up with the rest of the text, as on WoW Forever, so two
-		columns of buttons fill the text column exactly
+		Blizzard hangs each section's first reward button 3px left and the captions 3px in; zeroed so two
+		columns of buttons fill the text column exactly.
 	]]
 	local function IsRewardButton(region)
 		local name = region and region.GetName and region:GetName()

@@ -1,10 +1,6 @@
 local ADDON_NAME, ns = ...
 
---[[
-	Routes: the route's line on the world map, a line of small dots marching from the player through every
-	waypoint (Routes-Map.lua draws it). While joining up with the group (Routes-Group-Up.lua) it runs to the
-	join-up spot first, and on from there
-]]
+-- Routes: the route's line of marching dots on the world map (Routes-Map.lua draws it)
 
 local routes = ns.routes
 
@@ -17,11 +13,7 @@ local UPDATE_INTERVAL = 0.05 -- Seconds between moves of the ants and the player
 -- The line
 --------------------------------------------------------------------------------
 
---[[
-	One pin as large as the map. Each leg is a line of the dot art repeated along its length; sliding the
-	art along makes the dots march. The pin zooms with the map, so the width and the dots' spacing are
-	kept the same on screen
-]]
+-- One pin as large as the map; it zooms with the map, so width and dot spacing are divided by the canvas scale
 local linePinMixin = {}
 
 function linePinMixin:CanvasScale()
@@ -57,11 +49,7 @@ function linePinMixin:DressLeg(leg, alpha)
 	leg.line:SetThickness(LINE_WIDTH / self:CanvasScale())
 end
 
---[[
-	How solid leg i is: past the last waypoint shown (Waypoints Shown, Routes-Map-More.lua) a leg is the route's
-	hidden tail, drawn at tailAlpha, 0 until the "…" marker is hovered. The leg out of that last waypoint is
-	the stub running to the marker, and stays solid
-]]
+-- Past the last waypoint shown (Routes-Map-More.lua) legs are the hidden tail at tailAlpha; the stub out of it stays solid
 function linePinMixin:LegAlpha(i)
 	if self.lastShown and i > self.lastShown + 1 then
 		return self.tailAlpha
@@ -69,10 +57,7 @@ function linePinMixin:LegAlpha(i)
 	return 1
 end
 
---[[
-	The leg out of the last waypoint shown: the whole leg while the tail shows, else the stub to the "…"
-	marker. Nothing to do while the whole route is drawn
-]]
+-- The leg out of the last waypoint shown: whole while the tail shows, else the stub to the "…" marker
 function linePinMixin:PlaceStubLeg()
 	local i = self.lastShown and self.lastShown + 1
 	local leg = i and self.legs[i]
@@ -101,7 +86,6 @@ function linePinMixin:ShowTail(alpha)
 	self:MarchAnts()
 end
 
--- Every leg's width, the join-up leg's too (PlacePlayerLeg)
 function linePinMixin:ApplyWidths()
 	local thickness = LINE_WIDTH / self:CanvasScale()
 	for _, leg in ipairs(self.legs) do
@@ -158,10 +142,7 @@ function linePinMixin:IsThroughGate()
 	return x ~= nil and routes.ExitPlace(exit.task, exit.gate, x, y) == exit.task.aim
 end
 
---[[
-	Through the first waypoint's gate, or back: the leg out of it starts at the gate's hidden point, or at the
-	gate again. That leg is the stub to the "…" marker when the gate is the last waypoint shown
-]]
+-- Once through the first waypoint's gate, the leg out of it starts at the gate's hidden point; the stub when the gate is the last shown
 function linePinMixin:PlaceGateLeg(through)
 	self.landings[1] = through and self.exit.position or nil
 	if self.lastShown == 1 then
@@ -178,10 +159,8 @@ function linePinMixin:PlaceGateLeg(through)
 end
 
 --[[
-	The player's end of the first leg moves with the player. While joining up, the first leg runs from the
-	join-up spot instead, as it moves, and the join-up leg from the player to it. At or through a city's
-	gate going out, the first leg runs to the gate's hidden point past the city map's edge instead, and on
-	from there to the next waypoint
+	The player's end moves with the player. While joining up the first leg runs from the join-up spot, the
+	join-up leg from the player to it; through a city's gate going out, to the gate's hidden point past the map's edge
 ]]
 function linePinMixin:PlacePlayerLeg()
 	local leg, first = self.legs[1], self.positions[1]
@@ -214,11 +193,9 @@ function linePinMixin:PlacePlayerLeg()
 end
 
 --[[
-	Draws every leg: the player's to the first stop, then stop to stop. positions[i] is stop i's, or false;
-	landings[i], for a fly waypoint, where the leg after it starts, at the flight master it lands at. The
-	flight itself has no leg. With lastShown, the last waypoint the map shows, the legs past it are hidden
-	and the one out of it runs only to stub, the "…" marker's place (or nowhere, if it has none). exit, for a
-	first waypoint at a city's gate going out: its task, the gate and its hidden point's place on this map
+	positions[i] is stop i's, or false; landings[i], for a fly waypoint, where the next leg starts (no leg for
+	the flight). Past lastShown legs hide and the one out of it runs only to stub, the "…" marker's place.
+	exit, for a first waypoint at a city's gate going out: its task, the gate and its hidden point's place
 ]]
 function linePinMixin:Draw(mapID, positions, landings, lastShown, stub, exit)
 	local settings = routes.Settings()

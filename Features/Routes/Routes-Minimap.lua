@@ -1,18 +1,11 @@
 local ADDON_NAME, ns = ...
 
---[[
-	Routes: the route's waypoints on the minimap. Off by default, and Questie's icons are never hidden here:
-	they show each spawn and drop exactly, where a waypoint stands for a whole camp
-]]
+-- Routes: waypoints on the minimap. Off by default; Questie's icons are never hidden here, as they show each spawn exactly
 
 local routes = ns.routes
 
 local PIN_REF = "PrettyWideQuestLogRouteMinimap" -- HereBeDragons-Pins keeps each add-on's icons under its own name
---[[
-	A marker and its icon at Medium: three quarters of the zone map's 32 and 16 pixels, as big as Questie's
-	own minimap icons beside them, picked by eye as the zone map's were. The disc's ring takes the outer
-	eighth on each side, so the icon's half of it clears the ring, corners and all
-]]
+-- At Medium, three quarters of the zone map's, as big as Questie's minimap icons (picked by eye); the icon clears the ring
 local MARKER_SIZE, MARKER_ICON_SIZE = 24, 12
 local NO_TEXTURES = { objectives = {}, turnIns = {}, pickUps = {} } -- Questie's icon for each kind, not its pins'
 
@@ -33,7 +26,7 @@ local function OnMarkerMouseUp(marker, button)
 	routes.OnStopMouseUp(marker, button) -- Routes-Map-Clicks.lua
 end
 
--- A marker as the zone map's stop template draws one (Routes.xml): the disc, the ring over it, the icon on top
+-- As Routes.xml's stop template draws one
 local function NewMarker()
 	local marker = CreateFrame("Frame")
 	marker.Disc = marker:CreateTexture(nil, "ARTWORK", nil, 0)
@@ -55,13 +48,12 @@ local function NewMarker()
 	return marker
 end
 
--- Whether the minimap shows the route: with the Waypoint Markers on, and never on a flight path, where it's planned again on landing
+-- Never on a flight path, where it's planned again on landing
 local function IsShown()
 	local settings = routes.Settings()
 	return routes.IsMapShown() and settings.showMinimapMarkers and not routes.IsOnTaxi()
 end
 
--- Places a marker on the minimap for each waypoint on the route, and takes away the last ones
 local function Refresh()
 	local pins = Pins()
 	if not pins then

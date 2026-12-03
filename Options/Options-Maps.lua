@@ -3,12 +3,8 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	The Maps & Objectives panel of the Options Interface, with the Enable Waypoint Markers switch and its
-	Mini-Map, Zone Map and Continent & World Map panels under it, which Options.lua registers right after
-	Wide Quest Log where Routes (Features/Routes) is loaded. Each map's panel says whether the Waypoint
-	Markers show on it and how big. The settings are Routes' own, on the profile (routes.Settings). Every
-	marker is a Waypoint Marker, so while Enable Waypoint Markers is off a line over each map's settings says
-	they aren't being used and where the switch is; the settings stay in view to set up beforehand
+	Maps & Objectives and its map sub-panels, registered only where Routes loaded. While Enable Waypoint Markers
+	is off each map panel says so, its settings staying in view to set up beforehand.
 ]]
 
 local function Settings()
@@ -19,7 +15,6 @@ local function MarkersOff()
 	return not Settings().showMap
 end
 
--- A full-width switch for a Routes setting
 local function Toggle(key, nameKey, order)
 	return ns.OptionsRoutesToggle(key, nameKey, nameKey .. "_DESCRIPTION", order)
 end
@@ -31,17 +26,13 @@ local function SkippedExample()
 	return ns.PrintedExample(ns.routes.BuildSkippedMessage({ link }))
 end
 
--- The silver line under a map panel's intro while the markers are off, saying where their switch is
 local function NeedsMarkersText()
 	if MarkersOff() then
 		return L["MAPS_NEED_MARKERS"]
 	end
 end
 
---[[
-	A map's markers switch with its one setting, Marker Size, beside it in the control column; the size leaves
-	while the switch is off
-]]
+-- A map's markers switch with Marker Size beside it, gone while the switch is off
 local function SwitchWithSize(switchKey, nameKey, sizeKey, desc, order)
 	local switch = Toggle(switchKey, nameKey)
 	return Kit.ToggleRow(order, switch, {
@@ -54,7 +45,6 @@ local function SwitchWithSize(switchKey, nameKey, sizeKey, desc, order)
 	})
 end
 
--- A caption beside its select, for a Routes setting
 local function SelectRow(key, nameKey, desc, values, sorting, order)
 	return ns.OptionsRoutesLabelRow(order, nil, L[nameKey], desc, key, {
 		type = "select",
@@ -63,7 +53,6 @@ local function SelectRow(key, nameKey, desc, values, sorting, order)
 	})
 end
 
--- The intro every map's panel opens with, and the line under it while the markers are off
 local function Panel(nameKey, descKey)
 	return {
 		type = "group",

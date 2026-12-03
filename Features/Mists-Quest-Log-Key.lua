@@ -8,12 +8,9 @@ local state = ns.questLog
 --------------------------------------------------------------------------------
 
 --[[
-	Mists' quest log is Blizzard's own window. The quest log key goes to this window (Quest-Log-Key.lua).
-	Everything else opens Blizzard's through the panel manager: the micro menu button (ToggleQuestLog),
-	Questie's tracker, and the objective tracker, which opens just the quest's details in a window of their
-	own (QuestLog_OpenToQuest). Out of combat this window takes over from it in the same frame, showing the
-	quest it opened to. In combat Blizzard's stays, as hiding it then goes through the panel manager. No
-	Blizzard function is replaced (README-Technical: Taint)
+	The quest log key goes to this window (Quest-Log-Key.lua); everything else opens Blizzard's through the
+	panel manager, and this window takes over in the same frame. In combat Blizzard's stays, as hiding it goes
+	through the panel manager. No Blizzard function is replaced (README-Technical: Taint)
 ]]
 local function IsBlizzardQuestLog(panel)
 	return panel == QuestLogFrame or panel == QuestLogDetailFrame

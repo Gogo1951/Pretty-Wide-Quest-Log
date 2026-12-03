@@ -7,20 +7,12 @@ ns.AddWideQuestLogPart(function()
 	-- Sorting
 	--------------------------------------------------------------------------------
 
-	--[[
-		Blizzard's QuestLog_Update() fills row i with quest log entry i + offset. With sorting on, each row is
-		redrawn with the entry at its place in the sorted order, and its ID points there too: a row's click,
-		shift-click, collapse and tooltip all find their entry from the ID, so they act on the quest the row
-		shows. The rows stay Blizzard's own, for the add-ons that hook them.
-	]]
+	-- A row's click, shift-click, collapse and tooltip find their entry by its ID, so a redrawn row's ID points at what it shows
 
 	local zoneOrder -- Zone ranks frozen while the window stays open (ns.SortZones)
 	local knownZoneLevels = {} -- A collapsed zone lists no quests, so it sorts by its level when last open
 
-	--[[
-		The display order as quest log indexes, or nil when that's the quest log's own order (zones
-		alphabetical, each zone's quests lowest level first) and the rows can stay as Blizzard drew them
-	]]
+	-- Quest log indexes in display order, or nil when that's the log's own order and Blizzard's rows can stay as drawn
 	local function BuildDisplayOrder()
 		if not ns.db then
 			return nil
@@ -78,7 +70,6 @@ ns.AddWideQuestLogPart(function()
 		return changed and order or nil
 	end
 
-	-- The quest log entry shown at a place in the list
 	local function EntryAt(order, position)
 		return order and order[position] or position
 	end
@@ -130,7 +121,6 @@ ns.AddWideQuestLogPart(function()
 		row.r, row.g, row.b = color.r, color.g, color.b
 	end
 
-	-- Moves the selection highlight to the row showing the selected quest
 	local function PlaceSelectionHighlight(order)
 		local offset = FauxScrollFrame_GetOffset(QuestLogListScrollFrame)
 		local selected = QuestLogFrame.selectedButtonID and GetQuestLogSelection()

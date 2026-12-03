@@ -1,12 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: a quest item the player needs and doesn't have. A quest such as The Demon Seed hands its work to
-	an item (Questie's sourceItemId and requiredSourceItems): a Flawed Power Stone to carry to the altar. One
-	that runs out (Routes-Timed-Items.lua) is gone from the bags, and the quest can't be done without
-	another. So while a quest isn't done and such an item isn't in the bags, getting one is a node of its own,
-	where Questie says it drops, is looted from an object or is sold in the zone, and every objective of the
-	quest waits on it. An item with nowhere to get it here (one only the quest giver hands out) adds nothing
+	Routes: a quest item the player needs and lacks (Questie's sourceItemId and requiredSourceItems), such as one
+	that ran out (Routes-Timed-Items.lua). Getting one is a node of its own where Questie says it drops, is looted
+	or sold in the zone, and every objective of the quest waits on it. Nowhere here to get it adds nothing
 ]]
 
 local routes = ns.routes
@@ -57,10 +54,7 @@ local function HasItem(itemID)
 	return ok and (tonumber(count) or 0) > 0
 end
 
---[[
-	The quests in the log not done yet missing an item they need, each quest ID to a list of the item IDs.
-	Nothing for a dungeon or raid quest, whose work is inside
-]]
+-- Quest ID to the item IDs it lacks; none for a dungeon or raid quest, whose work is inside
 local function MissingItems()
 	local missing = {}
 	for questID, quest in pairs(routes.QuestLog()) do
@@ -76,10 +70,7 @@ local function MissingItems()
 	return missing
 end
 
---[[
-	Where an item is got in the zone, as blobs: every creature that drops it, object that holds it and vendor
-	that sells it. Worked out once an item and zone, as spawns don't move
-]]
+-- Every creature, object and vendor with it in the zone, as blobs; worked out once an item and zone, as spawns don't move
 local blobCache = {}
 local function ItemBlobs(itemID, start, yield)
 	local cached = blobCache[itemID]
@@ -122,9 +113,8 @@ local function ItemName(itemID)
 end
 
 --[[
-	Adds a node for each item a quest in the log needs and the player doesn't have (MissingItems), keyed
-	questID:item<itemID>, an objective shaped as Questie's own for the arrow, the map and their tooltips (its
-	name, 0 / 1), and makes each of that quest's objective nodes wait on it. A timed quest's is urgent too
+	Keyed questID:item<itemID>, its objective shaped as Questie's own (its name, 0 / 1) for the arrow, the map
+	and their tooltips; each of the quest's objective nodes waits on it
 ]]
 function routes.AddMissingItemNodes(nodes, start, yield)
 	local missing = MissingItems()
@@ -184,10 +174,7 @@ function routes.AddMissingItemNodes(nodes, start, yield)
 	end
 end
 
---[[
-	What missing items add to the route's signature: each quest missing one and which, so the route is
-	planned again the moment an item runs out or a new one is in the bags
-]]
+-- So the route plans again the moment an item runs out or a new one is in the bags
 function routes.MissingItemSignature()
 	local parts = {}
 	for questID, itemIDs in pairs(MissingItems()) do

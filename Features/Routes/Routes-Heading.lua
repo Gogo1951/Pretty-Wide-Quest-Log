@@ -1,19 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: going along with where the player heads. When the player has been closing in on one objective
-	for HEADING_SECONDS, straight at it rather than past it, that objective is their pick: the route plans
-	it first (routes.PinEngaged), whatever it would have chosen, and the moving re-plans keep it there. Only
-	the nearest objective closed in on counts, within HEADING_REACH; past that the route's own order stands.
-
-	The pick holds until the player turns clearly away from it (HEADING_LEAVE past the nearest they came),
-	closes in on another one the same way, gets there (being in its area or at its NPC pins it as working
-	there does, Routes-Pinning.lua), finishes it, or changes zone or flies. It wins over a timed or escort
-	quest's turn-in too: the player chose where to go.
-
-	Closing in is measured by the distance to the objective falling, not by facing, so a road that bends or a
-	step round a mob doesn't break it: each check it may grow HEADING_JITTER at most, and over the whole time
-	it must fall by HEADING_SHARE of the yards walked, which a line within about 40 degrees of it gives
+	Routes: closing in on one objective for HEADING_SECONDS makes it the player's pick, planned first
+	(routes.PinEngaged), even over a timed or escort turn-in: the player chose where to go. Measured by the
+	distance falling, not by facing, so a bending road or a step round a mob doesn't break it
 ]]
 
 local routes = ns.routes
@@ -25,10 +15,7 @@ local HEADING_JITTER = 5 -- Yards the distance may grow between two checks and s
 local HEADING_REACH = 500 -- Yards off an objective can be and still be picked by heading for it
 local HEADING_LEAVE = 80 -- Yards past the nearest the player came to the pick that let go of it
 
---[[
-	Where the player was at each check, oldest first, each { at, x, y, yards, blobs }: yards is each
-	objective's distance then, by node key, and blobs the blob nearest the spot that distance was measured to
-]]
+-- Oldest first, each { at, x, y, yards, blobs }, yards and blobs by node key
 local samples = {}
 
 -- The player's pick: { key, blobKey, nearest }, nearest the fewest yards they've come to it since picking it
@@ -42,10 +29,7 @@ function routes.ResetHeading(forgetPick)
 	end
 end
 
---[[
-	Whether a node can go first for being headed to: not a turn-in waiting on its objectives, not anything of
-	a quest not taken yet (its pick-up comes first), and not a turn-in planned but hidden
-]]
+-- Never a quest not taken yet: its pick-up comes first
 local function IsPickable(node)
 	if node.kind == "turnIn" and not node.ready then
 		return false
@@ -58,10 +42,7 @@ local function Yards(ax, ay, bx, by)
 	return math.sqrt(dx * dx + dy * dy)
 end
 
---[[
-	How far a node is from the player, and the blob that's toward: for an objective spread over an area, the
-	nearest of its spawns, as the Quest Arrow counts down to it; for one place, the nearest blob's middle
-]]
+-- To an area objective's nearest spawn, as the Quest Arrow counts down to it; else the nearest blob
 local function Distance(node, x, y)
 	local spawns = node.spawns
 	local toX, toY, best
@@ -94,7 +75,6 @@ local function Distance(node, x, y)
 	return best, nearestBlob
 end
 
--- Whether every sample has the node, its distance never grew more than HEADING_JITTER, and fell enough overall
 local function IsClosingIn(key, walked)
 	local first, last = samples[1].yards[key], samples[#samples].yards[key]
 	if not (first and last) or last > HEADING_REACH then
@@ -112,10 +92,8 @@ local function IsClosingIn(key, walked)
 end
 
 --[[
-	Notes where the player is, and changes the pick where the samples say so. Called with each check for
-	changes (Routes-Planner.lua). Returns true when the pick changed in a way the route should be planned
-	again for: a new pick, or one let go of for turning away. One let go of for being reached or finished
-	returns false, as walking in or the quest log changing plans it anyway
+	Called each check (Routes-Planner.lua). True for a new pick or one let go of for turning away; one
+	reached or finished returns false, as walking in or the quest log changing plans anyway
 ]]
 function routes.NoteHeading()
 	local nodes = routes.nodes
@@ -142,7 +120,6 @@ function routes.NoteHeading()
 		table.remove(samples, 1)
 	end
 
-	-- The pick: let go of once reached, finished or turned away from
 	local heading = routes.heading
 	if heading then
 		local node = byKey[heading.key]
@@ -169,7 +146,6 @@ function routes.NoteHeading()
 		return false
 	end
 
-	-- The nearest objective closed in on, one the player isn't already in
 	local pickKey, pickYards
 	for key, node in pairs(byKey) do
 		local yards = sample.yards[key]

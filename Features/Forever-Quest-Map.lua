@@ -1,10 +1,6 @@
 local _, ns = ...
 
---[[
-	WoW Forever and Mists: the map's layers and the quest it follows (Quest-Map.lua builds the map itself).
-	The selected quest comes from Questie's icons when it has any (Questie-Map.lua), otherwise from
-	Blizzard's own quest objective area and a marker of the window's own
-]]
+-- WoW Forever and Mists: the map's layers; a quest Questie has no icons for gets Blizzard's objective area and our marker
 
 local questMap = ns.questMap
 local canvas = questMap.canvas
@@ -12,7 +8,6 @@ local state = ns.questLog
 
 local shownQuestID
 
--- The quest Blizzard's objective area and the marker are drawn for: the shown one, unless Questie's icons have it
 local function BlizzardQuestID()
 	if shownQuestID ~= questMap.questieQuestID then
 		return shownQuestID
@@ -23,15 +18,8 @@ end
 -- Map layers
 --------------------------------------------------------------------------------
 
---[[
-	Blizzard's explored areas, fog, quest objective area, dungeon entrances and flight points. The
-	entrances and flight points are Blizzard's own pins, their names on hover; clicks on them do nothing
-	(below). The explored areas and fog take no mouse, and the objective area shows only a tooltip on hover.
-	The objective area draws the shown quest when Questie has no icons for it (below)
-]]
 local providers = {}
 
--- Each is added only if this client has it
 local function AddProvider(mixin)
 	if mixin then
 		local provider = CreateFromMixins(mixin)
@@ -49,12 +37,8 @@ AddProvider(DungeonEntranceDataProviderMixin)
 AddProvider(FlightPointDataProviderMixin)
 
 --[[
-	A left-click on an entrance or flight point super-tracks it (C_SuperTrack), and a right-click on an
-	entrance opens the Adventure Guide. On this map those pins are add-on code, so the click would fire
-	SUPER_TRACKING_CHANGED from inside it: Blizzard's objective tracker would mark itself dirty tainted and
-	carry the taint until a reload, erroring on secret auras in combat and in instances (GitHub #23). The
-	canvas asks its pin click handlers before a pin's own click action, and true stops it. This map's own
-	pins take no clicks, so every pin click on it is stopped
+	A click on an entrance or flight point super-tracks it from add-on code, tainting the objective tracker
+	until a reload (GitHub #23). True from a pin click handler stops the pin's own action; ours take no clicks
 ]]
 local PIN_CLICK = MapCanvasMixin.MouseAction and MapCanvasMixin.MouseAction.Click
 if PIN_CLICK and canvas.AddGlobalPinMouseActionHandler then
@@ -64,12 +48,8 @@ if PIN_CLICK and canvas.AddGlobalPinMouseActionHandler then
 end
 
 --[[
-	A stopgap until Questie has icons for every quest: Blizzard draws objective areas only while the
-	questPOI setting is on, and Questie turns it off when its own objectives are chosen, so this map would
-	show a quest Questie has no icons for with no area at all. This is Blizzard's own redraw, less that
-	check, on this map's copy only; the setting itself and the world map are left alone. It draws the
-	shown quest only, and nothing while Questie's icons are drawing it (BlizzardQuestID). It acquires no
-	pins, so it draws in combat too
+	Questie turns questPOI off, and Blizzard draws objective areas only with it on: this is Blizzard's redraw
+	less that check, on this map's copy only, never the setting or the world map. No pins, so it draws in combat
 ]]
 if blobProvider and blobProvider.pin then
 	function blobProvider.pin:Refresh()
@@ -84,10 +64,7 @@ if blobProvider and blobProvider.pin then
 	end
 end
 
---[[
-	The canvas calls SetPassThroughButtons on every pin these layers acquire, which WoW blocks in combat
-	when add-on code runs it, so their redraws wait out combat on this map's copies and run once it ends
-]]
+-- The canvas calls SetPassThroughButtons on acquired pins, blocked in combat from add-on code, so redraws wait it out
 local heldProviders = {}
 for _, provider in ipairs(providers) do
 	local refresh = provider.RefreshAllData
@@ -107,12 +84,7 @@ function questMap:OnPlayerRegenEnabled()
 	end
 end
 
---[[
-	The shown quest's marker, a pin of the window's own that takes no mouse (Quest-Map.xml): at the quest's
-	place on the shown map, or on WoW Forever where to head next when its objectives are in another zone. A
-	question mark once the quest is ready to turn in, an exclamation mark before. Its pins use the window's
-	own pin mixin, so it draws in combat too
-]]
+-- The marker's template uses the window's own pin mixin (Quest-Map.xml), so it draws in combat too
 local MARKER_TEMPLATE = "PrettyWideQuestLogQuestMarkerPinTemplate"
 local MARKER_TEXTURE = "Interface\\GossipFrame\\AvailableQuestIcon"
 local MARKER_TEXTURE_COMPLETE = "Interface\\GossipFrame\\ActiveQuestIcon"
@@ -150,7 +122,7 @@ function markerProvider:RefreshAllData()
 	pin.Texture:SetTexture(ns.IsQuestComplete(questID) and MARKER_TEXTURE_COMPLETE or MARKER_TEXTURE)
 	pin:UseFrameLevelType("PIN_FRAME_LEVEL_QUEST_MARKER")
 	pin:ApplyFrameLevel()
-	-- The size set in its template, growing a little as the map zooms in, like Questie's icons (Questie-Map.lua)
+	-- Grows a little as the map zooms in, like Questie's icons (Questie-Map.lua)
 	pin:SetScalingLimits(1, 1.0, 1.2)
 	pin:SetPosition(x, y)
 	pin:ApplyCurrentScale()
@@ -158,7 +130,7 @@ end
 
 canvas:AddDataProvider(markerProvider)
 
--- Bottom to top, in the world map's order, the marker over Questie's icons and the player over everything
+-- Bottom to top, in the world map's order
 local levels = canvas:GetPinFrameLevelsManager()
 levels:AddFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION")
 levels:AddFrameLevel("PIN_FRAME_LEVEL_FOG_OF_WAR")
@@ -173,10 +145,6 @@ ns.AddPlayerPinLevel(canvas) -- The player (Player-Map-Pin.lua)
 -- Following the selected quest
 --------------------------------------------------------------------------------
 
---[[
-	Questie's icons for the quest when it has any, otherwise the quest's zone (the zone it was given in
-	when it has none, then the player's) with Blizzard's objective area and the marker on it
-]]
 local function ShowQuest(questID)
 	shownQuestID = questID
 	local mapID = questID and GetQuestUiMapID(questID)

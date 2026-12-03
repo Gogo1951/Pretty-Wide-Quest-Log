@@ -5,12 +5,7 @@ local L = ns.L
 -- Ready to Turn In
 --------------------------------------------------------------------------------
 
---[[
-	A line centered in the bottom row, between Abandon Quest and Share Quest, totaling the XP and gold
-	waiting in quests ready to turn in (just the gold at the level cap, where quest XP stops). Both come
-	from Questie's quest data (its QuestXP module), so the line is hidden while Questie isn't loaded.
-	Hovering it lists each quest under its zone
-]]
+-- XP and gold waiting in ready quests, from Questie's QuestXP; just the gold at the level cap, where quest XP stops
 local questXP
 local function QuestieXP()
 	questXP = questXP or ns.ImportQuestieModule("QuestXP")
@@ -37,10 +32,7 @@ local function RewardText(xp, money)
 	return table.concat(parts, L["TURN_IN_SEPARATOR"])
 end
 
---[[
-	The list is long and opens over the quest text, so it gets a tooltip of its own with a solid
-	background, set after each Show since showing restores the see-through style
-]]
+-- The long list opens over quest text, so its own tooltip is made opaque after each Show (showing restores see-through)
 local turnInTooltip = CreateFrame("GameTooltip", "PrettyWideQuestLogTurnInTooltip", UIParent, "GameTooltipTemplate")
 
 local function MakeOpaque(tooltip)
@@ -56,7 +48,6 @@ local function MakeOpaque(tooltip)
 	end
 end
 
--- The title, then each zone after a gap: its name in gold, its quests and their rewards in white
 local function ShowTurnInTooltip(self)
 	turnInTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 	turnInTooltip:AddLine(L["TURN_IN_TOOLTIP"])
@@ -98,10 +89,8 @@ function ns.CreateTurnInLine(parent)
 end
 
 --[[
-	Centered in the bottom row, in the gap between Abandon Quest and Share Quest. Placed when it first
-	shows: on Classic Era and TBC those buttons are Blizzard's, and Classic-Quest-Log.lua records them as
-	ns.abandonButton and ns.shareButton only after Classic-Quest-List.lua has made the line (on WoW
-	Forever and Mists, Forever-Quest-Log.lua makes them first)
+	Placed on first show: on Classic Era and TBC, Classic-Quest-Log.lua sets ns.abandonButton and
+	ns.shareButton only after Classic-Quest-List.lua has made the line
 ]]
 local function PlaceTurnInLine(line)
 	if line.placed then

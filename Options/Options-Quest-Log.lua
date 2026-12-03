@@ -3,20 +3,14 @@ local L = ns.L
 local GetColor = ns.GetColor
 local Kit = ns.OptionsKit
 
---[[
-	Only a quest log that's a window of its own (WoW Forever and Mists) is dragged and saves its spot, which
-	its reset puts back; Blizzard's on Classic Era and TBC has no spot to reset (ns.ResetWindow)
-]]
+-- Only an own window (WoW Forever, Mists) saves a spot to reset; Blizzard's on Classic Era and TBC has none (ns.ResetWindow)
 local RESET_WINDOW_KIND = ns.questLogIsOwnWindow and "MOVE" or "SCALE"
 
 -- The Handy Clicks column fits the longest click across the locales (Spanish), with the rest for its description
 local HANDY_CLICK_LABEL_WIDTH = 1.5
 local HANDY_CLICK_DESCRIPTION_WIDTH = ns.OPTIONS_ROW_WIDTH - HANDY_CLICK_LABEL_WIDTH
 
---[[
-	One of the tracking marks as an inline icon, tinted as in the quest list, raised by offsetY. Blizzard's
-	check sits high in its square while the eye fills its own, so the eye reads low beside the text
-]]
+-- Blizzard's check sits high in its square while the eye fills its own, so the eye reads low unless raised by offsetY
 local function TrackingMarkIcon(mark, offsetY)
 	local red, green, blue = ns.HexToRGB(mark.color)
 	return format(
@@ -29,33 +23,22 @@ local function TrackingMarkIcon(mark, offsetY)
 	)
 end
 
--- What Mark Untracked Quests does, with both tracking marks shown in the sentence
 local MARK_UNTRACKED_TEXT = L["MARK_UNTRACKED_DESCRIPTION"]:format(
 	TrackingMarkIcon(ns.TRACKING_MARKS.tracked),
 	TrackingMarkIcon(ns.TRACKING_MARKS.untracked, 3)
 )
 
---[[
-	While the Quest Log switch (atop the Wide Quest Log panel) is off, its Handy Clicks hide. The panels under
-	it keep their settings in view and editable, under a line saying where the switch is, so they can be set
-	up first
-]]
+-- Hides only Handy Clicks: the sub-panels stay editable so they can be set up before the switch is turned on
 local function QuestLogOff()
 	return not ns.db.profile.enableWideQuestLog
 end
 
---[[
-	The wide quest log runs this session or it doesn't (Core.lua). With the switch turned on but the
-	reload still to come, its settings show grayed out until it runs
-]]
+-- The wide quest log runs this session or it doesn't (Core.lua): switched on, settings gray until the reload
 local function ReloadPending()
 	return ns.db.profile.enableWideQuestLog and not ns.wideQuestLogActive
 end
 
---[[
-	A setting changed while the quest log isn't running is only saved: on Classic Era and TBC what applies
-	it (ns.RefreshQuestLog and the rest) exists only once the quest log has run
-]]
+-- Not running, a setter only saves: on Classic Era and TBC ns.RefreshQuestLog and the rest exist only once the log has run
 local function Running()
 	return ns.wideQuestLogActive
 end
@@ -64,7 +47,6 @@ end
 -- Rows
 --------------------------------------------------------------------------------
 
--- An order dropdown, its caption beside it
 local function SortRow(key, nameKey, values, sorting, order)
 	return Kit.LabelRow(order, nil, L[nameKey], {
 		type = "select",
@@ -85,7 +67,6 @@ local function SortRow(key, nameKey, values, sorting, order)
 	})
 end
 
--- A full-width toggle bound to a profile key, redrawing the list when changed
 local function QuestLogToggle(key, nameKey, desc, order)
 	return {
 		type = "toggle",
@@ -116,10 +97,7 @@ local function QuestieLoaded()
 	return C_AddOns.IsAddOnLoaded(ns.QUESTIE_ADDON_NAME)
 end
 
---[[
-	Show Objective Areas changes only the map, which redraws at once. The areas come from Questie, so
-	without it the toggle is grayed out and its tooltip says why; the saved choice is kept for when it's back
-]]
+-- Grayed without Questie, the tooltip saying why; the saved choice is kept for when it's back
 local function ObjectiveAreasToggle(order)
 	local toggle = QuestLogToggle("showObjectiveAreas", "SHOW_OBJECTIVE_AREAS", nil, order)
 	toggle.hidden = MapHidden
@@ -142,10 +120,6 @@ local function ObjectiveAreasToggle(order)
 	return toggle
 end
 
---[[
-	Show Zone Info changes only the map and the box under it, which lay out again at once. Its lists come
-	from Questie, so without it the toggle is grayed out and its tooltip says why, as Show Objective Areas does
-]]
 local function ZoneInfoToggle(order)
 	local toggle = QuestLogToggle("showZoneInfo", "SHOW_ZONE_INFO", nil, order)
 	toggle.hidden = MapHidden
@@ -168,10 +142,7 @@ local function ZoneInfoToggle(order)
 	return toggle
 end
 
---[[
-	A sub-option of the order dropdown above it, on its own indented row; the row hides it, not itself. Its
-	silver caption would stay bright on a grayed-out checkbox, so it drops the silver while grayed out
-]]
+-- A silver caption would stay bright on a grayed-out checkbox, so it drops the silver while grayed out
 local function SortSubOption(key, nameKey, order)
 	local toggle = QuestLogToggle(key, nameKey, nil, 2)
 	toggle.name = function()
@@ -181,11 +152,7 @@ local function SortSubOption(key, nameKey, order)
 	return Kit.SubRow(order, nil, { toggle })
 end
 
---[[
-	The clicks that are easy to miss, one to a row with a spacer between, the click in a column wide enough
-	for its longest locale so the descriptions all start in the same place. Only a quest log that's a window
-	of its own has the add-on's quest menu; on Classic Era and TBC a right-click on a quest stays Blizzard's
-]]
+-- Only an own window has the add-on's quest menu; on Classic Era and TBC a right-click on a quest stays Blizzard's
 local function AddHandyClicks(args, order)
 	local keys = { "HANDY_CLICK_TRACK" }
 	if ns.questLogIsOwnWindow then
@@ -206,10 +173,6 @@ local function AddHandyClicks(args, order)
 	end
 end
 
---[[
-	On a sub-panel, the silver line over its settings while the Quest Log switch (on the Wide Quest Log panel)
-	is off, or waiting for its reload
-]]
 local function NeedsWideQuestLogText()
 	if QuestLogOff() then
 		return L["NEEDS_WIDE_QUEST_LOG"]
@@ -217,7 +180,6 @@ local function NeedsWideQuestLogText()
 	return ns.QuestLogReloadPendingText()
 end
 
--- A sub-panel's opening: its description, then the line saying the switch is off or its reload is to come
 local function SubPanelIntro(args, descriptionKey)
 	args.descIntro = Kit.Desc(L[descriptionKey], 1)
 	args.needsWideQuestLog = Kit.StatusLine(NeedsWideQuestLogText, 2)
@@ -227,10 +189,6 @@ end
 -- Wide Quest Log Panel
 --------------------------------------------------------------------------------
 
---[[
-	The Quest Log switch and the clicks that are easy to miss. The settings are on the panels under this
-	one: Quest List, Quest Details, Window & Map and NPC Dialogue
-]]
 function ns.BuildQuestLogOptions()
 	local options = {
 		type = "group",
@@ -306,7 +264,7 @@ end
 -- Window & Map Panel
 --------------------------------------------------------------------------------
 
--- A scale slider, its caption beside it, applied by the quest log's ns[apply]; global, so every profile shares the window's size
+-- Global, so every profile shares the window's size
 local function ScaleRow(key, nameKey, order, hidden, apply)
 	return Kit.LabelRow(order, hidden, L[nameKey], {
 		type = "range",
@@ -349,7 +307,6 @@ function ns.BuildWindowMapOptions()
 			nil,
 			L["RESET_WINDOW"],
 			L["RESET_WINDOW_" .. RESET_WINDOW_KIND .. "_DESCRIPTION"],
-			-- Gray while a reload is pending, and while the window's size, place and scales are as a reset leaves them
 			function()
 				if ReloadPending() then
 					return true

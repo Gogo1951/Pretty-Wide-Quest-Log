@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Every client: the selected quest's chain, from Questie's quest database, for the quest details' chain section (Quest-Chain.lua).
+-- Every client: the selected quest's chain, from Questie's quest database, for Quest-Chain.lua
 
 --------------------------------------------------------------------------------
 -- Questie
@@ -12,7 +12,6 @@ local function QuestieModule(name)
 	return questieModules[name]
 end
 
--- One field of a quest's record in Questie's database, or nil while Questie isn't loaded or isn't ready
 local function Query(questID, field)
 	local questieDB = QuestieModule("QuestieDB")
 	if not (questieDB and type(questieDB.QueryQuestSingle) == "function") then
@@ -22,10 +21,7 @@ local function Query(questID, field)
 	return found and value or nil
 end
 
---[[
-	A quest's tag, from Questie's corrected list when it has one, else the client's, and whether it's elite,
-	always the client's: a tag's name is never compared, since it reads differently in every language
-]]
+-- Questie's corrected tag where it has one; elite is always the client's. Tag names are never compared
 local function QuestTag(questID)
 	local clientTagID, isElite = ns.GetQuestTagByID(questID)
 	local questieDB = QuestieModule("QuestieDB")
@@ -66,17 +62,10 @@ local function NextPart(questID)
 	end
 end
 
---[[
-	The last chain found, as the quest details repaint in bursts and Questie's data doesn't change in a
-	session. Only a chain found is kept: before Questie's database is ready a quest is in none
-]]
+-- The details repaint in bursts; only a chain found is kept, as before Questie is ready a quest is in none
 local lastChain = {}
 
---[[
-	The quest IDs of the chain through questID, first part first, and questID's place in it; nil when
-	the quest is in no chain Questie knows. Where a chain branches, only its straight run is followed.
-	Callers only read them: the section shows the parts and counts the position in its heading
-]]
+-- Only a branching chain's straight run. Callers only read parts: it's the cached table
 function ns.GetQuestChain(questID)
 	if lastChain.questID == questID then
 		return lastChain.parts, lastChain.position
@@ -102,7 +91,7 @@ function ns.GetQuestChain(questID)
 	return parts, position
 end
 
--- A part's level badge ("60D", the quest log's tag without its brackets) and its name ("Agent of Hydraxis"), with Questie's level for it
+-- Level badge ("60D", the quest log's tag without its brackets), name, and Questie's level
 local function PartLabel(questID)
 	local title = ns.GetQuestTitleByID(questID) or Query(questID, "name") or tostring(questID)
 	local level = Query(questID, "questLevel")
@@ -113,9 +102,8 @@ local function PartLabel(questID)
 end
 
 --[[
-	The color the quest log gives a part: for a part in the log on WoW Forever, how hard the server rates
-	it for the player, as Forever-Quest-List.lua colors it. The server rates only quests in the log, so any
-	other part, and every part on Classic, goes by its level against the player's. Nil when neither is known
+	As Forever-Quest-List.lua colors it: the server rates only quests in the log, so any other part, and
+	every part on Classic, goes by its level
 ]]
 local function PartColor(questID, level)
 	local difficulty = C_PlayerInfo

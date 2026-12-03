@@ -1,11 +1,8 @@
 local _, ns = ...
 
 --[[
-	Every client: when a quest share fails for a reason the party member can fix, a whisper telling them
-	which quest it was and asking them to remind you. Each later failure for the same player gets a short
-	line naming just the quest, until you next join or leave a group. Failures they can't fix (not
-	eligible, already on it, already done) get none, and nor does a failure in combat. Party only: nothing
-	is whispered in a raid, a battleground or an arena.
+	Every client: a whisper when a quest share fails for a reason the member can fix, and a short one for each
+	later failure until the next group join or leave. Party only, never in combat
 ]]
 
 --------------------------------------------------------------------------------
@@ -40,11 +37,9 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Results name the player but not the quest, so each share is noted as it goes out through
-	QuestLogPushQuest, which every way of sharing calls: the log entry it's given (WoW Forever's share
-	menus pass one without selecting the quest), or the selected quest when it's given none. A result is
-	matched to the last share only within ns.GetShareInterval() of it, the gap Share Quests leaves
-	between shares
+	Results name the player but not the quest, so each share is noted at QuestLogPushQuest, which every way
+	of sharing calls (WoW Forever's menus pass an index without selecting). A result matches the last share
+	only within ns.GetShareInterval() of it
 ]]
 local lastShare = {}
 local whispered = {}
@@ -79,7 +74,6 @@ end)
 -- Whispers
 --------------------------------------------------------------------------------
 
--- Whispers go out in a party only: never in a raid, a battleground or an arena
 local function InPartyOnly()
 	if not IsInGroup() or IsInRaid() then
 		return false
@@ -88,10 +82,7 @@ local function InPartyOnly()
 	return instanceType ~= "pvp" and instanceType ~= "arena"
 end
 
---[[
-	The party unit a share result names: the result may give the first name alone, which on WoW Forever
-	reaches no one, so the whisper goes to the name ns.WhisperTarget gives that member
-]]
+-- A result may give the first name alone, which reaches no one on WoW Forever, so ns.WhisperTarget needs the unit
 local function PartyUnitNamed(name)
 	local short = Ambiguate(name, "short")
 	for index = 1, GetNumSubgroupMembers() do
@@ -107,10 +98,7 @@ local function PartyUnitNamed(name)
 end
 
 function ns:OnChatMsgSystem(message)
-	--[[
-		On WoW Forever a chat line can arrive secret, during chat lockdown or not, and can't be read. A share
-		that fails in combat gets no whisper, on every client
-	]]
+	-- On WoW Forever a chat line can arrive secret, during chat lockdown or not
 	if not ns.IsReadable(message) or C_ChatInfo.InChatMessagingLockdown() or InCombatLockdown() then
 		return
 	end

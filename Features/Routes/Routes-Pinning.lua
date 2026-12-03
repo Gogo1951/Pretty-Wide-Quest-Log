@@ -1,13 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: what the player has started and what goes first. Each objective's progress and the camps worked
-	and left (routes.NoteProgress, routes.NoteLeftCamps), whether the player is in an objective's area
-	(routes.InArea), and the node the route pins first: the one being worked on, or a timed or escort quest
-	(routes.PinEngaged), with the signatures that say when that changes. Then, once the route is solved, a
-	done quest's turn-in close by brought forward where it doesn't pull the player out of work they'd come
-	back to (routes.BringTurnInsForward)
-]]
+-- Routes: progress, an objective's area, what the route pins first, and turn-ins brought forward
 
 local routes = ns.routes
 
@@ -24,14 +17,9 @@ local WORKING_REACH = 400 -- Yards past the edge of its blob the player can be a
 -- Finishing what's started
 --------------------------------------------------------------------------------
 
---[[
-	When each objective's count last went up, by node key, and the count then. Being in a camp says the
-	player is working on it only while they stand in it; objects to loot or mobs that wander are spread
-	wider than that, so progress says it too
-]]
+-- Progress also counts as working an objective: loot and wandering mobs spread wider than a camp
 routes.progress = {}
 
--- Notes every objective whose count has gone up since last asked. Called with each check for changes
 function routes.NoteProgress()
 	if not routes.IsQuestieReady() then
 		return
@@ -62,13 +50,7 @@ local function IsWorkingOn(node)
 	return seen and seen.at and GetTime() - seen.at <= WORKING_WINDOW
 end
 
---[[
-	Whether the player is in an objective's area: within routes.AREA_REACH of any of its spawns, and,
-	once in, until routes.AREA_GRACE further. Its spawns, not the blobs the route picks between, so mobs
-	spread over a whole zone count wherever the player meets them, with no gaps between blobs. An
-	objective of one spawn, a chest or an NPC, is a place, not an area. The route and the Quest Arrow
-	both ask this
-]]
+-- Measured to spawns, not blobs, so no gaps between blobs; one spawn (a chest, an NPC) is a place, not an area
 function routes.InArea(node, x, y, wasIn)
 	local spawns = node.spawns
 	if not (spawns and spawns.count > 1 and x) then
@@ -87,13 +69,8 @@ function routes.InArea(node, x, y, wasIn)
 end
 
 --[[
-	The blob of a node the player is in, nearest first, or nothing. In its area (routes.InArea), the
-	nearest of its blobs; else, for a place such as a turn-in NPC, inside the blob, until
-	routes.AREA_GRACE past its edge. An area's blob is a circle round its spawns' middle, often well past
-	the spawns themselves, so for an area only routes.InArea's measure from the spawns counts, as the
-	Quest Arrow's does. An objective whose count went up in the last WORKING_WINDOW counts within
-	WORKING_REACH: the player is working on it, even walking between its spread-out spawns. Any node
-	counts, but a turn-in planned ahead, which waits on its objectives and IsPinnable turns down
+	An area's blob runs well past its spawns, so an area counts only by routes.InArea, as the Quest Arrow's
+	does. Progress within WORKING_WINDOW widens the reach to WORKING_REACH, between spread-out spawns
 ]]
 local function EngagedBlob(node, x, y, wasEngaged)
 	local inArea = routes.InArea(node, x, y, wasEngaged)
@@ -115,12 +92,7 @@ local function EngagedBlob(node, x, y, wasEngaged)
 end
 routes.EngagedBlob = EngagedBlob -- Reaching the objective the player headed for (Routes-Heading.lua)
 
---[[
-	The camps the last plan pinned that the player has now walked out of, having made progress there, for a
-	spread-out objective with other camps: each goes on routes.worked, so this plan doesn't point back
-	(Unworked). Out of it is past the reach EngagedBlob gives a camp being worked. A one-place objective
-	never goes on it; there's nowhere else to do it
-]]
+-- Camps left after progress go on routes.worked so the plan doesn't point back; never a one-camp objective
 function routes.NoteLeftCamps(x, y)
 	local engaged = routes.engaged
 	if not (engaged and routes.nodes) then
@@ -149,7 +121,7 @@ end
 -- What goes first
 --------------------------------------------------------------------------------
 
--- The keys of the tasks at the waypoint the last plan sent the player to: its first with anything left
+-- The tasks at the last plan's first waypoint with anything left
 local function DestinationKeys()
 	local keys = {}
 	for _, stop in ipairs(routes.stops or {}) do
@@ -168,10 +140,7 @@ local function DestinationKeys()
 end
 routes.DestinationKeys = DestinationKeys -- For the player's pick (Routes-Heading.lua)
 
---[[
-	Where the last plan does each task, by key: the blob it chose (BlobKey), for telling a camp the route
-	was coming back to from one it planned elsewhere
-]]
+-- The blob the last plan chose per task, to tell a camp the route was coming back to from one planned elsewhere
 local function PlannedPlaces()
 	local places = {}
 	for _, stop in ipairs(routes.stops or {}) do
@@ -186,24 +155,16 @@ local function PlannedPlaces()
 end
 
 --[[
-	Whether a node the player is in may be pinned first. An objective spread over an area is pinned when
-	the player was sent there (the last plan's waypoint), is already pinned there, is working it (its
-	count went up lately), or has walked into the very camp the route planned it at further on: the route
-	was coming back here, so it's done now, not after a trip elsewhere and back. Riding through a camp of
-	an objective planned elsewhere doesn't take over the route; the Quest Arrow lists it under While
-	You're Here instead. A rider is pinned only where it was sent, as what drops on the way isn't working
-	it. One place (an NPC, a chest), a timed or escort quest's node, and the first plan in a zone pin
-	whenever the player is in them
+	An area pins where the player was sent, is pinned, is working it, or the camp the route planned it at
+	further on. Riding through another camp doesn't take over the route (the Quest Arrow lists it under While
+	You're Here); a rider pins only where sent. Places, urgent quests and a zone's first plan always pin
 ]]
 local function IsPinnable(node, wasPinned, destination, planned, blob)
 	-- A turn-in planned ahead waits on its objectives, so standing at its NPC can't put it first
 	if node.kind == "turnIn" and not node.ready then
 		return false
 	end
-	--[[
-		Nor can anything of a quest not taken yet (Routes-Chains.lua): its objectives wait on its pick-up, and
-		a follow-up's pick-up on the turn-in that unlocks it
-	]]
+	-- Nor anything of a quest not taken yet (Routes-Chains.lua): it waits on its pick-up
 	if node.predicted then
 		return false
 	end
@@ -219,11 +180,7 @@ local function IsPinnable(node, wasPinned, destination, planned, blob)
 	return IsWorkingOn(node) or (blob ~= nil and planned[node.key] == BlobKey(blob))
 end
 
---[[
-	Every node not in the set waits on every node in it, except a member that already waits on that node
-	(a pick-up's dropper kill, a party member's objective on the player's pick-up), which would leave neither
-	able to go first
-]]
+-- Skips a member already waiting on that node (a pick-up's dropper kill): neither could go first
 local function WaitOn(nodes, set, members)
 	if #members == 0 then
 		return
@@ -244,7 +201,6 @@ local function WaitOn(nodes, set, members)
 	end
 end
 
--- Whether any node is a timed or escort quest's (node.urgent)
 local function IsHurrying(nodes)
 	for _, node in ipairs(nodes) do
 		if node.urgent then
@@ -254,7 +210,7 @@ local function IsHurrying(nodes)
 	return false
 end
 
--- Timed and escort quests, each { questID, distance, nodes }, the one turned in nearest first
+-- Each { questID, distance, nodes }, nearest turn-in first
 local function UrgentQuests(nodes)
 	local quests, byQuest = {}, {}
 	for _, node in ipairs(nodes) do
@@ -277,11 +233,7 @@ local function UrgentQuests(nodes)
 	return quests
 end
 
---[[
-	The node the player is heading for (routes.heading, Routes-Heading.lua), pinned to the blob they're
-	heading to, or nothing. Not one that waits on another, as a pick-up waiting on its dropper's kill: it
-	can't go first however the player heads
-]]
+-- Never a node that waits on another, as a pick-up on its dropper's kill: it can't go first
 local function PinHeading(nodes, start)
 	local heading = routes.heading
 	if not heading then
@@ -317,27 +269,10 @@ local function PinHeading(nodes, start)
 end
 
 --[[
-	What goes first on the route, ahead of the rest, which waits on it. First of all, the objective the
-	player is heading for (PinHeading), even ahead of a timed or escort quest: they chose where to go. Then:
-
-	Every timed or escort quest (node.urgent), its objectives then its turn-in, or once done, its turn-in.
-	A timer won't wait while the route sends the player around the zone, nor will an escorted NPC, so
-	nothing else is planned until they're all done. With more than one, the quest whose turn-in is nearest goes first,
-	then the next nearest, each waiting on the one before; one turned in outside the zone goes last. Of
-	these, only their own nodes are pinned to the blob the player is in. A failed one is Questie's -1 and
-	isn't on the route at all.
-
-	Otherwise every objective or turn-in whose blob the player is in and may be pinned (IsPinnable: sent
-	there, or working it), at that blob, so the route finishes the camp the player is working before it
-	sends them anywhere else, even where the shortest trip would come back to it later or a denser camp
-	elsewhere has the same mobs. Each such node gets that blob as its only candidate.
-
-	A done quest's turn-in close by isn't pinned here: whether it goes ahead depends on where the rest of
-	the route goes, so routes.BringTurnInsForward decides once it's solved.
-
-	Returns the nodes pinned to the blob the player is in, by key, each { blob, collected }: the blob and
-	the objective's count when first pinned. They become routes.engaged when the plan is drawn, for the
-	next plan, for noticing the player walking into or out of one, and for routes.NoteLeftCamps
+	First the player's heading (they chose), then every timed or escort quest, nearest turn-in first (a timer
+	or escort won't wait), else every camp the player is in and may pin, so the route finishes the camp before
+	going anywhere else. Close turn-ins are left to routes.BringTurnInsForward.
+	Returns { blob, collected } by key, the count when first pinned: routes.engaged once drawn
 ]]
 function routes.PinEngaged(nodes, start)
 	local engaged, first, isFirst = {}, {}, {}
@@ -345,7 +280,6 @@ function routes.PinEngaged(nodes, start)
 	local destination, planned = DestinationKeys(), PlannedPlaces()
 	local hurrying = IsHurrying(nodes)
 
-	-- Where the player is heading goes ahead of everything, a timed or escort quest's too
 	local before = {}
 	local headingNode = PinHeading(nodes, start)
 	if headingNode then
@@ -354,7 +288,6 @@ function routes.PinEngaged(nodes, start)
 	end
 
 	for _, node in ipairs(nodes) do
-		-- During a timed or escort quest only its own nodes are pinned to the blob the player is in
 		local wasPinned = previous[node.key]
 		local blob = node ~= headingNode
 			and (node.urgent or not hurrying)
@@ -378,7 +311,6 @@ function routes.PinEngaged(nodes, start)
 		end
 	end
 
-	-- Each timed or escort quest ahead of the ones turned in further off, and all of them ahead of the rest
 	if hurrying then
 		for _, quest in ipairs(UrgentQuests(nodes)) do
 			for _, node in ipairs(quest.nodes) do
@@ -389,7 +321,6 @@ function routes.PinEngaged(nodes, start)
 		return engaged
 	end
 
-	-- Everything else after what's first
 	for node in pairs(isFirst) do
 		before[node] = true
 	end
@@ -397,12 +328,7 @@ function routes.PinEngaged(nodes, start)
 	return engaged
 end
 
---[[
-	The nodes at the waypoint the last plan sent the player to, for a plan made only because the player
-	moved on (Routes-Planner.lua), so it can keep them first: walking toward the waypoint mustn't swap it
-	for another. Nothing where something else goes first already (the player's pick, a camp being worked, a
-	timed or escort quest) or a node there now waits on another
-]]
+-- For a plan made only because the player moved on (Routes-Planner.lua): walking toward a waypoint mustn't swap it
 function routes.KeepFirstNodes(nodes, start, engaged)
 	if start.heading or next(engaged or {}) or IsHurrying(nodes) then
 		return nil
@@ -420,7 +346,6 @@ function routes.KeepFirstNodes(nodes, start, engaged)
 	return #keep > 0 and keep or nil
 end
 
--- Puts the members ahead of every other node, which waits on them (WaitOn)
 function routes.PutFirst(nodes, members)
 	local set = {}
 	for _, node in ipairs(members) do
@@ -450,7 +375,6 @@ local function IndexOf(list, value)
 	end
 end
 
--- The candidate of a node nearest a point, and the yards to it
 local function NearestCandidate(node, from)
 	local best, bestYards
 	for index, candidate in ipairs(node.candidates) do
@@ -463,17 +387,9 @@ local function NearestCandidate(node, from)
 end
 
 --[[
-	A done quest's turn-in, moved up the solved route to the first place it's worth handing in on the way:
-	a turn-in usually opens the next quest in its chain, which the shortest trip, saving it for last,
-	doesn't weigh. Moved in place, in order, each ready turn-in in turn, nowhere before what it waits on (a
-	camp pinned first, a timed or escort quest).
-
-	Worth it where the player will be within TURN_IN_REACH of it, and the walk there and on to where the
-	route goes next costs no more out of the way than that next leg itself, or TURN_IN_SLACK, whichever is
-	more. So between camps, with the next one far off, a turn-in close by goes first; but in the middle of
-	a camp, with more to do a few steps on, it waits until the camp is done, rather than sending the player
-	out to the NPC and back. Further off, it stays where the route has it, last with the quests handed in
-	at the same place
+	A turn-in usually opens the next quest, which the shortest trip doesn't weigh. Moved up to the first spot
+	within TURN_IN_REACH whose detour costs no more than the next leg or TURN_IN_SLACK, never before what it
+	waits on: between camps it goes first, mid-camp it waits until the camp is done
 ]]
 function routes.BringTurnInsForward(order, start)
 	if IsHurrying(order) then
@@ -513,10 +429,7 @@ function routes.BringTurnInsForward(order, start)
 	end
 end
 
---[[
-	The keys of the last plan's nodes the player is in now, as text, to compare with what the plan
-	pinned. Different means the player has walked into a camp or left one, and the route should know
-]]
+-- Differs from routes.PinnedSignature() once the player walks into a camp or leaves one
 function routes.EngagedSignature(nodes)
 	local x, y = routes.Origin()
 	local keys = {}
@@ -524,7 +437,7 @@ function routes.EngagedSignature(nodes)
 		local hurrying = IsHurrying(nodes)
 		local destination, planned = DestinationKeys(), PlannedPlaces()
 		for _, node in ipairs(nodes) do
-			-- During a timed or escort quest, walking through a camp of another quest's doesn't change the route
+			-- During a timed or escort quest, another quest's camp doesn't change the route
 			local counts = node.urgent or not hurrying
 			local wasPinned = routes.engaged and routes.engaged[node.key]
 			local blob = counts and EngagedBlob(node, x, y, wasPinned)
@@ -537,7 +450,6 @@ function routes.EngagedSignature(nodes)
 	return table.concat(keys, ",")
 end
 
--- The same, for what the plan pinned
 function routes.PinnedSignature()
 	local keys = {}
 	for key in pairs(routes.engaged or {}) do

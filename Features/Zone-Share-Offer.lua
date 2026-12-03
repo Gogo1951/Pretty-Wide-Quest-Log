@@ -1,30 +1,16 @@
 local _, ns = ...
 
 --[[
-	Every client: when the player joins a party, or someone joins theirs, the player is told in their own
-	chat window how many of their quests for the zone the new arrivals are missing, with a sound, so they
-	can click Share Quests themselves. Nothing is sent to anyone and nothing is shared. It waits
-	ns.ZONE_OFFER_DELAY seconds first, so Questie can swap quest logs. A quest counts when the game lets
-	the player share it and it has objectives in the zone, as the dungeon share decides
-	(Dungeon-Quest-Lookup.lua). Whether a member has it is read as the quest list's party icons read it:
-	the game, while they're close enough to see, or their Questie. One whose quests can't be seen either
-	way, or who has every one, adds nothing. Everyone noted together (one arrival, or the whole party on
-	joining or logging in) gets one notice once they've all been checked, counting each quest any of them
-	is missing once. Each member is checked once per group, kept through a reload; someone leaving tells
-	nothing. Nothing runs in a dungeon, where the dungeon share does this, nor in a raid group, and
-	leaving the group starts over
+	Every client: when someone joins the party, a chat line and sound say how many of the player's zone quests
+	they're missing; nothing is sent or shared. Each member is checked once per group, kept through a reload;
+	never in a dungeon (the dungeon share has it) or a raid group
 ]]
 
 --------------------------------------------------------------------------------
 -- The Check
 --------------------------------------------------------------------------------
 
---[[
-	The zone's quests the member doesn't have, by quest ID, or nil when their quests can't be seen: the
-	game answers only while they're close enough to see (as the quest list's party icons take it), and
-	their Questie only once it has shared something. Quests they've already done count too, as nothing
-	says which those are; the share itself tells
-]]
+-- nil when their quests can't be seen; quests they've done count as missing, as nothing says which those are
 local function MissingQuests(unit, zoneQuests)
 	local routes = ns.routes
 	local name = routes and routes.UnitFullName(unit)
@@ -34,7 +20,7 @@ local function MissingQuests(unit, zoneQuests)
 	if not (hasQuestie or gameSees) then
 		return nil
 	end
-	-- Every zone open, as a client that asks by log index can't find a quest under a collapsed zone
+	-- An index client can't find a quest under a collapsed zone
 	return ns.WithEveryZoneOpen(function()
 		local missing = {}
 		for _, quest in ipairs(zoneQuests) do
@@ -55,12 +41,7 @@ local function MissingQuests(unit, zoneQuests)
 	end)
 end
 
---[[
-	Checks one member: "done" once it's known what they're missing (another zone or nothing counts as
-	nothing), "wait" while it can't yet be told; then what was found, for the Sharing Context report; then,
-	when they're missing any, the zone's name and those quest IDs. The zone's quests are looked up once a
-	check, into the check's table
-]]
+-- Returns "done" or "wait", the Sharing Context reason, then the zone's name and missing quest IDs
 local function CheckMember(unit, check)
 	local zone = ns.CurrentZone()
 	if not zone then
@@ -95,17 +76,12 @@ local function PlaySoundEnabled()
 	return ns.db.profile.zoneShareOfferSound
 end
 
--- The notice's sound, on the Master channel so it's heard with sound effects off; Options previews it too
+-- On the Master channel so it's heard with sound effects off; Options previews it too
 function ns.PlayZoneShareAlert()
 	PlaySoundFile(ns.ZONE_SHARE_ALERT_SOUND, "Master")
 end
 
---[[
-	A batch is everyone one Scan noted together: one arrival, or the whole party on joining or logging in.
-	It tells once, after its last member is settled (checked, let go, or gone), one line per zone its
-	members were found missing quests in, counting each quest once however many of them lack it, and one
-	sound for the lot. A batch whose members lack nothing says nothing
-]]
+-- Everyone one Scan noted; tells once, after its last member settles, each missing quest counted once
 local function NewBatch()
 	return { pending = 0, zones = {}, order = {} }
 end
@@ -146,7 +122,7 @@ local function IsEnabled()
 	return profile.enableQualityOfLife and profile.zoneShareOffer
 end
 
--- The other party members the game has filled in, by GUID, each with its unit; never a raid group's
+-- By GUID; never a raid group's
 local function PartyUnits()
 	local units = {}
 	if IsInRaid() then
@@ -162,25 +138,20 @@ local function PartyUnits()
 	return units
 end
 
---[[
-	By GUID, every party member seen in this group: when their check is due (GetTime()), or true once it's
-	been made or passed over. Those are kept for the character (ns.db.char.zoneShareOffered), so a reload
-	checks no one twice; a login or leaving the group clears them
-]]
+-- By GUID: when the check is due, or true once done; also kept in ns.db.char.zoneShareOffered so a reload checks no one twice
 local members = {}
--- By GUID, the batch a member still waiting to be checked belongs to
 local batchOf = {}
--- By GUID, what the last try found, for the Sharing Context report
+-- For the Sharing Context report
 local outcomes = {}
 local ticker
--- Nothing is noted until the first loading screen, nor after a login or reload in a group until Questie has been asked for the party's logs
+-- Nothing noted before the first loading screen, nor after a login or reload in a group until Questie was asked for the party's logs
 local ready = false
 
 local function Saved()
 	return ns.db and ns.db.char.zoneShareOffered
 end
 
--- Done for this group: kept with what was found, so the Sharing Context report can still say why after a reload
+-- Kept with the reason, so the Sharing Context report can say why after a reload
 local function MarkDone(guid, reason)
 	members[guid] = true
 	local saved = Saved()
@@ -189,7 +160,6 @@ local function MarkDone(guid, reason)
 	end
 end
 
--- A member of a batch is settled: what they're missing joins the batch's, and the last one settled tells
 local function Settle(guid, zoneName, questIDs)
 	local batch = batchOf[guid]
 	if not batch then
@@ -212,11 +182,6 @@ local function Stop()
 	end
 end
 
---[[
-	Every ns.DUNGEON_CHECK_INTERVAL seconds while a check waits: each one due is tried, and one that still
-	can't be told ns.ZONE_OFFER_MAX_WAIT seconds after it was due is let go. A member who left is forgotten.
-	Each is settled into its batch as it's done
-]]
 local function Check()
 	if not (IsEnabled() and IsInGroup() and not IsInRaid()) then
 		Stop()
@@ -258,10 +223,6 @@ local function Check()
 	end
 end
 
---[[
-	Notes anyone new in the party, their check due ns.ZONE_OFFER_DELAY seconds from now, all in one batch,
-	and starts the checks. Someone leaving notes no one, so it tells nothing
-]]
 local function Scan()
 	if not ready or not IsInGroup() or IsInRaid() then
 		return
@@ -293,12 +254,7 @@ local function Scan()
 	end
 end
 
---[[
-	Questie asks the party for their quest logs only on joining a group, so after a login or reload in one
-	it has none of theirs. Once Questie has started (or after ns.ZONE_OFFER_QUESTIE_WAIT seconds), it's
-	asked to, as it does on joining, and only then is the party noted, so their checks come
-	ns.ZONE_OFFER_DELAY seconds after the request. Without Questie the party is noted at once
-]]
+-- Questie asks for party logs only on joining a group, so after a login or reload in one it's asked here once started
 local function RequestPartyLogsThenScan()
 	if type(Questie) ~= "table" then
 		ready = true
@@ -362,7 +318,7 @@ end
 -- Sharing Context
 --------------------------------------------------------------------------------
 
--- For the Sharing Context report: each party member's unit, whether their check is due, done or waiting, and what the last try found
+-- For the Sharing Context report
 function ns.ZoneShareOfferStatus()
 	local lines, now = {}, GetTime()
 	for guid, unit in pairs(PartyUnits()) do

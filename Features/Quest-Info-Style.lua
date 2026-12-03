@@ -1,16 +1,10 @@
 local _, ns = ...
 
---[[
-	Quest text's styling: the section heading font, the line spacing quest text takes, Blizzard's own style
-	kept to put back, the QuestInfo pieces the quest giver window cleanup restyles, and the room left under
-	a quest giver page's last piece
-]]
+-- Quest text styling: the section heading font, Blizzard's style kept to put back, the QuestInfo pieces
 
 --[[
-	The Description and Rewards headings: the title's font, LAYOUT.SECTION_HEADING_SHRINK smaller, or
-	the title's size under ElvUI, whose plain title font is already small beside Blizzard's.
-	Skins (ElvUI) set QuestTitleFont after the headings are styled, and again when their font options
-	change, so it follows every change to QuestTitleFont's font and shadow
+	Not shrunk under ElvUI, whose title font is already small. Skins set QuestTitleFont after the headings are
+	styled and on their font changes, so it follows every change to its font and shadow
 ]]
 local sectionHeadingFont = CreateFont("PrettyWideQuestLogSectionHeadingFont")
 local headingShrink = C_AddOns.IsAddOnLoaded("ElvUI") and 0 or ns.LAYOUT.SECTION_HEADING_SHRINK
@@ -27,7 +21,6 @@ for _, method in ipairs({ "SetFont", "SetShadowColor", "SetShadowOffset" }) do
 	hooksecurefunc(QuestTitleFont, method, SyncSectionHeadingFont)
 end
 
--- Sets a FontString's font object, keeping its color
 local function SetFontObjectKeepingColor(region, fontObject)
 	local red, green, blue, alpha = region:GetTextColor()
 	region:SetFontObject(fontObject)
@@ -57,11 +50,7 @@ function ns.BlizzardFontFile(region)
 	return style and style.file
 end
 
---[[
-	Puts a remembered FontString's font and line spacing back, keeping its color. One Blizzard had given
-	neither a font object nor a font yet when it was remembered has no font to put back, so it keeps the
-	one it has (SetFont takes no empty font)
-]]
+-- One remembered before Blizzard gave it any font keeps the one it has (SetFont takes no empty font)
 function ns.RestoreBlizzardStyle(region)
 	local style = blizzardStyle[region]
 	if not style then
@@ -77,11 +66,7 @@ function ns.RestoreBlizzardStyle(region)
 	region:SetSpacing(style.spacing)
 end
 
---[[
-	Sets a FontString of quest text LAYOUT.LINE_SPACING between lines, and with sectionHeading true gives
-	it the section heading font first. Given a font area (Fonts.lua), the font is the area's copy: of the
-	section heading font, or of the font Blizzard gave it (remembered, or the one it has)
-]]
+-- Given a font area (Fonts.lua), the font is the area's copy of the heading font or of Blizzard's own
 function ns.StyleQuestText(region, sectionHeading, area)
 	local font
 	if sectionHeading then
@@ -97,10 +82,8 @@ function ns.StyleQuestText(region, sectionHeading, area)
 end
 
 --[[
-	QuestInfo pieces, shared on every client by the quest giver window's detail and reward pages, and on
-	WoW Forever and Mists by Blizzard's own quest details (the map's on WoW Forever, the quest log's on
-	Mists) too. They follow the quest giver window cleanup (ns.ApplyQuestGiverCleanup), going back to
-	Blizzard's while it's off. A piece a client lacks is skipped
+	Shared by the quest giver window and, on WoW Forever and Mists, Blizzard's own quest details; they follow
+	the giver cleanup (ns.ApplyQuestGiverCleanup), back to Blizzard's while it's off
 ]]
 local QUEST_INFO_TEXT = {
 	"QuestInfoTitleHeader",
@@ -110,7 +93,6 @@ local QUEST_INFO_TEXT = {
 }
 local QUEST_INFO_HEADINGS = { "QuestInfoObjectivesHeader", "QuestInfoDescriptionHeader" }
 
--- Calls back with each QuestInfo piece this client has, and whether it's a section heading
 local function EachQuestInfoPiece(callback)
 	for _, name in ipairs(QUEST_INFO_TEXT) do
 		if _G[name] then
@@ -146,12 +128,7 @@ function ns.RestoreQuestInfoStyle()
 	EachQuestInfoPiece(ns.RestoreBlizzardStyle)
 end
 
---[[
-	An empty piece PAGE_TOP tall under region (the quest ID at the end of a quest giver page), showing
-	whenever region does. A scroll frame scrolls as far as the last thing on its page, so this leaves the
-	page's own margin under region when scrolled to the bottom, rather than region against the edge.
-	Returns it, for a region that moves to another parent
-]]
+-- A scroll frame scrolls only as far as its last piece, so this keeps the page's margin under region at the bottom
 function ns.CreateRoomBelow(parent, region)
 	local room = parent:CreateTexture(nil, "BACKGROUND")
 	room:SetColorTexture(0, 0, 0, 0)
