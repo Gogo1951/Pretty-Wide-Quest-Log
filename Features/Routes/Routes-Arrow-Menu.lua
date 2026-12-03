@@ -120,6 +120,43 @@ local SHOW_DISTANCE_TEXT = L["SHOW_DISTANCE_DESCRIPTION"]:format(L["ROUTES_OBJEC
 local SHOW_NEXT_TEXT =
 	L["SHOW_NEXT_OBJECTIVE_DESCRIPTION"]:format(L["ROUTES_OBJECTIVE_AREA"], L["ROUTES_NEXT_OBJECTIVE"])
 
+-- Show's flyout: what only the arrow draws, each switch the same setting Options switches (Options-Quest-Arrow.lua)
+local SHOW_SWITCHES = {
+	{
+		key = "showDistance",
+		nameKey = "ROUTES_MENU_SHOWN_DISTANCE",
+		tip = OptionTip("SHOW_DISTANCE", SHOW_DISTANCE_TEXT),
+	},
+	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS", tip = OptionTip("SHOW_ARROW_QUESTS") },
+	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS", tip = OptionTip("SHOW_ITEM_BUTTONS") },
+	-- Menu only, with no Options switch: off by default while it's being finished
+	{
+		key = "showTargetButtons",
+		nameKey = "ROUTES_MENU_SHOWN_TARGET_BUTTON",
+		tip = OptionTip("ROUTES_MENU_SHOWN_TARGET_BUTTON", L["ROUTES_MENU_TARGET_BUTTON_TIP"]),
+	},
+	{
+		key = "showNextObjective",
+		nameKey = "ROUTES_NEXT_OBJECTIVE",
+		tip = OptionTip("SHOW_NEXT_OBJECTIVE", SHOW_NEXT_TEXT),
+	},
+}
+
+-- Show's label: how many of its switches are on and off, "3 On, 2 Off", as Menu-Kit's More Features count
+-- colors it (On count ON, comma TEXT, Off count MUTED)
+local function ShowCounts()
+	local on = 0
+	for _, switch in ipairs(SHOW_SWITCHES) do
+		if routes.Settings()[switch.key] then
+			on = on + 1
+		end
+	end
+	return L["ROUTES_MENU_COUNTS"]:format(
+		ns.GetColor("ON") .. L["ROUTES_MENU_COUNT_ON"]:format(on) .. "|r",
+		ns.GetColor("MUTED") .. L["ROUTES_MENU_COUNT_OFF"]:format(#SHOW_SWITCHES - on) .. "|r"
+	)
+end
+
 -- The small red mark beside an ignored name under the mouse: a click takes it off the ignore list
 local REMOVE_MARK = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 
@@ -156,12 +193,12 @@ local function Entries()
 	local function Section(left, right)
 		Add({ kind = "section", left = left, right = right, rightColor = "MUTED" })
 	end
-	local function Submenu(left, name, value)
+	local function Submenu(left, name, value, valueColor)
 		Add({
 			kind = "section",
 			left = left,
 			right = value and tostring(value) or nil,
-			rightColor = "VALUE",
+			rightColor = valueColor or "VALUE",
 			submenu = name,
 		})
 	end
@@ -202,7 +239,7 @@ local function Entries()
 
 	-- Route and Show, each a flyout of its switches (RouteEntries, ShowEntries); Route says What to Route's choice
 	Submenu(L["ROUTES_MENU_SECTION_ROUTE"], "route", PlanAheadName())
-	Submenu(L["ROUTES_MENU_SECTION_SHOW"], "show")
+	Submenu(L["ROUTES_MENU_SECTION_SHOW"], "show", ShowCounts(), "TEXT")
 
 	local ignored = routes.IgnoredTasks()
 	if #ignored > 0 then
@@ -319,22 +356,6 @@ local function RouteEntries()
 	end
 	return entries, EntriesKey(entries)
 end
-
--- Show's flyout: what only the arrow draws, each switch the same setting Options switches (Options-Quest-Arrow.lua)
-local SHOW_SWITCHES = {
-	{
-		key = "showDistance",
-		nameKey = "ROUTES_MENU_SHOWN_DISTANCE",
-		tip = OptionTip("SHOW_DISTANCE", SHOW_DISTANCE_TEXT),
-	},
-	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS", tip = OptionTip("SHOW_ARROW_QUESTS") },
-	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS", tip = OptionTip("SHOW_ITEM_BUTTONS") },
-	{
-		key = "showNextObjective",
-		nameKey = "ROUTES_NEXT_OBJECTIVE",
-		tip = OptionTip("SHOW_NEXT_OBJECTIVE", SHOW_NEXT_TEXT),
-	},
-}
 
 local function ShowEntries()
 	local entries = {}

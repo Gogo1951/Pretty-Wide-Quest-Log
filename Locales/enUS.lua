@@ -734,12 +734,23 @@ L["ROUTES_MENU_SHOWN_FLIGHTS"] = "Flight Paths"
 L["ROUTES_MENU_SHOWN_PARTY"] = "Party Members' Quests"
 L["ROUTES_MENU_ON"] = "On"
 L["ROUTES_MENU_OFF"] = "Off"
+-- TRANSLATORS: beside Show on the Quest Arrow's menu, how many of its switches are on; %d is the count
+L["ROUTES_MENU_COUNT_ON"] = "%d On"
+-- TRANSLATORS: the same, for the switches that are off
+L["ROUTES_MENU_COUNT_OFF"] = "%d Off"
+-- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
+L["ROUTES_MENU_COUNTS"] = "%s, %s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Out of Zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "No Questie"
 L["ROUTES_MENU_OFFLINE"] = "Offline"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distance"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests and Objectives"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Quest Item Buttons"
+-- TRANSLATORS: a switch in the Quest Arrow menu's Show flyout, beside Quest Item Buttons
+L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Target Button"
+-- TRANSLATORS: the tooltip of ROUTES_MENU_SHOWN_TARGET_BUTTON
+L["ROUTES_MENU_TARGET_BUTTON_TIP"] =
+	"Puts a button beside each quest the Quest Arrow lists that has mobs left to kill. Click it to target that mob."
 L["ROUTES_MENU_OPTIONS"] = "Quest Arrow Options"
 L["ROUTES_MENU_LOCKED"] = "The Quest Arrow is locked. Unlock it in Quest Arrow Options to drag it."
 L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "Nothing at this waypoint to ignore right now."
