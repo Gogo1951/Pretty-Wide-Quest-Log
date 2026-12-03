@@ -1,39 +1,15 @@
 local _, ns = ...
 
 --[[
-	Routes: quest chains planned ahead, with What to Route's Plan Ahead (planAhead "zone",
-	routes.PlansZone). A quest the player doesn't have yet is planned whole: its pick-up (Routes-Pick-Ups.lua), then
-	its objectives, then its turn-in, and then the quests its turn-in unlocks, each one's pick-up waiting
-	on that turn-in. The route then knows a follow-up waits in the north before the player goes there,
-	and does the south first, so the north is one trip.
-
-	Only quests the zone can finish count (routes.IsChainQuest): an NPC or object that starts it, every
-	objective and the turn-in all in the zone. An objective with nowhere to go, such as cloth or anything
-	else bought or made, never counts against a quest, as it's done wherever the player is. A chain
-	stops at the first quest that leads elsewhere, or is started by an item more than one
-	creature or object gives, or asks for anything this
-	can't tell from Questie's database (a profession, reputation, a spell).
-
-	Questie's database has no counts, so a planned objective is its name alone. Each is a node of its own
-	(keyed questID:f<index>, its turn-in questID:ft), predicted, on a gray disc with Questie's icon for
-	its kind; the pick-up's own node stands for it when ignored. Taking the quest replaces them with its
-	real objectives on the next plan.
-
-	In a party, with Party Objectives on, a member's quest the player doesn't have grows follow-ups the same
-	way from its turn-in (questID:pt, Routes-Nodes.lua): each one a member who has the quest could take, by
-	their level, race and class (MemberCouldTake), keyed questID:pp, its objectives questID:pf<index> and its
-	turn-in questID:pft, all marked party, so the route plans the trip once for the whole party. Questie
-	shares only what members have now, not what they've done, so a follow-up that needs more than the quest
-	before it is left out
+	Routes: Plan Ahead plans untaken quests whole and the follow-ups each turn-in unlocks, so the route
+	knows a follow-up waits in the north before going there. Questie's database has no counts, so a
+	planned objective is its name alone (questID:f<i>, :ft; a party member's :pp, :pf<i>, :pft)
 ]]
 
 local routes = ns.routes
 local helpers = routes.pickUpHelpers -- Routes-Pick-Ups.lua
 
---[[
-	The popup each time Plan Ahead turns on (routes.SetSetting), from Options or the Quest
-	Arrow's menu: the map can look wild with the whole zone planned, but following the arrow is faster
-]]
+-- Shown by routes.SetSetting (Routes-Core.lua) each time Plan Ahead turns on
 StaticPopupDialogs.PRETTYWIDEQUESTLOG_PREDICTIVE = {
 	text = ns.L["PREDICTIVE_ROUTES_POPUP"],
 	button1 = OKAY,
@@ -47,7 +23,7 @@ local Candidates = routes.Candidates
 local QueryQuest = helpers.QueryQuest
 local QuestPlan = routes.QuestPlan -- Routes-Quest-Plans.lua
 
--- Fields that make a quest one this can't plan ahead, as Questie checks them against the character
+-- Questie checks these against the character, which this can't, so any one set rules a quest out
 local UNPLANNABLE = {
 	"requiredSkill",
 	"requiredMinRep",
@@ -64,11 +40,7 @@ local UNPLANNABLE = {
 -- What follows what
 --------------------------------------------------------------------------------
 
---[[
-	Every quest's follow-ups, quest ID to a list of the quests that name it as one to do first
-	(preQuestSingle or preQuestGroup), read from every quest Questie has once a session. It's read a few
-	quests a frame (yield), and a plan stopped partway leaves it for the next to go on with
-]]
+-- Built once a session a few quests a frame; a plan stopped partway leaves it for the next to go on with
 local index = { position = 0 }
 local PREREQUISITE_FIELDS = { "preQuestSingle", "preQuestGroup" }
 
@@ -112,7 +84,7 @@ local function FollowUpIndex(QuestieDB, yield)
 		yield()
 	end
 	index.done = true
-	index.ids = nil -- Every quest ID, needed only while reading
+	index.ids = nil
 	return followUps
 end
 routes.FollowUpIndex = FollowUpIndex -- Zone Info's Things to Bring follows the same chains (Zone-Info-Data.lua)
@@ -134,17 +106,15 @@ local function IsNeededBreadcrumb(QuestieDB, questID, target)
 end
 
 --[[
-	Whether the zone can finish a quest: nothing it needs, objective or turn-in, only in another zone
-	(Routes-Pick-Ups.lua's IsElsewhere, where a thing with nowhere to go counts as here), and not a
-	breadcrumb that only walks the player to a quest they can pick up anyway. Its giver being in the zone
-	is the caller's to check. Questie's data doesn't move, so it's worked out once a quest and zone
+	Nothing it needs only elsewhere (IsElsewhere: a thing with nowhere to go, like cloth, counts as here),
+	and not a breadcrumb that only walks to a quest available anyway. The caller checks the giver. Per zone
 ]]
 local chainCache = {}
 
 function routes.IsChainQuest(QuestieDB, questID, start, yield)
 	local byZone = chainCache[start.zone]
 	if not byZone then
-		wipe(chainCache) -- A new zone: the last one's answers go, so they don't pile up over a session
+		wipe(chainCache)
 		byZone = {}
 		chainCache[start.zone] = byZone
 	end
@@ -160,7 +130,6 @@ function routes.IsChainQuest(QuestieDB, questID, start, yield)
 	return counts
 end
 
--- Whether anything Questie checks of a quest that's the same for everyone rules it out of planning ahead
 local function IsPlannable(QuestieDB, questID)
 	for _, field in ipairs(UNPLANNABLE) do
 		local value = QueryQuest(QuestieDB, questID, field)
@@ -185,11 +154,6 @@ local function IsPlannable(QuestieDB, questID)
 	return true
 end
 
---[[
-	Whether the character could take a quest once the quests before it are done: their race and class,
-	nothing Questie checks that this can't (UNPLANNABLE), not repeatable, not hidden in Questie, not
-	above their level, and none of the quests it shuts out taken, done or planned
-]]
 local function CouldTake(QuestieDB, questID, complete, planned, log)
 	if not IsPlannable(QuestieDB, questID) then
 		return false
@@ -220,17 +184,12 @@ local function CouldTake(QuestieDB, questID, complete, planned, log)
 	return true
 end
 
--- Whether a bit flag is in a mask of Questie's, as QuestiePlayer tests it; nothing required fits everyone
+-- QuestiePlayer's bit test; no mask fits everyone
 local function HasFlag(mask, flag)
 	return not mask or mask == 0 or (flag ~= nil and (mask % (2 * flag)) >= flag)
 end
 
---[[
-	Whether a party member who has the quest before it (units, party units) could take a quest: one of them
-	of its level, race (LibQuestieDB's race masks, as Questie reads them) and class, and none of the quests it
-	shuts out taken or planned by anyone. What they've done is Questie's to know and not shared, so it's
-	taken as nothing that matters
-]]
+-- Members' done quests aren't shared, so they're taken as nothing that matters
 local function MemberCouldTake(QuestieDB, questID, units, planned, log)
 	if not IsPlannable(QuestieDB, questID) then
 		return false
@@ -256,10 +215,8 @@ local function MemberCouldTake(QuestieDB, questID, units, planned, log)
 end
 
 --[[
-	The turn-ins a follow-up waits on, nodes from turnInOf by quest ID: for preQuestSingle, any one of the
-	quests (none once one is done), for preQuestGroup every one not yet done. Nil where one it waits on
-	isn't on the route, or where it waits on nothing planned, as it's either available now (Questie's own
-	set, which Routes-Pick-Ups.lua reads) or held back by something else
+	preQuestSingle: any one; preQuestGroup: every one not done. Nil when one isn't on the route or none is
+	planned: then it's available now (Routes-Pick-Ups.lua) or held back by something else
 ]]
 local function WaitsOn(QuestieDB, questID, complete, turnInOf)
 	local requires = {}
@@ -291,16 +248,10 @@ end
 -- Nodes
 --------------------------------------------------------------------------------
 
---[[
-	Adds a pick-up's quest to nodes: a predicted objective node for each of its objectives here, waiting
-	on the pick-up, and its turn-in, waiting on them all. Returns the turn-in node, nil where nothing in the
-	zone takes it
-]]
 local function PlanQuest(QuestieDB, pickUp, start, yield, nodes)
 	local plan = QuestPlan(QuestieDB, pickUp.questID, start, yield)
 	local color = { ns.GetColorRGB("ROUTE_PREDICTED") }
 	local waits = { pickUp }
-	-- A party member's follow-up (pickUp.party): keys of its own, and every node the party's
 	local prefix = pickUp.party and ":pf" or ":f"
 	for position, entry in ipairs(plan.objectives) do
 		local node = {
@@ -309,7 +260,7 @@ local function PlanQuest(QuestieDB, pickUp, start, yield, nodes)
 			questID = pickUp.questID,
 			questName = pickUp.questName,
 			quest = pickUp.quest,
-			-- Shaped as Questie's own, for the arrow, the map and their tooltips: a name, no count
+			-- Shaped as Questie's, for the arrow, the map and their tooltips
 			objective = {
 				Description = entry.text,
 				Icon = entry.icon,
@@ -352,10 +303,6 @@ local function PlanQuest(QuestieDB, pickUp, start, yield, nodes)
 	return turnIn
 end
 
---[[
-	The quests the route knows a turn-in for, quest ID to its node: the log's (ready, or planned ahead of
-	its objectives), and apart, the party's quests the player doesn't have, whose follow-ups are theirs
-]]
 local function LoggedTurnIns(nodes)
 	local turnInOf, partyTurnInOf = {}, {}
 	for _, node in ipairs(nodes) do
@@ -371,14 +318,8 @@ local function LoggedTurnIns(nodes)
 end
 
 --[[
-	With Plan Ahead, plans whole each quest Routes-Pick-Ups.lua put on the route from across the
-	zone (chainStarts, by area, then nearest first), and then the quests that follow the log's quests and those, each
-	follow-up's pick-up waiting on the turn-in that unlocks it (WaitsOn), every one the zone has and however far
-	down its chain, so the route knows the whole zone. A follow-up is the zone's to finish (routes.IsChainQuest),
-	its giver in the zone, one the character could take (CouldTake), and one the What to Route
-	settings put on the route. Then, in a party, the same from the party's own quests' turn-ins, for a member
-	who has the quest: those follow-ups are theirs (MemberCouldTake), and one the player's own chains plan
-	already isn't planned twice
+	Plans each chain start whole, then breadth-first every follow-up the zone can finish and the settings
+	route, however far down; then the same from the party's quests, for a member who has the quest before
 ]]
 function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 	local settings = routes.Settings()
@@ -399,11 +340,8 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 	end
 
 	--[[
-		The quests whose follow-ups come next, each { questID }: the player's (queue), the log's first,
-		by quest ID, then the chain starts; and the party's (partyQueue), each also with the units who have the
-		quest it grew from and that quest (holdersOf), whose holders an ignore is for. Every one of the player's
-		goes before any of the party's, so a member a quest ahead in a chain doesn't take the player's own
-		follow-up (planned) as theirs
+		The player's queue runs before the party's, so a member a quest ahead in a chain doesn't take the
+		player's own follow-up as theirs. holdersOf: the quest whose holders an ignore is for
 	]]
 	local queue, partyQueue, planned = {}, {}, {}
 	local logged = {}
@@ -453,11 +391,6 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 		table.sort(list)
 		local party = item.party
 		for _, questID in ipairs(list) do
-			--[[
-				The player's follow-up, or a party member's (questID:pp): not one the player has or plans, nor one
-				anyone in the party has already. The party knows only what they have, so for theirs the quest
-				before it is the only one taken as done
-			]]
 			local key = questID .. (party and ":pp" or ":pickUp")
 			if
 				not planned[questID]
@@ -542,7 +475,7 @@ end
 -- Pick-ups that drop from a creature the route already has the player kill
 --------------------------------------------------------------------------------
 
--- The creatures a quest log objective has the player kill, as a set: Questie keys each by "m_" and its ID
+-- Questie keys each kill target "m_<npcID>"
 local function LoggedTargets(objective)
 	local npcs = {}
 	if type(objective) == "table" and type(objective.spawnList) == "table" then
@@ -576,11 +509,8 @@ function routes.WaitsFor(node, target, seen)
 end
 
 --[[
-	A pick-up whose quest only one creature can start, by an item it drops (helpers.SoleDropper), waits on
-	every objective of another quest on the route that has the player kill that creature, logged or planned:
-	the route then goes there once, for both, rather than for the pick-up first and again for the kill
-	(Fizsprocket's Notes, from Supervisor Fizsprocket, waits for the Supervisor Fizsprocket quest). Not on
-	one that itself waits on the pick-up, which would leave neither able to go first
+	A sole-dropper pick-up waits on another quest's kill of that creature, so the route goes there once
+	(Fizsprocket's Notes). Never when the kill already waits on the pick-up: neither could go first
 ]]
 function routes.WaitForDropperKills(nodes)
 	local QuestieDB = ns.ImportQuestieModule("QuestieDB")

@@ -1,25 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: a city's gates as waypoints. Not added to the route now (Routes-Planner.lua): the route keeps to
-	the side of a city's walls the player is on (Routes-Blobs.lua's AddSpawns), so no leg crosses them. The
-	city's signature below still plans again as the player steps through a gate.
-
-	What it did: a city counts as the zone it's in (Routes-Geography.lua), so one
-	route covers both, and a leg between the city and the zone around it would be drawn straight through
-	the city's walls. Each such leg goes through a gate instead: a waypoint of its own, kind "exit", at
-	the gate Leatrix Maps marks (ns.CITY_EXITS, the flavor's Game-IDs file), which says where it leads:
-	"Head to Durotar" going out, "Head to Orgrimmar" going in. Of a city's gates, the one that adds the
-	least walking to the leg.
-
-	Going out, the gate waypoint also holds a hidden point just past the city map's edge, out along the
-	gate's arrow. The Quest Arrow points to the gate, then to that hidden point once the player is at or
-	through it, so it doesn't turn back to the gate while the player is still on the city's map.
-
-	Whether a place is in the city: for the player, the map the game puts them on; for any other place,
-	whether it's on the city's map at all (HereBeDragons). The edge of a city's map can take in a little
-	ground outside its walls. Stepping through the gate changes the map the player is on, which is in the
-	route's signature (Routes-Questie.lua), so the route is planned again from the other side without it
+	Routes: a city's gates as "exit" waypoints. Plan doesn't add them (Routes-Planner.lua): the route keeps
+	to the player's side of a city's walls (AddSpawns), so no leg crosses them
 ]]
 
 local routes = ns.routes
@@ -36,10 +19,7 @@ local EXIT_REACH = 400 -- Yards out from a gate to look for that edge at most
 local EXIT_PAST = 10 -- Yards past the edge for the gate's hidden point
 local EXIT_THROUGH = 10 -- Yards from a gate that count as at it, the Quest Arrow's own reach for one place
 
---[[
-	The gates of every city in the zone, in world yards, worked out once per city: { x, y, facing } with
-	the city and the zone each leads to
-]]
+-- { x, y, instance, facing, index } in world yards, cached per city
 local gatesByCity = {}
 
 local function Gates(city)
@@ -64,7 +44,6 @@ local function Gates(city)
 	return gates
 end
 
--- The cities in the zone that have gates
 local function CitiesIn(zone)
 	local cities = {}
 	for city in pairs(CITY_EXITS) do
@@ -75,7 +54,6 @@ local function CitiesIn(zone)
 	return cities
 end
 
--- Whether a place in world yards is on the city's map
 local function IsOnCityMap(city, x, y)
 	local hereBeDragons = routes.HereBeDragons()
 	if not (hereBeDragons and x) then
@@ -85,7 +63,6 @@ local function IsOnCityMap(city, x, y)
 	return cityX ~= nil and cityX >= 0 and cityX <= 1 and cityY >= 0 and cityY <= 1
 end
 
--- The city a place is in, of the zone's, or nothing
 local function CityAt(cities, x, y)
 	for _, city in ipairs(cities) do
 		if IsOnCityMap(city, x, y) then
@@ -96,9 +73,8 @@ local function CityAt(cities, x, y)
 end
 
 --[[
-	The hidden point past a gate: out along its arrow until off the city's map, then EXIT_PAST more. The
-	marker's turn (Routes-Stop-Look.lua) is counterclockwise from north, so out is (sin, cos) in world
-	yards, where x grows west and y north (HereBeDragons). Nothing where no edge is within EXIT_REACH
+	The marker's turn (Routes-Stop-Look.lua) is counterclockwise from north, and HereBeDragons' world x
+	grows west and y north, so out is (sin, cos)
 ]]
 local function ExitAim(city, gate)
 	if gate.aimX == nil then
@@ -120,7 +96,6 @@ local function MapName(mapID)
 	return info and info.name or ""
 end
 
--- Of the city's gates, the one that adds the least to walking from one place to the other
 local function BestGate(city, from, to, instance)
 	local best, bestYards
 	for _, gate in ipairs(Gates(city)) do
@@ -135,11 +110,6 @@ local function BestGate(city, from, to, instance)
 	return best
 end
 
---[[
-	A waypoint at the gate, its one task "Head to Durotar": out of the city to its zone, or into the city
-	from it. The marker's arrow points the way through, out of the city or into it. Going out, the
-	hidden point past the city map's edge too (ExitAim)
-]]
 local function GateStop(city, gate, out, start)
 	local place = out and MapName(CITY_ZONES[city]) or MapName(city)
 	local point = { x = gate.x, y = gate.y, radius = routes.MIN_STOP_RADIUS, count = 1, names = { place } }
@@ -171,7 +141,6 @@ local function GateStop(city, gate, out, start)
 	}
 end
 
--- Adds the gates a leg goes through: out of the city it starts in, then into the city it ends in
 local function AddGates(withGates, fromCity, toCity, from, to, start)
 	if fromCity == toCity then
 		return
@@ -193,10 +162,7 @@ local function AddGates(withGates, fromCity, toCity, from, to, start)
 	end
 end
 
---[[
-	The stops with a gate waypoint before each one across a city's walls from the place before it. A
-	fly waypoint's leg starts where it lands. Not a gate the player ignored
-]]
+-- A fly waypoint's leg starts where it lands (stop.landing)
 function routes.AddCityExitStops(stops, start)
 	local cities = CitiesIn(start.zone)
 	if #cities == 0 or #stops == 0 then
@@ -221,10 +187,7 @@ function routes.AddCityExitStops(stops, start)
 	return withGates
 end
 
---[[
-	Where the Quest Arrow points for a gate waypoint: the gate, or its hidden point once the player is
-	within EXIT_THROUGH of the gate or through it, nearer the hidden point than the gate is
-]]
+-- The gate, then the point past it once at or through it, so the arrow never turns back on the city's map
 function routes.ExitPlace(task, point, x, y)
 	local aim = task.aim
 	if not aim then
@@ -239,17 +202,16 @@ function routes.ExitPlace(task, point, x, y)
 	return point
 end
 
--- What a gate waypoint asks for, on the arrow and the map's tooltip: "Head to Durotar"
 function routes.ExitText(task)
 	return string.format(L["ROUTES_EXIT_TO"], task.destination or "")
 end
 
--- What a gate waypoint is called on the Quest Arrow's menu and in chat: "Way to Durotar"
+-- On the Quest Arrow's menu and in chat
 function routes.ExitLabel(task)
 	return string.format(L["ROUTES_MENU_EXIT"], task.destination or "")
 end
 
--- What the city adds to the route's signature: the one the player is in, so stepping through a gate plans again
+-- Stepping through a gate changes it, so the route plans again
 function routes.CitySignature()
 	return "city:" .. tostring(routes.PlayerCity() or "")
 end

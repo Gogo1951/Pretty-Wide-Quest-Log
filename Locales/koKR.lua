@@ -132,11 +132,11 @@ L["RESET_WINDOW_SCALE_CONFIRM"] =
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"퀘스트 목록의 높이와 크기 비율, 지도 크기 비율, 창의 화면 위치를 초기화할까요?"
 L["HANDY_CLICKS_HEADER"] = "유용한 클릭"
-L["HANDY_CLICK_TRACK"] = "퀘스트 Shift-클릭"
+L["HANDY_CLICK_TRACK"] = "퀘스트 Shift + 왼쪽 클릭"
 L["HANDY_CLICK_TRACK_DESCRIPTION"] = "추적하거나 추적을 해제합니다."
 L["HANDY_CLICK_MENU"] = "퀘스트 오른쪽 클릭"
 L["HANDY_CLICK_MENU_DESCRIPTION"] = "추적, 공유 또는 포기합니다."
-L["HANDY_CLICK_ID"] = "퀘스트 ID 클릭"
+L["HANDY_CLICK_ID"] = "퀘스트 ID 왼쪽 클릭"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Wowhead 링크를 받습니다."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
 	"세부 설정은 이 페이지 아래에 있는 퀘스트 리스트, 퀘스트 세부 정보, 창 및 지도, NPC 대화 페이지에 있습니다."
@@ -219,7 +219,7 @@ L["TAB_QUALITY_OF_LIFE"] = "파티 퀘스트 공유"
 L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "필드와 던전에서 파티원이 내 퀘스트를 받도록 돕습니다."
 L["QUEST_SHARING_HEADER"] = "퀘스트 공유"
 L["QUEST_SHARING_INTRO"] =
-	"퀘스트 목록에서 지역 이름에 마우스를 올리고 퀘스트 공유를 클릭하면 그 지역에서 공유할 수 있는 퀘스트를 모두 하나씩 차례로 파티에 제안합니다. 이 설정에서 그 속도와 누군가 퀘스트를 놓쳤을 때 어떻게 할지 정합니다."
+	"퀘스트 목록의 지역 이름에 있는 퀘스트 공유는 그 지역의 퀘스트를 하나씩 차례로 파티에 제안합니다."
 L["ZONE_SHARE_NEEDS_WIDE_LOG"] =
 	"지역 이름의 퀘스트 공유 버튼을 사용하려면 넓은 퀘스트 목록이 필요합니다. 던전 퀘스트 공유는 이 설정 없이도 작동합니다."
 L["SHARE_INTERVAL"] = "공유 간격(초)"
@@ -244,20 +244,24 @@ L["SAMPLE_EXAMPLE"] = "예시"
 L["SAMPLE_QUEST_LOADING"] = "퀘스트 ID 불러오는 중: %d"
 L["DUNGEON_QUESTS_HEADER"] = "던전 퀘스트"
 L["DUNGEON_QUESTS_INTRO"] =
-	"파티와 함께 던전에 들어가면 모두가 거리 안에 들어왔을 때(WoW Forever에서는 바로) 그곳의 내 퀘스트를 알리고 공유하며, 같은 파티에 두 번 하지는 않습니다. Questie가 있으면 목표가 안에 있는 퀘스트도 포함되며, 직업 퀘스트도 들어갑니다. 공격대에서는 작동하지 않습니다."
+	"파티와 함께 던전에 들어가면 그곳의 내 퀘스트를 알리고 공유합니다."
 L["DUNGEON_ANNOUNCE"] = "던전 퀘스트 자동 알림"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
-	"방금 들어간 던전에서 아직 해야 할 퀘스트를 파티에 알려, 모두가 무엇을 챙겨야 할지 알 수 있게 합니다. 완료 보고만 남은 퀘스트는 빠집니다."
+	"방금 들어간 던전에서 아직 해야 할 퀘스트를 파티에 알려, 모두가 무엇을 챙겨야 할지 알 수 있게 합니다. 완료 보고만 남은 퀘스트는 빠집니다. Questie가 있으면 목표가 안에 있는 퀘스트도 포함되며, 직업 퀘스트도 들어갑니다. 공격대에서는 작동하지 않습니다."
 L["DUNGEON_SHARE"] = "던전 퀘스트 자동 공유"
 L["DUNGEON_SHARE_DESCRIPTION"] =
-	"방금 들어간 던전의 퀘스트를, 퀘스트 공유에서 정한 속도로, 그 퀘스트가 없는 파티원 모두에게 공유합니다. 파티원마다 던전당 한 번 받으므로 늦게 들어온 사람도 받습니다."
+	"방금 들어간 던전의 퀘스트를, 퀘스트 공유에서 정한 속도로, 그 퀘스트가 없는 파티원 모두에게 공유합니다. 파티원마다 던전당 한 번 받으므로 늦게 들어온 사람도 받습니다. 모두가 거리 안에 들어오면 시작하며, WoW Forever에서는 바로 시작합니다."
 L["DUNGEON_MISSED"] = "놓친 던전 퀘스트"
 L["DUNGEON_MISSED_DESCRIPTION"] =
-	"던전에 들어가면, 받을 수 있었지만 갖고 있지 않은 그 던전의 퀘스트와 각 퀘스트를 주는 대상을 대화창 한 줄로 알려줍니다."
--- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
-L["DUNGEON_MISSED_QUESTS"] = "갖고 있지 않은 %s 퀘스트: %s"
--- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
-L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
+	"던전에 들어가면, 받을 수 있었지만 갖고 있지 않은 그 던전의 퀘스트를 한 줄에 하나씩, 주는 대상과 위치, 공유 가능 여부와 함께 대화창에 알려줍니다."
+-- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
+L["DUNGEON_MISSED_QUESTS"] = "%s의 놓친 퀘스트"
+-- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
+L["DUNGEON_MISSED_QUEST"] = "%s - %s에게서 받을 수 있음, %s."
+-- TRANSLATORS: as DUNGEON_MISSED_QUEST, when the zone isn't known
+L["DUNGEON_MISSED_QUEST_NO_ZONE"] = "%s - %s에게서 받을 수 있음."
+-- TRANSLATORS: %s is the quest's line, DUNGEON_MISSED_QUEST or just the quest's link; used when the quest can be shared
+L["DUNGEON_MISSED_SHARABLE"] = "%s (공유 가능)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -337,7 +341,7 @@ L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
 	"현재 지역에서 아직 비행 경로를 얻지 않은 비행 조련사를 경로에 추가하고 비행 조련사 아이콘으로 표시합니다. 이미 비행 경로를 가진 캐릭터라면 아무 비행 지도나 한 번 열어 내가 가진 비행 경로를 경로가 알 수 있게 하세요. 그 전까지는 아무것도 추가되지 않습니다."
 L["LOCAL_QUEST_RANGE"] = "검색 범위"
 L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
-	"퀘스트를 주는 대상이 몇 미터 안에 있어야 포함되는지 정합니다. 400 미만이면 경로를 다시 계산하는 사이에 지나친 대상을 놓칠 수 있습니다."
+	"퀘스트를 주는 대상이 몇 미터 안에 있어야 포함되는지 정합니다. 400 미만이면 경로가 알아채기 전에 퀘스트를 주는 대상을 지나칠 수 있습니다."
 L["LOCAL_ESCORT_QUESTS"] = "호위 퀘스트"
 L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] =
 	"가는 길에 NPC를 지켜야 하는 퀘스트로, 시간이 걸리고 파티가 필요한 경우가 많습니다."
@@ -360,7 +364,7 @@ L["LOCAL_LEVELS_NO_LIMIT"] = "제한 없음"
 -- TRANSLATORS: a section of the Quest Route panel: which quests the route guides you to pick up
 L["WHAT_TO_ROUTE_HEADER"] = "경로에 넣을 것"
 L["WHAT_TO_ROUTE_DESCRIPTION"] =
-	"받은 퀘스트는 언제나 경로에 포함됩니다. 이 설정은 내 퀘스트 방식에 맞춰, 가는 길에 어떤 퀘스트를 받으러 안내할지 정합니다."
+	"퀘스트 목록의 퀘스트는 언제나 경로에 포함되며, 이 설정은 받으러 안내할 퀘스트를 고릅니다."
 L["PLAN_AHEAD_HEADER"] = "미리 계획"
 L["PLAN_AHEAD_DESCRIPTION"] = "경로가 받을 퀘스트를 얼마나 멀리까지 찾는지입니다."
 -- TRANSLATORS: Plan Ahead's three choices are also choices on the Quest Arrow's menu
@@ -373,11 +377,11 @@ L["PLAN_AHEAD_ZONE"] = "미리 계획"
 L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
 	"지역 전체의 퀘스트 받기, 목표, 완료를 후속 퀘스트까지 계획해, 지역의 한 곳에 가기 전에 그곳의 퀘스트를 모두 받게 합니다. 아직 받지 않은 퀘스트의 목표는 회색으로 표시됩니다. 더 멀리 계획할수록 계산이 오래 걸립니다."
 L["QUEST_DIFFICULTY_HEADER"] = "퀘스트 난이도"
-L["QUEST_DIFFICULTY_DESCRIPTION"] =
-	"경로가 받으러 안내할 퀘스트 레벨입니다. 퀘스트 목록에 있는 퀘스트는 레벨과 관계없이 경로에 남습니다."
+L["QUEST_DIFFICULTY_DESCRIPTION"] = "경로가 받으러 안내할 퀘스트 레벨입니다."
 L["QUEST_TYPES_HEADER"] = "가는 길에 받을 퀘스트 유형"
-L["QUEST_TYPES_DESCRIPTION"] =
-	"경로가 받으러 안내할 퀘스트 유형입니다. 선택하지 않은 유형도 지도에 회색으로 이유와 함께 표시되지만, 경로가 받으러 안내하지는 않습니다."
+L["QUEST_TYPES_DESCRIPTION"] = "경로가 받으러 안내할 퀘스트 유형입니다."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip
+L["QUEST_TYPES_UNCHECKED"] = "선택하지 않아도 지도에 회색으로 이유와 함께 표시됩니다."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "정예 퀘스트"
 L["PICK_UP_ELITE_DESCRIPTION"] =
@@ -415,14 +419,14 @@ L["GROUP_UP_DESCRIPTION"] =
 
 L["TAB_QUEST_ARROW"] = "퀘스트 화살표"
 L["TAB_QUEST_ARROW_DESCRIPTION"] =
-	"경로의 다음 경유지를 가리키는 화면 위 화살표로, 그곳에서 할 퀘스트와 목표를 함께 보여 줍니다. 마우스를 올리면 목표를 하나씩 무시하고 무시한 항목을 확인할 수 있는 메뉴가 열립니다. 가운데 클릭하면 지역을 초기화하여 그곳에서 무시한 항목을 되돌립니다."
+	"경로의 다음 경유지를 가리키는 화면 위 화살표로, 그곳에서 할 일을 함께 보여 줍니다. 마우스를 올리면 메뉴가 열립니다."
 L["QUEST_ARROW_HEADER"] = "화살표"
 L["QUEST_ARROW_DESCRIPTION"] = "퀘스트 화살표의 위치와 크기입니다."
 L["ARROW_SIZE"] = "화살표 크기"
 L["ARROW_SIZE_DESCRIPTION"] = "퀘스트 화살표와 그 아래 글자의 크기입니다."
 L["LOCK_ARROW"] = "퀘스트 화살표 잠금"
 L["LOCK_ARROW_DESCRIPTION"] = "퀘스트 화살표를 제자리에 고정해 끌어도 움직이지 않게 합니다."
-L["RESET_ARROW"] = "화살표 위치"
+L["RESET_ARROW"] = "화살표 위치 초기화"
 L["RESET_ARROW_CONFIRM"] = "퀘스트 화살표를 처음 위치로 되돌릴까요?"
 L["RESET_ARROW_DESCRIPTION"] = "퀘스트 화살표를 처음 위치인 화면 위쪽 가운데로 되돌립니다."
 L["QUEST_ARROW_TEXT_HEADER"] = "화살표 아래"
@@ -507,9 +511,18 @@ L["REWARD_SELLS_MOST"] = "이 보상 중 상점에 가장 비싸게 팔립니다
 L["QUEST_CHAIN_PROGRESS"] = "연계 퀘스트 (%d/%d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "일일 퀘스트 초기화까지 %s 남았습니다."
-L["WOWHEAD_LINK_TOOLTIP"] = "클릭하면 Wowhead 링크를 받습니다."
+-- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
+L["WOWHEAD_LINK_ACTION"] = "Wowhead 링크 받기"
 L["WOWHEAD_LINK_COPY"] = "Ctrl+C(Mac에서는 Cmd+C)를 눌러 Wowhead 링크를 복사하세요."
 L["EXPAND_ALL"] = "모두 펼치기"
+-- TRANSLATORS: in the quest list's place while the search box over it matches no quest
+L["QUEST_LOG_SEARCH_NONE"] = "일치하는 퀘스트가 없습니다."
+-- TRANSLATORS: the tooltip of the quest right-click menu's gray Share Quest row, out of a party
+L["QUEST_MENU_SHARE_NO_PARTY"] = "공유하려면 파티에 참여하세요."
+-- TRANSLATORS: the tooltip of the gray Share Quest row, for a quest the game doesn't let you share
+L["QUEST_MENU_SHARE_CANT"] = "이 퀘스트는 공유할 수 없습니다."
+-- TRANSLATORS: the tooltip of the gray Track or Untrack row while in combat
+L["QUEST_MENU_IN_COMBAT"] = "전투 중에는 할 수 없습니다."
 L["COLLAPSE_ALL"] = "모두 접기"
 L["TRACK_ALL"] = "모두 추적"
 L["UNTRACK_ALL"] = "모두 추적 해제"
@@ -519,10 +532,12 @@ L["ZONE_INFO_ITEMS"] = "챙겨 갈 것"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "%s에 챙겨 갈 것"
 L["ZONE_INFO_BACK"] = "퀘스트로 돌아가기"
+-- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+L["ZONE_INFO_MENU_TITLE"] = "지도"
 L["ZONE_INFO_ASK"] = "공유 요청"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
 	"이곳에서 공유할 수 있는 퀘스트를 대화창에 적어 둡니다. 4번 채널(파티 찾기)에 들어가 있으면 그 채널로 적습니다. Enter를 누르기 전에는 아무것도 보내지 않습니다."
--- TRANSLATORS: %s is quest links, or names in brackets, joined by commas; it's written into the chat box, never sent
+-- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "%s 공유해 주실 분 있나요?"
 -- TRANSLATORS: %s is a quest giver's name
 L["ZONE_INFO_GIVER"] = "제공: %s"
@@ -550,7 +565,8 @@ L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "완료 보상: %s"
 L["TURN_IN_TOOLTIP"] = "완료 보고 가능"
-L["RESIZE_TOOLTIP"] = "끌어서 퀘스트 목록 크기를 조절합니다."
+-- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
+L["RESIZE_ACTION"] = "퀘스트 목록 크기 조절"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -579,13 +595,13 @@ L["CHAT_ZONE_SHARE_NOTICE"] = "파티에 필요할 수 있는 공유 가능한 �
 
 L["ROUTES_ARRIVED"] = "도착"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
-L["ROUTES_OTHER_MAP"] = "다른 지도에 있는 경유지"
+L["ROUTES_OTHER_MAP"] = "다른 대륙에 있는 경유지"
 L["ROUTES_OBJECTIVE_AREA"] = "현재 목표 구역"
 L["ROUTES_DUNGEON_OBJECTIVES"] = "던전 목표"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "다음으로 가기 전에 여기서 마치세요"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
-L["ROUTES_AREA_MORE"] = "경로상에 더 있음"
+L["ROUTES_AREA_MORE"] = "경로상에 이런 곳이 더 있음"
 -- TRANSLATORS: heads the one line under the Quest Arrow's list naming where the route goes after this area
 L["ROUTES_NEXT_OBJECTIVE"] = "다음 목표"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
@@ -606,7 +622,7 @@ L["ROUTES_TURN_IN"] = "퀘스트 완료 보고"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_TURN_IN_QUEST"] = "%s 완료 보고"
 -- TRANSLATORS: as ROUTES_TURN_IN_QUEST, for a turn-in planned ahead on the route, one that can't be handed in yet
-L["ROUTES_FUTURE_TURN_IN_QUEST"] = "나중에 %s 완료 보고"
+L["ROUTES_FUTURE_TURN_IN_QUEST"] = "완료하면 %s 완료 보고"
 L["ROUTES_PICK_UP"] = "퀘스트 받기"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_PICK_UP_QUEST"] = "%s 받기"
@@ -650,23 +666,36 @@ L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
 	"마우스를 올린 동안 보이는 나머지 경로입니다. 설정 창의 지역 지도에 있는 표시할 경유지에서 지도에 그릴 수를 정합니다."
 L["ROUTES_CLICK_DRAG"] = "끌기"
 L["ROUTES_CLICK_RIGHT"] = "오른쪽 클릭"
+L["ROUTES_CLICK_LEFT"] = "왼쪽 클릭"
 L["ROUTES_CLICK_MIDDLE"] = "가운데 클릭"
 L["ROUTES_CLICK"] = "클릭"
-L["ROUTES_CLICK_SHIFT"] = "Shift-클릭"
+L["ROUTES_CLICK_SHIFT"] = "Shift + 왼쪽 클릭"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "아이템 사용"
+-- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
+L["ROUTES_TARGET_TIP"] = "%s 대상 지정"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "퀘스트 아이템 사용"
 L["ROUTES_DRAG_MOVE"] = "퀘스트 화살표 이동"
 L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "이 경유지 무시"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "이 목표 무시"
-L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "다시 경로에 포함"
+L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "경로에 되돌리기"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "경로에 추가"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
 L["ROUTES_TAKE_OFF_ROUTE"] = "경로에서 제외"
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "이 지역 초기화"
+-- TRANSLATORS: the tooltip of Reset This Zone: the first %s is ROUTES_RESET_ZONE_OBJECTIVES (or _ONE), the second the zone
+L["ROUTES_RESET_ZONE_TIP"] = "%s를 %s에서 되돌립니다."
+-- TRANSLATORS: as ROUTES_RESET_ZONE_TIP, then the last %s is ROUTES_RESET_ZONE_QUESTS (or _ONE): quests the player put on the route there
+L["ROUTES_RESET_ZONE_TIP_ADDED"] = "%s를 %s에서 되돌리고, 추가한 %s를 뺍니다."
+-- TRANSLATORS: %d is how many, 0 or 2 and more; inside ROUTES_RESET_ZONE_TIP
+L["ROUTES_RESET_ZONE_OBJECTIVES"] = "무시한 목표 %d개"
+L["ROUTES_RESET_ZONE_OBJECTIVES_ONE"] = "무시한 목표 1개"
+-- TRANSLATORS: %d is how many, 2 and more; inside ROUTES_RESET_ZONE_TIP_ADDED
+L["ROUTES_RESET_ZONE_QUESTS"] = "퀘스트 %d개"
+L["ROUTES_RESET_ZONE_QUESTS_ONE"] = "퀘스트 1개"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "전체 경로 표시"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
@@ -681,17 +710,19 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "수락 가능한 파티, 던전 및 공격�
 L["ROUTES_ZONE_OBJECTIVES"] = "현재 목표"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d개 더"
--- TRANSLATORS: %s is a quest link or a list of them
+-- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "지역을 초기화할 때까지 %s 항목을 무시합니다."
+-- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
+L["ROUTES_SKIPPED_LIST"] = "지역을 초기화할 때까지 다음 항목을 무시합니다:"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "경로 재계산 중..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
 L["ROUTES_MAP_TOGGLE"] = "경로와 목표"
 L["ROUTES_MAP_TOGGLE_NOTE"] = "숨기면 Questie 자체 아이콘이 대신 표시됩니다."
-L["ROUTES_MAP_HIDE_ZONE"] = "지역 지도에서 숨기기"
-L["ROUTES_MAP_SHOW_ZONE"] = "지역 지도에 표시"
-L["ROUTES_MAP_HIDE_WIDE"] = "대륙 및 세계 지도에서 숨기기"
-L["ROUTES_MAP_SHOW_WIDE"] = "대륙 및 세계 지도에 표시"
+-- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
+L["ROUTES_MAP_ZONE_MAPS"] = "지역 지도"
+-- TRANSLATORS: the same switch on a continent's or the world's map
+L["ROUTES_MAP_WORLD_MAPS"] = "대륙 및 세계 지도"
 L["ROUTES_ZONE_RESET"] = "지역 초기화: 이곳에서 무시한 목표가 다시 경로에 포함되었습니다."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
 	"파티를 떠났습니다: 무시한 파티 목표와 파티원이 다시 경로에 포함되었습니다."
@@ -702,6 +733,10 @@ L["ROUTES_MEMBER_LEFT_CLEARED"] =
 L["ROUTES_MENU_SECTION_CURRENT"] = "현재 목표"
 -- TRANSLATORS: beside an objective under the mouse on the Quest Arrow's menu; a click leaves it off the route
 L["ROUTES_MENU_IGNORE"] = "무시"
+-- TRANSLATORS: the tooltip of an objective's row under Current Objectives on the Quest Arrow's menu
+L["ROUTES_MENU_IGNORE_TIP"] = "클릭하면 지역을 초기화할 때까지 경로에서 제외합니다."
+-- TRANSLATORS: the tooltip of an ignored objective's row in the Quest Arrow menu's Ignored list
+L["ROUTES_MENU_PUT_BACK_TIP"] = "클릭하면 다시 경로에 포함합니다."
 -- TRANSLATORS: rows on the Quest Arrow's menu that each open a sub-menu of its switches
 L["ROUTES_MENU_SECTION_ROUTE"] = "경로"
 L["ROUTES_MENU_SECTION_SHOW"] = "표시"
@@ -709,8 +744,6 @@ L["ROUTES_MENU_SECTION_SHOW"] = "표시"
 L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "경로에 추가"
 -- TRANSLATORS: beside an objective on the Quest Arrow's menu that is at the Next Objective, not the current one
 L["ROUTES_MENU_NEXT"] = "다음"
--- TRANSLATORS: beside an ignored objective under the mouse on the Quest Arrow's menu; a click puts it back on the route
-L["ROUTES_MENU_PUT_BACK"] = "되돌리기"
 -- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored
 L["ROUTES_MENU_IGNORED"] = "무시됨"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -724,7 +757,7 @@ L["ROUTES_MENU_FLY"] = "%s(으)로 비행"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "%s 가는 길"
 L["ROUTES_MENU_SHOWN_FLIGHTS"] = "비행 경로"
-L["ROUTES_MENU_SHOWN_PARTY"] = "파티 목표"
+L["ROUTES_MENU_SHOWN_PARTY"] = "파티원의 퀘스트"
 L["ROUTES_MENU_ON"] = "켜짐"
 L["ROUTES_MENU_OFF"] = "꺼짐"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "다른 지역"
@@ -761,6 +794,9 @@ L["ROUTES_MEMBER_IGNORED"] = "%s 님의 목표를 경로에서 제외합니다."
 L["ROUTES_MEMBER_INCLUDED"] = "%s 님의 목표가 다시 경로에 포함되었습니다."
 -- TRANSLATORS: on the Quest Arrow and the world map's marker, while it points to where to join up with your party
 L["ROUTES_GROUP_UP"] = "파티와 합류"
+-- TRANSLATORS: under ROUTES_GROUP_UP in the menu of its marker on the world map
+L["ROUTES_GROUP_UP_DESC"] =
+	"파티가 모이는 곳입니다. 모일 때까지 퀘스트 화살표가 이곳으로 안내합니다."
 
 --------------------------------------------------------------------------------
 -- Messages to Other Players

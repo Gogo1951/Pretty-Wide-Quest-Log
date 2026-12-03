@@ -123,11 +123,11 @@ L["RESET_WINDOW_SCALE_CONFIRM"] = "重置任务日志的高度和缩放以及地
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"重置任务日志的高度和缩放、地图缩放以及窗口在屏幕上的位置？"
 L["HANDY_CLICKS_HEADER"] = "实用点击"
-L["HANDY_CLICK_TRACK"] = "Shift+点击任务"
+L["HANDY_CLICK_TRACK"] = "Shift + 左键点击任务"
 L["HANDY_CLICK_TRACK_DESCRIPTION"] = "追踪或取消追踪该任务。"
 L["HANDY_CLICK_MENU"] = "右键点击任务"
 L["HANDY_CLICK_MENU_DESCRIPTION"] = "追踪、分享或放弃该任务。"
-L["HANDY_CLICK_ID"] = "点击任务ID"
+L["HANDY_CLICK_ID"] = "左键点击任务ID"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "获取其 Wowhead 链接。"
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
 	"其设置位于此页面下方的各个页面中：任务列表、任务详情、窗口与地图，以及NPC对话。"
@@ -203,7 +203,7 @@ L["TAB_QUALITY_OF_LIFE"] = "队伍任务共享"
 L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "帮助队友接到你的任务，无论在野外还是在地下城。"
 L["QUEST_SHARING_HEADER"] = "任务分享"
 L["QUEST_SHARING_INTRO"] =
-	"在任务日志中将鼠标悬停在区域名称上并点击分享任务按钮，即可把该区域中你能分享的所有任务逐一分享给队伍。这些选项设置分享的节奏，以及有人错过任务时该怎么办。"
+	"任务日志中区域名称上的分享任务按钮会把该区域的任务逐一分享给队伍。"
 L["ZONE_SHARE_NEEDS_WIDE_LOG"] =
 	"区域名称上的分享任务按钮需要宽版任务日志。地下城任务分享无需此项即可使用。"
 L["SHARE_INTERVAL"] = "分享间隔秒数"
@@ -226,21 +226,24 @@ L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "立即播放这个声音，无论声�
 L["SAMPLE_EXAMPLE"] = "示例"
 L["SAMPLE_QUEST_LOADING"] = "正在加载任务ID：%d"
 L["DUNGEON_QUESTS_HEADER"] = "地下城任务"
-L["DUNGEON_QUESTS_INTRO"] =
-	"当你和队伍进入地下城时，会在所有人都进入范围后（在 WoW Forever 上立即）通报并分享你在其中的任务，且不会对同一支队伍进行两次。装有 Questie 时，目标位于其中的任务也算在内，包括职业任务。在团队中不会进行。"
+L["DUNGEON_QUESTS_INTRO"] = "当你和队伍进入地下城时，会通报并分享你在其中的任务。"
 L["DUNGEON_ANNOUNCE"] = "地下城任务自动通报"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
-	"告诉队友你在刚进入的地下城里还有哪些任务要做，让大家知道要留意什么。可以交付的任务不会列出。"
+	"告诉队友你在刚进入的地下城里还有哪些任务要做，让大家知道要留意什么。可以交付的任务不会列出。装有 Questie 时，目标位于其中的任务也算在内，包括职业任务。在团队中不会进行。"
 L["DUNGEON_SHARE"] = "地下城任务自动分享"
 L["DUNGEON_SHARE_DESCRIPTION"] =
-	"按任务分享中设定的节奏，把你刚进入的地下城里的每个任务分享给还没有该任务的每位队友。每位队友在每个地下城只会收到一次，所以晚加入的人也会收到。"
+	"按任务分享中设定的节奏，把你刚进入的地下城里的每个任务分享给还没有该任务的每位队友。每位队友在每个地下城只会收到一次，所以晚加入的人也会收到。在所有人都进入范围后开始，在 WoW Forever 上立即开始。"
 L["DUNGEON_MISSED"] = "错过的地下城任务"
 L["DUNGEON_MISSED_DESCRIPTION"] =
-	"进入地下城时，用一行聊天信息列出你本可以接取但没有的该地下城任务，以及各自的任务发布者。"
--- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
-L["DUNGEON_MISSED_QUESTS"] = "你没有的%s任务：%s。"
--- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
-L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
+	"进入地下城时，在聊天中逐行列出你本可以接取但没有的该地下城任务，并注明任务发布者、所在区域以及能否共享。"
+-- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
+L["DUNGEON_MISSED_QUESTS"] = "%s错过的任务"
+-- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
+L["DUNGEON_MISSED_QUEST"] = "%s，由%s发布，位于%s。"
+-- TRANSLATORS: as DUNGEON_MISSED_QUEST, when the zone isn't known
+L["DUNGEON_MISSED_QUEST_NO_ZONE"] = "%s，由%s发布。"
+-- TRANSLATORS: %s is the quest's line, DUNGEON_MISSED_QUEST or just the quest's link; used when the quest can be shared
+L["DUNGEON_MISSED_SHARABLE"] = "%s（可共享）"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -318,7 +321,7 @@ L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
 	"把你所在区域中你还没有获得其飞行点的每位飞行管理员加入路线，并以飞行管理员图标标出。如果角色之前已经拥有飞行点，请先打开任意飞行地图一次，让路线知道你拥有哪些；在此之前不会加入任何飞行点。"
 L["LOCAL_QUEST_RANGE"] = "搜索范围"
 L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
-	"发布任务者离你多少码以内才算数。低于 400 时，在两次路线规划之间路过的任务发布者可能会被漏掉。"
+	"发布任务者离你多少码以内才算数。低于 400 时，你可能会在路线发现任务发布者之前就从其身边走过。"
 L["LOCAL_ESCORT_QUESTS"] = "护送任务"
 L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] = "需要一路保护 NPC 的任务，耗时且常需队伍。"
 L["LOCAL_OTHER_ZONE_QUESTS"] = "目标在其他区域的任务"
@@ -340,7 +343,7 @@ L["LOCAL_LEVELS_NO_LIMIT"] = "无限制"
 -- TRANSLATORS: a section of the Quest Route panel: which quests the route guides you to pick up
 L["WHAT_TO_ROUTE_HEADER"] = "路线包含什么"
 L["WHAT_TO_ROUTE_DESCRIPTION"] =
-	"你接受的每个任务都会一直在路线上。这些设置决定路线沿途引导你去接哪些任务，以适合你喜欢的做任务方式。"
+	"任务日志里的任务总在路线上；这些设置选择路线引导你去接什么。"
 L["PLAN_AHEAD_HEADER"] = "提前规划"
 L["PLAN_AHEAD_DESCRIPTION"] = "路线向前寻找可接任务的范围。"
 -- TRANSLATORS: Plan Ahead's three choices are also choices on the Quest Arrow's menu
@@ -353,11 +356,11 @@ L["PLAN_AHEAD_ZONE"] = "提前规划"
 L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
 	"整个区域的接任务、目标和交任务，以及后续任务，让你在去区域某处之前就接好那里的所有任务。尚未接受的任务目标显示为灰色标记。规划得越远，计算时间越长。"
 L["QUEST_DIFFICULTY_HEADER"] = "任务难度"
-L["QUEST_DIFFICULTY_DESCRIPTION"] =
-	"路线引导你去接的任务等级。任务日志里的任务无论等级都会留在路线上。"
+L["QUEST_DIFFICULTY_DESCRIPTION"] = "路线引导你去接的任务等级。"
 L["QUEST_TYPES_HEADER"] = "沿途要接的任务类型"
-L["QUEST_TYPES_DESCRIPTION"] =
-	"路线引导你去接的任务类型。未勾选的类型仍会以灰色显示在地图上并注明原因，但路线不会带你去接。"
+L["QUEST_TYPES_DESCRIPTION"] = "路线引导你去接的任务类型。"
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip
+L["QUEST_TYPES_UNCHECKED"] = "未勾选时仍会以灰色显示在地图上并注明原因。"
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "精英任务"
 L["PICK_UP_ELITE_DESCRIPTION"] = "与你同级的精英任务单人可做；高 4 级的可能需要一两个朋友。"
@@ -393,14 +396,14 @@ L["GROUP_UP_DESCRIPTION"] =
 
 L["TAB_QUEST_ARROW"] = "任务箭头"
 L["TAB_QUEST_ARROW_DESCRIPTION"] =
-	"屏幕上的一个箭头，指向路线上的下一个路径点，并列出要在那里完成的任务和目标。鼠标悬停在它上面会显示一个菜单，你可以在其中逐个忽略目标，并查看已忽略的内容。中键点击它可重置区域，恢复你在那里忽略的内容。"
+	"屏幕上的一个箭头，指向路线上的下一个路径点，并列出要在那里做的事。鼠标悬停在它上面可打开它的菜单。"
 L["QUEST_ARROW_HEADER"] = "箭头"
 L["QUEST_ARROW_DESCRIPTION"] = "任务箭头的位置和大小。"
 L["ARROW_SIZE"] = "箭头大小"
 L["ARROW_SIZE_DESCRIPTION"] = "任务箭头及其下方文字的大小。"
 L["LOCK_ARROW"] = "锁定任务箭头"
 L["LOCK_ARROW_DESCRIPTION"] = "将任务箭头固定在原位，拖动不起作用。"
-L["RESET_ARROW"] = "箭头位置"
+L["RESET_ARROW"] = "重置箭头位置"
 L["RESET_ARROW_CONFIRM"] = "将任务箭头移回初始位置？"
 L["RESET_ARROW_DESCRIPTION"] = "将任务箭头放回初始位置，即屏幕顶部中间。"
 L["QUEST_ARROW_TEXT_HEADER"] = "箭头下方"
@@ -484,9 +487,18 @@ L["REWARD_SELLS_MOST"] = "这些奖励中售价最高。"
 L["QUEST_CHAIN_PROGRESS"] = "任务链（%d/%d）"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "日常任务将在 %s 后重置。"
-L["WOWHEAD_LINK_TOOLTIP"] = "点击获取 Wowhead 链接。"
+-- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
+L["WOWHEAD_LINK_ACTION"] = "获取 Wowhead 链接"
 L["WOWHEAD_LINK_COPY"] = "按 Ctrl+C（Mac 上为 Cmd+C）复制 Wowhead 链接。"
 L["EXPAND_ALL"] = "全部展开"
+-- TRANSLATORS: in the quest list's place while the search box over it matches no quest
+L["QUEST_LOG_SEARCH_NONE"] = "没有匹配的任务。"
+-- TRANSLATORS: the tooltip of the quest right-click menu's gray Share Quest row, out of a party
+L["QUEST_MENU_SHARE_NO_PARTY"] = "加入队伍后才能分享。"
+-- TRANSLATORS: the tooltip of the gray Share Quest row, for a quest the game doesn't let you share
+L["QUEST_MENU_SHARE_CANT"] = "此任务无法分享。"
+-- TRANSLATORS: the tooltip of the gray Track or Untrack row while in combat
+L["QUEST_MENU_IN_COMBAT"] = "战斗中无法进行。"
 L["COLLAPSE_ALL"] = "全部折叠"
 L["TRACK_ALL"] = "全部追踪"
 L["UNTRACK_ALL"] = "全部取消追踪"
@@ -496,10 +508,12 @@ L["ZONE_INFO_ITEMS"] = "需要带的东西"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "带到%s的东西"
 L["ZONE_INFO_BACK"] = "返回任务"
+-- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+L["ZONE_INFO_MENU_TITLE"] = "地图"
 L["ZONE_INFO_ASK"] = "请求共享"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
 	"把这里可共享的任务写进你的聊天框；若你在 4 号频道（寻求组队），就写在该频道。按回车前不会发送任何内容。"
--- TRANSLATORS: %s is quest links, or names in brackets, joined by commas; it's written into the chat box, never sent
+-- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "有人能共享%s吗？"
 -- TRANSLATORS: %s is a quest giver's name
 L["ZONE_INFO_GIVER"] = "发布者：%s"
@@ -527,7 +541,8 @@ L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "交付：%s"
 L["TURN_IN_TOOLTIP"] = "可以交付"
-L["RESIZE_TOOLTIP"] = "拖动以调整任务日志大小。"
+-- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
+L["RESIZE_ACTION"] = "调整任务日志大小"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -555,13 +570,13 @@ L["CHAT_ZONE_SHARE_NOTICE"] = "你有 %d 个可分享的 %s 任务，你的队�
 
 L["ROUTES_ARRIVED"] = "已到达"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
-L["ROUTES_OTHER_MAP"] = "路径点在另一张地图上"
+L["ROUTES_OTHER_MAP"] = "路径点在另一块大陆上"
 L["ROUTES_OBJECTIVE_AREA"] = "当前目标范围"
 L["ROUTES_DUNGEON_OBJECTIVES"] = "地下城目标"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "完成这里再继续"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
-L["ROUTES_AREA_MORE"] = "路线后面还有"
+L["ROUTES_AREA_MORE"] = "路线后面还有这些"
 -- TRANSLATORS: heads the one line under the Quest Arrow's list naming where the route goes after this area
 L["ROUTES_NEXT_OBJECTIVE"] = "下一个目标"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
@@ -582,7 +597,7 @@ L["ROUTES_TURN_IN"] = "交付任务"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_TURN_IN_QUEST"] = "交付 %s"
 -- TRANSLATORS: as ROUTES_TURN_IN_QUEST, for a turn-in planned ahead on the route, one that can't be handed in yet
-L["ROUTES_FUTURE_TURN_IN_QUEST"] = "稍后交付 %s"
+L["ROUTES_FUTURE_TURN_IN_QUEST"] = "完成后交付 %s"
 L["ROUTES_PICK_UP"] = "接受任务"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_PICK_UP_QUEST"] = "接受 %s"
@@ -626,23 +641,36 @@ L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
 	'悬停时显示的其余路线。在设置界面的区域地图中，用"显示的路径点"设置地图绘制多少个。'
 L["ROUTES_CLICK_DRAG"] = "拖动"
 L["ROUTES_CLICK_RIGHT"] = "右键点击"
+L["ROUTES_CLICK_LEFT"] = "左键点击"
 L["ROUTES_CLICK_MIDDLE"] = "中键点击"
 L["ROUTES_CLICK"] = "点击"
-L["ROUTES_CLICK_SHIFT"] = "Shift-点击"
+L["ROUTES_CLICK_SHIFT"] = "Shift + 左键点击"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "使用物品"
+-- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
+L["ROUTES_TARGET_TIP"] = "选中%s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "使用任务物品"
 L["ROUTES_DRAG_MOVE"] = "移动任务箭头"
 L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "忽略此路径点"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "忽略此目标"
-L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "放回路线"
+L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "恢复到路线"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "加入路线"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
 L["ROUTES_TAKE_OFF_ROUTE"] = "移出路线"
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "重置此区域"
+-- TRANSLATORS: the tooltip of Reset This Zone: the first %s is ROUTES_RESET_ZONE_OBJECTIVES (or _ONE), the second the zone
+L["ROUTES_RESET_ZONE_TIP"] = "恢复%s，位于%s。"
+-- TRANSLATORS: as ROUTES_RESET_ZONE_TIP, then the last %s is ROUTES_RESET_ZONE_QUESTS (or _ONE): quests the player put on the route there
+L["ROUTES_RESET_ZONE_TIP_ADDED"] = "恢复%s，位于%s，并移除你添加的%s。"
+-- TRANSLATORS: %d is how many, 0 or 2 and more; inside ROUTES_RESET_ZONE_TIP
+L["ROUTES_RESET_ZONE_OBJECTIVES"] = "%d个已忽略的目标"
+L["ROUTES_RESET_ZONE_OBJECTIVES_ONE"] = "1个已忽略的目标"
+-- TRANSLATORS: %d is how many, 2 and more; inside ROUTES_RESET_ZONE_TIP_ADDED
+L["ROUTES_RESET_ZONE_QUESTS"] = "%d个任务"
+L["ROUTES_RESET_ZONE_QUESTS_ONE"] = "1个任务"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "显示完整路线"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
@@ -657,17 +685,19 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "可接的组队、地下城和团队副本�
 L["ROUTES_ZONE_OBJECTIVES"] = "当前目标"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "还有 +%d 个"
--- TRANSLATORS: %s is a quest link or a list of them
+-- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "忽略 %s，直到重置区域。"
+-- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
+L["ROUTES_SKIPPED_LIST"] = "忽略以下内容，直到重置区域："
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "正在重新规划路线..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
 L["ROUTES_MAP_TOGGLE"] = "路线和目标"
 L["ROUTES_MAP_TOGGLE_NOTE"] = "隐藏后，改为显示Questie自己的图标。"
-L["ROUTES_MAP_HIDE_ZONE"] = "在区域地图上隐藏"
-L["ROUTES_MAP_SHOW_ZONE"] = "在区域地图上显示"
-L["ROUTES_MAP_HIDE_WIDE"] = "在大陆和世界地图上隐藏"
-L["ROUTES_MAP_SHOW_WIDE"] = "在大陆和世界地图上显示"
+-- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
+L["ROUTES_MAP_ZONE_MAPS"] = "区域地图"
+-- TRANSLATORS: the same switch on a continent's or the world's map
+L["ROUTES_MAP_WORLD_MAPS"] = "大陆和世界地图"
 L["ROUTES_ZONE_RESET"] = "区域已重置：在此忽略的目标已回到路线上。"
 L["ROUTES_GROUP_LEFT_CLEARED"] = "已离开队伍：已忽略的队伍目标和队友已回到路线上。"
 -- TRANSLATORS: %s is a party member's name, or a list of them
@@ -676,6 +706,10 @@ L["ROUTES_MEMBER_LEFT_CLEARED"] = "%s 已离开队伍：为其忽略的目标已
 L["ROUTES_MENU_SECTION_CURRENT"] = "当前目标"
 -- TRANSLATORS: beside an objective under the mouse on the Quest Arrow's menu; a click leaves it off the route
 L["ROUTES_MENU_IGNORE"] = "忽略"
+-- TRANSLATORS: the tooltip of an objective's row under Current Objectives on the Quest Arrow's menu
+L["ROUTES_MENU_IGNORE_TIP"] = "点击后将其移出路线，直到重置区域。"
+-- TRANSLATORS: the tooltip of an ignored objective's row in the Quest Arrow menu's Ignored list
+L["ROUTES_MENU_PUT_BACK_TIP"] = "点击后将其放回路线。"
 -- TRANSLATORS: rows on the Quest Arrow's menu that each open a sub-menu of its switches
 L["ROUTES_MENU_SECTION_ROUTE"] = "路线"
 L["ROUTES_MENU_SECTION_SHOW"] = "显示"
@@ -683,8 +717,6 @@ L["ROUTES_MENU_SECTION_SHOW"] = "显示"
 L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "同时加入路线"
 -- TRANSLATORS: beside an objective on the Quest Arrow's menu that is at the Next Objective, not the current one
 L["ROUTES_MENU_NEXT"] = "下一个"
--- TRANSLATORS: beside an ignored objective under the mouse on the Quest Arrow's menu; a click puts it back on the route
-L["ROUTES_MENU_PUT_BACK"] = "恢复"
 -- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored
 L["ROUTES_MENU_IGNORED"] = "已忽略"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -698,7 +730,7 @@ L["ROUTES_MENU_FLY"] = "飞往%s"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "通往%s"
 L["ROUTES_MENU_SHOWN_FLIGHTS"] = "飞行点"
-L["ROUTES_MENU_SHOWN_PARTY"] = "队友目标"
+L["ROUTES_MENU_SHOWN_PARTY"] = "队友的任务"
 L["ROUTES_MENU_ON"] = "开启"
 L["ROUTES_MENU_OFF"] = "关闭"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "不在本区域"
@@ -733,6 +765,8 @@ L["ROUTES_MEMBER_IGNORED"] = "%s 的目标已移出路线。"
 L["ROUTES_MEMBER_INCLUDED"] = "%s 的目标已回到路线上。"
 -- TRANSLATORS: on the Quest Arrow and the world map's marker, while it points to where to join up with your party
 L["ROUTES_GROUP_UP"] = "与队伍会合"
+-- TRANSLATORS: under ROUTES_GROUP_UP in the menu of its marker on the world map
+L["ROUTES_GROUP_UP_DESC"] = "你的队伍集合的地方。在你们会合之前，任务箭头会指向这里。"
 
 --------------------------------------------------------------------------------
 -- Messages to Other Players

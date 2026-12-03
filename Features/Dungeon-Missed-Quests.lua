@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Every client, with Questie: Missed Dungeon Quests, one chat line on the way in. Once per visit: a login
-	or reload inside says nothing, nor does a loading screen inside the same dungeon
-]]
+-- Every client, with Questie: Missed Dungeon Quests once per visit; a login or reload inside says nothing
 
 local L = ns.L
 
@@ -17,31 +14,22 @@ local function QuestieDB()
 	return database and type(database.QueryQuestSingle) == "function" and database or nil
 end
 
-local function Query(query, id, field)
-	local found, value = pcall(query, id, field)
-	return found and value or nil
-end
-
--- The first NPC or object that starts the quest, by name
-local function GiverName(database, questID)
-	local startedBy = Query(database.QueryQuestSingle, questID, "startedBy")
-	if type(startedBy) ~= "table" then
-		return nil
+local function QuestLine(questID, title)
+	local giver, zone = ns.zoneInfoData.QuestGiver(questID)
+	local link = ns.routes.QuestLink(questID, "[" .. title .. "]")
+	local line = link
+	if giver and zone then
+		line = L["DUNGEON_MISSED_QUEST"]:format(link, giver, zone)
+	elseif giver then
+		line = L["DUNGEON_MISSED_QUEST_NO_ZONE"]:format(link, giver)
 	end
-	for kind, query in pairs({ [1] = database.QueryNPCSingle, [2] = database.QueryObjectSingle }) do
-		local ids = startedBy[kind]
-		local id = type(ids) == "table" and ids[1]
-		if id and type(query) == "function" then
-			local name = Query(query, id, "name")
-			if type(name) == "string" and name ~= "" then
-				return name
-			end
-		end
+	if ns.zoneInfoData.IsShareableQuest(questID) then
+		line = L["DUNGEON_MISSED_SHARABLE"]:format(line)
 	end
-	return nil
+	return line
 end
+ns.DungeonMissedQuestLine = QuestLine -- For its Example in the options (Options-Quality-of-Life.lua)
 
--- "Title (Giver)" for each quest the player could take for the dungeon and doesn't have, A to Z
 local function MissedQuests(dungeon)
 	local AvailableQuests = ns.ImportQuestieModule("AvailableQuests")
 	local available = AvailableQuests and AvailableQuests.__availableQuests
@@ -57,12 +45,17 @@ local function MissedQuests(dungeon)
 			and not ns.IsEventQuest(questID)
 			and ns.QuestieQuestIn(questID, dungeon)
 		then
-			local title = Query(database.QueryQuestSingle, questID, "name") or tostring(questID)
-			local giver = GiverName(database, questID)
-			missed[#missed + 1] = giver and L["DUNGEON_MISSED_QUEST"]:format(title, giver) or title
+			local found, title = pcall(database.QueryQuestSingle, questID, "name")
+			title = found and type(title) == "string" and title or tostring(questID)
+			missed[#missed + 1] = { questID = questID, title = title }
 		end
 	end
-	table.sort(missed)
+	table.sort(missed, function(a, b)
+		return a.title < b.title
+	end)
+	for index, quest in ipairs(missed) do
+		missed[index] = QuestLine(quest.questID, quest.title)
+	end
 	return missed
 end
 
@@ -77,7 +70,10 @@ local function Tell()
 	end
 	local missed = MissedQuests(dungeon)
 	if #missed > 0 then
-		ns:PrintMessage(L["DUNGEON_MISSED_QUESTS"]:format(dungeon.name, table.concat(missed, L["LIST_SEPARATOR"])))
+		ns:PrintMessage(L["DUNGEON_MISSED_QUESTS"]:format(dungeon.name))
+		for _, line in ipairs(missed) do
+			ns:PrintMessage(line)
+		end
 	end
 end
 

@@ -20,13 +20,8 @@ ns.Version = GetVersion()
 --------------------------------------------------------------------------------
 
 --[[
-	Every event the add-on can handle, in registration order, with its handler, named for the event, and
-	where several features handle the same event, each after the first names the key of the ns table that
-	holds its handler (its owner; without one, the handler is on ns). An event listed more than once runs
-	every handler, in this order.
-	Feature files define the handlers; an event is registered only once a loaded file, or a quest log part
-	run at ADDON_LOADED, defines one of its handlers, so a client never registers an event only another
-	client's files use. ns.EVENT_NAMES lists what was actually registered.
+	Rows: event, handler name, and the ns key of the handler's owner table (none: ns). An event listed more
+	than once runs every handler in this order; it registers only once a loaded file or quest log part defines one
 ]]
 local EVENTS = {
 	{ "ADDON_LOADED", "OnAddonLoaded" },
@@ -159,13 +154,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The Quest Log switch decides, as the saved settings load, whether the wide quest log runs this
-	session; a change takes effect at the next /reload. On Classic Era and TBC its files widen and hook
-	Blizzard's own quest log, which can't be undone, so each hands its work here and it runs only with the
-	switch on. On WoW Forever and Mists the quest log is a window of its own that stays closed with the
-	switch off (Forever-Quest-Log.lua), so its pieces build at once and only the takeover of the quest log
-	key waits (Quest-Log-Key.lua). A client whose TOC lists no quest log files has nothing to run,
-	so the switch does nothing there
+	Classic's hooks on Blizzard's quest log can't be undone, so its parts run only with the switch on, read
+	once at ADDON_LOADED. The own window (WoW Forever, Mists) builds at once; only its key takeover waits
 ]]
 local wideQuestLogParts = {}
 
@@ -231,11 +221,8 @@ function ns:ApplyProfile()
 end
 
 --[[
-    Characters from another game version, dropped without a word. AceDB keys
-    a character "Name - Realm" on realm clients and "First Last" on the
-    realm-free ones (WoW Forever), so a saved key shaped the other way from
-    the one being played came from a copied WTF folder: its char section,
-    its profile choice and, unless someone still uses it, its own profile go.
+	AceDB keys a character "Name - Realm" on realm clients and "First Last" on WoW Forever, so a key shaped the
+	other way came from a copied WTF folder: its char section, profile choice and unused profile are dropped
 ]]
 local REALM_KEY_SEPARATOR = " - "
 
@@ -312,10 +299,8 @@ function ns:OnAddonLoaded(name)
 	end
 
 	--[[
-		The options panels and the events come first, so a feature that errors as it sets up below takes
-		only itself down; each setup step runs through securecall, which reports its error and carries on.
-		On Classic Era and TBC the quest log parts define their handlers as they run, so a second pass
-		registers those events once the parts have run
+		Panels and events first, so a feature erroring in setup below takes only itself down. Classic quest log
+		parts define handlers as they run, hence the second registration pass
 	]]
 	ns.RegisterOptionsPanels()
 	RegisterLoadedEvents()
@@ -343,14 +328,14 @@ function ns:PrintWelcome()
 	ns:PrintMessage(L["CHAT_LOADED"]:format(ns.Version))
 end
 
--- Prints on every login while it holds, ignoring the welcome toggle: it's a conflict, not a greeting. It never turns either add-on off.
+-- Every login, whatever the welcome toggle: a conflict, not a greeting. Never turns either add-on off.
 function ns:WarnIfPredecessorLoaded()
 	if C_AddOns.IsAddOnLoaded(ns.PREDECESSOR_ADDON_NAME) then
 		ns:PrintMessage(L["CHAT_PREDECESSOR_LOADED"])
 	end
 end
 
--- Prints regardless of the welcome toggle: it explains missing features, not a greeting.
+-- Whatever the welcome toggle: it explains missing features, not a greeting.
 function ns:NoteIfQuestieMissing()
 	C_Timer.After(ns.QUESTIE_NOTICE_DELAY, function()
 		if not C_AddOns.IsAddOnLoaded(ns.QUESTIE_ADDON_NAME) then

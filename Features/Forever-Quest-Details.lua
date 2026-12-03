@@ -1,9 +1,8 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: the window's quest details (right pane), drawn on frames of its own from the quest
-	log's data (ns.GetSelectedQuestDetails). Nothing here calls or borrows Blizzard's QuestInfo, which the
-	quest giver window and Blizzard's own quest details use
+	WoW Forever and Mists: the window's quest details, on frames of its own. Never call or borrow Blizzard's
+	QuestInfo: the quest giver window and Blizzard's own details use it
 ]]
 
 local LAYOUT = ns.LAYOUT
@@ -19,21 +18,16 @@ local CoinText = ns.GetCoinTextureString
 -- The Pane
 --------------------------------------------------------------------------------
 
--- Covers the parchment
 local detail = CreateFrame("Frame", nil, frame)
 detail:SetPoint("TOPLEFT", LAYOUT.PARCHMENT_LEFT, -(PANE_TOP - 2))
 detail:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.PARCHMENT_LEFT)
 
--- Shown over the parchment when the accessibility "Quest Text Contrast" option is on
+-- For the accessibility option Quest Text Contrast
 detail.ContrastBG = detail:CreateTexture(nil, "BACKGROUND", nil, -1)
 detail.ContrastBG:SetAllPoints()
 detail.ContrastBG:Hide()
 
---[[
-	The scroll bar sits in the slot to the right of the parchment. It's the quest list's slim bar, set up
-	here rather than taken from ScrollFrameTemplate, whose bar is a different style on each client (wider,
-	with round buttons, on Mists)
-]]
+-- The quest list's slim bar: ScrollFrameTemplate's differs on each client (wider, round buttons on Mists)
 local detailScroll = CreateFrame("ScrollFrame", nil, detail)
 detailScroll:SetPoint("TOPLEFT", 0, -2)
 detailScroll:SetPoint("BOTTOMRIGHT", 0, 2)
@@ -51,11 +45,6 @@ detailScroll:SetScrollChild(detailChild)
 -- Text
 --------------------------------------------------------------------------------
 
---[[
-	The details' text, in the fonts Blizzard's quest details use: the title in QuestTitleFont, the section
-	headings in the smaller section heading font (ns.StyleQuestText), the rest in QuestFont, all a text
-	column wide with the quest text's line spacing. Each is the details' copy of the font (Fonts.lua)
-]]
 local function Text(fontObject, sectionHeading)
 	local text = detailChild:CreateFontString(nil, "ARTWORK")
 	text:SetFontObject(ns.AreaFont("details", fontObject))
@@ -69,13 +58,10 @@ end
 local titleText = Text("QuestTitleFont")
 local objectivesText = Text("QuestFont")
 local timerText = Text("QuestFont")
-local timerNumber -- The time left, right-aligned on the timer's line (made with the gold and experience numbers)
-local timerExpires -- When the shown quest's timer runs out (GetTime), while the pane shows one
+local timerNumber -- Made with the gold and experience numbers, below
+local timerExpires -- GetTime() when the shown quest's timer runs out
 local sinceTimer = 0
---[[
-	The timer counts down between repaints, which only events bring, as Blizzard's QuestInfo timer did. It runs
-	only while the shown quest has a timer (ns.DisplayQuestDetails)
-]]
+-- Repaints come only with events, so the timer counts down on its own while the shown quest has one
 local function CountDown(_, elapsed)
 	sinceTimer = sinceTimer + elapsed
 	if sinceTimer < 1 or not timerExpires then
@@ -101,10 +87,7 @@ local receiveText = Text("QuestFont")
 local experienceText = Text("QuestFont")
 experienceText:SetText(EXPERIENCE_COLON)
 
---[[
-	Gold, experience and the time left, right-aligned two spaces in from the right edge of the text column like
-	the objective counts
-]]
+-- Right-aligned two spaces in, like the objective counts
 local function Number()
 	local number = detailChild:CreateFontString(nil, "ARTWORK")
 	number:SetFontObject(ns.AreaFont("details", "QuestFont"))
@@ -116,7 +99,6 @@ local moneyNumber = Number()
 local experienceNumber = Number()
 timerNumber = Number()
 
--- Objective lines, one per objective, styled by ns.StyleObjective
 local objectiveLines = {}
 local function ObjectiveLine(index)
 	local line = objectiveLines[index]
@@ -127,7 +109,7 @@ local function ObjectiveLine(index)
 	return line
 end
 
--- The parchment's ink: Blizzard's colors for quest text, light ones while Quest Text Contrast asks for them
+-- Blizzard's quest text colors, light ones under Quest Text Contrast
 local FALLBACK_TEXT_COLOR, FALLBACK_TITLE_COLOR = { 0.18, 0.12, 0.06 }, { 0, 0, 0 }
 local FINISHED_COLOR = { 0.2, 0.2, 0.2 } -- A finished objective, as Blizzard grays it on Mists
 
@@ -159,10 +141,9 @@ local rewardButtons = ns.CreateRewardButtons(detailChild)
 -- Quest Chain and Quest ID
 --------------------------------------------------------------------------------
 
--- The quest chain (Quest-Chain.lua), shown between the rewards and the quest ID when there is one
+-- Quest-Chain.lua
 local chainSection = ns.CreateQuestChainSection(detailChild)
 
--- The quest ID, right-aligned under whatever comes last, in the description's color
 local questIDRow = CreateFrame("Frame", nil, detailChild)
 questIDRow:SetSize(WIDTH, 16)
 questIDRow.Text = questIDRow:CreateFontString(nil, "ARTWORK")
@@ -177,10 +158,6 @@ end)
 -- Layout
 --------------------------------------------------------------------------------
 
---[[
-	The pieces go down the column one under another, each so far under the last. height adds up as they
-	go, so the scroll child ends a margin under the last piece
-]]
 local placed, last, height = {}, nil, 0
 
 local function Place(region, gap)
@@ -198,7 +175,6 @@ local function Place(region, gap)
 	last = region
 end
 
--- Text placed only when it has any; returns whether it did
 local function PlaceText(region, text, gap)
 	if not text or text == "" then
 		return false
@@ -220,10 +196,7 @@ local function HideEverything()
 	last, height = nil, 0
 end
 
---[[
-	Reward buttons two to a row, Blizzard's 1px apart side by side, and rows a step apart. The first row
-	sits REWARD_BUTTONS_SPACE under the line that introduces it. Returns the next free button
-]]
+-- Two to a row, 1px apart as Blizzard's; returns the next free button
 local function PlaceRewardButtons(rewards, nextButton)
 	for index, reward in ipairs(rewards) do
 		local button = rewardButtons.Fill(nextButton, reward)
@@ -240,11 +213,6 @@ local function PlaceRewardButtons(rewards, nextButton)
 	return nextButton
 end
 
---[[
-	The Rewards section: what to choose from, spells taught, then what's given whatever is chosen (gold on
-	the "You will receive:" line, experience under it, then the items and currencies). Each later part a
-	step under the one before, and a blank line's worth between gold and experience when both show
-]]
 local function PlaceRewards(details)
 	local choices, rewards, spells = details.choices, details.rewards, details.spells
 	local money, experience = details.money or 0, details.experience or 0
@@ -292,7 +260,7 @@ local function PlaceRewards(details)
 	rewardButtons.HideFrom(nextButton)
 end
 
--- Objective lines: check, name and a right-aligned count, after WoW Forever's next waypoint when there is one
+-- WoW Forever's next waypoint comes first, when there is one
 local function PlaceObjectives(details, textColor)
 	local gap = SPACE.GROUP
 	if details.waypoint then
@@ -310,7 +278,6 @@ local function PlaceObjectives(details, textColor)
 	end
 end
 
--- The text drawn in the title color, and the text drawn in the body color, each repaint
 local TITLE_COLOR_REGIONS = { titleText, descriptionHeading, rewardsHeading }
 local TEXT_COLOR_REGIONS = {
 	objectivesText,
@@ -350,10 +317,7 @@ function ns.DisplayQuestDetails(resetScroll)
 		SetColor(region, textColor)
 	end
 
-	--[[
-		Just the quest's name: Blizzard decorates it with the quest type's icon, and that and the level are
-		already in the list
-	]]
+	-- Just the name: Blizzard's quest type icon and the level are already in the list
 	local title = details.title or ""
 	if details.failed then
 		title = QUEST_TITLE_FORMAT_FAILED:format(title)
@@ -362,11 +326,7 @@ function ns.DisplayQuestDetails(resetScroll)
 	PlaceText(objectivesText, details.objectivesText, LAYOUT.TITLE_SPACE_BELOW)
 	timerExpires = details.timeLeft and (GetTime() + details.timeLeft) or nil
 	detailChild:SetScript("OnUpdate", timerExpires and CountDown or nil)
-	--[[
-		The timer in blue on a line of its own, a blank line above and below it, the time left right-aligned
-		like the objective counts. The parchment's deep blue, or the info blue on Quest Text Contrast's dark
-		background
-	]]
+	-- The parchment's deep blue, or the info blue on Quest Text Contrast's dark background
 	local gap = SPACE.NEAR
 	if details.timeLeft then
 		local timerColor = { ns.GetColorRGB(UseLightText() and "INFO" or "PARCHMENT_TIMER") }

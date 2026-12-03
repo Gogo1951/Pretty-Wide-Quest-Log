@@ -131,11 +131,11 @@ L["RESET_WINDOW_SCALE_CONFIRM"] =
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Ripristinare l'altezza e la scala del registro delle missioni, la scala della mappa e la posizione della finestra sullo schermo?"
 L["HANDY_CLICKS_HEADER"] = "Clic utili"
-L["HANDY_CLICK_TRACK"] = "Maiusc-clic su una missione"
+L["HANDY_CLICK_TRACK"] = "Maiusc + clic sinistro su una missione"
 L["HANDY_CLICK_TRACK_DESCRIPTION"] = "Seguila o smetti di seguirla."
 L["HANDY_CLICK_MENU"] = "Clic destro su una missione"
 L["HANDY_CLICK_MENU_DESCRIPTION"] = "Seguila, condividila o abbandonala."
-L["HANDY_CLICK_ID"] = "Clic su un ID missione"
+L["HANDY_CLICK_ID"] = "Clic sinistro su un ID missione"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Ottieni il suo link a Wowhead."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
 	"Le sue impostazioni sono nelle pagine sotto questa: Elenco delle missioni, Dettagli della missione, Finestra e mappa e Dialogo con i PNG."
@@ -219,7 +219,7 @@ L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
 	"Aiuta il tuo gruppo a prendere le tue missioni, in giro per il mondo e nelle spedizioni."
 L["QUEST_SHARING_HEADER"] = "Condivisione delle missioni"
 L["QUEST_SHARING_INTRO"] =
-	"Passa il mouse sul nome di una zona nel registro delle missioni e fai clic su Condividi missioni per offrire al tuo gruppo, una dopo l'altra, tutte le sue missioni che puoi condividere. Queste opzioni regolano il ritmo e cosa succede quando qualcuno ne perde una."
+	"Condividi missioni, sul nome di una zona nel registro delle missioni, offre al tuo gruppo le sue missioni, una dopo l'altra."
 L["ZONE_SHARE_NEEDS_WIDE_LOG"] =
 	"Il pulsante Condividi missioni sul nome di una zona richiede Registro delle missioni largo. La condivisione delle missioni delle spedizioni funziona anche senza."
 L["SHARE_INTERVAL"] = "Secondi tra le condivisioni"
@@ -243,20 +243,24 @@ L["SAMPLE_EXAMPLE"] = "Esempio"
 L["SAMPLE_QUEST_LOADING"] = "Caricamento ID missione: %d"
 L["DUNGEON_QUESTS_HEADER"] = "Missioni delle spedizioni"
 L["DUNGEON_QUESTS_INTRO"] =
-	"Quando entri in una spedizione con il tuo gruppo, le tue missioni per quel luogo vengono annunciate e condivise appena tutti sono a portata (subito su WoW Forever), e mai due volte allo stesso gruppo. Con Questie contano anche le missioni con obiettivi al suo interno, comprese quelle di classe. In un gruppo da incursione non succede nulla."
+	"Quando entri in una spedizione con il tuo gruppo, le tue missioni per quel luogo vengono annunciate e condivise."
 L["DUNGEON_ANNOUNCE"] = "Annuncio automatico delle missioni delle spedizioni"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
-	"Dice al tuo gruppo quali delle tue missioni restano da fare nella spedizione in cui sei appena entrato, così tutti sanno cosa tenere d'occhio. Le missioni pronte da consegnare vengono escluse."
+	"Dice al tuo gruppo quali delle tue missioni restano da fare nella spedizione in cui sei appena entrato, così tutti sanno cosa tenere d'occhio. Le missioni pronte da consegnare vengono escluse. Con Questie contano anche le missioni con obiettivi al suo interno, comprese quelle di classe. In un gruppo da incursione non succede nulla."
 L["DUNGEON_SHARE"] = "Condivisione automatica delle missioni delle spedizioni"
 L["DUNGEON_SHARE_DESCRIPTION"] =
-	"Condivide ogni missione della spedizione in cui sei appena entrato con ogni membro del gruppo che non ce l'ha, al ritmo impostato in Condivisione delle missioni. Ogni membro le riceve una volta per spedizione, quindi le riceve anche chi entra in ritardo."
+	"Condivide ogni missione della spedizione in cui sei appena entrato con ogni membro del gruppo che non ce l'ha, al ritmo impostato in Condivisione delle missioni. Ogni membro le riceve una volta per spedizione, quindi le riceve anche chi entra in ritardo. Inizia appena tutti sono a portata, subito su WoW Forever."
 L["DUNGEON_MISSED"] = "Missioni delle spedizioni perse"
 L["DUNGEON_MISSED_DESCRIPTION"] =
-	"Quando entri in una spedizione, una riga in chat elenca le missioni per essa che avresti potuto accettare ma non hai, e chi dà ciascuna."
--- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
-L["DUNGEON_MISSED_QUESTS"] = "Missioni per %s che non hai: %s."
--- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
-L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
+	"Quando entri in una spedizione, la chat elenca le missioni per essa che avresti potuto accettare ma non hai, una riga ciascuna, con chi la dà, dove e se si può condividere."
+-- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
+L["DUNGEON_MISSED_QUESTS"] = "Missioni perse per %s"
+-- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
+L["DUNGEON_MISSED_QUEST"] = "%s disponibile da %s, in %s."
+-- TRANSLATORS: as DUNGEON_MISSED_QUEST, when the zone isn't known
+L["DUNGEON_MISSED_QUEST_NO_ZONE"] = "%s disponibile da %s."
+-- TRANSLATORS: %s is the quest's line, DUNGEON_MISSED_QUEST or just the quest's link; used when the quest can be shared
+L["DUNGEON_MISSED_SHARABLE"] = "%s (Condivisibile)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -336,7 +340,7 @@ L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
 	"Aggiunge al percorso ogni maestro di volo della tua zona di cui non hai ancora il percorso di volo, segnato con l'icona del maestro di volo. Su un personaggio che aveva già dei percorsi di volo, apri una volta una mappa di volo qualsiasi perché il percorso sappia quali hai; fino ad allora non ne viene aggiunto nessuno."
 L["LOCAL_QUEST_RANGE"] = "Raggio di ricerca"
 L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
-	"A quanti metri da te può trovarsi chi dà la missione per contare ancora. Sotto i 400, un datore che superi tra due calcoli del percorso può sfuggire."
+	"A quanti metri da te può trovarsi chi dà la missione per contare ancora. Sotto i 400, puoi passare accanto a chi dà una missione prima che il percorso lo noti."
 L["LOCAL_ESCORT_QUESTS"] = "Missioni di scorta"
 L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] =
 	"Missioni in cui proteggi un PNG lungo la strada; richiedono tempo e spesso un gruppo."
@@ -359,7 +363,7 @@ L["LOCAL_LEVELS_NO_LIMIT"] = "Nessun limite"
 -- TRANSLATORS: a section of the Quest Route panel: which quests the route guides you to pick up
 L["WHAT_TO_ROUTE_HEADER"] = "Cosa mettere nel percorso"
 L["WHAT_TO_ROUTE_DESCRIPTION"] =
-	"Ogni missione che accetti è sempre nel percorso. Queste impostazioni decidono quali missioni il percorso ti guida ad accettare lungo la strada, secondo come ti piace fare missioni."
+	"Le missioni nel tuo registro sono sempre nel percorso; queste impostazioni scelgono a quali missioni da accettare ti guida."
 L["PLAN_AHEAD_HEADER"] = "Pianifica in anticipo"
 L["PLAN_AHEAD_DESCRIPTION"] = "Quanto avanti il percorso cerca missioni da accettare."
 -- TRANSLATORS: Plan Ahead's three choices are also choices on the Quest Arrow's menu
@@ -372,11 +376,11 @@ L["PLAN_AHEAD_ZONE"] = "Pianifica in anticipo"
 L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
 	"Accettazioni, obiettivi e consegne in tutta la zona, con le missioni successive, così accetti tutto per una parte della zona prima di andarci. Gli obiettivi delle missioni che non hai ancora accettato hanno un indicatore grigio. Pianificare più avanti richiede più tempo."
 L["QUEST_DIFFICULTY_HEADER"] = "Difficoltà delle missioni"
-L["QUEST_DIFFICULTY_DESCRIPTION"] =
-	"I livelli delle missioni che il percorso ti guida ad accettare. Le missioni nel tuo registro restano nel percorso, qualunque sia il loro livello."
+L["QUEST_DIFFICULTY_DESCRIPTION"] = "I livelli delle missioni che il percorso ti guida ad accettare."
 L["QUEST_TYPES_HEADER"] = "Tipi di missione da accettare lungo il percorso"
-L["QUEST_TYPES_DESCRIPTION"] =
-	"I tipi di missione che il percorso ti guida ad accettare. Un tipo non selezionato appare comunque sulla mappa, in grigio con il motivo, ma il percorso non ti porta ad accettarla."
+L["QUEST_TYPES_DESCRIPTION"] = "I tipi di missione che il percorso ti guida ad accettare."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip
+L["QUEST_TYPES_UNCHECKED"] = "Se non selezionato, appare comunque sulla mappa in grigio, con il motivo."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Missioni élite"
 L["PICK_UP_ELITE_DESCRIPTION"] =
@@ -415,14 +419,14 @@ L["GROUP_UP_DESCRIPTION"] =
 
 L["TAB_QUEST_ARROW"] = "Freccia delle missioni"
 L["TAB_QUEST_ARROW_DESCRIPTION"] =
-	"Una freccia sullo schermo che punta al prossimo punto di passaggio del percorso, con le missioni e gli obiettivi da completare lì. Passaci sopra con il mouse per un menu in cui ignorare un obiettivo alla volta e vedere cosa hai ignorato. Facci clic centrale per reimpostare la zona e rimettere ciò che hai ignorato lì."
+	"Una freccia sullo schermo che punta al prossimo punto di passaggio del percorso, con cosa fare lì. Passaci sopra con il mouse per il suo menu."
 L["QUEST_ARROW_HEADER"] = "Freccia"
 L["QUEST_ARROW_DESCRIPTION"] = "Dove si trova la Freccia delle missioni e quanto è grande."
 L["ARROW_SIZE"] = "Dimensione della freccia"
 L["ARROW_SIZE_DESCRIPTION"] = "Quanto è grande la Freccia delle missioni, con il testo sotto di essa."
 L["LOCK_ARROW"] = "Blocca la Freccia delle missioni"
 L["LOCK_ARROW_DESCRIPTION"] = "Tiene la Freccia delle missioni dov'è, così trascinarla non ha effetto."
-L["RESET_ARROW"] = "Posizione della freccia"
+L["RESET_ARROW"] = "Ripristina posizione della freccia"
 L["RESET_ARROW_CONFIRM"] = "Riportare la Freccia delle missioni alla posizione iniziale?"
 L["RESET_ARROW_DESCRIPTION"] =
 	"Riporta la Freccia delle missioni alla posizione iniziale, in alto al centro dello schermo."
@@ -508,9 +512,18 @@ L["REWARD_SELLS_MOST"] = "Si vende al prezzo più alto tra queste ricompense."
 L["QUEST_CHAIN_PROGRESS"] = "Catena di missioni (%d di %d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "Le missioni giornaliere si azzerano tra %s."
-L["WOWHEAD_LINK_TOOLTIP"] = "Clicca per ottenere un link a Wowhead."
+-- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
+L["WOWHEAD_LINK_ACTION"] = "Ottieni link a Wowhead"
 L["WOWHEAD_LINK_COPY"] = "Premi Ctrl+C (Cmd+C su Mac) per copiare il link a Wowhead."
 L["EXPAND_ALL"] = "Espandi tutto"
+-- TRANSLATORS: in the quest list's place while the search box over it matches no quest
+L["QUEST_LOG_SEARCH_NONE"] = "Nessuna missione corrisponde."
+-- TRANSLATORS: the tooltip of the quest right-click menu's gray Share Quest row, out of a party
+L["QUEST_MENU_SHARE_NO_PARTY"] = "Unisciti a un gruppo per condividerla."
+-- TRANSLATORS: the tooltip of the gray Share Quest row, for a quest the game doesn't let you share
+L["QUEST_MENU_SHARE_CANT"] = "Questa missione non può essere condivisa."
+-- TRANSLATORS: the tooltip of the gray Track or Untrack row while in combat
+L["QUEST_MENU_IN_COMBAT"] = "Non durante il combattimento."
 L["COLLAPSE_ALL"] = "Comprimi tutto"
 L["TRACK_ALL"] = "Segui tutte"
 L["UNTRACK_ALL"] = "Non seguire nessuna"
@@ -520,10 +533,12 @@ L["ZONE_INFO_ITEMS"] = "Cose da portare"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "Cose da portare per %s"
 L["ZONE_INFO_BACK"] = "Torna alla missione"
+-- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+L["ZONE_INFO_MENU_TITLE"] = "Mappa"
 L["ZONE_INFO_ASK"] = "Chiedi condivisioni"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
 	"Scrive nella chat le missioni di qui che i giocatori possono condividere, nel canale 4 (Cerca gruppo) se ci sei. Non viene inviato nulla finché non premi Invio."
--- TRANSLATORS: %s is quest links, or names in brackets, joined by commas; it's written into the chat box, never sent
+-- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "Qualcuno può condividere %s?"
 -- TRANSLATORS: %s is a quest giver's name
 L["ZONE_INFO_GIVER"] = "Assegnata da %s"
@@ -551,7 +566,8 @@ L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "Consegna: %s"
 L["TURN_IN_TOOLTIP"] = "Pronta da consegnare"
-L["RESIZE_TOOLTIP"] = "Trascina per ridimensionare il registro delle missioni."
+-- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
+L["RESIZE_ACTION"] = "Ridimensiona registro missioni"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -579,13 +595,13 @@ L["CHAT_ZONE_SHARE_NOTICE"] = "Hai %d missioni condivisibili nella zona %s che p
 
 L["ROUTES_ARRIVED"] = "Ci sei"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
-L["ROUTES_OTHER_MAP"] = "Punto di passaggio su un'altra mappa"
+L["ROUTES_OTHER_MAP"] = "Punto di passaggio su un altro continente"
 L["ROUTES_OBJECTIVE_AREA"] = "Area dell'obiettivo attuale"
 L["ROUTES_DUNGEON_OBJECTIVES"] = "Obiettivi della spedizione"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Completa qui prima di proseguire"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
-L["ROUTES_AREA_MORE"] = "Altri lungo il percorso"
+L["ROUTES_AREA_MORE"] = "Altri di questi lungo il percorso"
 -- TRANSLATORS: heads the one line under the Quest Arrow's list naming where the route goes after this area
 L["ROUTES_NEXT_OBJECTIVE"] = "Prossimo obiettivo"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
@@ -606,7 +622,7 @@ L["ROUTES_TURN_IN"] = "Consegna la missione"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_TURN_IN_QUEST"] = "Consegna %s"
 -- TRANSLATORS: as ROUTES_TURN_IN_QUEST, for a turn-in planned ahead on the route, one that can't be handed in yet
-L["ROUTES_FUTURE_TURN_IN_QUEST"] = "Consegna in futuro: %s"
+L["ROUTES_FUTURE_TURN_IN_QUEST"] = "Consegna %s una volta completata"
 L["ROUTES_PICK_UP"] = "Accetta la missione"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_PICK_UP_QUEST"] = "Accetta %s"
@@ -650,23 +666,36 @@ L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
 	"Il resto del percorso, mostrato finché ci passi sopra. Punti di passaggio mostrati, in Mappa della zona nell'interfaccia delle opzioni, decide quanti ne disegna la mappa."
 L["ROUTES_CLICK_DRAG"] = "Trascina"
 L["ROUTES_CLICK_RIGHT"] = "Clic destro"
+L["ROUTES_CLICK_LEFT"] = "Clic sinistro"
 L["ROUTES_CLICK_MIDDLE"] = "Clic centrale"
 L["ROUTES_CLICK"] = "Clic"
-L["ROUTES_CLICK_SHIFT"] = "Maiusc-clic"
+L["ROUTES_CLICK_SHIFT"] = "Maiusc + clic sinistro"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usa l'oggetto"
+-- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
+L["ROUTES_TARGET_TIP"] = "Bersaglia %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Usa l'oggetto della missione"
 L["ROUTES_DRAG_MOVE"] = "Sposta la Freccia delle missioni"
 L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Ignora questo punto di passaggio"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Ignora questo obiettivo"
-L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Rimetti nel percorso"
+L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Ripristina nel percorso"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Aggiungi al percorso"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
 L["ROUTES_TAKE_OFF_ROUTE"] = "Togli dal percorso"
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Reimposta questa zona"
+-- TRANSLATORS: the tooltip of Reset This Zone: the first %s is ROUTES_RESET_ZONE_OBJECTIVES (or _ONE), the second the zone
+L["ROUTES_RESET_ZONE_TIP"] = "Ripristina %s in %s."
+-- TRANSLATORS: as ROUTES_RESET_ZONE_TIP, then the last %s is ROUTES_RESET_ZONE_QUESTS (or _ONE): quests the player put on the route there
+L["ROUTES_RESET_ZONE_TIP_ADDED"] = "Ripristina %s in %s e toglie %s che hai aggiunto."
+-- TRANSLATORS: %d is how many, 0 or 2 and more; inside ROUTES_RESET_ZONE_TIP
+L["ROUTES_RESET_ZONE_OBJECTIVES"] = "%d obiettivi ignorati"
+L["ROUTES_RESET_ZONE_OBJECTIVES_ONE"] = "1 obiettivo ignorato"
+-- TRANSLATORS: %d is how many, 2 and more; inside ROUTES_RESET_ZONE_TIP_ADDED
+L["ROUTES_RESET_ZONE_QUESTS"] = "%d missioni"
+L["ROUTES_RESET_ZONE_QUESTS_ONE"] = "1 missione"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Mostra il percorso intero"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
@@ -681,17 +710,19 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "Missioni di gruppo, spedizione e incursione 
 L["ROUTES_ZONE_OBJECTIVES"] = "Obiettivi attuali"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d in più"
--- TRANSLATORS: %s is a quest link or a list of them
+-- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "Il percorso ignora %s finché non reimposti la zona."
+-- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
+L["ROUTES_SKIPPED_LIST"] = "Il percorso ignora quanto segue finché non reimposti la zona:"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Ricalcolo del percorso..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
 L["ROUTES_MAP_TOGGLE"] = "Percorso e obiettivi"
 L["ROUTES_MAP_TOGGLE_NOTE"] = "Quando sono nascosti, al loro posto compaiono le icone di Questie."
-L["ROUTES_MAP_HIDE_ZONE"] = "Nascondi sulle mappe di zona"
-L["ROUTES_MAP_SHOW_ZONE"] = "Mostra sulle mappe di zona"
-L["ROUTES_MAP_HIDE_WIDE"] = "Nascondi sulle mappe di continente e del mondo"
-L["ROUTES_MAP_SHOW_WIDE"] = "Mostra sulle mappe di continente e del mondo"
+-- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
+L["ROUTES_MAP_ZONE_MAPS"] = "Mappe di zona"
+-- TRANSLATORS: the same switch on a continent's or the world's map
+L["ROUTES_MAP_WORLD_MAPS"] = "Mappe del continente e del mondo"
 L["ROUTES_ZONE_RESET"] = "Zona reimpostata: gli obiettivi ignorati qui sono di nuovo sul percorso."
 L["ROUTES_GROUP_LEFT_CLEARED"] =
 	"Gruppo lasciato: gli obiettivi di gruppo e i membri ignorati sono di nuovo sul percorso."
@@ -699,9 +730,13 @@ L["ROUTES_GROUP_LEFT_CLEARED"] =
 L["ROUTES_MEMBER_LEFT_CLEARED"] =
 	"%s ha lasciato il gruppo: gli obiettivi ignorati corrispondenti sono di nuovo sul percorso."
 -- TRANSLATORS: the Quest Arrow menu's label over the current objective's rows
-L["ROUTES_MENU_SECTION_CURRENT"] = "Obiettivo attuale"
+L["ROUTES_MENU_SECTION_CURRENT"] = "Obiettivi attuali"
 -- TRANSLATORS: beside an objective under the mouse on the Quest Arrow's menu; a click leaves it off the route
 L["ROUTES_MENU_IGNORE"] = "Ignora"
+-- TRANSLATORS: the tooltip of an objective's row under Current Objectives on the Quest Arrow's menu
+L["ROUTES_MENU_IGNORE_TIP"] = "Fai clic per lasciarlo fuori dal percorso finché non reimposti la zona."
+-- TRANSLATORS: the tooltip of an ignored objective's row in the Quest Arrow menu's Ignored list
+L["ROUTES_MENU_PUT_BACK_TIP"] = "Fai clic per rimetterlo nel percorso."
 -- TRANSLATORS: rows on the Quest Arrow's menu that each open a sub-menu of its switches
 L["ROUTES_MENU_SECTION_ROUTE"] = "Percorso"
 L["ROUTES_MENU_SECTION_SHOW"] = "Mostra"
@@ -709,8 +744,6 @@ L["ROUTES_MENU_SECTION_SHOW"] = "Mostra"
 L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "Anche nel percorso"
 -- TRANSLATORS: beside an objective on the Quest Arrow's menu that is at the Next Objective, not the current one
 L["ROUTES_MENU_NEXT"] = "Successivo"
--- TRANSLATORS: beside an ignored objective under the mouse on the Quest Arrow's menu; a click puts it back on the route
-L["ROUTES_MENU_PUT_BACK"] = "Ripristina"
 -- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored
 L["ROUTES_MENU_IGNORED"] = "Ignorati"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -724,7 +757,7 @@ L["ROUTES_MENU_FLY"] = "Volo per %s"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "Strada per %s"
 L["ROUTES_MENU_SHOWN_FLIGHTS"] = "Percorsi di volo"
-L["ROUTES_MENU_SHOWN_PARTY"] = "Obiettivi del gruppo"
+L["ROUTES_MENU_SHOWN_PARTY"] = "Missioni dei membri del gruppo"
 L["ROUTES_MENU_ON"] = "Attivo"
 L["ROUTES_MENU_OFF"] = "Disattivo"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Fuori zona"
@@ -761,6 +794,9 @@ L["ROUTES_MEMBER_IGNORED"] = "Gli obiettivi di %s restano fuori dal percorso."
 L["ROUTES_MEMBER_INCLUDED"] = "Gli obiettivi di %s sono di nuovo sul percorso."
 -- TRANSLATORS: on the Quest Arrow and the world map's marker, while it points to where to join up with your party
 L["ROUTES_GROUP_UP"] = "Ricongiungiti al gruppo"
+-- TRANSLATORS: under ROUTES_GROUP_UP in the menu of its marker on the world map
+L["ROUTES_GROUP_UP_DESC"] =
+	"Dove il gruppo si riunisce. La freccia delle missioni ti guida qui finché non siete insieme."
 
 --------------------------------------------------------------------------------
 -- Messages to Other Players

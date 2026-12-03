@@ -4,9 +4,8 @@ local _, ns = ...
 ns.hasQuestMap = true
 
 --[[
-	The mixin of the quest map's own pin templates (Quest-Map.xml and Questie-Map.xml). The map
-	canvas calls SetPassThroughButtons on every pin it acquires, which WoW blocks in combat, so these pins
-	skip it, as HereBeDragons-Pins does for Questie's
+	The mixin of the pin templates in Quest-Map.xml and Questie-Map.xml. The canvas calls SetPassThroughButtons
+	on every pin, which WoW blocks in combat, so these pins skip it, as HereBeDragons-Pins does
 ]]
 PrettyWideQuestLogPinMixin = CreateFromMixins(MapCanvasPinMixin)
 function PrettyWideQuestLogPinMixin.SetPassThroughButtons() end
@@ -15,12 +14,7 @@ ns.AddWideQuestLogPart(function()
 	local L = ns.L
 	local LAYOUT = ns.LAYOUT
 
-	--[[
-		A map docked to the right of the quest log, showing the selected quest's zone. It's Blizzard's map
-		canvas with a handful of the world map's data providers, as the Battlefield Map does it, so nothing of
-		the world map itself is touched. Each client's own file adds the layers and defines
-		ns.questMap.FollowQuest, which puts the map on the selected quest
-	]]
+	-- Each client's own map file adds the layers and defines ns.questMap.FollowQuest
 
 	local window = ns.questLogFrame
 	local canvas = PrettyWideQuestLogMapFrame
@@ -32,10 +26,7 @@ ns.AddWideQuestLogPart(function()
 	local HEIGHT_SHARE = 0.66 -- Of the visible window's height, from its top
 	local SPLIT_SHARE = 0.5 -- The same, with Zone Info under the map taking the rest (Zone-Info.lua)
 
-	--[[
-		Where the map sits: its left edge against the window art's right edge and its top level with the art's
-		top border, measured in game. A skin that draws the window its own way restyles it (questMap.SetStyle)
-	]]
+	-- Offsets from the window art, measured in game; a skin restyles them (questMap.SetStyle)
 	local style = {
 		edge = window, -- The region whose right edge, top and bottom the offsets below are measured from
 		x = -34,
@@ -67,10 +58,7 @@ ns.AddWideQuestLogPart(function()
 	-- The map always shows the whole zone. The wheel stays enabled, so it doesn't zoom the camera instead
 	canvas.ScrollContainer:SetMouseWheelZoomMode(MAP_CANVAS_MOUSE_WHEEL_ZOOM_BEHAVIOR_NONE)
 
-	--[[
-		Same proportions as Blizzard's map art, HEIGHT_SHARE as tall as the visible window, or SPLIT_SHARE with
-		Zone Info under it (questMap.zoneInfoShown), which takes the height left
-	]]
+	-- With Zone Info under it (questMap.zoneInfoShown), which takes the height left
 	local function LayOut()
 		holder:ClearAllPoints()
 		holder:SetPoint("TOPLEFT", style.edge, "TOPRIGHT", style.x, style.top)
@@ -132,18 +120,14 @@ ns.AddWideQuestLogPart(function()
 		return nil
 	end
 
-	--[[
-		The map the canvas was given, or nil before its first. Blizzard's canvas:GetMapID() answers the player's
-		map until one is set, so it can't tell whether the canvas has a map yet
-	]]
+	-- Not canvas:GetMapID(), which answers the player's map until one is set
 	local function CanvasMap()
 		return canvas.mapID
 	end
 
 	--[[
-		Whether the canvas can draw: its scroll frame has built the zoom levels every layer asks for. They're
-		built only once the scroll frame takes a map, which comes after canvas.mapID is set, so a map alone
-		doesn't promise them
+		The zoom levels every layer asks for are built only once the scroll frame takes a map, after canvas.mapID
+		is set, so a map alone doesn't promise them
 	]]
 	local function CanDraw()
 		return canvas.ScrollContainer.zoomLevels ~= nil
@@ -167,10 +151,8 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		A map is needed before the canvas first draws, as the Battlefield Map does it: drawing with none breaks
-		Blizzard's map code, whose layers ask for zoom levels it only builds for a map. When the quest's map and
-		the player's have no art to climb to, as in some dungeons, the world map's own fallback stands in. If
-		even that finds none, the drawing waits for the first map to arrive (questMap.ShowMap)
+		The canvas needs a map before it first draws, or Blizzard's layers break asking for zoom levels. Failing
+		the quest's and the player's map, the world map's fallback; failing that, the draw waits for questMap.ShowMap
 	]]
 	canvas:SetScript("OnShow", function(self)
 		questMap.FollowQuest()
@@ -222,17 +204,12 @@ ns.AddWideQuestLogPart(function()
 		self:SetWidth(width)
 	end)
 
-	-- On the map itself, in its top-right corner
 	local closeButton = CreateFrame("Button", nil, holder, "UIPanelCloseButtonNoScripts")
 	closeButton:SetPoint("TOPRIGHT", canvas, "TOPRIGHT")
 	closeButton:SetFrameLevel(canvas:GetFrameLevel() + 10)
 	questMap.closeButton = closeButton
 
-	--[[
-		Remembered across sessions; shown unless it was closed. With no quests in the log there's nothing
-		to map, so the map and its button are hidden then, leaving what was remembered as it is; with Zone
-		Info on (questMap.zoneInfoShown), the map stays for it, on the player's zone
-	]]
+	-- An empty log hides the map and its button without touching mapHidden, unless Zone Info keeps the map
 	local logEmpty = false
 
 	local function ApplyShown()

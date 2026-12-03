@@ -122,11 +122,11 @@ L["RESET_WINDOW_SCALE_CONFIRM"] = "Reset the quest log's height and scale, and t
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Reset the quest log's height and scale, the map's scale, and the window's spot on screen?"
 L["HANDY_CLICKS_HEADER"] = "Handy Clicks"
-L["HANDY_CLICK_TRACK"] = "Shift-Click a Quest"
+L["HANDY_CLICK_TRACK"] = "Shift + Left-Click a Quest"
 L["HANDY_CLICK_TRACK_DESCRIPTION"] = "Track or untrack it."
 L["HANDY_CLICK_MENU"] = "Right-Click a Quest"
 L["HANDY_CLICK_MENU_DESCRIPTION"] = "Track it, share it, or abandon it."
-L["HANDY_CLICK_ID"] = "Click a Quest ID"
+L["HANDY_CLICK_ID"] = "Left-Click a Quest ID"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Get its Wowhead link."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
 	"Its settings are on the pages under this one: Quest List, Quest Details, Window & Map, and NPC Dialogue."
@@ -204,7 +204,7 @@ L["TAB_QUALITY_OF_LIFE"] = "Party Quest Sharing"
 L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] = "Helps your party get on your quests, out in the world and in dungeons."
 L["QUEST_SHARING_HEADER"] = "Quest Sharing"
 L["QUEST_SHARING_INTRO"] =
-	"Hover a zone name in the quest log and click Share Quests to offer your party all of its quests you can share, one after another. These settings control the pace and what happens when someone misses one."
+	"Share Quests on a zone name in the quest log offers your party its quests, one after another."
 L["ZONE_SHARE_NEEDS_WIDE_LOG"] =
 	"Share Quests on a zone name needs Wide Quest Log. Dungeon quest sharing works without it."
 L["SHARE_INTERVAL"] = "Seconds Between Shares"
@@ -227,21 +227,24 @@ L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Play this sound now, whether or not th
 L["SAMPLE_EXAMPLE"] = "Example"
 L["SAMPLE_QUEST_LOADING"] = "Loading Quest ID: %d"
 L["DUNGEON_QUESTS_HEADER"] = "Dungeon Quests"
-L["DUNGEON_QUESTS_INTRO"] =
-	"When you enter a dungeon with your party, your quests for it are announced and shared once everyone is in range (right away on WoW Forever), and never twice to the same party. With Questie, quests whose objectives are inside count too, class quests included. Nothing happens in a raid group."
+L["DUNGEON_QUESTS_INTRO"] = "When you enter a dungeon with your party, your quests for it are announced and shared."
 L["DUNGEON_ANNOUNCE"] = "Automatic Dungeon Quest Announcements"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
-	"Tells your party which of your quests still need doing in the dungeon you just entered, so everyone knows what to look out for. Quests ready to turn in are left out."
+	"Tells your party which of your quests still need doing in the dungeon you just entered, so everyone knows what to look out for. Quests ready to turn in are left out. With Questie, quests whose objectives are inside count too, class quests included. Nothing happens in a raid group."
 L["DUNGEON_SHARE"] = "Automatic Dungeon Quest Sharing"
 L["DUNGEON_SHARE_DESCRIPTION"] =
-	"Shares every quest for the dungeon you just entered with each party member who doesn't have it, at the pace set under Quest Sharing. Each member gets them once per dungeon, so someone who joins late gets them too."
+	"Shares every quest for the dungeon you just entered with each party member who doesn't have it, at the pace set under Quest Sharing. Each member gets them once per dungeon, so someone who joins late gets them too. Starts once everyone is in range, right away on WoW Forever."
 L["DUNGEON_MISSED"] = "Missed Dungeon Quests"
 L["DUNGEON_MISSED_DESCRIPTION"] =
-	"When you enter a dungeon, one chat line names the quests for it you could have picked up but don't have, and who gives each."
--- TRANSLATORS: the first %s is the dungeon, the second its DUNGEON_MISSED_QUEST entries, joined by LIST_SEPARATOR
-L["DUNGEON_MISSED_QUESTS"] = "Quests for %s you don't have: %s."
--- TRANSLATORS: a quest and who gives it, in DUNGEON_MISSED_QUESTS
-L["DUNGEON_MISSED_QUEST"] = "%s (%s)"
+	"When you enter a dungeon, chat lists the quests for it you could have picked up but don't have, one line each, with who gives it, where, and whether it can be shared."
+-- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
+L["DUNGEON_MISSED_QUESTS"] = "Missed Quests for %s"
+-- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
+L["DUNGEON_MISSED_QUEST"] = "%s available from %s, in %s."
+-- TRANSLATORS: as DUNGEON_MISSED_QUEST, when the zone isn't known
+L["DUNGEON_MISSED_QUEST_NO_ZONE"] = "%s available from %s."
+-- TRANSLATORS: %s is the quest's line, DUNGEON_MISSED_QUEST or just the quest's link; used when the quest can be shared
+L["DUNGEON_MISSED_SHARABLE"] = "%s (Shareable)"
 
 --------------------------------------------------------------------------------
 -- Options: Maps & Objectives Panels
@@ -319,7 +322,7 @@ L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
 	"Adds to the route each flight master in your zone whose flight path you don't have yet, marked with the flight master icon. On a character that already had flight paths, open any flight map once so the route knows which ones you have; until then none are added."
 L["LOCAL_QUEST_RANGE"] = "Search Range"
 L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
-	"How many yards from you a quest giver can be and still count. Under 400, a giver you walk past between the route's plans can be missed."
+	"How many yards from you a quest giver can be and still count. Under 400, you can walk past a quest giver before the route spots it."
 L["LOCAL_ESCORT_QUESTS"] = "Escort Quests"
 L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] =
 	"Quests where you protect an NPC along the way, which take time and often a group."
@@ -342,7 +345,7 @@ L["LOCAL_LEVELS_NO_LIMIT"] = "No Limit"
 -- TRANSLATORS: a section of the Quest Route panel: which quests the route guides you to pick up
 L["WHAT_TO_ROUTE_HEADER"] = "What to Route"
 L["WHAT_TO_ROUTE_DESCRIPTION"] =
-	"Every quest you pick up is always on the route. These settings decide which quests the route guides you to pick up along the way, to suit how you like to quest."
+	"Quests in your log are always on the route; these choose what it guides you to pick up."
 L["PLAN_AHEAD_HEADER"] = "Plan Ahead"
 L["PLAN_AHEAD_DESCRIPTION"] = "How far ahead the route looks for quests to pick up."
 -- TRANSLATORS: Plan Ahead's three choices are also choices on the Quest Arrow's menu
@@ -355,11 +358,11 @@ L["PLAN_AHEAD_ZONE"] = "Plan Ahead"
 L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
 	"Pick-ups, objectives, and turn-ins across the zone, with follow-up quests, so you pick up everything for a part of the zone before you go there. Objectives of quests you haven't picked up yet have a gray marker. Plans further ahead take longer to work out."
 L["QUEST_DIFFICULTY_HEADER"] = "Quest Difficulty"
-L["QUEST_DIFFICULTY_DESCRIPTION"] =
-	"The quest levels the route guides you to pick up. Quests already in your log stay on the route, whatever their level."
+L["QUEST_DIFFICULTY_DESCRIPTION"] = "The quest levels the route guides you to pick up."
 L["QUEST_TYPES_HEADER"] = "Quest Types to Pick up Along the Route"
-L["QUEST_TYPES_DESCRIPTION"] =
-	"The kinds of quests the route guides you to pick up. An unchecked kind still shows on the map, in gray with the reason, but the route won't take you to pick it up."
+L["QUEST_TYPES_DESCRIPTION"] = "The kinds of quests the route guides you to pick up."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip
+L["QUEST_TYPES_UNCHECKED"] = "Unchecked, it still shows on the map in gray, with the reason."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Elite Quests"
 L["PICK_UP_ELITE_DESCRIPTION"] = "An elite quest at your level is fine alone; one 4 levels up may need a friend or two."
@@ -396,14 +399,14 @@ L["GROUP_UP_DESCRIPTION"] =
 
 L["TAB_QUEST_ARROW"] = "Quest Arrow"
 L["TAB_QUEST_ARROW_DESCRIPTION"] =
-	"An arrow on screen pointing to the next waypoint on the route, with the quests and objectives to do there. Hover it for a menu where you can ignore one objective at a time and see what you've ignored. Middle-click it to reset the zone, putting back what you ignored there."
+	"An arrow on screen pointing to the next waypoint on the route, with what to do there. Hover it for its menu."
 L["QUEST_ARROW_HEADER"] = "Arrow"
 L["QUEST_ARROW_DESCRIPTION"] = "Where the Quest Arrow sits and how big it is."
 L["ARROW_SIZE"] = "Arrow Size"
 L["ARROW_SIZE_DESCRIPTION"] = "How big the Quest Arrow is, with the text under it."
 L["LOCK_ARROW"] = "Lock the Quest Arrow"
 L["LOCK_ARROW_DESCRIPTION"] = "Keeps the Quest Arrow where it is, so dragging it does nothing."
-L["RESET_ARROW"] = "Arrow Position"
+L["RESET_ARROW"] = "Reset Arrow Position"
 L["RESET_ARROW_CONFIRM"] = "Move the Quest Arrow back to its starting spot?"
 L["RESET_ARROW_DESCRIPTION"] = "Puts the Quest Arrow back where it starts, near the top middle of the screen."
 L["QUEST_ARROW_TEXT_HEADER"] = "Under the Arrow"
@@ -485,9 +488,18 @@ L["REWARD_SELLS_MOST"] = "Sells for the most of these rewards."
 L["QUEST_CHAIN_PROGRESS"] = "Quest Chain (%d of %d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "Daily quests reset in %s."
-L["WOWHEAD_LINK_TOOLTIP"] = "Click for a Wowhead link."
+-- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
+L["WOWHEAD_LINK_ACTION"] = "Get Wowhead Link"
 L["WOWHEAD_LINK_COPY"] = "Press Ctrl+C (Cmd+C on a Mac) to copy the Wowhead link."
 L["EXPAND_ALL"] = "Expand All"
+-- TRANSLATORS: in the quest list's place while the search box over it matches no quest
+L["QUEST_LOG_SEARCH_NONE"] = "No quests match."
+-- TRANSLATORS: the tooltip of the quest right-click menu's gray Share Quest row, out of a party
+L["QUEST_MENU_SHARE_NO_PARTY"] = "Join a party to share it."
+-- TRANSLATORS: the tooltip of the gray Share Quest row, for a quest the game doesn't let you share
+L["QUEST_MENU_SHARE_CANT"] = "This quest can't be shared."
+-- TRANSLATORS: the tooltip of the gray Track or Untrack row while in combat
+L["QUEST_MENU_IN_COMBAT"] = "Not while in combat."
 L["COLLAPSE_ALL"] = "Collapse All"
 L["TRACK_ALL"] = "Track All"
 L["UNTRACK_ALL"] = "Untrack All"
@@ -497,10 +509,12 @@ L["ZONE_INFO_ITEMS"] = "Things to Bring"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "Things to Bring to %s"
 L["ZONE_INFO_BACK"] = "Back to Quest"
+-- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+L["ZONE_INFO_MENU_TITLE"] = "Map"
 L["ZONE_INFO_ASK"] = "Ask for Shares"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
 	"Writes the quests here that players can share into your chat box, on channel 4 (Looking for Group) when you're in it. Nothing is sent until you press Enter."
--- TRANSLATORS: %s is quest links, or names in brackets, joined by commas; it's written into the chat box, never sent
+-- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "Could anyone share %s?"
 -- TRANSLATORS: %s is a quest giver's name
 L["ZONE_INFO_GIVER"] = "Given by %s"
@@ -528,7 +542,8 @@ L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "Turn-In: %s"
 L["TURN_IN_TOOLTIP"] = "Ready to Turn In"
-L["RESIZE_TOOLTIP"] = "Drag to resize the quest log."
+-- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
+L["RESIZE_ACTION"] = "Resize Quest Log"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -556,13 +571,13 @@ L["CHAT_ZONE_SHARE_NOTICE"] = "You have %d shareable quests in %s your party may
 
 L["ROUTES_ARRIVED"] = "You're There"
 -- TRANSLATORS: where the Quest Arrow would be while its waypoint is on another continent
-L["ROUTES_OTHER_MAP"] = "Waypoint on Another Map"
+L["ROUTES_OTHER_MAP"] = "Waypoint on Another Continent"
 L["ROUTES_OBJECTIVE_AREA"] = "Current Objective Area"
 L["ROUTES_DUNGEON_OBJECTIVES"] = "Dungeon Objectives"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "Finish Here Before Moving On"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
-L["ROUTES_AREA_MORE"] = "More Along the Route"
+L["ROUTES_AREA_MORE"] = "More of These Along the Route"
 -- TRANSLATORS: heads the one line under the Quest Arrow's list naming where the route goes after this area
 L["ROUTES_NEXT_OBJECTIVE"] = "Next Objective"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
@@ -583,7 +598,7 @@ L["ROUTES_TURN_IN"] = "Turn in Quest"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_TURN_IN_QUEST"] = "Turn in %s"
 -- TRANSLATORS: as ROUTES_TURN_IN_QUEST, for a turn-in planned ahead on the route, one that can't be handed in yet
-L["ROUTES_FUTURE_TURN_IN_QUEST"] = "Future Turn in %s"
+L["ROUTES_FUTURE_TURN_IN_QUEST"] = "Turn in %s Once Done"
 L["ROUTES_PICK_UP"] = "Pick up Quest"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
 L["ROUTES_PICK_UP_QUEST"] = "Pick up %s"
@@ -627,23 +642,36 @@ L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
 	"The rest of the route, shown while you hover. Waypoints Shown, under Zone Map in the Options Interface, sets how many the map draws."
 L["ROUTES_CLICK_DRAG"] = "Drag"
 L["ROUTES_CLICK_RIGHT"] = "Right-Click"
+L["ROUTES_CLICK_LEFT"] = "Left-Click"
 L["ROUTES_CLICK_MIDDLE"] = "Middle-Click"
 L["ROUTES_CLICK"] = "Click"
-L["ROUTES_CLICK_SHIFT"] = "Shift-Click"
+L["ROUTES_CLICK_SHIFT"] = "Shift + Left-Click"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Use Item"
+-- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
+L["ROUTES_TARGET_TIP"] = "Target %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Use Quest Item"
 L["ROUTES_DRAG_MOVE"] = "Move Quest Arrow"
 L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Ignore This Waypoint"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Ignore This Objective"
-L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Back on the Route"
+L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Put Back on the Route"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Add to the Route"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
 L["ROUTES_TAKE_OFF_ROUTE"] = "Take off the Route"
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Reset This Zone"
+-- TRANSLATORS: the tooltip of Reset This Zone: the first %s is ROUTES_RESET_ZONE_OBJECTIVES (or _ONE), the second the zone
+L["ROUTES_RESET_ZONE_TIP"] = "Puts back %s in %s."
+-- TRANSLATORS: as ROUTES_RESET_ZONE_TIP, then the last %s is ROUTES_RESET_ZONE_QUESTS (or _ONE): quests the player put on the route there
+L["ROUTES_RESET_ZONE_TIP_ADDED"] = "Puts back %s in %s, and takes off %s you added."
+-- TRANSLATORS: %d is how many, 0 or 2 and more; inside ROUTES_RESET_ZONE_TIP
+L["ROUTES_RESET_ZONE_OBJECTIVES"] = "%d ignored objectives"
+L["ROUTES_RESET_ZONE_OBJECTIVES_ONE"] = "1 ignored objective"
+-- TRANSLATORS: %d is how many, 2 and more; inside ROUTES_RESET_ZONE_TIP_ADDED
+L["ROUTES_RESET_ZONE_QUESTS"] = "%d quests"
+L["ROUTES_RESET_ZONE_QUESTS_ONE"] = "1 quest"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Show the Whole Route"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
@@ -658,25 +686,31 @@ L["ROUTES_ZONE_AVAILABLE_GROUP"] = "Available Group, Dungeon, and Raid Quests"
 L["ROUTES_ZONE_OBJECTIVES"] = "Current Objectives"
 -- TRANSLATORS: under a zone's objectives, past the first few; %d is how many more it holds
 L["ROUTES_ZONE_MORE"] = "+%d More"
--- TRANSLATORS: %s is a quest link or a list of them
+-- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "Ignoring %s until you reset the zone."
+-- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
+L["ROUTES_SKIPPED_LIST"] = "Ignoring these until you reset the zone:"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Rerouting..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, a note, and the click's action
+-- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
 L["ROUTES_MAP_TOGGLE"] = "Route and Objectives"
 L["ROUTES_MAP_TOGGLE_NOTE"] = "When hidden, Questie's own icons show instead."
-L["ROUTES_MAP_HIDE_ZONE"] = "Hide on Zone Maps"
-L["ROUTES_MAP_SHOW_ZONE"] = "Show on Zone Maps"
-L["ROUTES_MAP_HIDE_WIDE"] = "Hide on Continent and World Maps"
-L["ROUTES_MAP_SHOW_WIDE"] = "Show on Continent and World Maps"
+-- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
+L["ROUTES_MAP_ZONE_MAPS"] = "Zone Maps"
+-- TRANSLATORS: the same switch on a continent's or the world's map
+L["ROUTES_MAP_WORLD_MAPS"] = "Continent and World Maps"
 L["ROUTES_ZONE_RESET"] = "Zone reset: objectives ignored here are back on the route."
 L["ROUTES_GROUP_LEFT_CLEARED"] = "Left the group: party objectives and members you ignored are back on the route."
 -- TRANSLATORS: %s is a party member's name, or a list of them
 L["ROUTES_MEMBER_LEFT_CLEARED"] = "%s left the group: the objectives you ignored for them are back on the route."
 -- TRANSLATORS: the Quest Arrow menu's label over the current objective's rows
-L["ROUTES_MENU_SECTION_CURRENT"] = "Current Objective"
+L["ROUTES_MENU_SECTION_CURRENT"] = "Current Objectives"
 -- TRANSLATORS: beside an objective under the mouse on the Quest Arrow's menu; a click leaves it off the route
 L["ROUTES_MENU_IGNORE"] = "Ignore"
+-- TRANSLATORS: the tooltip of an objective's row under Current Objectives on the Quest Arrow's menu
+L["ROUTES_MENU_IGNORE_TIP"] = "Click to leave it off the route until you reset the zone."
+-- TRANSLATORS: the tooltip of an ignored objective's row in the Quest Arrow menu's Ignored list
+L["ROUTES_MENU_PUT_BACK_TIP"] = "Click to put it back on the route."
 -- TRANSLATORS: rows on the Quest Arrow's menu that each open a sub-menu of its switches
 L["ROUTES_MENU_SECTION_ROUTE"] = "Route"
 L["ROUTES_MENU_SECTION_SHOW"] = "Show"
@@ -684,8 +718,6 @@ L["ROUTES_MENU_SECTION_SHOW"] = "Show"
 L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "Also Route"
 -- TRANSLATORS: beside an objective on the Quest Arrow's menu that is at the Next Objective, not the current one
 L["ROUTES_MENU_NEXT"] = "Next"
--- TRANSLATORS: beside an ignored objective under the mouse on the Quest Arrow's menu; a click puts it back on the route
-L["ROUTES_MENU_PUT_BACK"] = "Put Back"
 -- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored
 L["ROUTES_MENU_IGNORED"] = "Ignored"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -699,7 +731,7 @@ L["ROUTES_MENU_FLY"] = "Flight to %s"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "Way to %s"
 L["ROUTES_MENU_SHOWN_FLIGHTS"] = "Flight Paths"
-L["ROUTES_MENU_SHOWN_PARTY"] = "Party Objectives"
+L["ROUTES_MENU_SHOWN_PARTY"] = "Party Members' Quests"
 L["ROUTES_MENU_ON"] = "On"
 L["ROUTES_MENU_OFF"] = "Off"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Out of Zone"
@@ -734,6 +766,8 @@ L["ROUTES_MEMBER_IGNORED"] = "Leaving %s's objectives off the route."
 L["ROUTES_MEMBER_INCLUDED"] = "%s's objectives are back on the route."
 -- TRANSLATORS: on the Quest Arrow and the world map's marker, while it points to where to join up with your party
 L["ROUTES_GROUP_UP"] = "Group Up"
+-- TRANSLATORS: under ROUTES_GROUP_UP in the menu of its marker on the world map
+L["ROUTES_GROUP_UP_DESC"] = "Where your party meets up. The Quest Arrow leads here until you're together."
 
 --------------------------------------------------------------------------------
 -- Messages to Other Players

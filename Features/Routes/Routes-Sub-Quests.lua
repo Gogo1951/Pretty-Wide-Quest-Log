@@ -1,12 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: a quest whose item comes from another quest. Need for a Cure needs the Venomtail Antidote, and
-	Finding the Antidote hands it out. While Need for a Cure isn't done and Finding the Antidote isn't
-	turned in, Finding the Antidote is done first: picked up when it's not in the log, its objectives and
-	turn-in when it is, and every node of Need for a Cure waits on it. On Need for a Cure's clock, Finding
-	the Antidote in the log has the same time left (routes.TimedQuests), so the Quest Arrow lists it with
-	that time, and its nodes go ahead of every other timed quest's
+	Routes: a quest whose item another quest hands out (Need for a Cure needs Finding the Antidote's Venomtail
+	Antidote): the giving quest is done first, and every node of the other waits on it
 ]]
 
 local routes = ns.routes
@@ -16,10 +12,7 @@ local function IsTurnedIn(questID)
 	return type(complete) == "table" and complete[questID] and true or false
 end
 
---[[
-	The quests to do first now, each one's quest ID to the quest it's for: that quest in the log and not done
-	yet, this one not turned in
-]]
+-- Quests to do first now, each one's quest ID to the quest it's for
 function routes.SubQuests(log)
 	local active = {}
 	for parentID, subID in pairs(ns.SUB_QUEST_IDS) do
@@ -45,11 +38,7 @@ local function AddRequires(node, more)
 	node.requires = requires
 end
 
---[[
-	For each quest to do first (routes.SubQuests): a pick-up where its giver is in the zone when it's not in
-	the log and not on the route already, its nodes urgent with its parent's clock and ahead of every other
-	timed quest's (turnInDistance -1), and every node of the parent waiting on all of them
-]]
+-- Its nodes take the parent's clock, ahead of every other timed quest's (turnInDistance -1)
 function routes.AddSubQuestNodes(nodes, start, log, yield)
 	local active = routes.SubQuests(log)
 	if not next(active) then

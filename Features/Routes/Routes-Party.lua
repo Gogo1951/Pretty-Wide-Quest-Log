@@ -1,35 +1,26 @@
 local _, ns = ...
 
 --[[
-	Routes: party members' quests, for the partyQuests setting. Questie shares each
-	member's quest log over the addon channel (QuestieComms.remoteQuestLogs: by quest, by member, each
-	objective's progress); a quest a member has and the player doesn't becomes one the route plans like
-	the player's own, with an objective for every one some online member still needs. Its spawns are
-	worked out by Questie's own spawn list builder, the one Questie draws a party member's objectives
-	with. Only in a party: a raid's every quest would swamp the route
+	Routes: party members' quests (partyQuests) from Questie's shared logs (QuestieComms.remoteQuestLogs), their
+	spawns from Questie's own spawn list builders. Party only: a raid's quests would swamp the route.
 ]]
 
 local routes = ns.routes
 
---[[
-	The quests worked out, by quest ID, kept while some member has them: their objectives last from one
-	plan to the next, so the blobs worked out from their spawns (cached by objective) are reused
-]]
+-- Kept while some member has them, so their objectives, and the blobs cached by objective, last between plans
 local partyQuests = {}
 
 local function IsInParty()
 	return IsInGroup() and not IsInRaid()
 end
 
--- A name Questie keys a shared log by, without a realm after a hyphen
 local function ShortName(name)
 	return Ambiguate(name, "short")
 end
 
 --[[
-	A unit's name as Questie keys its shared logs, the Quest Arrow lists it and its menu switches it. On
-	WoW Forever every character has a surname, which UnitName returns where other clients put the realm,
-	and Questie's key is both ("Cyralene Black"); elsewhere it's the first name alone, the realm left off
+	A unit's name as Questie keys its shared logs: on WoW Forever first name + surname (UnitName's second
+	return, where other clients put the realm), elsewhere the first name alone.
 ]]
 function routes.UnitFullName(unit)
 	local first, second = UnitName(unit)
@@ -42,7 +33,7 @@ function routes.UnitFullName(unit)
 	return first
 end
 
--- The party unit for a name Questie keys a shared log by, or nothing for one not in the party
+-- The party unit for a Questie shared-log name, or nil
 local function UnitFor(name)
 	local short = ShortName(name)
 	for i = 1, 4 do
@@ -54,17 +45,12 @@ local function UnitFor(name)
 	end
 end
 
--- Whether a member Questie has a shared log for is in another zone than the player
 function routes.IsMemberOutOfZone(name)
 	local unit = UnitFor(name)
 	return unit ~= nil and routes.IsUnitOutOfZone(unit)
 end
 
---[[
-	Whether a member is online and in the player's zone, worked out once a frame, as the Quest Arrow's list
-	asks for every quest and objective it shows. A connection WoW Forever keeps secret in combat counts as
-	offline
-]]
+-- Cached a frame, as the Quest Arrow asks per objective; a connection kept secret in combat counts as offline
 local presence, presenceTime = {}, nil
 local function IsPresent(name)
 	local now = GetTime()
@@ -82,10 +68,7 @@ local function IsPresent(name)
 	return present
 end
 
---[[
-	A member counts while online, in the player's zone, showing the quest, and not ignored from the Quest
-	Arrow's menu (routes.ignoredMembers): Questie lets a member hide one from the party
-]]
+-- Not ignored, present, and not hiding the quest: Questie lets a member hide one from the party
 local function IsSharing(name, questID, visibility)
 	if routes.ignoredMembers[ShortName(name)] then
 		return false
@@ -146,8 +129,8 @@ local function NewColor()
 end
 
 --[[
-	What the sharing members have of a quest, by objective: how many each needs, the fewest any of them
-	has of it, and who still needs it. except, a short name, is left out: the player, for their own quest
+	Sharing members' progress by objective: required, the fewest collected, and who still needs it. except, a
+	short name, is left out: the player, for their own quest.
 ]]
 local function GatherProgress(questID, players, visibility, except)
 	local progress, sharing = {}, false
@@ -177,9 +160,8 @@ local function GatherProgress(questID, players, visibility, except)
 end
 
 --[[
-	A party quest as the route plans it, shaped as Questie's quest log has the player's own: name,
-	level, and Objectives each with Description, Collected, Needed, Completed and spawnList. Questie's spawn
-	list builder is the slow part, so yield follows each new objective's
+	A party quest shaped as Questie's log entry for the player's own; yields after each new objective, as
+	Questie's spawn list builder is the slow part.
 ]]
 local function PartyQuest(questID, players, QuestieDB, visibility, yield)
 	local progress = GatherProgress(questID, players, visibility)
@@ -235,10 +217,8 @@ local function PartyQuest(questID, players, QuestieDB, visibility, yield)
 end
 
 --[[
-	Whether a party unit's Questie has shared that it has a quest, for the quest list's party count
-	(Forever-Quest-List-Party.lua), Share-Needs.lua, Zone-Share-Offer.lua and routes.PartyCountOnQuest: the
-	game only says so for members in range, Questie's shares reach any distance. Whatever the partyQuests
-	setting, which is about routes
+	For Forever-Quest-List-Party.lua, Share-Needs.lua, Zone-Share-Offer.lua and PartyCountOnQuest, whatever
+	partyQuests: the game answers only for members in range, Questie's shares reach any distance.
 ]]
 function routes.QuestieHasUnitOnQuest(unit, questID)
 	local QuestieComms = ns.ImportQuestieModule("QuestieComms")
@@ -266,11 +246,7 @@ local function RemoteLogs()
 	end
 end
 
---[[
-	The party's quests the player doesn't have (ownLog, Questie's quest log, by quest ID), by quest ID;
-	none while the setting is off or the player isn't in a party. With yield, it's called after each new
-	objective's spawns are worked out, so a party just joined is spread over frames
-]]
+-- The party's quests not in ownLog, by quest ID; yield spreads a party just joined over frames
 function routes.PartyQuests(ownLog, yield)
 	local found = {}
 	local logs = RemoteLogs()
@@ -299,11 +275,7 @@ function routes.PartyQuests(ownLog, yield)
 	return found
 end
 
---[[
-	What routes.PartyQuests would find, cheaply, for the check for changes: by quest ID, each objective's
-	progress (GatherProgress) by index. Nothing is asked of Questie's database, so it's quick enough to run
-	every check however many quests the party has
-]]
+-- PartyQuests' progress without Questie's database, so it's cheap enough for every change check
 function routes.PartyProgress(ownLog)
 	local found = {}
 	local logs = RemoteLogs()
@@ -319,11 +291,8 @@ function routes.PartyProgress(ownLog)
 end
 
 --[[
-	Which objectives of one of the player's own quests someone in the party still needs, by the objective's
-	place in the quest: a set, or nothing for none. Members count as for the party's quests (online, in the
-	zone, sharing it, not switched off), and only with Party Objectives on in a party. The route keeps an
-	objective the player has done while anyone here still needs it, so they help rather than run off to
-	turn in (Routes-Nodes.lua)
+	Objective indexes of the player's own quest someone in the party still needs, or nil. The route keeps a
+	done objective while they do, so the player helps rather than runs off to turn in (Routes-Nodes.lua).
 ]]
 function routes.PartyNeeds(questID)
 	local logs = RemoteLogs()
@@ -344,11 +313,7 @@ function routes.PartyNeeds(questID)
 	return needs
 end
 
---[[
-	Whether the party still needs an objective of the player's own quest that the player has done: a
-	helping node (Routes-Nodes.lua) is left while this holds. Asked every second for each such task, which
-	is cheap: a walk of at most four members' shares
-]]
+-- Asked every second per helping task (Routes-Nodes.lua): cheap, at most four members' shares
 function routes.IsHelpNeeded(task)
 	local objective = task.objective
 	local needs = objective and objective.Index and routes.PartyNeeds(task.questID)
@@ -364,18 +329,13 @@ function routes.IsInParty()
 	return IsInParty()
 end
 
---[[
-	Whether the route's lists show the party: in a party with Show Party Objectives (partyQuests) on. With it
-	off, the arrow and the map's tooltip list the player's objectives as they do alone, with no names
-]]
 function routes.ShowsParty()
 	return routes.Settings().partyQuests and IsInParty() or false
 end
 
 --[[
-	The online party members, each { unit, name }: name as routes.UnitFullName gives it. With includeOffline,
-	the offline ones too, each with offline set. A member whose connection WoW Forever keeps secret in combat
-	counts as offline, with unknown set too. Sorted by name
+	Online party members { unit, name }, sorted by name; includeOffline adds the rest with offline set, and
+	unknown too where the connection is kept secret in combat.
 ]]
 function routes.PartyMembers(includeOffline)
 	local members = {}
@@ -405,9 +365,8 @@ function routes.PartyMembers(includeOffline)
 end
 
 --[[
-	Everyone else in the group, offline ones too, as a set of short names (Ambiguate's), for telling who left.
-	Nothing while any member's name is still unknown, as just after a roster change, or while WoW Forever keeps
-	who is who secret in combat, so nobody reads as gone
+	Everyone else's short names, offline too, for telling who left. nil while any name is unknown (just after a
+	roster change) or secret in combat, so nobody reads as gone.
 ]]
 function routes.GroupNames()
 	local names = {}
@@ -444,10 +403,7 @@ function routes.PartyQuestHolders(questID)
 	return holders
 end
 
---[[
-	The party units of the members whose shared logs have a quest: whose level, race and class say whether
-	they could take its follow-ups (Routes-Chains.lua)
-]]
+-- Units of the members holding a quest, whose level, race and class decide its follow-ups (Routes-Chains.lua)
 function routes.PartyQuestHolderUnits(questID)
 	local units = {}
 	local logs = RemoteLogs()
@@ -470,10 +426,7 @@ function routes.PartyHasQuest(questID)
 	return logs ~= nil and type(logs[questID]) == "table" and next(logs[questID]) ~= nil
 end
 
---[[
-	How many members of the party now have the quest, by Questie's shares (Zone-Info.lua's party count), as
-	the quest list counts them: whatever the partyQuests setting, and nobody who has left
-]]
+-- Zone-Info.lua's party count, as the quest list counts: whatever partyQuests, nobody who has left
 function routes.PartyCountOnQuest(questID)
 	local count = 0
 	for i = 1, GetNumSubgroupMembers() do
@@ -485,10 +438,8 @@ function routes.PartyCountOnQuest(questID)
 end
 
 --[[
-	Whether a party member (name as routes.UnitFullName gives it) has shared anything over Questie: a quest
-	in its party logs, or the class it sends with them. One without Questie shares nothing, and the game
-	itself tells nothing of another player's quests the player doesn't have. One with Questie and no quests,
-	or just joined, before their first share arrives, reads as without it too
+	Whether a member has shared anything over Questie, a quest or their class. One with Questie but no quests,
+	or just joined before their first share, reads as without it.
 ]]
 function routes.MemberHasQuestie(name)
 	local QuestieComms = ns.ImportQuestieModule("QuestieComms")
@@ -521,11 +472,7 @@ function routes.MemberHasQuestie(name)
 	return false
 end
 
---[[
-	The online party members Questie has a quest log for who have a quest, each { name, shortName,
-	objectives }: objectives by index, each with fulfilled, required and finished, as Questie shares them.
-	Sorted by name; none outside a party
-]]
+-- Sharing members holding a quest, each { name, shortName, objectives } as Questie shares them, sorted
 function routes.MemberProgress(questID)
 	local members = {}
 	local QuestieComms = ns.ImportQuestieModule("QuestieComms")

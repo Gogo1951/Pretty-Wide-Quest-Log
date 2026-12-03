@@ -2,11 +2,7 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
---[[
-	The Quest Arrow panel of the Options Interface, which Options.lua registers after Quest Route, in
-	the Features section's order, where Routes (Features/Routes) is loaded. The settings are Routes' own, on
-	the profile (routes.Settings); each control hides while the switch at the top of the panel is off
-]]
+-- The Quest Arrow panel, registered only where Routes loaded; each control hides while the arrow's switch is off
 
 local function Settings()
 	return ns.routes.Settings()
@@ -16,7 +12,6 @@ local function ArrowHidden()
 	return not Settings().showArrow
 end
 
--- A full-width switch for a setting, hidden with its feature
 local function Toggle(key, nameKey, order, hidden)
 	return ns.OptionsRoutesToggle(key, nameKey, nameKey .. "_DESCRIPTION", order, nil, hidden)
 end
@@ -40,7 +35,6 @@ local function ShowNextToggle()
 	return toggle
 end
 
--- A switch that's a sub-option of the switch above it, on its own indented row in silver
 local function SubToggle(key, nameKey, order, hidden)
 	local toggle = ns.OptionsRoutesToggle(key, nameKey, nameKey .. "_DESCRIPTION")
 	toggle.hidden = nil
@@ -60,6 +54,14 @@ local function IgnoredPrintExample()
 	local quest = ns.SampleQuests()[1]
 	local label = L["ROUTES_MENU_TURN_IN"]:format(quest.title)
 	return ns.PrintedExample(ns.routes.BuildIgnoredMessage(label, quest.questID, quest.title))
+end
+
+-- What a timed quest prints at 5 minutes left (Timer-Warnings.lua), for the flavor's first sample quest
+local function TimerPrintExample()
+	local quest = ns.SampleQuests()[1]
+	return ns.PrintedExample(
+		L["TIMER_WARNING_FIVE"]:format(ns.routes.QuestLink(quest.questID, "[" .. quest.title .. "]"))
+	)
 end
 
 function ns.BuildQuestArrowOptions()
@@ -112,6 +114,8 @@ function ns.BuildQuestArrowOptions()
 			),
 			spaceItemButtons = Kit.Spacer(26.2, QuestsHidden),
 			showItemButtons = SubToggle("showItemButtons", "SHOW_ITEM_BUTTONS", 26.3, QuestsHidden),
+			-- The arrow lists timed quests' clocks with its quests, so the warning they print closes that group
+			timerExample = ns.OptionsExample(26.4, QuestsHidden, TimerPrintExample),
 			spaceShowNext = Kit.Spacer(26.5, ArrowHidden),
 			showNextObjective = ShowNextToggle(),
 

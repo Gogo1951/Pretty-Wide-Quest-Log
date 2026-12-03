@@ -1,10 +1,6 @@
 local _, ns = ...
 
---[[
-	Every client: the quest giver window's greeting page, its quest lines tagged with their levels and
-	spaced on the scale, and its progress page, with the quest ID under it. Both follow the quest giver
-	window cleanup (Quest-Giver.lua)
-]]
+-- Every client: the quest giver's greeting and progress pages, following the cleanup (Quest-Giver.lua)
 
 local TagQuestLine = ns.TagQuestLine
 
@@ -13,9 +9,8 @@ local TagQuestLine = ns.TagQuestLine
 --------------------------------------------------------------------------------
 
 --[[
-	The quest giver window's greeting page, for a quest giver with quests and nothing else to say. Its
-	quest lines are named buttons on Classic Era and TBC, and pooled ones on WoW Forever. Each button's ID
-	indexes the active or available quests, as isActive says
+	Named buttons on Classic Era and TBC, pooled ones on WoW Forever. Each button's ID indexes the active or
+	available quests, as isActive says
 ]]
 local function GreetingQuestButtons()
 	local pool = QuestFrameGreetingPanel.titleButtonPool
@@ -56,12 +51,9 @@ local function TagGreetingQuests()
 end
 
 --[[
-	The greeting page on the spacing scale (LAYOUT.SPACE): the greeting PAGE_TOP down the page, the
-	Current Quests and Available Quests headings a section under it, each list's first quest line a
-	heading's space under its heading, and the lines QUEST_LINE_SPACE apart. Between the two lists
-	Blizzard puts a break 32px tall (hidden by skins such as ElvUI, but still holding its place), which
-	becomes the whole section's space, its line in the middle. Blizzard anchors everything but the
-	greeting afresh each time the page shows, so only the greeting needs putting back with the cleanup off
+	Blizzard's 32px break between the lists still holds its place when a skin such as ElvUI hides it, so it
+	becomes the section's whole space. Blizzard anchors all but the greeting afresh each time the page shows,
+	so only the greeting needs putting back with the cleanup off
 ]]
 local greetingBlizzardY
 
@@ -125,11 +117,7 @@ end
 -- The quest giver's progress page
 --------------------------------------------------------------------------------
 
---[[
-	The page that asks for a quest's required items is drawn with its own pieces on every client, not
-	QuestInfo. It gets the quest details' space around its "Required items:" heading, and the quest ID
-	right-aligned under the last thing on it
-]]
+-- Drawn with its own pieces on every client, not QuestInfo
 local progressPage = QuestProgressScrollChildFrame
 if progressPage and QuestFrameProgressItems_Update then
 	local LAYOUT = ns.LAYOUT
@@ -160,10 +148,7 @@ if progressPage and QuestFrameProgressItems_Update then
 		end
 	end
 
-	--[[
-		The last thing on the page: the left button of the last row of required items (the second of
-		each row sits beside the first), else the gold, the heading or the text
-	]]
+	-- The left button of the last item row (the second sits beside it), else the gold, the heading or the text
 	local function LastShown()
 		local count = 0
 		while _G["QuestProgressItem" .. (count + 1)] and _G["QuestProgressItem" .. (count + 1)]:IsShown() do
@@ -191,14 +176,12 @@ if progressPage and QuestFrameProgressItems_Update then
 			questID:Hide()
 			return
 		end
-		-- The quest's title PAGE_TOP down the page, and its text the title's space under it
 		if title and title:GetNumPoints() > 0 then
 			MoveTo(title, -LAYOUT.PAGE_TOP)
 		end
 		if text and text:GetNumPoints() > 0 and select(2, text:GetPoint(1)) == title then
 			MoveTo(text, -LAYOUT.TITLE_SPACE_BELOW)
 		end
-		-- The first row of items a step under the gold, when it's asked for
 		local first = QuestProgressItem1
 		if money and money:IsShown() and first and first:IsShown() and first:GetNumPoints() > 0 then
 			if select(2, first:GetPoint(1)) == money then

@@ -1,16 +1,10 @@
 local _, ns = ...
 
---[[
-	Every client: the shapes of the areas where the selected quest's objectives are found, which
-	Questie-Map-Area-Layer.lua draws. Built from every spawn in Questie's database for the objective, not
-	the icons Questie draws, which it thins out where they crowd. Questie-Map.lua asks for them and puts
-	one marker in each area in place of an icon on every spawn
-]]
+-- Objective areas from every spawn in Questie's database, not its thinned icons (Questie-Map-Area-Layer.lua draws them)
 
 ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
 
-	-- Questie's own copy of HereBeDragons, for each zone's size in yards
 	local hereBeDragons = ns.QuestieHereBeDragons()
 
 	local CLUSTER_RADIUS = 180 -- Yards from an area's center its spawns lie within, as Questie's own areas
@@ -37,11 +31,7 @@ ns.AddWideQuestLogPart(function()
 		return a.y < b.y
 	end
 
-	--[[
-		The objective's spawns on the map, in yards from its top-left corner, grouped by the icon Questie
-		gives them, so an area of objects never takes in the creatures around it. Each group is sorted, so
-		the same spawns always make the same areas
-	]]
+	-- Grouped by Questie icon so an area of objects never takes in creatures; sorted so the same spawns make the same areas
 	local function CollectSpawns(objective, mapID, width, height)
 		local ZoneDB = ns.ImportQuestieModule("ZoneDB")
 		local Phasing = ns.ImportQuestieModule("Phasing")
@@ -78,11 +68,7 @@ ns.AddWideQuestLogPart(function()
 		return groups, order
 	end
 
-	--[[
-		Groups spawns as Questie's own areas do: each spawn not yet taken starts a group and takes every
-		other within CLUSTER_RADIUS of the group's center, which moves to their mean as it grows. A second
-		pass takes those the moving center has come within reach of
-	]]
+	-- As Questie's own areas: the center moves to the mean as a group grows, so a second pass takes what came in reach
 	local function Cluster(spawns)
 		local taken, clusters = {}, {}
 		local radiusSquared = CLUSTER_RADIUS * CLUSTER_RADIUS
@@ -148,11 +134,7 @@ ns.AddWideQuestLogPart(function()
 		return sumX / #members, sumY / #members
 	end
 
-	--[[
-		The hull of the spawns grown all round: a ring of points around each corner, and the hull of those.
-		It grows by EDGE_PADDING, or by more where the spawns sit close together, so each area reaches at
-		least minRadius from its middle. A lone spawn comes out as a circle, a line of spawns as a rounded bar
-	]]
+	-- Grown by EDGE_PADDING, or more where spawns sit close, so each area reaches at least minRadius from its middle
 	local function Outline(members, minRadius)
 		local meanX, meanY = Mean(members)
 		local spread = 0
@@ -170,7 +152,6 @@ ns.AddWideQuestLogPart(function()
 		return ConvexHull(padded)
 	end
 
-	-- A group of spawns with its outline and the box around it
 	local function Shape(members, minRadius)
 		local outline = Outline(members, minRadius)
 		local shape = { members = members, outline = outline, left = math.huge, right = -math.huge }
@@ -204,7 +185,6 @@ ns.AddWideQuestLogPart(function()
 		return false
 	end
 
-	-- Whether two shapes overlap or touch: their boxes do, and no edge of either keeps them apart
 	local function Touch(a, b)
 		if
 			a.right + TOUCH_GAP < b.left
@@ -217,10 +197,7 @@ ns.AddWideQuestLogPart(function()
 		return not (HasSeparatingEdge(a.outline, b.outline) or HasSeparatingEdge(b.outline, a.outline))
 	end
 
-	--[[
-		Any two groups whose shapes touch become one, outlined anew, until none touch, so each blob on the map
-		has one marker. A lone spawn counts by the circle drawn around it
-	]]
+	-- Touching groups merge until none touch, so each blob on the map has one marker
 	local function MergeTouching(clusters, minRadius)
 		local shapes = {}
 		for i, members in ipairs(clusters) do
@@ -250,7 +227,7 @@ ns.AddWideQuestLogPart(function()
 		return shapes
 	end
 
-	-- Where an area's marker goes: the middle of its shape, measured from its first corner for precision
+	-- Measured from the first corner for precision
 	local function Centroid(polygon)
 		local originX, originY = polygon[1].x, polygon[1].y
 		local area, sumX, sumY = 0, 0, 0
@@ -285,7 +262,6 @@ ns.AddWideQuestLogPart(function()
 	-- Areas
 	--------------------------------------------------------------------------------
 
-	-- The map's size in yards, or nothing where it isn't known
 	local function ZoneSize(mapID)
 		local width, height
 		if hereBeDragons then
@@ -296,10 +272,7 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
-	--[[
-		The least an area reaches from its middle, in yards: SPOT_GAP past the edge of an icon iconSize
-		across, measured with the map zoomed all the way out, so the gap is the same on every zone's map
-	]]
+	-- Measured zoomed all the way out, so the gap around an icon is the same on every zone's map
 	local function MinRadius(map, zoneWidth, iconSize)
 		local container = map.ScrollContainer
 		local scale = container.GetScaleForMinZoom and container:GetScaleForMinZoom() or map:GetCanvasScale()
@@ -314,12 +287,7 @@ ns.AddWideQuestLogPart(function()
 	-- Each objective's areas, for the map and size they were built for, until Questie gives it new spawns
 	local built = setmetatable({}, { __mode = "k" })
 
-	--[[
-		An objective's areas on the map, each { icon, x, y, names, outline }: icon is the Questie icon its
-		spawns have, x and y where its marker goes (0-1), names the NPCs or objects in it, and outline its
-		corners (0-1). Each reaches far enough to clear a marker iconSize across. Empty when Questie has no
-		spawns for the objective on this map
-	]]
+	-- Each { icon, x, y, names, outline } in 0-1 map units; empty when Questie has no spawns for it on this map
 	function questMap.ObjectiveAreas(objective, map, iconSize)
 		local mapID = map:GetMapID()
 		local width, height = ZoneSize(mapID)

@@ -1,21 +1,15 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Routes: the plates the Quest Arrow's menu is drawn on (Routes-Arrow-Menu.lua), laid out as WIM's whisper
-	list is and to Style Guide → MENUS, with Menu-Kit's sizes: a dark plate with angled corners and a row for
-	each line, the text EDGE in from the plate on every side, and the flyout a label opens overlapping the
-	menu, on a plate of its own. Each row is a kind the menu's rows name ("header", "section", "action" and
-	the rest), laid out to its text; what the rows say, and opening and closing the menu, are the menu's
+	Routes: menu plates and row layout, to Style Guide → MENUS with Menu-Kit's sizes. What the rows say,
+	and opening and closing, are Routes-Arrow-Menu.lua's
 ]]
 
 local routes = ns.routes
 
 local SPACE = ns.LAYOUT.SPACE
 
---[[
-	The plate's art, drawn at half its size so the edges stay sharp: PLATE_SIZE pixels square, the plate
-	itself PLATE_MARGIN in from each edge and the rest its shadow, each corner piece PLATE_CORNER across
-]]
+-- Drawn at half size so the edges stay sharp; outside PLATE_MARGIN is shadow
 local PLATE_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Menu"
 local PLATE_SIZE = 128
 local PLATE_MARGIN = { left = 12, right = 12, top = 10, bottom = 14 }
@@ -32,17 +26,10 @@ local PANEL_INSET = EDGE - SPACE.NEAR -- Above the first row and below the last:
 local ROW_PAD = SPACE.NEAR -- Above and below every row's line: a 12-point line makes a 28-tall row (Style Guide → MENUS → Rows)
 local OPTION_INDENT = SPACE.LINE -- A switch, a choice or a task sits this far further in than a label (entry.indent)
 local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
---[[
-	A flyout overlaps its menu, as the game's own do: its edge sits FLYOUT_OVERLAP inside the menu's, where a
-	row's highlight ends and clear of its arrow, and it rises FLYOUT_RISE so its first row meets the row that
-	opened it (Menu-Kit's Kit.FLYOUT_OVERLAP and Kit.FLYOUT_RISE)
-]]
+-- A flyout overlaps its menu and rises to meet its label (Menu-Kit's Kit.FLYOUT_OVERLAP, Kit.FLYOUT_RISE)
 local FLYOUT_OVERLAP = ROW_INSET
 local FLYOUT_RISE = PANEL_INSET
---[[
-	A flyout's label draws Menu-Kit's chevron in an arrow column of its own at the right, a line tall, SPACE.LINE
-	past what's set inside it. Every row's right side ends where the column begins, on a plate with any arrow
-]]
+-- Menu-Kit's chevron: on a plate with any, every row's right side ends where its column begins
 local ARROW_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Menu-Arrow"
 local HIGHLIGHT_ALPHA = 0.16
 local PLATE_ALPHA = 0.8 -- The plate's art is black: a little of the world shows through, so it reads lighter
@@ -51,7 +38,7 @@ local PLATE_ALPHA = 0.8 -- The plate's art is black: a little of the world shows
 -- The plate
 --------------------------------------------------------------------------------
 
--- Nine pieces: the corners at their own size, keeping the angle and shadow, the edges and middle stretched
+-- Corners at their own size keep the angle and shadow; edges and middle stretch
 local function AddPlate(panel)
 	local plate = CreateFrame("Frame", nil, panel)
 	plate:SetPoint("TOPLEFT", -PLATE_MARGIN.left * PLATE_SCALE, PLATE_MARGIN.top * PLATE_SCALE)
@@ -99,10 +86,6 @@ local function AddPlate(panel)
 	middle:SetPoint("BOTTOMRIGHT", bottomRight, "TOPLEFT")
 end
 
---[[
-	A plate with rows on it: the menu, and the flyout its Route, Show or Ignored label opens beside it
-	(submenu), drawn over the menu. Escape closes both
-]]
 local function NewPanel(name, level, strata)
 	local panel = CreateFrame("Frame", name, UIParent)
 	panel:SetFrameStrata(strata or "DIALOG")
@@ -118,18 +101,31 @@ local function NewPanel(name, level, strata)
 	return panel
 end
 
+-- Its rows come from panel.flyouts[entry.submenu], or panels.submenus on the arrow's menu
+local function AddFlyout(panel, name)
+	local flyout = NewPanel(name, panel:GetFrameLevel() + 20, panel:GetFrameStrata())
+	panel.flyout, flyout.owner = flyout, panel
+	panel:HookScript("OnHide", function()
+		flyout:Hide()
+	end)
+	return flyout
+end
+
 local menu = NewPanel("PrettyWideQuestLogRouteMenu")
-local submenu = NewPanel("PrettyWideQuestLogRouteSubmenu", menu:GetFrameLevel() + 20)
-menu:HookScript("OnHide", function()
-	submenu:Hide()
-end)
+local submenu = AddFlyout(menu, "PrettyWideQuestLogRouteSubmenu")
 
 --[[
-	What the menus read back: the two plates, filling one with rows, and the flyout's opening and closing; and
-	making a plate of its own, as the world map's menu does (Routes-Map-Menu.lua), or just the plate, as the
-	map's Rerouting bar has (Routes-Map-Reroute.lua)
+	Also builds the world map's menu (Routes-Map-Menu.lua), the docked map's zone menu (Questie-Map.lua)
+	and the Rerouting bar's plate (Routes-Map-Reroute.lua)
 ]]
-local panels = { menu = menu, submenu = submenu, submenus = {}, NewPanel = NewPanel, AddPlate = AddPlate }
+local panels = {
+	menu = menu,
+	submenu = submenu,
+	submenus = {},
+	NewPanel = NewPanel,
+	AddFlyout = AddFlyout,
+	AddPlate = AddPlate,
+}
 routes.arrowMenuPanels = panels
 
 -- A key for a panel's rows that changes only when what they say does
@@ -158,7 +154,7 @@ local function Paint(fontString, text, colorKey, fontObject)
 		fontString:SetFontObject(fontObject)
 	end
 	fontString:SetText(text or "")
-	if type(colorKey) == "table" then -- A color of its own, { red, green, blue }, as a tooltip line's
+	if type(colorKey) == "table" then -- { red, green, blue }, as a tooltip line's
 		fontString:SetTextColor(unpack(colorKey))
 	elseif colorKey then
 		fontString:SetTextColor(ns.GetColorRGB(colorKey))
@@ -166,7 +162,6 @@ local function Paint(fontString, text, colorKey, fontObject)
 	fontString:SetShown(text ~= nil)
 end
 
--- How a row reads, or under the mouse its hover: the name brightened and the hover's right side
 local function Dress(row, over)
 	local look, hover = row.look, over and row.hover
 	Paint(row.left, look.left, hover and "TEXT" or look.leftColor)
@@ -177,7 +172,7 @@ local function Dress(row, over)
 	end
 end
 
-local OpenSubmenu, CloseSubmenu -- Below, once the rows are laid out
+local OpenSubmenu, CloseSubmenu
 
 local function Row(panel, index)
 	local row = panel.rows[index]
@@ -196,7 +191,7 @@ local function Row(panel, index)
 		row.right:SetWordWrap(false)
 		row.arrow = row:CreateTexture(nil, "OVERLAY")
 		row.arrow:SetTexture(ARROW_TEXTURE)
-		-- A choice's check, on the left of its name; a choice not picked keeps the room, empty
+		-- A choice not picked keeps the check's room, empty
 		row.check = row:CreateTexture(nil, "OVERLAY")
 		row.check:SetTexture(CHECK_TEXTURE)
 		row.line = row:CreateTexture(nil, "ARTWORK")
@@ -213,18 +208,15 @@ local function Row(panel, index)
 			elseif self.action then
 				self.action()
 				ns.RefreshSettings()
-				-- The arrow's menu shows what the click changed; a plate of its own may close instead
+				-- Another plate decides in OnAction: close, or repaint for entry.keepOpen
 				if panel.OnAction then
-					panel.OnAction()
+					panel.OnAction(self)
 				else
 					routes.RefreshArrowMenu()
 				end
 			end
 		end)
-		--[[
-			On the menu, a flyout's label opens it and any other row closes it, as a dropdown's submenu does;
-			the flyout's own rows leave it open
-		]]
+		-- As a dropdown's: a flyout's label opens it, any other row closes it, its own rows leave it open
 		row:SetScript("OnEnter", function(self)
 			if self.hover then
 				Dress(self, true)
@@ -235,16 +227,16 @@ local function Row(panel, index)
 				GameTooltip:SetItemByID(self.itemID)
 				GameTooltip:Show()
 			elseif self.tooltip then
-				-- A gray row says why it can't be used now: its name in gold, the reason under it
 				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 				GameTooltip:SetText(self.tooltip.title, ns.GetColorRGB("TITLE"))
-				GameTooltip:AddLine(self.tooltip.body, 1, 1, 1, true)
+				local bodyRed, bodyGreen, bodyBlue = ns.GetColorRGB(self.tooltip.bodyColor or "TEXT")
+				GameTooltip:AddLine(self.tooltip.body, bodyRed, bodyGreen, bodyBlue, true)
 				GameTooltip:Show()
 			end
 			if self.submenu then
 				OpenSubmenu(self)
-			elseif panel == menu then
-				CloseSubmenu()
+			elseif panel.flyout then
+				CloseSubmenu(panel)
 			end
 		end)
 		row:SetScript("OnLeave", function(self)
@@ -272,17 +264,14 @@ local function Row(panel, index)
 end
 
 --[[
-	Sizes the menu to its rows, PANEL_INSET above the first and below the last: each as tall as a line and
-	ROW_PAD above and below, 28 tall in all, a group's label SPACE.GROUP above instead to set its group apart
-	(ROW_PAD where a spacer already does or it opens the plate), the spacers SPACE.GROUP and the
-	separators SPACE.NEAR. A label that opens a flyout is a row like any other, so every row to click is the
-	same height. Every row is the same size of type; a label is told apart by its gold alone. No panel is wider
-	than MAX_WIDTH: a row's name that would make it so wraps, its right side level with the first line. On a
-	plate with a flyout's label, every row's right side ends at the arrow column (ARROW_TEXTURE)
+	Style Guide → MENUS: a group's label sits SPACE.GROUP above instead of ROW_PAD; a flyout's label is a
+	row like any other, so every row to click is the same height; a label is told apart by its gold alone.
+	Rows past maxHeight go in columns (a continent's zones, Questie-Map.lua)
 ]]
 local function Layout(panel, entries)
 	local width, y = MIN_WIDTH, PANEL_INSET
 	local rows = panel.rows
+	local heights = {}
 	panel.submenuRows = {}
 	local hasArrows = false
 	for _, entry in ipairs(entries) do
@@ -336,7 +325,6 @@ local function Layout(panel, entries)
 			row.look = { left = entry.left, leftColor = leftColor, right = entry.right, rightColor = rightColor }
 			local _, size = row.left:GetFont()
 			local above = ROW_PAD
-			-- A label that opens a flyout (Route, Show, Ignored) is a row to use, as tall as the rows it opens
 			if kind == "section" and not entry.submenu then
 				local before = entries[index - 1]
 				above = (before == nil or before.kind == "spacer") and ROW_PAD or SPACE.GROUP
@@ -346,7 +334,7 @@ local function Layout(panel, entries)
 			-- Measured on one line first, to see whether it fits
 			row.left:SetWordWrap(false)
 			row.left:SetWidth(0)
-			-- As wide as its widest look: the hover's right side measured too, so Put Back never crowds the name
+			-- The hover's right side measured too, so the remove mark never crowds the name
 			local rightWidth = 0
 			if row.hover then
 				Dress(row, true)
@@ -360,15 +348,11 @@ local function Layout(panel, entries)
 			local arrowSize = size or 12
 			local arrowRoom = hasArrows and SPACE.LINE + arrowSize or 0
 			local rightRoom = (rightWidth > 0 or entry.submenu) and SPACE.GROUP + rightWidth or 0
-			-- Set in: a switch, choice or task by OPTION_INDENT a level, and a choice past its check's room
+			-- entry.checkRoom keeps a choice's check room, to line up with choices above
 			local indent = (entry.indent or 0) * OPTION_INDENT
-			local checkRoom = kind == "choice" and arrowSize + SPACE.LINE or 0
+			local checkRoom = (kind == "choice" or entry.checkRoom) and arrowSize + SPACE.LINE or 0
 			local textLeft = TEXT_INSET + indent + checkRoom
 			local insets = 2 * (TEXT_INSET + ROW_INSET) + arrowRoom + indent + checkRoom
-			--[[
-				A wrapping row: a sentence WRAP_WIDTH wide, or a name too long for MAX_WIDTH in what's left beside
-				its right side, as many lines tall as it takes, its first line at the top
-			]]
 			local wrapWidth = entry.wrap and WRAP_WIDTH or nil
 			if not wrapWidth and textWidth + rightRoom + insets > MAX_WIDTH then
 				wrapWidth = MAX_WIDTH - rightRoom - insets
@@ -407,18 +391,35 @@ local function Layout(panel, entries)
 			end
 		end
 		row:SetHeight(height)
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", panel, "TOPLEFT", ROW_INSET, -y)
-		row:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -ROW_INSET, -y)
+		heights[index] = height
 		y = y + height
 	end
 	for index = #entries + 1, #rows do
 		rows[index]:Hide()
 	end
-	panel:SetSize(math.ceil(width), y + PANEL_INSET)
+	width = math.ceil(width)
+	local columns = panel.maxHeight and y + PANEL_INSET > panel.maxHeight
+	local x, columnY, tallest = 0, PANEL_INSET, PANEL_INSET
+	for index = 1, #entries do
+		local row, height = rows[index], heights[index]
+		if columns and columnY > PANEL_INSET and columnY + height + PANEL_INSET > panel.maxHeight then
+			x, columnY = x + width, PANEL_INSET
+		end
+		row:ClearAllPoints()
+		if columns then
+			row:SetPoint("TOPLEFT", panel, "TOPLEFT", x + ROW_INSET, -columnY)
+			row:SetWidth(width - 2 * ROW_INSET)
+		else
+			row:SetPoint("TOPLEFT", panel, "TOPLEFT", ROW_INSET, -columnY)
+			row:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -ROW_INSET, -columnY)
+		end
+		columnY = columnY + height
+		tallest = math.max(tallest, columnY)
+	end
+	panel:SetSize(x + width, tallest + PANEL_INSET)
 end
 
--- Lays a panel out again where what its rows say has changed; their actions always, as a new plan makes new tasks
+-- Actions and tooltips rebound every time: a new plan makes new tasks and counts under unchanged text
 local function Fill(panel, entries, key)
 	if key ~= panel.shownKey then
 		panel.shownKey = key
@@ -426,54 +427,61 @@ local function Fill(panel, entries, key)
 	end
 	for index, entry in ipairs(entries) do
 		panel.rows[index].action = entry.action
+		panel.rows[index].tooltip = entry.tooltip
+		panel.rows[index].keepOpen = entry.keepOpen
 	end
 end
 
---[[
-	The flyout beside its label (Route, Show or Ignored), overlapping the menu by FLYOUT_OVERLAP and its first
-	row level with the label: to the right of the menu, or to the left where the screen hasn't the room. The
-	label keeps its highlight while it's open
-]]
-local function PlaceSubmenu(row)
-	submenu:ClearAllPoints()
-	-- From the row's edge, which sits ROW_INSET inside the menu's
+-- Right of its panel, or left where the screen hasn't the room
+local function PlaceSubmenu(row, owner, flyout)
+	flyout:ClearAllPoints()
+	-- From the row's edge, which sits ROW_INSET inside the panel's
 	local offset = ROW_INSET - FLYOUT_OVERLAP
-	-- Down by the label's room above it past ROW_PAD, so the flyout's first row stays level with its text
+	-- So the flyout's first row stays level with a label's text
 	local top = FLYOUT_RISE - ((row.above or ROW_PAD) - ROW_PAD)
-	local right = menu:GetRight() or 0
-	local scale = menu:GetEffectiveScale() / UIParent:GetEffectiveScale()
-	if (right - FLYOUT_OVERLAP + submenu:GetWidth()) * scale > UIParent:GetWidth() then
-		submenu:SetPoint("TOPRIGHT", row, "TOPLEFT", -offset, top)
+	local right = owner:GetRight() or 0
+	local scale = owner:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	if (right - FLYOUT_OVERLAP + flyout:GetWidth()) * scale > UIParent:GetWidth() then
+		flyout:SetPoint("TOPRIGHT", row, "TOPLEFT", -offset, top)
 	else
-		submenu:SetPoint("TOPLEFT", row, "TOPRIGHT", offset, top)
+		flyout:SetPoint("TOPLEFT", row, "TOPRIGHT", offset, top)
 	end
 end
 
 function OpenSubmenu(row)
-	local entries, key = panels.submenus[row.submenu]()
-	if #entries == 0 then
-		CloseSubmenu()
+	local owner = row:GetParent()
+	local flyout = owner.flyout
+	if not flyout then
 		return
 	end
-	if submenu.name ~= row.submenu then
-		CloseSubmenu() -- Another label's: its highlight goes, and the rows are laid out afresh
+	local entries, key = (owner.flyouts or panels.submenus)[row.submenu]()
+	if #entries == 0 then
+		CloseSubmenu(owner)
+		return
 	end
-	if not submenu:IsShown() then
-		submenu.shownKey = nil
+	if flyout.name ~= row.submenu then
+		CloseSubmenu(owner) -- Another label's: its highlight goes, and the rows are laid out afresh
 	end
-	submenu.name = row.submenu
-	Fill(submenu, entries, key)
-	PlaceSubmenu(row)
-	submenu:Show()
+	if not flyout:IsShown() then
+		flyout.shownKey = nil
+	end
+	flyout.name = row.submenu
+	Fill(flyout, entries, key or panels.EntriesKey(entries))
+	PlaceSubmenu(row, owner, flyout)
+	flyout:Show()
 	row:LockHighlight()
 end
 
-function CloseSubmenu()
-	for _, row in pairs(menu.submenuRows or {}) do
+-- The panel's flyout, the arrow's menu's where none is named
+function CloseSubmenu(owner)
+	owner = owner or menu
+	for _, row in pairs(owner.submenuRows or {}) do
 		row:UnlockHighlight()
 	end
-	submenu.name = nil
-	submenu:Hide()
+	if owner.flyout then
+		owner.flyout.name = nil
+		owner.flyout:Hide()
+	end
 end
 
 panels.Fill, panels.OpenSubmenu, panels.CloseSubmenu = Fill, OpenSubmenu, CloseSubmenu

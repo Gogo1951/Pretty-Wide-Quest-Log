@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Every client: the tooltip on the selected quest's Questie icons drawn on the map (Questie-Map.lua), the
-	quest and what's around the hovered icon, as Questie's own world map groups them
-]]
+-- Every client: the tooltip on the docked map's Questie icons (Questie-Map.lua), grouped as Questie's world map does
 
 ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
@@ -15,7 +12,6 @@ ns.AddWideQuestLogPart(function()
 	-- One space a row, as every list under a heading in the add-on's tooltips is indented
 	local ROW_INDENT = " "
 
-	-- An icon's objective: its description, its progress where it counts something, and whether it's done
 	local function ObjectiveRow(data)
 		local objective = data.ObjectiveData
 		if not (objective and objective.Description) then
@@ -38,10 +34,7 @@ ns.AddWideQuestLogPart(function()
 		return false
 	end
 
-	--[[
-		The quest, then every NPC or object around the hovered icon with its objectives, as Questie's world
-		map groups them. An area's marker stands for every NPC or object in the area
-	]]
+	-- An area's marker stands for every NPC or object in the area
 	function questMap.ShowPinTooltip(pin)
 		local x, y = pin:GetPosition()
 		local entries, byName = {}, {}
@@ -75,7 +68,7 @@ ns.AddWideQuestLogPart(function()
 		end
 		for _, entry in ipairs(entries) do
 			GameTooltip:AddLine(ROW_INDENT .. entry.name, ns.GetColorRGB("TEXT"))
-			-- Each objective leads with the quest log's check once it's done, and its count sits on the right
+			-- The quest log's check once done, the count on the right
 			for _, objective in ipairs(entry.objectives) do
 				local left = ROW_INDENT .. ns.CheckIcon(GameTooltipText, objective.done) .. " " .. objective.description
 				local red, green, blue = ns.GetColorRGB(objective.done and "HELP" or "TEXT")

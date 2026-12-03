@@ -1,14 +1,8 @@
 local _, ns = ...
 
 --[[
-	A gold coin on the quest reward choice worth the most at a vendor (rewardPick.MostValuable), so a player
-	who can use none of them needn't hover each one to find it. It shows on the quest giver's Complete Quest
-	page, and on the quest log's rewards: WoW Forever's and Mists' own buttons (Forever-Quest-Details.lua), and
-	Blizzard's on Classic Era and TBC. Its tooltip says what it means. No coin with fewer than two choices,
-	none worth anything, or before every choice's item has loaded.
-
-	Pawn and ElvUI can put their own coin on Blizzard's reward buttons. While Pawn marks quest rewards, or
-	ElvUI's coin shows on the Complete Quest page, this one stays off those buttons, so only one coin shows
+	A gold coin on the reward choice that sells for most (rewardPick.MostValuable). While Pawn marks rewards,
+	or ElvUI's coin shows on the Complete Quest page, it stays off Blizzard's buttons so only one coin shows
 ]]
 
 local L = ns.L
@@ -76,7 +70,6 @@ local function Mark(page, button)
 	marked[page][button] = true
 end
 
--- Whether Mark the Most Valuable Reward (NPC Dialogue panel) is on; off, no page gets a coin
 function rewardCoin.IsOn()
 	return ns.db.profile.markBestReward and true or false
 end

@@ -12,10 +12,7 @@ local _, ns = ...
 -- Zone ranks frozen while the window stays open (ns.SortZones)
 local zoneOrder
 
---[[
-	Whether a quest entry is complete or failed: the entry's own field where it carries one, as Mists'
-	does, else asked by quest ID, which on Mists would walk the whole log for every quest
-]]
+-- The entry's own field where it has one (Mists): asking by quest ID on Mists walks the whole log per quest
 local function EntryIsComplete(entry)
 	if entry.isComplete ~= nil then
 		return entry.isComplete
@@ -30,12 +27,63 @@ local function EntryIsFailed(entry)
 	return ns.IsQuestFailed(entry.questID)
 end
 
+--------------------------------------------------------------------------------
+-- Searching
+--------------------------------------------------------------------------------
+
+-- Folded (ns.FoldSearchText); set by Forever-Quest-List.lua
+ns.questListSearch = ""
+
+-- lower() folds only A to Z, so the two-byte UTF-8 Latin (À to Þ, not ×) and Cyrillic (А to Я, Ё) capitals fold here
+local function FoldCyrillicLow(second)
+	return "\208" .. string.char(second:byte() + 32)
+end
+
+local function FoldCyrillicHigh(second)
+	return "\209" .. string.char(second:byte() - 32)
+end
+
+local function FoldLatin(second)
+	if second == "\151" then
+		return "\195\151"
+	end
+	return "\195" .. string.char(second:byte() + 32)
+end
+
+function ns.FoldSearchText(text)
+	text = text:lower()
+	text = text:gsub("\195([\128-\158])", FoldLatin)
+	text = text:gsub("\208\129", "\209\145")
+	text = text:gsub("\208([\144-\159])", FoldCyrillicLow)
+	text = text:gsub("\208([\160-\175])", FoldCyrillicHigh)
+	return text
+end
+
+local function Has(text, search)
+	return type(text) == "string" and ns.FoldSearchText(text):find(search, 1, true) ~= nil
+end
+
+local function MatchesSearch(entry, search)
+	if Has(entry.title, search) or Has(entry.zone, search) then
+		return true
+	end
+	local getObjectives = C_QuestLog and C_QuestLog.GetQuestObjectives
+	local ok, objectives = false, nil
+	if getObjectives and entry.questID then
+		ok, objectives = pcall(getObjectives, entry.questID)
+	end
+	for _, objective in ipairs(ok and type(objectives) == "table" and objectives or {}) do
+		if Has(objective.text, search) then
+			return true
+		end
+	end
+	return false
+end
+
 --[[
-	Same visibility rules as the map's quest list: no hidden quests, world quests or bonus objectives,
-	and zones only when something under them would show. Quests outside any zone come first, then the
-	zones in the zoneSort order, each after a blank spacer (zoneGap) but the first. Within each, quests
-	go in the questSort order. Returns the list entries, every quest that would show with its zone
-	open (in list order), and whether every zone is collapsed
+	Visibility as the map's quest list: no hidden quests, world quests or bonus objectives. Returns the entries,
+	every quest showing with its zone open, whether every zone is collapsed, the log's total and every ready
+	quest (the last two whatever the search)
 ]]
 function ns.BuildQuestListEntries()
 	local entries, zones = {}, {}
@@ -62,6 +110,33 @@ function ns.BuildQuestListEntries()
 			else
 				entries[#entries + 1] = entry
 			end
+		end
+	end
+
+	-- Every quest the log holds, matched or not
+	local total = #entries
+	for _, zone in ipairs(zones) do
+		total = total + #zone.quests
+	end
+
+	-- Quests ready to turn in that the search hides, still counted on the Ready to Turn In line
+	local readyHidden = {}
+	local search = ns.questListSearch
+	if search ~= "" then
+		local function Matching(quests)
+			local kept = {}
+			for _, quest in ipairs(quests) do
+				if MatchesSearch(quest, search) then
+					kept[#kept + 1] = quest
+				elseif quest.isComplete then
+					readyHidden[#readyHidden + 1] = quest
+				end
+			end
+			return kept
+		end
+		entries = Matching(entries)
+		for _, zone in ipairs(zones) do
+			zone.quests = Matching(zone.quests)
 		end
 	end
 
@@ -97,7 +172,17 @@ function ns.BuildQuestListEntries()
 		end
 	end
 
-	return entries, quests, anyHeader and not anyExpanded
+	local ready = {}
+	for _, quest in ipairs(quests) do
+		if quest.isComplete then
+			ready[#ready + 1] = quest
+		end
+	end
+	for _, quest in ipairs(readyHidden) do
+		ready[#ready + 1] = quest
+	end
+
+	return entries, quests, anyHeader and not anyExpanded, total, ready
 end
 
 -- The next list sorts its zones afresh: after a settings change, and once the window closes

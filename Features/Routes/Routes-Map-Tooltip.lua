@@ -1,23 +1,17 @@
 local _, ns = ...
 
---[[
-	Routes: a stop's tooltip on the world map (Routes-Map.lua), from what the stop holds (Routes-Stop-Lines.lua)
-]]
+-- Routes: a stop's tooltip on the world map (Routes-Map.lua), from what the stop holds (Routes-Stop-Lines.lua)
 
 local routes = ns.routes
 local L = ns.L
 
 --[[
-	A stop's quests on the map's tooltip, as the other add-ons lay out a tooltip's rows: a space in from the
-	title, the name on the left and its count ("4 / 12") on the right. Each objective leads with the quest
-	log's check once it's done (or a blank the same size, so the names line up), in line with the name of
-	the player it's under. In a party each quest is split by who has it: the player first, where they have
-	it, then each member Questie shares a quest log for, with their own progress. Alone, the player's name
-	is left off and the checks sit where it would
+	Rows as the other add-ons lay them out: a space in from the title, counts on the right, the check (or a
+	blank its size, so names line up) in line with the player's name above. Alone, the player's name is left off
 ]]
 local ROW_INDENT = " "
 
--- Why a quest to pick up is on the map but not the route, by its task's offRoute (Routes-Pick-Ups.lua)
+-- By the pick-up task's offRoute (Routes-Pick-Ups.lua)
 local OFF_ROUTE_REASONS = {
 	dungeon = "ROUTES_OFF_ROUTE_DUNGEON",
 	raid = "ROUTES_OFF_ROUTE_RAID",
@@ -33,17 +27,12 @@ local OFF_ROUTE_REASONS = {
 	zone = "ROUTES_OFF_ROUTE_ZONE", -- In a zone the route isn't planned in (Routes-Map-Zones.lua)
 }
 
--- A name in its class color, where the client says the class
 local function PlayerName(unit, name)
 	local red, green, blue = routes.ClassColor(unit)
 	return string.format("|cff%02x%02x%02x%s|r", red * 255, green * 255, blue * 255, name)
 end
 
---[[
-	One objective line: its check, name, and "4 / 12" on the right, where it has a count. In the world map's
-	menu (routes.MapMenuRows) a count not yet done is light yellow, as a menu's values are; on a tooltip it's
-	white, as the name is
-]]
+-- In the world map's menu (routes.MapMenuRows) a count not done yet is light yellow, as a menu's values are
 local function AddObjective(tooltip, objective, have, need, done)
 	local left = ROW_INDENT .. ns.CheckIcon(GameTooltipText, done) .. " " .. routes.ObjectiveName(objective)
 	local red, green, blue = ns.GetColorRGB(done and "HELP" or "TEXT")
@@ -59,10 +48,6 @@ local function AddObjective(tooltip, objective, have, need, done)
 	end
 end
 
---[[
-	A player's name, in a party, then their progress on the objectives here; nothing where they have none of
-	them. A blank line comes before every player's but the quest's first (shown). Returns whether it added any
-]]
 local function AddPlayer(tooltip, name, rows, inParty, shown)
 	if #rows == 0 then
 		return false
@@ -79,7 +64,6 @@ local function AddPlayer(tooltip, name, rows, inParty, shown)
 	return true
 end
 
--- Under a quest's title: the player's progress on its objectives here, then each party member's
 local function AddProgress(tooltip, entry, objectives)
 	local quest = entry.task.quest or {}
 	local inParty = routes.ShowsParty()
@@ -119,11 +103,6 @@ local function AddProgress(tooltip, entry, objectives)
 	end
 end
 
---[[
-	Adds a stop's quests to the tooltip, a blank line between them: each quest's title, then its objectives
-	at the stop, done or not, in the quest log's order. Where nothing's left but the turn-in, the quest is
-	one line, "Turn in [2] Wayward Weapons" ("Future Turn in" while it can't be handed in yet). A corpse is one line too, "Run Back to Your Corpse"
-]]
 function routes.AddStopTooltip(tooltip, stop)
 	if stop.corpse then
 		tooltip:AddLine(L["ROUTES_CORPSE"], ns.GetColorRGB("TEXT"))
@@ -148,7 +127,7 @@ function routes.AddStopTooltip(tooltip, stop)
 		elseif entry.pickUp then
 			local title, red, green, blue = routes.QuestTitle(entry.task)
 			tooltip:AddLine(string.format(L["ROUTES_PICK_UP_QUEST"], title), red, green, blue)
-			-- Why a map-only pick-up isn't on the route (Routes-Pick-Ups.lua), indented a space as objectives are
+			-- Why a map-only pick-up isn't on the route, indented as objectives are
 			local reason = OFF_ROUTE_REASONS[entry.task.offRoute or ""]
 			if reason then
 				tooltip:AddLine(ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("HELP"))
@@ -161,7 +140,7 @@ function routes.AddStopTooltip(tooltip, stop)
 				tooltip:AddLine(ROW_INDENT .. string.format(text, unlocker), ns.GetColorRGB("HELP"))
 			end
 		elseif entry.turnIn and not anyLeft then
-			-- One not done yet is planned ahead: "Future Turn in", as it can't be handed in now
+			-- One not done yet is planned ahead, as it can't be handed in now
 			local title = routes.QuestTitle(entry.task)
 			local format = L[entry.turnInReady and "ROUTES_TURN_IN_QUEST" or "ROUTES_FUTURE_TURN_IN_QUEST"]
 			tooltip:AddLine(string.format(format, title), ns.GetColorRGB("TITLE"))

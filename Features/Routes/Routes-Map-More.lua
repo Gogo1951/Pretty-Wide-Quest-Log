@@ -1,19 +1,11 @@
 local ADDON_NAME, ns = ...
 
---[[
-	Routes: Waypoints Shown on the world map. The zone map draws only the next few waypoints, then the "…"
-	marker where it stops, on the first hidden waypoint and over every marker; hovering it brings in the rest
-	of the route faintly, and clicking it draws the whole route till the map closes (Routes-Map.lua draws the rest)
-]]
+-- Routes: Waypoints Shown; past it the "…" marker brings in the rest of the route (Routes-Map.lua draws it)
 
 local routes = ns.routes
 local L = ns.L
 
---[[
-	The "…" marker: a pill MORE_HEIGHT tall and twice as wide at Medium, never nearer the last waypoint
-	shown than MORE_GAP, middle to middle, so neither covers the other. Hovering it draws the rest of the
-	route at TAIL_ALPHA
-]]
+-- The "…" pill keeps MORE_GAP from the last waypoint shown, middle to middle, so neither covers the other
 local MORE_TEMPLATE = "PrettyWideQuestLogRouteMorePinTemplate"
 local MORE_HEIGHT = ns.LAYOUT.SPACE.GROUP
 local MORE_GAP = ns.LAYOUT.SPACE.SECTION
@@ -48,14 +40,12 @@ local function ShowTail(alpha)
 	end
 end
 
--- Draws the whole route, every marker hoverable, the "…" gone, till the map closes
 local function ShowWholeRoute()
 	routes.CloseMapMenu()
 	wholeRouteShown = true
 	routes.RedrawRouteMap()
 end
 
--- The "…" marker's menu: how many waypoints it hides as the header with PWQL on the right, what it's for, and Show the Whole Route as a row
 local function MoreMenuEntries(pin, hidden)
 	if pin.hidden ~= hidden then
 		return nil
@@ -98,10 +88,7 @@ local function PillPart(pin, file, subLevel, left, right)
 	return texture
 end
 
---[[
-	A pill from the waypoint's disc art cut in half, its middle the disc's middle column stretched across: a
-	white fill and the line's dark ring and three dots, so it reads as part of the line, not a waypoint
-]]
+-- The disc art halved, its middle column stretched, in the line's colors: it reads as part of the line, not a waypoint
 local function BuildMorePin(pin)
 	pin.caps, pin.dots = {}, {}
 	local layers = {
@@ -135,12 +122,7 @@ local function BuildMorePin(pin)
 	pin:SetScript("OnMouseUp", OnMoreMouseUp)
 end
 
---[[
-	The "…" marker where the first hidden waypoint is, so the route runs on to where it really goes next. One
-	that close to the last waypoint shown would cover it, so it's pushed out along that leg to MORE_GAP on
-	screen. With the next waypoint off this map, just right of the last one shown; with that off it too,
-	nothing. Returns where it sits, for the line's stub
-]]
+-- At the first hidden waypoint, pushed along the leg to MORE_GAP from the last one shown; returns where it sits, for the line's stub
 local function AddMorePin(map, from, to, hidden)
 	if not IsOnMap(to) then
 		to = nil
@@ -214,10 +196,7 @@ function routes.SetRouteLine(pin)
 	routeLine = pin
 end
 
---[[
-	Forgotten before the pins go: releasing the "…" marker under the mouse hides it, and the "…" menu's
-	close callback (ShowTail) would reach a line pin already released, off any map
-]]
+-- Before the pins go: releasing the "…" under the mouse runs its menu's close (ShowTail), which would reach a released line pin
 function routes.ForgetTail()
 	wipe(tailPins)
 	routeLine = nil

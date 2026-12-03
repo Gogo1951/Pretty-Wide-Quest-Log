@@ -20,9 +20,8 @@ local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing
 --------------------------------------------------------------------------------
 
 --[[
-	The objectives, turn-ins and pick-ups at the waypoint the arrow shows, still to do and not ignored (an ignored one
-	stays at the waypoint until the next plan, which in combat waits for the fight to end): the quests as the arrow lists
-	them, each one's objectives in the quest log's order, then its turn-in or pick-up. Nothing for the way back to the corpse
+	The waypoint's tasks still to do in the arrow's quest order, none for the corpse. Ignored ones are skipped:
+	an ignored task stays at its waypoint until the next plan, which in combat waits for the fight to end
 ]]
 local function MenuTasks(view)
 	local tasks = {}
@@ -67,10 +66,7 @@ local function ArrowObjective()
 	return MenuTasks(routes.arrowTarget)[1]
 end
 
---[[
-	Right-click on the arrow: leaves the objective it shows first off the route, as the menu's first Ignore
-	does. Nothing while it says Join Up with Group, which the setting turns off, not a click
-]]
+-- Nothing while it says Join Up with Group, which the setting turns off, not a click
 function routes.IgnoreArrowObjective()
 	if routes.groupUpTarget then
 		return
@@ -85,14 +81,10 @@ local function Colored(text, red, green, blue)
 	return string.format("|cff%02x%02x%02x%s|r", red * 255, green * 255, blue * 255, text)
 end
 
--- A key for a panel's rows that changes only when what they say does
 local EntriesKey = panels.EntriesKey
 
---[[
-	One choice of several, as Menu-Kit's are: the chosen one light yellow with a check on its left, matching
-	the value on the row that opened it, the others white, each keeping the check's room
-]]
-local function ChoiceEntry(left, chosen, action)
+-- One choice of several, as Menu-Kit's are
+local function ChoiceEntry(left, chosen, action, tooltip)
 	return {
 		kind = "choice",
 		left = left,
@@ -100,11 +92,12 @@ local function ChoiceEntry(left, chosen, action)
 		checked = chosen,
 		leftColor = chosen and "VALUE" or "BODY",
 		action = action,
+		tooltip = tooltip,
 	}
 end
 
--- A switch, a level in (or indent levels): On in green, or Off with its name gray too, so what's off sits back
-local function ToggleEntry(left, on, action, indent)
+-- Off grays the name too, so what's off sits back
+local function ToggleEntry(left, on, action, indent, tooltip)
 	return {
 		kind = "toggle",
 		left = left,
@@ -113,8 +106,22 @@ local function ToggleEntry(left, on, action, indent)
 		right = on and L["ROUTES_MENU_ON"] or L["ROUTES_MENU_OFF"],
 		rightColor = on and "ON" or "MUTED",
 		action = action,
+		tooltip = tooltip,
 	}
 end
+
+-- A switch's or choice's tooltip: its name and description as Options shows them
+local function OptionTip(nameKey, description)
+	return { title = L[nameKey], body = description or L[nameKey .. "_DESCRIPTION"] }
+end
+
+-- The tooltips quote the Quest Arrow's own lines, as Options' do (Options-Quest-Arrow.lua)
+local SHOW_DISTANCE_TEXT = L["SHOW_DISTANCE_DESCRIPTION"]:format(L["ROUTES_OBJECTIVE_AREA"], L["ROUTES_ARRIVED"])
+local SHOW_NEXT_TEXT =
+	L["SHOW_NEXT_OBJECTIVE_DESCRIPTION"]:format(L["ROUTES_OBJECTIVE_AREA"], L["ROUTES_NEXT_OBJECTIVE"])
+
+-- The small red mark beside an ignored name under the mouse: a click takes it off the ignore list
+local REMOVE_MARK = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 
 -- What to Route's Plan Ahead choices, in Options' order (Options-Routes-Map.lua)
 local PLAN_AHEAD_CHOICES = {
@@ -123,7 +130,6 @@ local PLAN_AHEAD_CHOICES = {
 	{ value = "zone", nameKey = "PLAN_AHEAD_ZONE" },
 }
 
--- The name of What to Route's choice, as Route's row shows it on the right
 local function PlanAheadName()
 	local planAhead = routes.PlanAhead()
 	for _, choice in ipairs(PLAN_AHEAD_CHOICES) do
@@ -134,12 +140,10 @@ local function PlanAheadName()
 end
 
 --[[
-	The menu's rows, each { kind, left, right, leftColor, rightColor, hover, action, submenu }: kind "header",
-	"spacer" (a line's room), "section" (a group's label), "separator", "action" (a row to click), "toggle" (a
-	row to click, On or Off on the right), "choice" (a row to click, one choice of several, a check on the
-	right of the chosen one), "status" (a toggle that can't be switched now, its reason on the right), or "hint" (a click hint). hover, { right, rightColor }, is the right side under the mouse, the name
-	brightened. submenu, on a label, names the flyout it opens under the mouse or a click (panels.submenus).
-	Returns them and a key that changes only when what they say does
+	Rows { kind, left, right, leftColor, rightColor, hover, action, submenu }; kind is "header", "spacer",
+	"section", "separator", "action", "toggle", "choice", "status" (a toggle that can't be switched now) or
+	"hint". hover { right, rightColor } is the right side under the mouse; submenu names a label's flyout
+	(panels.submenus). Returns them and EntriesKey's key
 ]]
 local function Entries()
 	local entries = {}
@@ -152,10 +156,6 @@ local function Entries()
 	local function Section(left, right)
 		Add({ kind = "section", left = left, right = right, rightColor = "MUTED" })
 	end
-	--[[
-		A label that opens a flyout: what's set inside it on the right, in light yellow, then Menu-Kit's chevron
-		in the plate's arrow column (Routes-Arrow-Menu-Panel.lua)
-	]]
 	local function Submenu(left, name, value)
 		Add({
 			kind = "section",
@@ -169,10 +169,7 @@ local function Entries()
 	Add({ kind = "header", left = L["TAB_QUEST_ARROW"], right = L["ADDON_SHORT_NAME"], rightColor = "MUTED" })
 	Add({ kind = "spacer" })
 
-	--[[
-		Ignore: what the arrow lists, then its Next Objective, Next on the right, so the next waypoint can be
-		left off before the player gets there. A task in both is offered once, as the arrow's
-	]]
+	-- The arrow's tasks, then its Next Objective's, so the next waypoint can be left off early; each task once
 	local offered, ignoreRows = {}, {}
 	for pass = 1, 2 do -- Not ipairs: with nothing at the arrow, its Next Objective still gets its rows
 		local isNext = pass == 2
@@ -187,6 +184,7 @@ local function Entries()
 					right = isNext and L["ROUTES_MENU_NEXT"] or nil,
 					rightColor = "MUTED",
 					hover = { right = L["ROUTES_MENU_IGNORE"], rightColor = "MUTED" },
+					tooltip = { title = routes.TaskLabel(task), body = L["ROUTES_MENU_IGNORE_TIP"], bodyColor = "HELP" },
 					action = function()
 						routes.IgnoreTask(task)
 					end,
@@ -199,7 +197,6 @@ local function Entries()
 		for _, row in ipairs(ignoreRows) do
 			Add(row)
 		end
-		-- A spacer, as above the footer, so Route and the labels after it have room
 		Add({ kind = "spacer" })
 	end
 
@@ -207,17 +204,12 @@ local function Entries()
 	Submenu(L["ROUTES_MENU_SECTION_ROUTE"], "route", PlanAheadName())
 	Submenu(L["ROUTES_MENU_SECTION_SHOW"], "show")
 
-	-- Ignored, with how many: the ignore list in a flyout (IgnoredEntries)
 	local ignored = routes.IgnoredTasks()
 	if #ignored > 0 then
 		Submenu(L["ROUTES_MENU_IGNORED"], "ignored", #ignored)
 	end
 
-	--[[
-		The footer, after a spacer and a line as the mini-map menus' Options row is: the arrow's click hints, each
-		a row to use as well, what it does on the left in blue and the click that does the same on the arrow on
-		the right in gray. Move Quest Arrow dragged moves the arrow, the others clicked do what their click does
-	]]
+	-- Click hint rows, each usable too (README-Notes → Quest Arrow and map marker menus name every click)
 	Add({ kind = "spacer" })
 	Separator()
 	-- A click that can't be used now stays, gray, its tooltip saying why (Style Guide → MENUS)
@@ -249,8 +241,9 @@ local function Entries()
 		right = L["ROUTES_CLICK_MIDDLE"],
 		rightColor = "MUTED",
 		action = routes.ResetZone,
+		-- What it puts back and takes off here, said before the click, which acts at once
+		tooltip = { title = L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], body = routes.ZoneResetTip(), bodyColor = "HELP" },
 	})
-	-- The rest of the arrow's settings, a click away: its page of the options
 	Add({
 		kind = "hint",
 		left = L["ROUTES_MENU_OPTIONS"],
@@ -265,16 +258,10 @@ local function Entries()
 	return entries, EntriesKey(entries)
 end
 
---[[
-	Route's flyout: what the route plans, each as Options sets it and planned again at once. Under What to
-	Route, Plan Ahead's three choices, the chosen one checked; a spacer, then under Also Route the switches:
-	Flight Paths, and in a party, where the setting does anything, Party Objectives, and with it on, a switch
-	for each member's objectives a space further in
-]]
+-- Every row keeps the check's room, so the switches' names line up with the choices'
 local function RouteEntries()
 	local settings = routes.Settings()
 	local entries = {}
-	-- What to Route: Plan Ahead's three choices, as Options sets them, a click on another choosing it
 	entries[#entries + 1] = { kind = "section", left = L["WHAT_TO_ROUTE_HEADER"] }
 	local planAhead = routes.PlanAhead()
 	for _, choice in ipairs(PLAN_AHEAD_CHOICES) do
@@ -283,25 +270,20 @@ local function RouteEntries()
 				routes.SetSetting("planAhead", choice.value)
 				routes.RequestPlan()
 			end
-		end)
+		end, OptionTip(choice.nameKey))
 	end
-	-- Also Route: the switches, a space in as the choices are
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "section", left = L["ROUTES_MENU_SECTION_ALSO_ROUTE"] }
 	entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_FLIGHTS"], settings.showFlightPaths, function()
 		routes.SetSetting("showFlightPaths", not routes.Settings().showFlightPaths)
 		routes.RequestPlan()
-	end)
+	end, nil, OptionTip("SHOW_FLIGHT_PATHS"))
 	if routes.IsInParty() then
 		local on = settings.partyQuests
 		entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_PARTY"], on, function()
 			routes.SetPartyQuests(not routes.Settings().partyQuests)
-		end)
-		--[[
-			Why a member's objectives aren't on the route, in gray: Offline; No Questie, for one sharing none;
-			Out of Zone, left off until they're back. None has anything to click, and the switch keeps its
-			place for when that changes
-		]]
+		end, nil, OptionTip("PARTY_QUESTS"))
+		-- A member left off for a reason gets a gray status row, nothing to click, keeping the switch's place
 		for _, member in ipairs(on and routes.PartyMembers(true) or {}) do
 			local included = routes.ignoredMembers[member.name] == nil
 			local name = Colored(member.name, routes.ClassColor(member.unit))
@@ -330,14 +312,28 @@ local function RouteEntries()
 			tooltip = { title = L["ROUTES_MENU_SHOWN_PARTY"], body = L["ROUTES_MENU_PARTY_SOLO"] },
 		}
 	end
+	for _, entry in ipairs(entries) do
+		if entry.kind ~= "section" and entry.kind ~= "spacer" then
+			entry.checkRoom = true
+		end
+	end
 	return entries, EntriesKey(entries)
 end
 
 -- Show's flyout: what only the arrow draws, each switch the same setting Options switches (Options-Quest-Arrow.lua)
 local SHOW_SWITCHES = {
-	{ key = "showDistance", nameKey = "ROUTES_MENU_SHOWN_DISTANCE" },
-	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS" },
-	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS" },
+	{
+		key = "showDistance",
+		nameKey = "ROUTES_MENU_SHOWN_DISTANCE",
+		tip = OptionTip("SHOW_DISTANCE", SHOW_DISTANCE_TEXT),
+	},
+	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS", tip = OptionTip("SHOW_ARROW_QUESTS") },
+	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS", tip = OptionTip("SHOW_ITEM_BUTTONS") },
+	{
+		key = "showNextObjective",
+		nameKey = "ROUTES_NEXT_OBJECTIVE",
+		tip = OptionTip("SHOW_NEXT_OBJECTIVE", SHOW_NEXT_TEXT),
+	},
 }
 
 local function ShowEntries()
@@ -345,23 +341,19 @@ local function ShowEntries()
 	for _, switch in ipairs(SHOW_SWITCHES) do
 		entries[#entries + 1] = ToggleEntry(L[switch.nameKey], routes.Settings()[switch.key], function()
 			routes.SetSetting(switch.key, not routes.Settings()[switch.key])
-		end)
+		end, nil, switch.tip)
 	end
-	entries[#entries + 1] = ToggleEntry(L["ROUTES_NEXT_OBJECTIVE"], routes.Settings().showNextObjective, function()
-		routes.SetSetting("showNextObjective", not routes.Settings().showNextObjective)
-	end)
 	return entries, EntriesKey(entries)
 end
 
--- Ignored's flyout: the ignore list in gray, each brightening with Put Back under the mouse
 local function IgnoredEntries()
 	local entries = {}
 	for _, entry in ipairs(routes.IgnoredTasks()) do
 		entries[#entries + 1] = {
 			kind = "action",
 			left = entry.label,
-			leftColor = "MUTED",
-			hover = { right = L["ROUTES_MENU_PUT_BACK"], rightColor = "ON" },
+			hover = { right = REMOVE_MARK, rightColor = "TEXT" },
+			tooltip = { title = entry.label, body = L["ROUTES_MENU_PUT_BACK_TIP"], bodyColor = "HELP" },
 			action = function()
 				routes.UnignoreTask(entry.key)
 			end,
@@ -373,10 +365,7 @@ end
 -- Each flyout's rows, by the name its label carries, for the flyout to fill itself from (Routes-Arrow-Menu-Panel.lua)
 panels.submenus = { route = RouteEntries, show = ShowEntries, ignored = IgnoredEntries }
 
---[[
-	Rebuilds the menu's rows, and the open flyout's; it closes once its label is gone, as Ignored's does once
-	nothing is ignored
-]]
+-- The open flyout closes once its label is gone, as Ignored's does once nothing is ignored
 function routes.RefreshArrowMenu()
 	if not menu:IsShown() then
 		return

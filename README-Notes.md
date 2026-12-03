@@ -52,10 +52,10 @@
 - **Instead:** Settings live on one shared profile, while what one character has done or chosen in play (its ignores and added pick-ups, Zone Info's picks, the flight paths and flight maps it knows, the party members it has offered quests, and its last route in each zone) lives in AceDB's per-character section, which Reset Profile doesn't clear.
 - **Why:** Every character shares the same settings, but what a character has done in play belongs to that character alone.
 
-### Quest Arrow and map marker menus name every click
+### Quest Arrow, map marker, Quest ID and resize grip menus name every click
 
 - **Departs from:** MINIMAP MENU → Button Clicks, at most one other click, a Right-Click, and no other row names a click.
-- **Instead:** The Quest Arrow and the world map's route markers keep every click they answer to, and their menus name each one on its row's right in gray (Drag, Right-Click, Middle-Click).
+- **Instead:** The Quest Arrow and the world map's route markers keep every click they answer to, and their menus name each one on its row's right in gray (Drag, Right-Click, Middle-Click). The menus on a Quest ID and on the quest log's resize grip name theirs the same way (Left-Click, Drag).
 - **Why:** The maintainer keeps these clicks for players who use them mid-quest, and the menus are where they learn them.
 
 ### Prints lead with the Short Name

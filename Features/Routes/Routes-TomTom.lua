@@ -1,11 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: TomTom's own quest arrow stands down while the Quest Arrow shows. On the clients where TomTom
-	puts a waypoint on the quest objective being worked (its "poi" feature), a player with both would
-	otherwise see two arrows pointing at different places. Through TomTom's public SuppressFeature, which
-	lasts the session and leaves TomTom's saved settings alone; TomTom's settings show the feature as
-	controlled by this add-on, and it comes back as soon as the Quest Arrow hides
+	Routes: TomTom's "poi" arrow stands down while the Quest Arrow shows, so there aren't two arrows. Through
+	its public SuppressFeature, which lasts the session and leaves TomTom's saved settings alone
 ]]
 
 local routes = ns.routes

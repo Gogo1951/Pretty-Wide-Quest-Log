@@ -1,15 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: quest items that run out (routes.TimedItemQuests). An item such as Rendered Spores or a Fresh
-	Zhevra Carcass has "Duration: 45 min" on its tooltip and is gone when it ends, so holding one is a ticking
-	clock as a quest timer is: its quest counts as timed (routes.TimedQuests, Routes-Questie.lua), goes first
-	on the route and is listed on the Quest Arrow with its time left.
-
-	The quest's items are the ones Questie says it hands out (sourceItemId, requiredSourceItems) or asks for
-	(its item objectives). Each one in the bags has its tooltip read for the game's own duration line
-	(ITEM_DURATION_DAYS, _HOURS, _MIN, _SEC), so the time left is what the tooltip says: whole minutes, then
-	seconds in the last one. Read at most every SCAN_INTERVAL seconds, as the route and the arrow ask often
+	Routes: a quest item with a duration line on its tooltip (Rendered Spores) makes its quest timed
+	(routes.TimedQuests, Routes-Questie.lua). Read from the client's own ITEM_DURATION_* lines, at most every
+	SCAN_INTERVAL, as the route and the arrow ask often
 ]]
 
 local routes = ns.routes
@@ -31,10 +25,7 @@ local function Pattern(format)
 	return "^" .. pattern .. "$"
 end
 
---[[
-	A line with a plural form, "Dauer: %d |4Minute:Minuten;", as each line the tooltip can show, one for each
-	word, so minutes never match the hours' line
-]]
+-- Plural forms ("Dauer: %d |4Minute:Minuten;") become a line each, so minutes never match the hours' line
 local function Forms(format, forms)
 	local before, choices, after = format:match("^(.-)|4([^;]*);(.*)$")
 	if not before then
@@ -47,7 +38,7 @@ local function Forms(format, forms)
 	return forms
 end
 
-local patterns -- Each { pattern, seconds }, made the first time they're needed, from what the client has
+local patterns -- Each { pattern, seconds }, made on first use
 local function Patterns()
 	if not patterns then
 		patterns = {}
@@ -72,7 +63,6 @@ local function Scanner()
 	return scanner
 end
 
--- The seconds left on the item in a bag slot, as its tooltip says, or nil for one that doesn't run out
 local function SecondsLeft(bag, slot)
 	local tooltip = Scanner()
 	tooltip:SetOwner(UIParent, "ANCHOR_NONE")
@@ -101,7 +91,7 @@ local function SecondsLeft(bag, slot)
 	return seconds
 end
 
--- The items a quest hands out or asks for, by Questie, kept as they never change
+-- Kept: Questie's data never changes in a session
 local questItems = {}
 local function QuestItems(questID)
 	local items = questItems[questID]

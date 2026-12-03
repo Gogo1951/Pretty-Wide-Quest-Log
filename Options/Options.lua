@@ -6,10 +6,6 @@ local Kit = ns.OptionsKit
 -- Registration
 --------------------------------------------------------------------------------
 
---[[
-	A sub-panel: listed in the tree by its own name, under its parent, with a page title naming the parent too.
-	Returns its frame
-]]
 local function RegisterSubPanel(key, builder, parentKey, parentNameKey, nameKey)
 	local frame = Kit.RegisterPanel(key, builder, L[nameKey], parentKey)
 	if frame and frame.obj and frame.obj.SetTitle then
@@ -18,7 +14,7 @@ local function RegisterSubPanel(key, builder, parentKey, parentNameKey, nameKey)
 	return frame
 end
 
--- Called from Core once AceDB:New has run, before any feature sets up, since the Profiles builder reads ns.db.
+-- Called from Core once AceDB:New has run, before any feature sets up, since the Profiles builder reads ns.db
 function ns.RegisterOptionsPanels()
 	local frames = {}
 	local function Keep(frame)
@@ -27,7 +23,6 @@ function ns.RegisterOptionsPanels()
 
 	Keep(Kit.RegisterPanel("General", ns.BuildGeneralOptions, L["ADDON_TITLE"]))
 
-	-- Wide Quest Log, with its Quest List, Quest Details, Window & Map and NPC Dialogue panels under it
 	Keep(Kit.RegisterPanel("QuestLog", ns.BuildQuestLogOptions, L["TAB_WIDE_QUEST_LOG"]))
 	for _, panel in ipairs({
 		{ "QuestList", ns.BuildQuestListOptions, "TAB_QUEST_LIST" },
@@ -38,10 +33,7 @@ function ns.RegisterOptionsPanels()
 		Keep(RegisterSubPanel(panel[1], panel[2], "QuestLog", "TAB_WIDE_QUEST_LOG", panel[3]))
 	end
 
-	--[[
-		Maps & Objectives, with a panel for each kind of map under it, then Quest Route and Quest Arrow, where
-		Routes is loaded. The game lists panels in the order they're registered
-	]]
+	-- The game lists panels in the order they're registered
 	if ns.routes then
 		Keep(Kit.RegisterPanel("MapsObjectives", ns.BuildMapsObjectivesOptions, L["TAB_MAPS_OBJECTIVES"]))
 		for _, panel in ipairs({

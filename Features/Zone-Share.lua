@@ -9,10 +9,7 @@ local LAYOUT = ns.LAYOUT
 -- Share Quests
 --------------------------------------------------------------------------------
 
---[[
-	One button, moved onto whichever zone name the mouse is over and hidden as the mouse leaves both. Its
-	parent is that row, so it hides along with the row too
-]]
+-- One button, reparented onto the hovered zone row so it hides along with the row
 local button = CreateFrame("Button", nil, UIParent, "UIPanelButtonTemplate")
 button:SetHeight(LAYOUT.ZONE_SHARE_BUTTON_HEIGHT)
 -- In the quest list's copies of the fonts (Fonts.lua), as it sits on the list's zone names
@@ -27,7 +24,6 @@ local function Hovered(frame)
 	return frame:IsVisible() and frame:IsMouseOver()
 end
 
--- Grayed out while solo and while a share run is still going, kept current while it shows
 local function CanShare()
 	return IsInGroup() and not ns.sharingQuests
 end
@@ -39,10 +35,6 @@ button:SetScript("OnUpdate", function(self)
 	end
 end)
 
---[[
-	Shares only the zone's quests the game lets you share that someone in the group doesn't have yet
-	(ns.PartyNeedsQuest), one every ns.GetShareInterval() seconds. When everyone has them all, it says so
-]]
 button:SetScript("OnClick", function(self)
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 	local zoneTitle = self.zoneTitle
@@ -79,7 +71,6 @@ button:SetScript("OnLeave", function(self)
 	end
 end)
 
--- On a zone name's row as the mouse comes over it, at the row's right edge
 function ns.ShowZoneShareButton(row, zoneTitle)
 	button.row, button.zoneTitle = row, zoneTitle
 	button:SetParent(row)
@@ -91,14 +82,13 @@ function ns.ShowZoneShareButton(row, zoneTitle)
 	button:Show()
 end
 
--- As the mouse leaves the row, unless it went onto the button
 function ns.HideZoneShareButton(row)
 	if button.row == row and not Hovered(button) then
 		button:Hide()
 	end
 end
 
--- After a row is redrawn for another entry: the button stays only while the row under the mouse is a zone
+-- After a row is redrawn for another entry
 function ns.UpdateZoneShareButton(row, zoneTitle)
 	if zoneTitle and Hovered(row) then
 		ns.ShowZoneShareButton(row, zoneTitle)

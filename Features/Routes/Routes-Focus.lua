@@ -1,24 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: What to Route's Route Focus (routeFocus), how the route chooses and orders what to pick up, on
-	top of the solver's shortest order (Routes-Solver.lua). Quests already in the log are always on the
-	route: Most XP per Hour never drops them.
-
-	Fastest Clear ("fastest", the default): the solver's order as it is, every quest the settings allow with
-	the least walking.
-
-	Most XP per Hour ("xp", experimental): solved once, then quests to pick up that pay less XP for the time
-	they add than the route as a whole earns are dropped, worst first, each with everything planned after
-	it (its objectives, turn-in and follow-ups), and the rest solved again from what's left. Time is the walk
-	at RUN_SPEED and KILL_SECONDS a kill or item, counted from Questie's objective text; XP is Questie's for
-	the quest at the player's level (QuestXP) and MobXP for each kill. A dropped quest that's available now
-	is on the map only, saying why. One Zone Info's + asked for, one put on the route from its marker, and
-	one the party has are never dropped. Played through the Barrens offline, the route earned 14% more XP an
-	hour; how much depends on the seconds a kill really takes.
-
-	Either way, no area is worked before every quest planned there is taken (GatherAreas): pick-ups, then
-	objectives, then turn-ins
+	Routes: Route Focus (routeFocus) on top of the solver's order. Log quests are always routed: Most XP per
+	Hour drops only pick-ups. Either focus then works no area before every quest planned there is taken.
 ]]
 
 local routes = ns.routes
@@ -33,7 +17,6 @@ local MOST_KILLS = 30 -- A number in an objective's text above this isn't a coun
 -- Every quest for an area before working it
 --------------------------------------------------------------------------------
 
--- A node's place on the route as solved
 local function Point(node)
 	return node.candidates and node.candidates[node.choice or 1]
 end
@@ -45,10 +28,7 @@ local function IsSameArea(a, b)
 	return dx * dx + dy * dy <= reach * reach
 end
 
---[[
-	How many quests deep a pick-up is: 1 for a quest available now, and one more than the quest whose
-	turn-in unlocks it for a follow-up, a quest in the log counting 1
-]]
+-- Quests deep: 1 for a pick-up available now, else one more than the quest whose turn-in unlocks it
 local function Depth(pickUp, depths)
 	if depths[pickUp] then
 		return depths[pickUp]
@@ -66,12 +46,8 @@ local function Depth(pickUp, depths)
 end
 
 --[[
-	The solved route again, with no area worked before every quest planned there is taken: each objective
-	waits on the pick-up of every other quest with an objective planned in its area, up to MAX_AREA_DEPTH
-	quests deep along its chain (Routes-Chains.lua, with Plan Ahead), so the area is done once, for all of
-	them, and no kill there goes to waste. Not where that pick-up already waits on the objective, as a
-	follow-up waits on the quest before it, nor for a timed or escort quest's objective, which won't wait.
-	Solved again from the first route; as it was where nothing has to wait
+	Each non-urgent objective waits on the pick-ups of other quests planned in its area (Routes-Chains.lua),
+	so no kill there goes to waste; never where one already waits on the other, or the cycle places neither.
 ]]
 local function GatherAreas(start, route, cost, yield)
 	local depths, planned = {}, {}
@@ -192,11 +168,7 @@ local function Seconds(a, b)
 	return math.sqrt(dx * dx + dy * dy) / RUN_SPEED
 end
 
---[[
-	A node's XP and the seconds of work it takes there: a turn-in pays the quest's XP, an objective its
-	kills' and takes their time. A quest to pick up whose objectives aren't planned (one not planned whole,
-	Routes-Chains.lua) counts its quest's XP and work at its pick-up, as it'll be done once it's taken
-]]
+-- XP and seconds of work at a node; a pick-up whose objectives aren't planned counts its whole quest there
 local function Worth(node, planned)
 	if node.kind == "turnIn" then
 		return QuestRewardXP(node.questID), 0
@@ -243,11 +215,21 @@ local function IsDroppable(node)
 		and not routes.added[node.key]
 end
 
+-- Planned for other (Routes-Chains.lua): a task of the quest it picks up, or the follow-up its turn-in unlocks
+local function IsPlannedFor(node, other)
+	if not node.predicted then
+		return false
+	end
+	return node.pickUpNode == other
+		or (node.kind == "pickUp" and other.kind == "turnIn" and node.after and node.after.questID == other.questID)
+		or false
+end
+
 local function MostXP(start, nodes, yield, previous)
 	local Solver = ns.routesSolver
 	local route, cost = Solver.Solve(start, nodes, yield, previous)
 
-	-- What waits on each node, so a quest dropped takes everything planned after it
+	-- A dropped quest takes only what's planned for it; others wait on it only by pinning (Routes-Pinning.lua)
 	local dependents = {}
 	local planned = {} -- Quests planned whole: their objectives are nodes of their own
 	for _, node in ipairs(route) do
@@ -289,7 +271,12 @@ local function MostXP(start, nodes, yield, previous)
 					local item = table.remove(stack)
 					unitXP = unitXP + xp[item]
 					for _, dependent in ipairs(dependents[item] or {}) do
-						if present[dependent] and not unit[dependent] and not dependent.party then
+						if
+							present[dependent]
+							and not unit[dependent]
+							and not dependent.party
+							and IsPlannedFor(dependent, item)
+						then
 							unit[dependent] = true
 							stack[#stack + 1] = dependent
 						end
@@ -319,17 +306,30 @@ local function MostXP(start, nodes, yield, previous)
 		return route, cost
 	end
 
-	--[[
-		A dropped quest available now is on the map only, saying why, so Questie's own icon for it is hidden
-		as for every other pick-up; a right-click puts it back on the route. A follow-up dropped isn't
-		available yet, so it's simply left out
-	]]
+	-- A dropped quest available now goes map-only; a dropped follow-up isn't available yet, so it's left out
 	local mapOnly = routes.mapOnlyPickUps
 	for _, node in ipairs(dropped) do
 		if not node.predicted and node.blobs then
 			node.offRoute = "xp"
 			node.chained = nil
 			mapOnly[#mapOnly + 1] = { task = node, blobs = node.blobs, instance = start.instance }
+		end
+	end
+
+	-- The solver never places a node waiting on one that's gone, so what stays stops waiting on the dropped
+	local kept = {}
+	for _, node in ipairs(current) do
+		kept[node] = true
+	end
+	for _, node in ipairs(current) do
+		if node.requires then
+			local requires = {}
+			for _, required in ipairs(node.requires) do
+				if kept[required] then
+					requires[#requires + 1] = required
+				end
+			end
+			node.requires = requires
 		end
 	end
 	return Solver.Solve(start, current, yield, Solver.Snapshot(current))
@@ -339,10 +339,7 @@ end
 -- The route, by its focus
 --------------------------------------------------------------------------------
 
---[[
-	The nodes in route order and the route's cost, as Solver.Solve returns them, ordered and chosen by Route
-	Focus. previous is the last route's Snapshot, as Solve takes it
-]]
+-- As Solver.Solve, ordered by Route Focus
 function routes.SolveForFocus(start, nodes, yield, previous)
 	local route, cost
 	if routes.Settings().routeFocus == "xp" then

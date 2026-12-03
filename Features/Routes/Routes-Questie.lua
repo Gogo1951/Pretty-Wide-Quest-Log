@@ -1,10 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: what the route reads from Questie and the client. Questie's quest log and its database's escort
-	and instance quests, the client's timed quests, and the signature that says when to plan again. Where
-	the player is, and which maps lie within a zone, is in Routes-Geography.lua
-]]
+-- Routes: what the route reads from Questie and the client, and the signature that says when to plan again
 
 local routes = ns.routes
 
@@ -45,11 +41,7 @@ local function QuestState(quest)
 end
 routes.QuestState = QuestState
 
---[[
-	Whether the game's own quest log has the quest, for a turn-in: only the player can turn in, so a quest
-	Questie still lists that the game doesn't (turned in or abandoned a moment ago), or a party member's,
-	is never one to go hand in. Where the client can't say, Questie's log stands
-]]
+-- Questie can still list a quest just turned in or abandoned, or a party member's; where the client can't say, Questie's log stands
 local function IsOnQuest(questID)
 	if C_QuestLog and type(C_QuestLog.IsOnQuest) == "function" then
 		local ok, on = pcall(C_QuestLog.IsOnQuest, questID)
@@ -79,12 +71,8 @@ end
 routes.ForEachObjective = ForEachObjective
 
 --[[
-	Whether a quest is an escort. Questie's tag for one (QuestieDB.questTagIds.ESCORT) comes from the client
-	and Questie's corrections, and most classic escorts, Free From the Hold among them, have none, so its
-	database's quest flags count too: PARTY_ACCEPT (2) is the flag the game sets on escorts, so that the
-	party is asked to join when one starts. The tag is checked only where Questie names it. Each answer is
-	remembered until the quest log next changes (routes.ForgetQuestTags), as the client can know a quest's
-	tag only once it has loaded the quest
+	Most Classic escorts (Free From the Hold among them) have no Questie escort tag, so the PARTY_ACCEPT (2) quest
+	flag counts too. Remembered until the quest log changes (routes.ForgetQuestTags): a tag loads with the quest
 ]]
 local PARTY_ACCEPT = 2
 local escortQuests = {}
@@ -117,12 +105,9 @@ end
 routes.IsEscort = IsEscort
 
 --[[
-	The quests whose timer is running, each quest ID to its seconds left. WoW Forever's
-	C_QuestLog.GetQuestTimers names each timer's quest and its seconds; elsewhere GetQuestTimers gives each
-	timer's seconds and GetQuestIndexForTimer finds that timer's quest log entry, which says its quest ID, so
-	the quest log's selection is never touched. Asked fresh each time: a timer starts and ends with no change
-	Questie sees. A quest whose item is running out counts too, with that item's time left where it's the
-	sooner (routes.TimedItemQuests, Routes-Timed-Items.lua)
+	Quest ID to seconds left. GetQuestIndexForTimer finds a timer's quest without touching the log's selection.
+	Asked fresh each time: a timer starts and ends with no change Questie sees. Timed items count too, the
+	sooner time winning (routes.TimedItemQuests, Routes-Timed-Items.lua)
 ]]
 local function TimedQuests()
 	local timed = {}
@@ -146,9 +131,8 @@ local function TimedQuests()
 		timed[questID] = math.min(timed[questID] or seconds, seconds)
 	end
 	--[[
-		A quest in the log that hands out an item a timed quest needs has its time left (Routes-Sub-Quests.lua).
-		Returned second: those with no clock of their own, so the timer warnings name each clock once
-		(Timer-Warnings.lua)
+		A quest handing out an item a timed quest needs takes its time (Routes-Sub-Quests.lua). Returned second:
+		those with no clock of their own, so Timer-Warnings.lua names each clock once
 	]]
 	local borrowed = {}
 	local log = QuestLog()
@@ -166,15 +150,9 @@ end
 routes.TimedQuests = TimedQuests
 
 --[[
-	Whether a quest is a dungeon or raid quest, by the game's tag for it, the one that puts the D or R after
-	its level. Its objectives are left off the route, as they're inside the instance, but once it's done its
-	turn-in is on it like any other's, where the NPC or object is out in the world (routes.IsInstanceMap);
-	Questie's own icons for it stay on the map, as the route doesn't stand in for them.
-
-	Questie's tag first, as its corrections fix the game's, then the client's. Questie asks the client once,
-	again a second later, and then keeps "no tag" for good, so a quest whose tag loads after that has the
-	client's D in the quest list and on the route's lines but none from Questie. Remembered as escorts are,
-	but only once either has a tag: until then it's asked again, and the signature plans again when it loads
+	An instance quest's objectives stay off the route; its turn-in is on it where the NPC is outdoors
+	(routes.IsInstanceMap). Questie keeps "no tag" for good once its retry fails, so the client's tag is asked
+	too, and an answer is remembered only once either has a tag: until then the signature plans again when it loads
 ]]
 local INSTANCE_KINDS = { DUNGEON = true, RAID = true }
 local instanceQuests = {}
@@ -210,11 +188,7 @@ function routes.ForgetQuestTags()
 end
 routes.IsInstanceQuest = IsInstanceQuest
 
---[[
-	A quest's tag as its kind on this game (ns.QUEST_TAG_SUFFIXES): "ELITE" on Era and Forever, "GROUP" from
-	TBC on, "PVP", "DUNGEON" (Heroic too) or "RAID", nil for none, for What to Route's Quest Types to Pick Up
-	Along the Route (Routes-Pick-Ups.lua). Remembered once it has one, as IsInstanceQuest is
-]]
+-- A tag's kind on this game (ns.QUEST_TAG_SUFFIXES), for What to Route's quest types (Routes-Pick-Ups.lua); remembered once it has one
 function routes.QuestTagKind(questID)
 	local known = questTagKinds[questID]
 	if known ~= nil then
@@ -234,13 +208,7 @@ local function HasSpawns(objective)
 end
 routes.HasSpawns = HasSpawns
 
---[[
-	What the route depends on, as text: each quest's state, whether it's in an instance and whether its
-	timer is running, each objective's being done and having spawns, and of those done whether the party
-	still needs it (routes.PartyNeeds), the party's quests' progress
-	(routes.PartyProgress), the ignored objectives and party members, the members in another zone, Plan Ahead, the local quests' and flight paths' settings (routes.LocalQuestSignature, routes.FlightPathSignature), the items quests need that the player lacks (routes.MissingItemSignature), the player's zone and whether they're a ghost. The route is
-	planned again when this changes. Nil until Questie is ready
-]]
+-- What the route depends on, as text: it plans again when this changes. Nil until Questie is ready
 function routes.Signature()
 	if not routes.IsQuestieReady() then
 		return nil
@@ -268,10 +236,7 @@ function routes.Signature()
 				.. table.concat(bits, ",")
 		end
 	end
-	--[[
-		The party's from what members have shared, not routes.PartyQuests, whose spawn lists are slow to work
-		out: a party objective's spawns are worked out once, as it first appears, so they add nothing here
-	]]
+	-- From what members have shared, never routes.PartyQuests, whose spawn lists are slow (worked out once, as an objective first appears)
 	for questID, progress in pairs(routes.PartyProgress(QuestLog())) do
 		local bits = {}
 		for index, entry in pairs(progress) do

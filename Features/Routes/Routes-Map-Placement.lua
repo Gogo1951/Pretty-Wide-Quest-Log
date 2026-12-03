@@ -1,29 +1,17 @@
 local _, ns = ...
 
---[[
-	Routes: where each marker on the world map sits. Markers that overlap are moved apart, and every marker
-	stays where it was first put till the map closes, so nothing moves under the mouse (Routes-Map.lua draws them)
-]]
+-- Routes: world map marker places. Each stays where first put till the map closes, so nothing moves under the mouse
 
 local routes = ns.routes
 
 local SPREAD_OVERLAP = 0.75 -- Marker widths apart, middle to middle, two markers can be before one is moved off the other
 local SPREAD_RINGS = 2 -- Rings of honeycomb cells around its own place a covered marker is tried in, at most
 
--- The markers drawn this time, in the order drawn, where each really is, for SpreadPins
 local spreadPins = {}
---[[
-	The map spreadPins were drawn for. Changing maps zooms the canvas out to the new map before its pins are
-	drawn again, so a zoom can come while spreadPins still hold the last map's markers
-]]
+-- A map change zooms the canvas out before its pins redraw, so a zoom can come while spreadPins hold the last map's
 local spreadMapID
 
---[[
-	Where each marker was put since the map opened, by map and marker: { x, y, offsetX, offsetY }, the place
-	it was drawn for and how many marker widths across and down SpreadPins moved it. A redraw while the map is open (an
-	ignore, a replan) puts every marker it has here back where it was, so nothing moves under the mouse;
-	closing the map forgets them all
-]]
+-- By map and marker: { x, y, offsetX, offsetY }, offsets in marker widths; any redraw while the map is open puts each back
 local lockedPlaces = {}
 
 local function LockedPlaces(mapID)
@@ -32,7 +20,7 @@ local function LockedPlaces(mapID)
 	return lockedPlaces[key]
 end
 
--- A marker by its tasks, the same whether it's drawn as a waypoint or a camp; a flight's landing end is its own
+-- The same whether drawn as a waypoint or a camp; a flight's landing end is its own
 local function MarkerKey(stop, landing)
 	local keys = {}
 	for i, task in ipairs(stop.tasks or {}) do
@@ -41,7 +29,6 @@ local function MarkerKey(stop, landing)
 	return table.concat(keys, ",") .. (landing and "@landing" or "")
 end
 
--- Where a marker is drawn on this map: where it was first put since the map opened, or else its own place
 local function LockedPosition(mapID, stop, position, landing)
 	local place = position and LockedPlaces(mapID)[MarkerKey(stop, landing)]
 	if place then
@@ -50,29 +37,20 @@ local function LockedPosition(mapID, stop, position, landing)
 	return position
 end
 
--- A flight path, flight or change of zone: one place you travel from, whose markers may stack
+-- Travel markers stack rather than spread
 local function IsTravel(pin)
 	local kind = pin.stop.tasks[1] and pin.stop.tasks[1].kind
 	return kind == "flightPath" or kind == "fly" or kind == "exit"
 end
 
 --[[
-	Markers that overlap are moved apart, so each keeps its own hover and right-click: in the order drawn
-	(the route's waypoints, then the camps), one whose middle comes within SPREAD_OVERLAP of a marker already
-	placed takes the first clear cell of a honeycomb around its own place (HONEYCOMB), so a pile packs into
-	a tight blob round the spot rather than a row off to one side. Flight paths, flights and changes of zone
-	stay where they are, stacked, placed first so the rest move off them. Worked out in the canvas's pixels
-	at this zoom. Only a marker new since the map opened is placed: every other goes back where it was
-	(lockedPlaces), the same number of marker widths off at any zoom, so a click, a replan or a zoom never
-	moves one. The line still runs to where each was drawn for. It runs on every frame of a zoom, so its
-	working lists are kept and wiped rather than made anew
+	Overlaps move apart so each keeps its own hover and right-click: a new marker takes the first clear honeycomb
+	cell round its place, so a pile packs tight. Only new markers are placed; the rest go back (lockedPlaces).
+	Runs on every frame of a zoom, so its working lists are wiped rather than made anew
 ]]
 local newPins, placedX, placedY, placedSize = {}, {}, {}, {}
 
---[[
-	The honeycomb's cells, in marker widths from the marker's own place, neighbors one width apart: the
-	place itself, then each ring out to SPREAD_RINGS, every ring from the right going clockwise
-]]
+-- In marker widths from the marker's place: the place itself, then each ring out to SPREAD_RINGS
 local HONEYCOMB = { { 0, 0 } }
 do
 	local ROW = math.sqrt(3) / 2
@@ -152,27 +130,24 @@ end
 routes.MarkerKey = MarkerKey
 routes.LockedMarkerPosition = LockedPosition
 
--- A marker drawn this time that's moved off others (a tail marker isn't)
+-- Not for a tail marker
 function routes.SpreadMarker(pin)
 	spreadPins[#spreadPins + 1] = pin
 end
 
--- The markers of the last draw, gone with their pins
 function routes.ForgetSpreadMarkers()
 	wipe(spreadPins)
 	spreadMapID = nil
 end
 
--- Every marker drawn on this map placed: each new one moved off the others, the rest back where they were
 function routes.SpreadMarkers(map)
 	spreadMapID = map:GetMapID()
 	SpreadPins(map)
 end
 
 --[[
-	A moved marker is moved in marker widths, so its move is laid out again as the map zooms or resizes, never
-	worked out anew. Not while the canvas is already on another map with the last map's markers still up: they'd
-	be locked in at that map's places on this one, and drawn there once this map's are (spreadMapID)
+	Laid out again from marker widths as the map zooms, never worked out anew. Not while the last map's markers
+	are still up on a new map: they'd be locked in at the wrong places (spreadMapID)
 ]]
 function routes.RespreadMarkers(map)
 	if #spreadPins > 0 and spreadMapID == map:GetMapID() then
@@ -180,7 +155,6 @@ function routes.RespreadMarkers(map)
 	end
 end
 
--- The map closing: markers are placed afresh the next time it opens
 function routes.UnlockMarkerPlaces()
 	wipe(lockedPlaces)
 end

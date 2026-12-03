@@ -1,27 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: quests the player can pick up nearby, as objectives on the route, with What to Route's Plan
-	Ahead (planAhead) on Your Quests and Nearby Pick-Ups or Plan Ahead. A quest counts where Questie shows it as available (its
-	AvailableQuests module, which keeps to Questie's own level, repeatable, dungeon and hidden filters) and
-	an NPC or object that starts it stands within the Search Range (localQuestRange) of the player as the
-	route is planned. A quest started by an item that only one named creature or one object gives counts
-	there: Hoof of Lakota'mani at Lakota'mani, the Dirt-stained Map at the map on the ground in Mulgore. One
-	started by an item that several creatures or objects give isn't one to walk to. Each is a node of kind
-	"pickUp", at its quest giver, as a turn-in is at its NPC.
-
-	The What to Route settings then sort them; they only guide what to pick up, as a quest already in the
-	log is always on the route (Routes-Nodes.lua), whatever its level or kind. A quest more levels above the
-	player than Highest Quest Level (highestQuestLevel) is on the map only, saying the level it goes on the
-	route at; one more below than Lowest Quest Level (lowestQuestLevel) is left off. Each kind under Quest
-	Types to Pick Up Along the Route that's unchecked is on the map only, saying why: elite (group from TBC
-	on), PvP, dungeon, raid and escort quests by their tags (pickUpElite, pickUpPvP, pickUpDungeon,
-	pickUpRaid, pickUpEscort), and one with an objective or its turn-in only in another zone
-	(pickUpOtherZone). A dungeon or raid quest checked has its pick-up on the route, its objectives being
-	inside. A map-only one is a camp (Routes-Camps.lua):
-	a marker on the map, dimmed in the route's zone as camps are, with no route line to it, so the Quest
-	Arrow never points there. An escort's marker isn't dimmed, map only or on the route. A
-	right-click on a map-only marker puts it on the route (routes.AddPickUp) until the zone is reset
+	Routes: quests to pick up nearby, as "pickUp" nodes at their giver. What to Route only guides pick-ups;
+	a log quest is always routed (Routes-Nodes.lua). Map-only pick-ups become camps (Routes-Camps.lua)
 ]]
 local routes = ns.routes
 
@@ -30,22 +11,14 @@ local NewPoints = routes.NewPoints
 local Cluster = routes.Cluster
 local Candidates = routes.Candidates
 
---[[
-	Yards from the player a quest giver can be and still count: the Search Range setting. Its default, 400,
-	is as far as the player walks before the route is planned again (REPLAN_DISTANCE in
-	Routes-Planner.lua), so a giver they pass between plans isn't missed; a shorter range can miss one
-]]
+-- Default 400 is REPLAN_DISTANCE (Routes-Planner.lua), so a giver passed between plans isn't missed
 function routes.LocalQuestRange()
 	return tonumber(routes.Settings().localQuestRange) or 400
 end
 
--- What the settings do with a quest to pick up: on the route, a marker on the map only, or nothing
 local ROUTE, MAP, OFF = "route", "map", "off"
 
---[[
-	What to Route's Plan Ahead: "yours" (Your Quests Only), "nearby" (Your Quests and Nearby Pick-Ups) or
-	"zone" (Plan Ahead: the zone's quests planned whole with their follow-ups, Routes-Chains.lua)
-]]
+-- "yours" (Your Quests Only), "nearby" (Nearby Pick-Ups), "zone" (Plan Ahead, Routes-Chains.lua)
 local PLAN_AHEAD = { yours = true, nearby = true, zone = true }
 
 function routes.PlanAhead()
@@ -53,23 +26,17 @@ function routes.PlanAhead()
 	return PLAN_AHEAD[value] and value or "nearby"
 end
 
--- Whether the route guides the player to quests to pick up near them, as Nearby Pick-Ups and Plan Ahead do
 function routes.PlansPickUps()
 	return routes.PlanAhead() ~= "yours"
 end
 
--- Whether the zone's quests are planned whole with their follow-ups, Plan Ahead
 function routes.PlansZone()
 	return routes.PlanAhead() == "zone"
 end
 
---[[
-	Map-only pick-ups from the last plan, each { task, blobs, instance }, for the camps (Routes-Camps.lua).
-	A new table each plan, so a plan underway never changes the one the camps are reading
-]]
+-- { task, blobs, instance } for Routes-Camps.lua; a new table each plan, so a plan underway never changes it
 routes.mapOnlyPickUps = {}
 
--- Questie's set of available quests, quest ID to true; nil where Questie doesn't have one
 local function AvailableQuestIDs()
 	local AvailableQuests = ns.ImportQuestieModule("AvailableQuests")
 	local available = AvailableQuests and AvailableQuests.__availableQuests
@@ -81,7 +48,6 @@ local function QueryQuest(QuestieDB, questID, field)
 	return ok and value or nil
 end
 
--- The creatures and objects an item drops from, as Questie's database has them; nil without its item lookup
 local function ItemSources(QuestieDB, itemID)
 	local query = QuestieDB.QueryItemSingle
 	if type(query) ~= "function" then
@@ -94,13 +60,7 @@ local function ItemSources(QuestieDB, itemID)
 	return npcs, objects
 end
 
---[[
-	The one thing an item comes from, as "npc" or "object" and its ID, or nil: an item dropped by a single
-	named creature (Hoof of Lakota'mani, from Lakota'mani) starts its quest at that creature, however many
-	places it spawns or walks, and one looted from a single object (the Dirt-stained Map, lying on the
-	ground in Mulgore) starts it at that object. One that several creatures or objects give could come from
-	anywhere, so it isn't a place to walk to
-]]
+-- An item from one creature or object starts its quest there; one from several could start anywhere
 local function SoleSource(QuestieDB, itemID)
 	local npcs, objects = ItemSources(QuestieDB, itemID)
 	if not npcs or #npcs + #objects ~= 1 then
@@ -112,11 +72,7 @@ local function SoleSource(QuestieDB, itemID)
 	return "object", objects[1]
 end
 
---[[
-	Whether a quest is started by an item that more than one kind of creature or object drops (Captain
-	Sander's Hidden Treasure, on Westfall's coast): it could start anywhere they are, so Questie's own icons
-	on each of them are the only place it shows (Routes-Map-Questie-Icons.lua)
-]]
+-- Could start anywhere, so Questie's own icons are the only place it shows (Routes-Map-Questie-Icons.lua)
 local function IsManySourceDrop(QuestieDB, questID)
 	local startedBy = QueryQuest(QuestieDB, questID, "startedBy")
 	if type(startedBy) ~= "table" or type(startedBy[3]) ~= "table" then
@@ -131,10 +87,6 @@ local function IsManySourceDrop(QuestieDB, questID)
 	return false
 end
 
---[[
-	The one creature a quest can only be started from, as its ID, or nil: no NPC or object gives it, and every
-	item that starts it drops from that creature alone (Fizsprocket's Notes, from Supervisor Fizsprocket)
-]]
 local function SoleDropper(QuestieDB, questID)
 	local startedBy = QueryQuest(QuestieDB, questID, "startedBy")
 	if type(startedBy) ~= "table" or type(startedBy[3]) ~= "table" then
@@ -156,10 +108,6 @@ local function SoleDropper(QuestieDB, questID)
 	return dropper
 end
 
---[[
-	Calls add(spawns, name) for every NPC and object that starts the quest, as Questie's database has them,
-	and the creature or object an item that starts it comes from, when it comes from only one (SoleSource)
-]]
 local function ForEachStarter(QuestieDB, questID, add)
 	local startedBy = QueryQuest(QuestieDB, questID, "startedBy")
 	if type(startedBy) ~= "table" then
@@ -194,17 +142,14 @@ local function ForEachStarter(QuestieDB, questID, add)
 	end
 end
 
---[[
-	A quest giver's blobs, worked out once for the zone they were worked out in: spawns don't move. A plain
-	table by quest ID, emptied when the planner moves to another zone
-]]
+-- Givers' blobs by quest ID, cached per zone (spawns don't move), wiped on a zone change
 local starterCache = {}
-local startersZone -- The zone the cached givers were worked out in
+local startersZone
 
 local function StarterBlobs(QuestieDB, questID, start, yield)
 	if start.zone ~= startersZone then
 		startersZone = start.zone
-		wipe(starterCache) -- A new zone: the last one's givers go, so they don't pile up over a session
+		wipe(starterCache)
 	end
 	local cached = starterCache[questID]
 	if cached and cached.zone == start.zone and cached.city == start.city and cached.instance == start.instance then
@@ -219,7 +164,6 @@ local function StarterBlobs(QuestieDB, questID, start, yield)
 	return blobs
 end
 
--- The blobs within range yards of the start
 local function InRange(blobs, start, range)
 	local near = {}
 	for _, blob in ipairs(blobs) do
@@ -231,7 +175,7 @@ local function InRange(blobs, start, range)
 	return near
 end
 
--- Whether the player has the quest already, or has done it: Questie's available set can lag a moment behind
+-- Questie's available set lags a moment behind a take or turn-in
 local function IsTakenOrDone(questID, log)
 	if log[questID] then
 		return true
@@ -253,7 +197,7 @@ end
 -- What counts
 --------------------------------------------------------------------------------
 
--- Questie's level for a quest, its -1 being a quest at the player's own level
+-- Questie's -1 is the player's own level
 local function QuestLevel(QuestieDB, questID)
 	local level = QueryQuest(QuestieDB, questID, "questLevel")
 	if level == -1 or type(level) ~= "number" then
@@ -262,10 +206,7 @@ local function QuestLevel(QuestieDB, questID)
 	return level
 end
 
---[[
-	Whether a quest is gray: more than Questie's green range below the player (QuestieCompat.GetQuestGreenRange,
-	the client's own on each game), for Zone Info and the Questie map. The route goes by IsOutsideLevels
-]]
+-- Gray by Questie's green range, for Zone Info and the Questie map; the route goes by IsOutsideLevels
 local function IsGray(QuestieDB, questID)
 	local below = UnitLevel("player") - QuestLevel(QuestieDB, questID)
 	local QuestieCompat = ns.ImportQuestieModule("QuestieCompat")
@@ -277,11 +218,8 @@ local function IsGray(QuestieDB, questID)
 end
 
 --[[
-	Whether a quest is outside the levels the route picks up: "high", and the player level it comes within
-	them at, where its level is more than Highest Quest Level (highestQuestLevel, whose 0 is Your Level)
-	above the player's; "low" where it's more than Lowest Quest Level (lowestQuestLevel) below, whose 0 is
-	No Limit: gray quests too, for completionists; else false. Levels, not colors: what the colors mean
-	differs from game to game. A quest at the player's own level whatever it is (Questie's -1) never is
+	"high" and the player level it opens at, "low", or false. Levels, not colors: colors mean different
+	things on each game. lowestQuestLevel 0 is No Limit (gray quests too, for completionists)
 ]]
 local function IsOutsideLevels(QuestieDB, questID, settings)
 	local level = QueryQuest(QuestieDB, questID, "questLevel")
@@ -300,10 +238,7 @@ local function IsOutsideLevels(QuestieDB, questID, settings)
 	return false
 end
 
---[[
-	Whether a Questie spawn table ({ [areaID] = { { x, y }, ... } }) has a spawn in the zone, and whether it
-	has any spawn at all: a place Questie doesn't know never counts as another zone
-]]
+-- In the zone, and known at all: a place Questie doesn't know never counts as another zone
 local function SpawnsInZone(spawns, zone)
 	local ZoneDB = ns.ImportQuestieModule("ZoneDB")
 	if type(spawns) ~= "table" or not (ZoneDB and ZoneDB.GetUiMapIdByAreaId) then
@@ -330,11 +265,6 @@ local function Spawns(query, id)
 	return ok and spawns or nil
 end
 
---[[
-	The places each thing a quest needs can be done, as lists of spawn tables: each creature, object and
-	item objective (an item where it drops), each kill credit, each child quest's finisher, the area to
-	reach, and the turn-in
-]]
 local function Needs(QuestieDB, questID)
 	local needs = {}
 	local NPC, Object = QuestieDB.QueryNPCSingle, QuestieDB.QueryObjectSingle
@@ -369,10 +299,7 @@ local function Needs(QuestieDB, questID)
 			needs[#needs + 1] = lists
 		end
 	end
-	--[[
-		Each step Questie keeps as a quest of its own under this one, at the NPC or object that finishes it:
-		The Warsong Reports' updates, an item each from a scout in Ashenvale, which no creature drops
-	]]
+	-- Child quests count at their finisher: The Warsong Reports' scouts give items no creature drops
 	local children = QueryQuest(QuestieDB, questID, "childQuests")
 	for _, childID in ipairs(type(children) == "table" and children or {}) do
 		local childFinishers = QueryQuest(QuestieDB, childID, "finishedBy")
@@ -405,16 +332,13 @@ local function Needs(QuestieDB, questID)
 	return needs
 end
 
---[[
-	Whether something the quest needs, an objective or its turn-in, is only in other zones than this one.
-	Questie's spawns don't move, so it's worked out once a quest and zone
-]]
+-- Cached per quest and zone (spawns don't move), wiped on a zone change
 local elsewhereCache = {}
 
 local function IsElsewhere(QuestieDB, questID, zone, yield)
 	local byZone = elsewhereCache[zone]
 	if not byZone then
-		wipe(elsewhereCache) -- A new zone: the last one's answers go
+		wipe(elsewhereCache)
 		byZone = {}
 		elsewhereCache[zone] = byZone
 	end
@@ -442,11 +366,7 @@ local function IsElsewhere(QuestieDB, questID, zone, yield)
 	return elsewhere
 end
 
---[[
-	Quest Types to Pick Up Along the Route, by the kind of the quest's tag (routes.QuestTagKind): its
-	setting, the reason a quest of it unchecked is off the route, and whether it's an instance's, whose
-	objectives are inside, so never count as another zone's
-]]
+-- By routes.QuestTagKind; instance: objectives are inside, so never count as another zone's
 local QUEST_TYPES = {
 	ELITE = { setting = "pickUpElite", reason = "elite" },
 	GROUP = { setting = "pickUpElite", reason = "group" },
@@ -456,11 +376,8 @@ local QUEST_TYPES = {
 }
 
 --[[
-	What the settings do with a quest whose giver is near: ROUTE, or MAP and the reason for it ("elite",
-	"group", "pvp", "dungeon", "raid", "escort" or "elsewhere") for the map marker's tooltip, where its kind
-	is unchecked under Quest Types to Pick Up Along the Route. A dungeon or raid quest checked is on the
-	route, its pick-up only (Routes-Nodes.lua leaves an instance's objectives off). One the player put on
-	the route with a right-click on its marker (routes.added) is on it, till the zone is reset
+	ROUTE, or MAP and the reason the map marker's tooltip shows. A checked dungeon or raid quest routes its
+	pick-up only (Routes-Nodes.lua leaves an instance's objectives off)
 ]]
 local function Handling(QuestieDB, questID, zone, settings, yield)
 	if routes.added[questID .. ":pickUp"] then
@@ -483,7 +400,6 @@ local function Handling(QuestieDB, questID, zone, settings, yield)
 	return ROUTE, nil
 end
 
--- Yards from the start to the nearest of some blobs, math.huge for none
 local function NearestYards(blobs, start)
 	local nearest = math.huge
 	for _, blob in ipairs(blobs) do
@@ -493,10 +409,7 @@ local function NearestYards(blobs, start)
 	return nearest
 end
 
---[[
-	How many more quests the log takes: the client's own limit where it says, else Classic's 20, less the
-	quests in Questie's log. Planning pick-ups past it would send the player to a giver who can't give
-]]
+-- Planning pick-ups past a full log would send the player to a giver who can't give
 local function FreeQuestSlots(log)
 	local most = 20
 	if C_QuestLog and type(C_QuestLog.GetMaxNumQuestsCanAccept) == "function" then
@@ -514,16 +427,13 @@ local function FreeQuestSlots(log)
 	return math.max(0, most - taken)
 end
 
---[[
-	Quests Zone Info's + put on the route (Zone-Info-Data.lua), quest ID to true: each is picked up from
-	anywhere in its giver's zone, whatever the settings below say, as the player asked for it
-]]
+-- Zone Info's + (Zone-Info-Data.lua): routed from anywhere in the zone, whatever the settings say
 local function WantedPickUps()
 	local data = ns.zoneInfoData
 	return data and data.WantedPickUps() or {}
 end
 
--- A small table of a quest's name and level, for the arrow's title line, and the name
+-- { name, level } for the arrow's title line, and the name
 local function QuestInfo(QuestieDB, questID)
 	local name = QueryQuest(QuestieDB, questID, "name") or tostring(questID)
 	return { name = name, level = QuestLevel(QuestieDB, questID) }, name
@@ -550,14 +460,10 @@ routes.pickUpHelpers = {
 -- Plan by area
 --------------------------------------------------------------------------------
 
---[[
-	Yards apart two places can be and still count as one area: a blob's spawns lie within 180 yards of its
-	middle (CLUSTER_RADIUS in Routes-Blobs.lua), so two blobs whose middles are this close overlap
-]]
+-- Twice CLUSTER_RADIUS (Routes-Blobs.lua): two blobs whose middles are this close overlap
 local SAME_AREA = 360
 local AREA_BLOBS = 3 -- Densest blobs of each objective that count as where it's done
 
--- Where a quest planned whole has the player work: each objective's densest blobs, from Questie's database
 local function PlannedSpots(QuestieDB, questID, start, yield)
 	local spots = {}
 	local plan = routes.QuestPlan and routes.QuestPlan(QuestieDB, questID, start, yield)
@@ -569,7 +475,6 @@ local function PlannedSpots(QuestieDB, questID, start, yield)
 	return spots
 end
 
--- Whether any of the spots lies in the same area as any of the others
 local function SharesArea(spots, others)
 	local reach = SAME_AREA * SAME_AREA
 	for _, spot in ipairs(spots) do
@@ -584,13 +489,8 @@ local function SharesArea(spots, others)
 end
 
 --[[
-	Plan Ahead picks by area. The wanted, right-clicked and party pick-ups keep their place at the front;
-	the rest (entries, nearest giver first) are taken in turn: next the nearest quest planned whole with an
-	objective in an area the route goes to already (the objectives on it so far, the log's and the party's,
-	and those of the quests taken before it), else the nearest of them all. Each quest planned whole adds
-	its own objectives' areas. So a quest with work where the route goes anyway is taken ahead of a nearer
-	one that sends the player somewhere new, and the route picks it up before going there, so it goes
-	once: the Samophlange from Ratchet before the trip to the Sludge Fen for Ignition. Returns the new order
+	Wanted, right-clicked and party pick-ups stay first; then the nearest quest with work where the route
+	already goes, else the nearest: the Samophlange in Ratchet before the trip to the Sludge Fen, going once
 ]]
 local function OrderByArea(entries, nodes, QuestieDB, start, yield)
 	local ordered, rest = {}, {}
@@ -608,7 +508,6 @@ local function OrderByArea(entries, nodes, QuestieDB, start, yield)
 			spotsOf[entry] = PlannedSpots(QuestieDB, entry.task.questID, start, yield)
 		end
 	end
-	-- An area the route goes to: marks each quest still to take with work there
 	local function AddArea(spots)
 		if #spots == 0 then
 			return
@@ -644,19 +543,9 @@ local function OrderByArea(entries, nodes, QuestieDB, start, yield)
 end
 
 --[[
-	Adds a "pickUp" node to nodes for every quest the player can pick up nearby that the settings put on the
-	route. Each is { key, kind, questID, questName, quest, candidates, blobs, ready, escort }, quest a small
-	table of its name and level for the arrow's title line. The map-only ones go on routes.mapOnlyPickUps,
-	with the ignored ones.
-
-	With Plan Ahead (routes.PlansZone), a quest that can be done in the zone from start to finish
-	(routes.IsChainQuest) counts from anywhere in the zone, not only within the Search Range, and
-	Routes-Chains.lua plans its objectives, its turn-in and the quests that follow it. Those are returned,
-	by area (OrderByArea), then nearest giver first. A quest Zone Info's + asked for (task.wanted) counts from anywhere in the zone too,
-	whatever its level or kind, ahead of every other. A quest someone in the party has (Party Objectives on)
-	counts from anywhere in the zone as well. With Your Quests Only, those are the only quests to pick up.
-	One above Highest Quest Level is on the map only, saying the level it goes on the route at (opensAt). No
-	more quests are picked up than the log has room for, nearest first (with Plan Ahead, by area first)
+	Map-only and ignored pick-ups go on routes.mapOnlyPickUps. Plan Ahead chain quests, wanted, added and
+	party quests count zone-wide, not only within the Search Range. Returns the chain starts, which
+	Routes-Chains.lua plans whole
 ]]
 function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	local mapOnly = {}
@@ -682,24 +571,18 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	local onRoute = {}
 	for _, questID in ipairs(questIDs) do
 		local key = questID .. ":pickUp"
-		--[[
-			Its givers first, worked out once a zone, so a quest with none in this zone, most of them, skips the
-			tag and level lookups
-		]]
+		-- Givers first (cached per zone): most quests have none here and skip the tag and level lookups
 		local starters = available[questID]
 			and not IsTakenOrDone(questID, log)
 			and StarterBlobs(QuestieDB, questID, start, yield)
 		local isWanted = wanted[questID] == true
 		local outside, opensAt = false, nil
-		-- One put on the route from its map marker (routes.added) is on it whatever its level, as a wanted one is
+		-- Wanted and right-clicked (routes.added) pick-ups ignore the level limits
 		if starters and #starters > 0 and not isWanted and not routes.added[key] then
 			outside, opensAt = IsOutsideLevels(QuestieDB, questID, settings)
 		end
 		if outside == "high" and nearby then
-			--[[
-				Too hard yet: on the map only, wherever in the zone its giver is, saying the level it goes on the
-				route at, so the player sees it's held back, not missed; a right-click puts it on the route
-			]]
+			-- Too high: map only, zone-wide, with the level it opens at, so it reads as held back, not missed
 			local info, name = QuestInfo(QuestieDB, questID)
 			mapOnly[#mapOnly + 1] = {
 				task = {
@@ -721,15 +604,9 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 				and #starters > 0
 				and routes.IsChainQuest(QuestieDB, questID, start, yield)
 				and Handling(QuestieDB, questID, start.zone, settings, yield) == ROUTE
-			--[[
-				One someone in the party has (Party Objectives on): from across the zone, whatever the Search
-				Range, as taking it lets the two do it together and both get the credit
-			]]
+			-- A party member's quest counts zone-wide: taking it lets both do it together
 			local shared = routes.PartyHasQuest(questID)
-			--[[
-				One put on the route from its map marker (routes.added) counts from across the zone, as a wanted
-				one does: else a giver past the Search Range would fall straight back to "far", off the route
-			]]
+			-- Zone-wide too, else a right-clicked giver past the Search Range falls back to "far", off the route
 			local isAdded = routes.added[key] ~= nil
 			local blobs = (chained or shared or isWanted or isAdded) and starters or InRange(starters, start, range)
 			local handling, reason = OFF, nil
@@ -738,10 +615,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 			elseif (nearby or shared) and #blobs > 0 then
 				handling, reason = Handling(QuestieDB, questID, start.zone, settings, yield)
 			elseif nearby then
-				--[[
-					Givers in the zone but past the Search Range stay on the map, off the route, so Questie's own
-					icon for them is hidden as for every other pick-up; a right-click puts one on the route
-				]]
+				-- Past the Search Range: still a map marker, so Questie's icon stays hidden as for every pick-up
 				handling, reason = Handling(QuestieDB, questID, start.zone, settings, yield)
 				if handling ~= OFF then
 					blobs, handling, reason = starters, MAP, handling == ROUTE and "far" or reason
@@ -758,10 +632,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 					ready = true,
 					escort = routes.IsEscort(questID) or nil,
 				}
-				--[[
-					One ignored stays on the map, off the route: its marker gets the gray ring, and a right-click
-					on it puts it back (Routes-Map.lua)
-				]]
+				-- Ignored stays a map marker so a right-click can put it back (Routes-Map.lua)
 				if handling == ROUTE and skipped[key] then
 					mapOnly[#mapOnly + 1] = { task = task, blobs = blobs, instance = start.instance }
 				elseif handling == ROUTE then
@@ -782,15 +653,13 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	end
 
 	--[[
-		Only as many as the log takes: the wanted quests first, then the right-clicked ones, then the party's,
-		then nearest giver first; the
-		quest ID breaks a tie, so the same quests always win
+		Who keeps a place in a full log: wanted, then right-clicked (never pushed back off), then party, then
+		nearest; the quest ID breaks a tie, so the same quests always win
 	]]
 	table.sort(onRoute, function(a, b)
 		if (a.task.wanted ~= nil) ~= (b.task.wanted ~= nil) then
 			return a.task.wanted ~= nil
 		end
-		-- One put on the route by a right-click on its marker next, so a full log never pushes it back off
 		if (a.task.added ~= nil) ~= (b.task.added ~= nil) then
 			return a.task.added ~= nil
 		end
@@ -802,11 +671,10 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 		end
 		return a.task.questID < b.task.questID
 	end)
-	-- With Plan Ahead, then by area: a quest with work where the route goes anyway first (OrderByArea)
 	if planChains then
 		onRoute = OrderByArea(onRoute, nodes, QuestieDB, start, yield)
 	end
-	-- With Plan Ahead, every quest the zone can finish is planned whole, however many: only the log's room limits them
+	-- No cap on Plan Ahead quests: only the log's room limits them
 	local chainStarts, added = {}, 0
 	local free = FreeQuestSlots(log)
 	for _, entry in ipairs(onRoute) do
@@ -818,10 +686,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 				chainStarts[#chainStarts + 1] = task
 			end
 		elseif task.blobs and #task.blobs > 0 then
-			--[[
-				One the log has no room for stays on the map, off the route, so Questie's own icon for it is
-				hidden as for every other pick-up; a right-click on it puts it on the route ahead of the rest
-			]]
+			-- No room: still a map marker, so Questie's icon stays hidden as for every pick-up
 			task.offRoute = "full"
 			task.candidates, task.chained = nil, nil
 			mapOnly[#mapOnly + 1] = { task = task, blobs = task.blobs, instance = start.instance }
@@ -830,14 +695,11 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	return chainStarts
 end
 
--- Quest Types to Pick Up Along the Route's settings, in the signature's order
 local TYPE_SETTINGS = { "pickUpElite", "pickUpPvP", "pickUpDungeon", "pickUpRaid", "pickUpEscort", "pickUpOtherZone" }
 
 --[[
-	Questie's set of available quests in short: how many and their IDs added up. A change to Questie's own
-	settings (its level filters, repeatable, dungeon or hidden quests) works the set out again, so the
-	route is planned again and the map redrawn without a reload. A short text, as the full set runs to
-	thousands of quests
+	Count and ID sum of Questie's available set (thousands of quests): a change to Questie's own filters
+	replans and redraws the map without a reload
 ]]
 local function AvailableSignature()
 	local available = AvailableQuestIDs()
@@ -854,11 +716,8 @@ local function AvailableSignature()
 end
 
 --[[
-	What the settings add to the route's signature: the player's level, as Questie offers more quests with
-	each, each What to Route choice and Questie's set of
-	available quests (AvailableSignature). With Your Quests Only only the asked-for pick-ups, the level and
-	Route Focus count, as Route Focus still orders the log's quests. Which of the available quests are near
-	enough to matter is worked out again with every plan
+	The level counts as Questie offers more quests with each; with Your Quests Only, Route Focus still
+	counts as it orders the log's quests. Which quests are near enough is worked out each plan
 ]]
 function routes.LocalQuestSignature()
 	local settings = routes.Settings()
@@ -868,7 +727,7 @@ function routes.LocalQuestSignature()
 			wantedIDs[#wantedIDs + 1] = questID
 		end
 	end
-	-- The pick-ups put on the route from the map count as Zone Info's do, but those for another zone (routes.IsChangeHere)
+	-- Right-clicked pick-ups count too, but not another zone's (routes.IsChangeHere)
 	for key, entry in pairs(routes.added) do
 		if routes.IsChangeHere(entry.zone) then
 			wantedIDs[#wantedIDs + 1] = key

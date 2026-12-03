@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Routes: two objectives at once. Where one objective's spawns lie close to another's, or share their
-	mobs or objects, the second rides along with the first, so the route does both there (routes.LinkOverlaps)
-]]
+-- Routes: two objectives at once, where one's spawns lie near another's or share its mobs (routes.LinkOverlaps)
 
 local routes = ns.routes
 
@@ -43,7 +40,6 @@ local function SharesName(names, blobs)
 	return false
 end
 
--- A node's blob nearest a point
 local function NearestBlob(node, x, y)
 	local best, bestDistance
 	for _, blob in ipairs(node.blobs) do
@@ -57,18 +53,9 @@ local function NearestBlob(node, x, y)
 end
 
 --[[
-	Sends the route where one trip does two objectives, before PinEngaged (which can still pin any of them
-	to the camp the player is working).
-
-	Anchors and riders: an objective whose spawns in the zone are one blob can be done in one place only.
-	Another objective with spawns within RIDE_REACH of that place, or naming the same mob, rides along: while
-	the anchor is left to do, the rider's only candidate is the anchor's place, so the solver does both at
-	the same place. The rider gets node.rider, the anchor. Stolen Silver drops
-	in one camp of Sunscale Scytheclaws, so Raptor Horns, from raptors all over the Barrens, is done there.
-
-	Shared camps: between spread-out objectives, each blob counts SHARED_CREDIT yards nearer for each other
-	objective with a blob within RIDE_REACH of it, so a camp that serves two beats a slightly denser one
-	that serves one. The most shared blob joins the candidates if the densest didn't include it
+	Runs before PinEngaged, which can still pin any of them. A rider's only candidate is its one-blob anchor's
+	place (node.rider); between spread-out objectives each blob counts SHARED_CREDIT yards nearer per other
+	objective near it, so a camp serving two beats a slightly denser one serving one
 ]]
 function routes.LinkOverlaps(nodes, yield)
 	local objectives = {}

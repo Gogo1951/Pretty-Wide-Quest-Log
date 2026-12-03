@@ -27,10 +27,8 @@ local function List(value)
 end
 
 --[[
-	Each objective of a quest as Questie's database has it, { text, icon, sources, npcs }, sources the spawn
-	tables where it's done, each { spawns, name }: a creature, an object, an item where it drops, a kill
-	credit's creatures, the place to reach. The icon is Questie's for that kind, and npcs the IDs of the
-	creatures it has the player kill, as a set
+	Each objective { text, icon, sources, npcs }: sources the spawn tables it's done at, each { spawns, name };
+	npcs the IDs of the creatures it has the player kill, as a set.
 ]]
 local function ObjectiveSpecs(QuestieDB, questID)
 	local NPC, Object, Item = QuestieDB.QueryNPCSingle, QuestieDB.QueryObjectSingle, QuestieDB.QueryItemSingle
@@ -95,9 +93,8 @@ local function ObjectiveSpecs(QuestieDB, questID)
 end
 
 --[[
-	A quest's plan in the zone: { objectives, turnIn }, objectives each { text, icon, blobs, npcs } for every
-	objective with spawns here (one with none, bought or made, is left off), turnIn the blobs of every
-	NPC and object out in the world that takes it. Worked out once a quest and zone: spawns don't move
+	{ objectives, turnIn }: objectives with spawns here (one bought or made has none, and is left off), turnIn
+	the blobs of whatever takes it. Cached per quest and zone: spawns don't move.
 ]]
 local planCache, turnInCache = {}, {}
 local plansZone -- The zone the cached plans were worked out in
@@ -111,7 +108,6 @@ local function ForgetOtherZones(start)
 	end
 end
 
--- The blobs of every NPC and object out in the world that takes a quest, worked out once a quest and zone
 local function TurnInBlobs(QuestieDB, questID, start, yield)
 	ForgetOtherZones(start)
 	local cached = turnInCache[questID]
@@ -159,10 +155,7 @@ function routes.QuestPlan(QuestieDB, questID, start, yield)
 	return plan
 end
 
---[[
-	Where a quest is turned in, from Questie's database, for a party member's quest (Routes-Nodes.lua): the
-	player's own come from Questie's quest log. Empty without Questie's database
-]]
+-- For a party member's quest (Routes-Nodes.lua); the player's own turn-ins come from Questie's log
 function routes.QuestTurnInBlobs(questID, start, yield)
 	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
 	if not (QuestieDB and type(QuestieDB.QueryQuestSingle) == "function") then

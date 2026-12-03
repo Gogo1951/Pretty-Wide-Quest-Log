@@ -1,21 +1,11 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Zone Info: a box under the docked map (Quest-Map.lua), the map at half the window's height above it,
-	for the zone the map shows. Two columns, from Zone-Info-Data.lua, drawn as the quest list draws its own
-	rows (Forever-Quest-List.lua): Quests to Pick Up, the quests the character could take now that work in
-	the zone but start in another, under the zone each giver stands in; and Things to Bring, the tradeable
-	items the zone's quests ask for, A to Z, with how many are in the bags against how many are needed.
-
-	The map's zone dropdown (Questie-Map.lua) is the box's zone menu too: the quest's own zones, then where
-	the player is, the zones of the quests in the log, the zones with the most quests to pick up, and every
-	zone by continent. Picking one of those puts the map and the box there (questMap.browseMapID) until
-	Back to Quest, or until another quest is picked in the log. With the box on, an empty quest log keeps
-	the map, on the player's zone. Show Zone Info (showZoneInfo) in Window & Map turns it off, and the map
-	goes back to two thirds of the window
+	Zone Info: a box under the docked map for the zone it shows, lists from Zone-Info-Data.lua. A zone picked
+	in the map's dropdown (Questie-Map.lua) holds (questMap.browseMapID) until Back to Quest or another quest
 ]]
 
--- Here at load, so the events in Core.lua find their handlers; each does nothing until the box is built
+-- At file scope so Core.lua's events find their handlers; each does nothing until the box is built
 local zoneInfo = {}
 ns.zoneInfo = zoneInfo
 
@@ -27,22 +17,16 @@ ns.AddWideQuestLogPart(function()
 	local holder = questMap.holder
 	local data = ns.zoneInfoData
 
-	-- The quest list's own sizes (Data.lua): a row, a zone name with room for its small button, the gap over a zone
 	local ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT
 	local TITLE_HEIGHT = LAYOUT.HEADER_ROW_HEIGHT
 	local ICON_SIZE = 16 -- An item's icon and the tracking mark, in the list's check column
-	--[[
-		From the border or the divider to what each column shows, the same on every side: the icons and the
-		titles at the left, the tags and counts at the right, the titles at the top. Rows already keep the
-		check column's CHECK_X at their left and ROW_PADDING at their right, so the columns sit in by the rest
-	]]
+	-- Border to content on every side; rows already keep CHECK_X and ROW_PADDING, so columns sit in by the rest
 	local MARGIN = SPACE.GROUP
 	local QUEST_SHARE = 2 / 3 -- Of the box's width, for Quests to Pick Up; Things to Bring takes the rest
 	local ITEM_EXTRA = SPACE.GROUP + SPACE.SECTION -- And this much more to Things to Bring, so an item's name and count fit
 	local LEFT_IN = MARGIN - LAYOUT.CHECK_X
 	local RIGHT_IN = MARGIN - LAYOUT.ROW_PADDING
 	local TOP_IN = MARGIN - SPACE.LINE -- A title's text sits about this far down its row
-	local MENU_SCROLL_HEIGHT = 512 -- A continent's list of zones scrolls past this
 	local AVAILABLE_ZONES_LISTED = 8
 	local REFRESH_DELAY = 1 -- Seconds after the quest log or the bags change, so a burst of events works it out once
 	local AVAILABLE_DELAY = 3 -- After a level or a new profession, once Questie has worked out its available quests again
@@ -62,10 +46,7 @@ ns.AddWideQuestLogPart(function()
 	-- The Box
 	--------------------------------------------------------------------------------
 
-	--[[
-		In the map's own border, under it and as wide; the map's child, so Map Scale and Hide Map take it too.
-		Solid where the map's backing is see-through, as the map's art always covers it and nothing covers this
-	]]
+	-- The map's child, so Map Scale and Hide Map take it too; solid, as no map art covers it
 	local box = CreateFrame("Frame", nil, holder, "BackdropTemplate")
 	local backdrop = CopyTable(holder.backdropInfo)
 	backdrop.bgFile = SOLID_TEXTURE
@@ -76,7 +57,6 @@ ns.AddWideQuestLogPart(function()
 	questMap.zoneInfoBox = box -- For a skin that draws the map its own way (Classic-ElvUI.lua)
 	local inset = backdrop.insets.left
 
-	-- The style's gap under the map, then the window's height under the map's top less the map's and the gap
 	local function FitHeight()
 		local gap = questMap.ZoneInfoGap()
 		box:ClearAllPoints()
@@ -100,7 +80,6 @@ ns.AddWideQuestLogPart(function()
 	divider:SetColorTexture(ns.GetColorRGB("SEPARATOR"))
 	divider:SetAlpha(0.25)
 	divider:SetWidth(1)
-	-- Two thirds across, as tall as the columns: quests with their tags want the room, items and counts less
 	local function PlaceDivider(width)
 		local x = math.floor(width * QUEST_SHARE + 0.5) - ITEM_EXTRA
 		divider:ClearAllPoints()
@@ -112,10 +91,6 @@ ns.AddWideQuestLogPart(function()
 		PlaceDivider(width)
 	end)
 
-	--[[
-		A column: its title on a row as tall as the list's zone names, then a heading's gap, then a scroll frame
-		with a slim bar in its right margin, and a message for when it's empty
-	]]
 	local function Column(side)
 		local column = CreateFrame("Frame", nil, content)
 		column:SetPoint("TOP", 0, -TOP_IN)
@@ -139,10 +114,10 @@ ns.AddWideQuestLogPart(function()
 		local scroll = CreateFrame("ScrollFrame", nil, column)
 		scroll:SetPoint("TOPLEFT", 0, -(TITLE_HEIGHT + SPACE.NEAR))
 		scroll:SetPoint("BOTTOMRIGHT")
-		-- Centered in the margin past the rows, so a long list scrolls without its rows moving over for the bar
+		-- SPACE.NEAR into the margin past the rows, so a long list scrolls without its rows moving over for the bar
 		local bar = CreateFrame("EventFrame", nil, column, "MinimalScrollBar")
-		bar:SetPoint("TOP", scroll, "TOPRIGHT", RIGHT_IN / 2, 0)
-		bar:SetPoint("BOTTOM", scroll, "BOTTOMRIGHT", RIGHT_IN / 2, 0)
+		bar:SetPoint("TOP", scroll, "TOPRIGHT", SPACE.NEAR, 0)
+		bar:SetPoint("BOTTOM", scroll, "BOTTOMRIGHT", SPACE.NEAR, 0)
 		if bar.SetHideIfUnscrollable then
 			bar:SetHideIfUnscrollable(true)
 		end
@@ -156,7 +131,6 @@ ns.AddWideQuestLogPart(function()
 		end)
 		column.scroll, column.child, column.rows = scroll, child, {}
 
-		-- As the quest list says it has no quests
 		column.empty = column:CreateFontString(nil, "OVERLAY")
 		column.empty:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 		column.empty:SetPoint("TOPLEFT", scroll, "TOPLEFT", LAYOUT.QUEST_TEXT_X, -LAYOUT.ROW_PADDING)
@@ -168,7 +142,7 @@ ns.AddWideQuestLogPart(function()
 	local questColumn = Column("LEFT")
 	local itemColumn = Column("RIGHT")
 
-	-- Ask for Shares: the quest list's Share Quests button (Zone-Share.lua), on the Quests to Pick Up title
+	-- Ask for Shares, styled as Share Quests (Zone-Share.lua)
 	local askButton = CreateFrame("Button", nil, questColumn, "UIPanelButtonTemplate")
 	askButton:SetHeight(LAYOUT.ZONE_SHARE_BUTTON_HEIGHT)
 	askButton:SetNormalFontObject(ns.AreaFont("list", "GameFontNormalSmall"))
@@ -188,7 +162,6 @@ ns.AddWideQuestLogPart(function()
 	-- Rows, as the quest list's
 	--------------------------------------------------------------------------------
 
-	-- A quest's colors at its level, plain and under the mouse, as the quest list colors its rows
 	local function QuestColors(level)
 		local color, highlight = GetQuestDifficultyColor(level)
 		if not highlight and QuestDifficultyHighlightColors then
@@ -228,7 +201,6 @@ ns.AddWideQuestLogPart(function()
 		else
 			row.Text:SetTextColor(r, g, b)
 		end
-		-- Whether it can be shared, by color rather than the quest's: white if it can, gray if not
 		if row.kind == "quest" then
 			row.Tag:SetTextColor(ns.GetColorRGB(row.quest.shareable and "TEXT" or "MUTED"))
 		end
@@ -244,7 +216,7 @@ ns.AddWideQuestLogPart(function()
 
 		row.Icon = row:CreateTexture(nil, "ARTWORK")
 		row.Icon:SetSize(ICON_SIZE, ICON_SIZE)
-		row.Icon:SetPoint("LEFT", LAYOUT.CHECK_X, 0) -- The quest list's check column
+		row.Icon:SetPoint("LEFT", LAYOUT.CHECK_X, 0)
 
 		row.Text = row:CreateFontString(nil, "ARTWORK")
 		row.Text:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
@@ -256,7 +228,6 @@ ns.AddWideQuestLogPart(function()
 		row.Tag:SetPoint("RIGHT", -LAYOUT.ROW_PADDING, 0)
 		row.Tag:SetJustifyH("RIGHT")
 
-		-- How many party members have the quest: the list's group icon and the count, just left of the tag
 		row.PartyCount = row:CreateFontString(nil, "ARTWORK")
 		row.PartyCount:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 		row.PartyCount:SetJustifyH("RIGHT")
@@ -278,7 +249,6 @@ ns.AddWideQuestLogPart(function()
 		return row
 	end
 
-	-- The column's row at index, set at y and cleared of what it showed last
 	local function PlaceRow(column, index, y, height)
 		local row = column.rows[index]
 		if not row then
@@ -305,7 +275,6 @@ ns.AddWideQuestLogPart(function()
 		column.child:SetHeight(math.max(1, height))
 	end
 
-	-- The name runs up to whatever sits at the row's right: the party count, the tag, or the edge
 	local function FitText(row, textX)
 		row.Text:ClearAllPoints()
 		row.Text:SetPoint("LEFT", textX, 0)
@@ -326,7 +295,6 @@ ns.AddWideQuestLogPart(function()
 		return ns.routes and ns.routes.IsWanted() or false
 	end
 
-	-- The route's mark in the check column: the quest list's tracking check
 	local function ShowRouteMark(row)
 		local mark = ns.TRACKING_MARKS.tracked
 		row.Icon:SetTexture(mark.texture)
@@ -334,7 +302,6 @@ ns.AddWideQuestLogPart(function()
 		row.Icon:SetShown(data.IsWanted(row.quest.questID))
 	end
 
-	-- A giver's zone, its +/- in the check column as the list's zone names have, folding its quests away
 	local function SetHeaderRow(row, zoneName)
 		row.kind, row.zone = "header", zoneName
 		row:EnableMouse(true)
@@ -368,7 +335,6 @@ ns.AddWideQuestLogPart(function()
 		ColorRow(row, row:IsMouseOver())
 	end
 
-	-- The count at the right, as an objective's: green once there are enough in the bags
 	local function SetItemCount(row)
 		local item = row.item
 		local have = data.ItemCount(item.itemID)
@@ -397,15 +363,11 @@ ns.AddWideQuestLogPart(function()
 	-- Hover menus
 	--------------------------------------------------------------------------------
 
-	--[[
-		A row's hover menu, on the world map menu's plate (Routes-Map-Menu.lua), so its clicks are rows a
-		controller's cursor reaches too. Routes draws it, so without Routes the rows show none
-	]]
+	-- Hover menus are Routes' map menu (Routes-Map-Menu.lua); without Routes the rows show none
 	local function MenuRows()
 		return ns.routes and ns.routes.MapMenuRows and ns.routes.MapMenuRows()
 	end
 
-	-- Where the giver stands: "47,58 in Mulgore", or the zone alone when Questie has no spot on the zone's map
 	local function PlaceLine(quest)
 		if quest.giverZone and quest.giverX and quest.giverY then
 			local spot = ("%d,%d"):format(math.floor(quest.giverX + 0.5), math.floor(quest.giverY + 0.5))
@@ -419,7 +381,6 @@ ns.AddWideQuestLogPart(function()
 		return ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite))
 	end
 
-	-- A quest's row puts its giver on the route or takes it off
 	local function ToggleWanted(row)
 		local questID = row.quest.questID
 		data.SetWanted(questID, not data.IsWanted(questID))
@@ -427,7 +388,6 @@ ns.AddWideQuestLogPart(function()
 		ShowRouteMark(row)
 	end
 
-	-- An item's row puts its link in the chat box, as Shift-Click does
 	local function LinkItem(itemID)
 		local _, link = data.GetItemInfo(itemID)
 		local insert = ChatFrameUtil and ChatFrameUtil.InsertLink or ChatEdit_InsertLink
@@ -436,10 +396,6 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
-	--[[
-		The quest as the list names it, who gives it and where they stand, then the click that puts it on the
-		route or takes it off; the row itself shows who can share it
-	]]
 	local function QuestMenu(row, quest)
 		if row.quest ~= quest then
 			return nil -- The row shows another quest now
@@ -467,15 +423,10 @@ ns.AddWideQuestLogPart(function()
 				},
 			})
 		end
-		-- The quest's title opens the menu as its header, PWQL on the right, as every menu does
 		rows:MakeHeader()
 		return rows.entries
 	end
 
-	--[[
-		The item with its icon, in its quality's color, and the count; hovering it shows the game's item
-		tooltip. Then the quests here that want it, as the list names them, and the click that links it
-	]]
 	local function ItemMenu(row, item)
 		if row.item ~= item then
 			return nil
@@ -484,7 +435,6 @@ ns.AddWideQuestLogPart(function()
 		local have = data.ItemCount(item.itemID)
 		local name = data.GetItemInfo(item.itemID) or item.name or L["ZONE_INFO_ITEM_LOADING"]:format(item.itemID)
 		local red, green, blue = ItemColor(item.itemID)
-		-- The item opens the menu as its header, PWQL on the right; how many the bags hold is the row under it
 		rows:Add({
 			kind = "header",
 			left = "|T" .. (data.ItemIcon(item.itemID) or 134400) .. ":0|t " .. name,
@@ -499,7 +449,7 @@ ns.AddWideQuestLogPart(function()
 			left = L["ZONE_INFO_IN_BAGS"],
 			leftColor = "TEXT",
 			right = ("%d / %d"):format(have, item.need),
-			rightColor = have >= item.need and "ON" or "TEXT",
+			rightColor = have >= item.need and "ON" or "VALUE",
 		})
 		rows:AddSection(L["ZONE_INFO_NEEDED_FOR"])
 		for _, quest in ipairs(item.quests) do
@@ -546,10 +496,6 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
-	--[[
-		A zone's row folds its quests away or opens them; a quest's puts its giver on the route or takes it off;
-		an item's links it with Shift-Click
-	]]
 	function Row_OnClick(row)
 		if row.kind == "header" then
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -560,7 +506,7 @@ ns.AddWideQuestLogPart(function()
 				return
 			end
 			ToggleWanted(row)
-			-- The menu says the other click now
+			-- Reopened so the menu names the other click
 			if ns.routes then
 				ns.routes.CloseMapMenu()
 			end
@@ -578,10 +524,7 @@ ns.AddWideQuestLogPart(function()
 		column.title:SetText(label .. ns.GetColor("TEXT") .. " (" .. count .. ")|r")
 	end
 
-	--[[
-		Things to Bring names the zone the box shows; a long zone name in a narrow column gives up its last
-		letters for an ellipsis before the count would, so the count always shows
-	]]
+	-- A long zone name gives up letters for an ellipsis before the count would
 	local function FitItemTitle()
 		local title = itemColumn.title
 		local zone, count = itemColumn.zone, itemColumn.count or 0
@@ -598,7 +541,6 @@ ns.AddWideQuestLogPart(function()
 	end
 	itemColumn:HookScript("OnSizeChanged", FitItemTitle)
 
-	-- The quests under the zone each giver stands in, as the quest list puts its quests under their zones
 	function DrawQuests(result)
 		local quests = result and result.quests or {}
 		local index, y, lastZone, first = 0, 0, nil, true
@@ -623,7 +565,6 @@ ns.AddWideQuestLogPart(function()
 		SetTitle(questColumn, L["ZONE_INFO_QUESTS"], #quests)
 	end
 
-	-- The counts alone, as the bags change
 	local function DrawCounts()
 		for _, row in ipairs(itemColumn.rows) do
 			if row:IsShown() and row.kind == "item" then
@@ -648,7 +589,6 @@ ns.AddWideQuestLogPart(function()
 		column.empty:SetShown(message ~= nil)
 	end
 
-	-- Questie is loaded but hasn't finished starting up after login
 	local function IsQuestieStarting()
 		return type(Questie) == "table" and Questie.started ~= true
 	end
@@ -665,10 +605,7 @@ ns.AddWideQuestLogPart(function()
 			return
 		end
 		if result.unavailable then
-			--[[
-				Questie still starting up reads as working out the lists, which ask again until it's done; once
-				it has started, the lists stay unavailable, so it reads as Questie being needed
-			]]
+			-- Questie still starting reads as working (the lists ask again); once started, as Questie needed
 			local starting = IsQuestieStarting()
 			DrawQuests(nil)
 			DrawItems(nil)
@@ -769,48 +706,52 @@ ns.AddWideQuestLogPart(function()
 		SetZone(mapID)
 	end
 
-	-- Back to the selected quest's zone. Called from Questie-Map.lua as another quest is picked, so it only clears
+	-- Called from Questie-Map.lua as another quest is picked, so it only clears
 	function questMap.EndBrowse()
 		questMap.browseMapID = nil
 	end
 
-	-- Zone Info's groups in the map's zone dropdown, under the quest's own zones (Questie-Map.lua)
-	function questMap.AddZoneInfoMenu(root)
-		local function IsShown(mapID)
-			return mapID == current.mapID
+	-- Zone Info's groups in the map's zone menu (Questie-Map.lua): adds to entries and flyouts; Choice makes a zone's row
+	function questMap.ZoneInfoMenuEntries(entries, flyouts, Choice)
+		local function Add(entry)
+			entries[#entries + 1] = entry
 		end
-		local function Radio(parent, mapID, label)
-			parent:CreateRadio(label or data.ZoneName(mapID) or tostring(mapID), IsShown, Browse, mapID)
+		local function Zone(mapID, label, count)
+			return Choice(label or data.ZoneName(mapID) or tostring(mapID), mapID == current.mapID, function()
+				Browse(mapID)
+			end, count)
 		end
 
 		local playerZone = data.PlayerZone()
 		if playerZone then
-			root:CreateTitle(L["ZONE_INFO_MENU_HERE"])
-			Radio(root, playerZone)
+			Add({ kind = "section", left = L["ZONE_INFO_MENU_HERE"] })
+			Add(Zone(playerZone))
 		end
 		local logZones = data.LogZones()
 		if #logZones > 0 then
-			root:CreateTitle(L["ZONE_INFO_MENU_LOG"])
+			Add({ kind = "section", left = L["ZONE_INFO_MENU_LOG"] })
 			for _, mapID in ipairs(logZones) do
-				Radio(root, mapID)
+				Add(Zone(mapID))
 			end
 		end
 		local availableZones, counts = data.AvailableZones(AVAILABLE_ZONES_LISTED)
 		if #availableZones > 0 then
-			root:CreateTitle(L["ZONE_INFO_MENU_AVAILABLE"])
+			Add({ kind = "section", left = L["ZONE_INFO_MENU_AVAILABLE"] })
 			for _, mapID in ipairs(availableZones) do
-				local name = data.ZoneName(mapID) or tostring(mapID)
-				Radio(root, mapID, name .. ns.GetColor("MUTED") .. " (" .. counts[mapID] .. ")|r")
+				Add(Zone(mapID, nil, tostring(counts[mapID])))
 			end
 		end
-		root:CreateDivider()
+		Add({ kind = "spacer" })
+		Add({ kind = "separator" })
 		for _, continent in ipairs(data.Continents()) do
-			local submenu = root:CreateButton(continent.name)
-			if submenu.SetScrollMode then
-				submenu:SetScrollMode(MENU_SCROLL_HEIGHT)
-			end
-			for _, zone in ipairs(continent.zones) do
-				Radio(submenu, zone.mapID, zone.name)
+			local key = "continent" .. continent.mapID
+			Add({ kind = "section", left = continent.name, submenu = key })
+			flyouts[key] = function()
+				local rows = {}
+				for _, zone in ipairs(continent.zones) do
+					rows[#rows + 1] = Zone(zone.mapID, zone.name)
+				end
+				return rows
 			end
 		end
 	end
@@ -819,10 +760,7 @@ ns.AddWideQuestLogPart(function()
 	-- Ask for Shares
 	--------------------------------------------------------------------------------
 
-	--[[
-		"/4 " while the character has a chat channel 4, where the LFG channel usually sits, which the chat box
-		reads as a switch to it; else nothing
-	]]
+	-- "/4 " switches the chat box to channel 4 (usually LFG) while the character has one
 	local function ChannelPrefix()
 		local channel = GetChannelName and GetChannelName(LFG_CHANNEL)
 		if channel and channel > 0 then
@@ -831,10 +769,7 @@ ns.AddWideQuestLogPart(function()
 		return ""
 	end
 
-	--[[
-		Writes the shareable quests into the chat box on chat channel 4, never sending it: the player edits
-		it, or picks another channel, and presses Enter themselves
-	]]
+	-- Fills the chat box, never sends: the player edits it or picks another channel and presses Enter
 	askButton:SetScript("OnClick", function()
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		local result = current.result
@@ -849,7 +784,6 @@ ns.AddWideQuestLogPart(function()
 		end
 	end)
 
-	-- As Share Quests says what it does
 	askButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip_AddNormalLine(GameTooltip, L["ZONE_INFO_ASK_DESCRIPTION"], true)
@@ -886,20 +820,15 @@ ns.AddWideQuestLogPart(function()
 			Draw()
 		end
 	end
-	--[[
-		Apply runs once the saved settings load (Core.lua), never here: on WoW Forever and Mists this runs
-		before they have loaded.
-	]]
+	-- Apply runs once saved settings load (Core.lua), never here: on WoW Forever and Mists this runs before they load
 end)
 
--- The bags changed: the counts alone
 function zoneInfo:OnBagUpdateDelayed()
 	if self.built then
 		self.DrawCounts()
 	end
 end
 
--- A quest taken, dropped or handed in changes what's available and what follows
 function zoneInfo:OnQuestAccepted()
 	if self.built then
 		self.RequestRefresh()
@@ -908,7 +837,6 @@ end
 zoneInfo.OnQuestRemoved = zoneInfo.OnQuestAccepted
 zoneInfo.OnQuestTurnedIn = zoneInfo.OnQuestAccepted
 
--- A new level or profession: once Questie has worked out its available quests again
 function zoneInfo:OnPlayerLevelUp()
 	if self.built then
 		self.RequestAvailableRefresh()
@@ -916,17 +844,13 @@ function zoneInfo:OnPlayerLevelUp()
 end
 zoneInfo.OnSkillLinesChanged = zoneInfo.OnPlayerLevelUp
 
---[[
-	An item the lists asked the game for has loaded: whether it can be traded, its name and icon. Other
-	add-ons' items arrive here too, and set off nothing
-]]
+-- Other add-ons' items arrive here too, and set off nothing
 function zoneInfo:OnGetItemInfoReceived(itemID, success)
 	if ns.zoneInfoData.ItemArrived(itemID, success) and self.built then
 		self.RequestRefresh()
 	end
 end
 
--- Who in the party has which quest, for the party count
 function zoneInfo:OnGroupRosterUpdate()
 	if self.built then
 		self.Redraw()

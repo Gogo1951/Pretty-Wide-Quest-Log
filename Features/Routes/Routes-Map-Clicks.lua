@@ -13,10 +13,8 @@ local IsInMapZone = routes.IsInMapZone -- Routes-Map.lua
 local ApplyQuestieIcons = routes.ApplyQuestieIcons
 
 --[[
-	A click on a marker that changes the route: done now, its chat line said and every marker's look
-	(RestyleMarkers), but planned only once the clicks have stopped for a few seconds
-	(routes.HoldPlanForMapClick), so the next marker is clicked with no plan or redraw in between. The markers
-	stay where they are till then
+	Done and restyled now, planned only once the clicks stop (routes.HoldPlanForMapClick), so no marker
+	moves under the mouse between clicks
 ]]
 local function MapClick(action)
 	return function()
@@ -29,11 +27,7 @@ local ResetZone = MapClick(function()
 	routes.ResetZone()
 end)
 
---[[
-	A waypoint right-clicked while the map is open, its route not planned again yet: the keys it ignored, as
-	routes.SkipStop ignores them (a quest not taken yet by its pick-up), once every one of them is ignored.
-	Nothing while any is still on the route, or for the corpse
-]]
+-- A right-clicked waypoint not replanned yet: its keys as routes.SkipStop ignored them, once all are
 local function WaypointIgnoredKeys(stop)
 	local keys, seen = {}, {}
 	for _, task in ipairs(stop.tasks) do
@@ -52,9 +46,8 @@ local function WaypointIgnoredKeys(stop)
 end
 
 --[[
-	The zone a right-click on a camp's marker is for: none (the player's) while the route has the task or a
-	camp of it stands in the player's zone, as the route may take it there; else the zone the marker stands
-	in (routes.ZoneAt), so the change waits till the player gets there (routes.IsChangeHere)
+	nil (the player's zone) while the route may still take the task here; else the marker's zone, so the
+	change waits till the player gets there (routes.IsChangeHere)
 ]]
 local function ClickZone(stop, task)
 	local here = routes.PlayerZone()
@@ -73,14 +66,6 @@ local function ClickZone(stop, task)
 	return routes.ZoneAt(stop.x, stop.y, stop.instance)
 end
 
---[[
-	What right-clicking a marker does, and its hint: a waypoint is ignored (routes.SkipStop), or put back on
-	the route once it is (gray, its route not planned again yet); a camp's
-	objective is ignored, or put back on the route once it is; a map-only pick-up (a dungeon quest's, an
-	escort's, one leading to another zone) is put on the route (routes.AddPickUp), and one in a zone the route
-	isn't planned in taken back off it once it is (routes.RemovePickUp). Nothing for the corpse,
-	or for a dungeon or raid quest's objective, which the route never takes anyway
-]]
 local function RightClick(stop)
 	if stop.corpse then
 		return nil
@@ -100,14 +85,11 @@ local function RightClick(stop)
 		end)
 	end
 	local task = stop.tasks[1]
-	-- A quest to pick up on the route's zone the route can't plan (routes.ZonePickUps): a marker alone
+	-- One the route can't plan (routes.ZonePickUps): a marker alone
 	if task.untracked or task.unplanned then
 		return nil
 	end
-	--[[
-		A quest to pick up on a zone's map the route isn't planned in (routes.ZonePickUps): put on the route for
-		when the player gets there, or taken back off it. Its look changes at once, the task being every camp's
-	]]
+	-- Another zone's pick-up: offRoute set here restyles it at once, the task being every camp's
 	if task.elsewhere then
 		if routes.added[task.key] then
 			return L["ROUTES_TAKE_OFF_ROUTE"],
@@ -136,12 +118,7 @@ local function RightClick(stop)
 	end)
 end
 
---[[
-	A stop's menu (Routes-Map-Menu.lua): its first quest's title as the header with PWQL on the right, its
-	quests, each player's progress laid out as the quest log's, Look
-	For, then its clicks as rows, Ignore and Reset This Zone, each clicked or done with its click on the
-	marker. Nothing once the pin shows another stop, which closes it
-]]
+-- nil once the pin shows another stop, which closes the menu (Routes-Map-Menu.lua)
 local function StopMenuEntries(pin, stop)
 	if pin.stop ~= stop then
 		return nil
@@ -161,7 +138,12 @@ local function StopMenuEntries(pin, stop)
 	if rightClick then
 		hints[#hints + 1] = { L["ROUTES_CLICK_RIGHT"], rightClick, action }
 	end
-	hints[#hints + 1] = { L["ROUTES_CLICK_MIDDLE"], L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], ResetZone }
+	hints[#hints + 1] = {
+		L["ROUTES_CLICK_MIDDLE"],
+		L["ROUTES_MIDDLE_CLICK_RESET_ZONE"],
+		ResetZone,
+		{ title = L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], body = routes.ZoneResetTip(), bodyColor = "HELP" },
+	}
 	rows:AddHints(hints)
 	return rows.entries
 end
@@ -178,7 +160,6 @@ end
 -- The Markers' Scripts
 --------------------------------------------------------------------------------
 
--- Opens the stop's menu and shows Questie's icons for its objectives
 function routes.OnStopEnter(pin)
 	local stop = pin.stop
 	local opened = routes.OpenMapMenu(pin, stop, function()

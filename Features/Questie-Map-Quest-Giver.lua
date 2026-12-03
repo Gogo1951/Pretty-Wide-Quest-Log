@@ -1,9 +1,6 @@
 local _, ns = ...
 
---[[
-	Every client: the zone a quest was given in, from Questie's database, for each client's map file to open
-	when it picks the map for a quest (questMap.QuestGiverMapID)
-]]
+-- Every client: the zone a quest was given in, from Questie's database, for each client's map file (questMap.QuestGiverMapID)
 
 ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
@@ -27,11 +24,7 @@ ns.AddWideQuestLogPart(function()
 		return bestAreaID
 	end
 
-	--[[
-		The zone a quest was given in, from Questie's database: where its quest giver stands, otherwise the
-		zone the quest is filed under, for a quest started from an item. Nil without Questie, or for a quest
-		filed under a class or profession that no NPC or object starts
-	]]
+	-- Where its giver stands, else the zone it's filed under (an item start); nil without Questie, or for a class or profession sort
 	function questMap.QuestGiverMapID(questID)
 		local QuestieDB = ns.ImportQuestieModule("QuestieDB")
 		local ZoneDB = ns.ImportQuestieModule("ZoneDB")

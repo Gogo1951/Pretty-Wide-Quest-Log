@@ -6,16 +6,13 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME)
 --------------------------------------------------------------------------------
 
 ns.ADDON_TITLE = ns.L["ADDON_TITLE"]
--- A fresh table: Wide Quest Log Plus's settings stay in its own, which this add-on can't read, so none carry over
+-- Not Wide Quest Log Plus's table, so its settings don't carry over
 ns.SAVED_VARIABLES_NAME = "PrettyWideQuestLogDB"
 
--- The add-on this one replaced. Both hook the quest log, so they must not run together.
+-- Both hook the quest log, so they must not run together
 ns.PREDECESSOR_ADDON_NAME = "WideQuestLogPlus"
 
---[[
-	Questie's data powers the map, the quest chain and the XP to turn in. Without it, a chat line says so
-	this long after login, once the welcome lines have scrolled past
-]]
+-- Without Questie, a chat line says so this long after login, past the welcome lines
 ns.QUESTIE_ADDON_NAME = "Questie"
 ns.QUESTIE_NOTICE_DELAY = 20
 
@@ -33,10 +30,9 @@ ns.LINKS = {
 	WAGO = "https://addons.wago.io/addons/pretty-wide-quest-log",
 }
 
--- The chain link before a quest ID that opens its Wowhead page: white, so it takes the quest ID's color
+-- White, so it takes the quest ID's color
 ns.WOWHEAD_LINK_ICON = "Interface/AddOns/" .. ADDON_NAME .. "/Includes/Images/PWQL_Link"
 
--- The sound with the notice that new party members are missing your zone's quests (Zone-Share-Offer.lua)
 ns.ZONE_SHARE_ALERT_SOUND = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Sounds\\Quests-to-Share.ogg"
 
 --------------------------------------------------------------------------------
@@ -114,29 +110,20 @@ ns.OPTIONS_REGISTRY = {
 local LAYOUT = {}
 ns.LAYOUT = LAYOUT
 
--- Window geometry shared by every client's quest log; x/y values are offsets from the window's top-left corner.
+-- x/y values are offsets from the window's top-left corner
 
 --[[
-	Every gap, margin and padding the add-on sets is a step on one scale, each step twice the last, so
-	the space between two things says how closely they belong together:
-	  2   pieces of one thing: a list row's padding, reward buttons side by side
-	  4   lines of one paragraph, an icon and its label
-	  8   a heading or title and the text it introduces, text and the buttons it introduces
-	  16  margins inside the parchment, a blank line's worth between groups
-	  32  one section and the next (Description, Rewards, the quest chain, the quest ID)
+	Every gap, margin and padding is a step on this scale, so spacing says how closely things belong:
+	2 pieces of one thing, 4 lines of a paragraph, 8 a heading to its text, 16 groups, 32 sections.
 	Positions that line up with Blizzard's art, and Blizzard's own sizes, stay as they are
 ]]
 local SPACE = { TIGHT = 2, LINE = 4, NEAR = 8, GROUP = 16, SECTION = 32 }
 LAYOUT.SPACE = SPACE
 
---[[
-	Quest details are as wide as two columns of reward buttons (147px each, 1px apart), which can't
-	shrink, with TEXT_MARGIN of parchment on the left, right and top
-]]
+-- Two columns of reward buttons (147px each, 1px apart), which can't shrink
 LAYOUT.REWARD_COLUMNS_WIDTH = 147 + 1 + 147
 LAYOUT.TEXT_MARGIN = SPACE.GROUP
 
--- The classic art's parchment spans x 348-658; the window is widened by however much more it needs
 local ART_PARCHMENT_LEFT, ART_PARCHMENT_RIGHT = 348, 658
 LAYOUT.EXTRA_WIDTH = (LAYOUT.REWARD_COLUMNS_WIDTH + 2 * LAYOUT.TEXT_MARGIN) - (ART_PARCHMENT_RIGHT - ART_PARCHMENT_LEFT)
 
@@ -146,17 +133,12 @@ LAYOUT.PANE_TOP = 75 -- Top of the quest list and the quest details
 LAYOUT.PANE_INSET = 151 -- Vertical space the panes never occupy
 LAYOUT.ROW_HEIGHT = 16 -- A quest list row's own frame: one line of text
 
---[[
-	The quest list's rows are spaced out past that: a quest row is the house row, QUEST_ROW_HEIGHT tall with
-	its line centered (Style Guide → MENUS → Rows), and a zone header has room for its Share Quests button
-	(Zone-Share.lua) with ROW_PADDING above and below it. ROW_PADDING is also a row's text inset at its sides
-]]
+-- A quest row is the house row (Style Guide → MENUS → Rows); a zone header matches it
 LAYOUT.ROW_PADDING = SPACE.TIGHT
 LAYOUT.ZONE_SHARE_BUTTON_HEIGHT = 16
 LAYOUT.QUEST_ROW_HEIGHT = 28
-LAYOUT.HEADER_ROW_HEIGHT = LAYOUT.ZONE_SHARE_BUTTON_HEIGHT + 2 * LAYOUT.ROW_PADDING
+LAYOUT.HEADER_ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT
 
--- The quest list on the left, and the quest details 41px to its right
 LAYOUT.LIST_LEFT = 19
 LAYOUT.LIST_WIDTH = 300
 LAYOUT.DETAIL_LEFT = LAYOUT.LIST_LEFT + LAYOUT.LIST_WIDTH + 41
@@ -165,102 +147,54 @@ LAYOUT.PARCHMENT_LEFT = ART_PARCHMENT_LEFT
 LAYOUT.PARCHMENT_RIGHT = ART_PARCHMENT_RIGHT + LAYOUT.EXTRA_WIDTH
 LAYOUT.PARCHMENT_TOP = 74
 
---[[
-	Where the quest text goes: TEXT_MARGIN inside the parchment, and level with the first quest row of
-	the list (under the first zone header, inside its padding)
-]]
+-- Level with Classic's first quest row; the own window's list starts a row lower, under its search box (Forever-Quest-List.lua)
 LAYOUT.CONTENT_LEFT = LAYOUT.PARCHMENT_LEFT + LAYOUT.TEXT_MARGIN
 LAYOUT.CONTENT_WIDTH = LAYOUT.REWARD_COLUMNS_WIDTH
 LAYOUT.CONTENT_TOP = LAYOUT.PANE_TOP + LAYOUT.HEADER_ROW_HEIGHT + LAYOUT.ROW_PADDING
 
---[[
-	Quest text, headings included, is set with LINE_SPACING between its lines. Blizzard leaves none on
-	Classic Era, which reads tight, and a little on WoW Forever; this makes both the same
-]]
+-- Blizzard leaves none on Classic Era and a little on WoW Forever; this makes both the same
 LAYOUT.LINE_SPACING = SPACE.LINE
 
---[[
-	A heading sits close to the text it introduces and well clear of the text above, so it reads as the
-	start of its section: a step of the scale under it, and the section step above it, well clear of
-	the blank line between two paragraphs
-]]
 LAYOUT.TITLE_SPACE_BELOW = SPACE.NEAR
 LAYOUT.DAILY_RESET_SPACE_BELOW = SPACE.NEAR -- Under TBC's daily reset line, which sits between the title and the objectives
 LAYOUT.HEADING_SPACE_BELOW = SPACE.NEAR
 LAYOUT.HEADING_SPACE_ABOVE = SPACE.SECTION
 
---[[
-	Blizzard sets the quest's title and the Description and Rewards headings all in the same font. The
-	section headings are this much smaller (18 to 15 in English) so the title reads as the one heading
-	over them, while still a step above the quest text
-]]
+-- Blizzard sets the title and section headings in one font; these shrink (18 to 15 in English) so the title stands over them
 LAYOUT.SECTION_HEADING_SHRINK = 3
 
 -- WoW Forever's Rewards heading sits 3px higher in its block than Description, so its gap is 3px more to match
 LAYOUT.REWARDS_HEADING_RISE = 3
 
---[[
-	Reward buttons sit this far under the line that introduces them ("You will be able to choose one of
-	these rewards:"), and the next line ("You will also receive:") this far under them, clear of them
-	like the rest of the text; Blizzard leaves them nearly touching
-]]
+-- Above and below the reward buttons; Blizzard leaves them nearly touching the lines around them
 LAYOUT.REWARD_BUTTONS_SPACE = SPACE.NEAR
 
---[[
-	Between one line of the rewards and the next section of them ("You will also receive:" under the
-	gold, the experience under that); Blizzard leaves 5. With gold and experience both shown, a blank
-	line's worth between the two, so each reads as its own reward
-]]
+-- Between reward lines Blizzard leaves 5; gold and experience together get a blank line's worth between them
 LAYOUT.REWARD_LINE_SPACE = SPACE.NEAR
 LAYOUT.MONEY_EXPERIENCE_SPACE = SPACE.GROUP
 
---[[
-	The quest giver window's pages: the first line (the quest's title, the greeting) PAGE_TOP below the
-	top of the page. Their left edge stays Blizzard's, as the page is only as wide as two columns of
-	reward buttons
-]]
+-- The page's left edge stays Blizzard's, as the page is only two reward columns wide
 LAYOUT.PAGE_TOP = SPACE.GROUP
 
--- Between the quest lines in a quest giver's list of quests, each its own choice; Blizzard leaves 2
+-- Between the quests in a quest giver's list; Blizzard leaves 2
 LAYOUT.QUEST_LINE_SPACE = SPACE.NEAR
 
---[[
-	Blizzard's money frames keep their last coin this far inside their right edge, so a money frame
-	right-aligned to the text column sits this much further right
-]]
+-- Blizzard's money frames keep their last coin this far inside their right edge
 LAYOUT.MONEY_RIGHT_PADDING = 13
 
---[[
-	The quest ID sits under everything else in the quest details, a section's space down, right-aligned
-	two spaces in from the edge of the text column like the other numbers, in the description's font a
-	little smaller
-]]
 LAYOUT.QUEST_ID_GAP = SPACE.SECTION
 LAYOUT.QUEST_ID_FONT_SHRINK = 2
 
---[[
-	The chain link before a linked quest ID is drawn inline, a line tall, which sets it level with the top
-	of the line and so above the letters beside it. It drops this far to sit centered on their capitals
-]]
+-- Drawn inline, the chain link sits level with the line's top; this drop centers it on the capitals
 LAYOUT.LINK_ICON_DROP = SPACE.LINE
 
---[[
-	Quest list rows: zone headers have their +/- at the left and their name after it; quest titles have
-	a slot for the tracking mark in the same column as the +/-, there whether the quest is marked or not,
-	and start just after it, level with the zone names. The untracked eye fills its square edge to edge,
-	unlike Blizzard's check, so a gap keeps it off the title
-]]
+-- The untracked eye fills its square edge to edge, unlike Blizzard's check, so a gap keeps it off the title
 LAYOUT.CHECK_X = SPACE.LINE
 LAYOUT.CHECK_GAP = SPACE.LINE
 LAYOUT.QUEST_TEXT_X = LAYOUT.CHECK_X + 16 + LAYOUT.CHECK_GAP
 LAYOUT.HEADER_TEXT_X = LAYOUT.QUEST_TEXT_X
 
---[[
-	The tracking mark in that slot: a teal check in front of each tracked quest, or with markUntracked
-	on, where tracking everything is the norm, a red crossed-out eye in front of each quest that isn't,
-	in the deep red of the zone headers' minus buttons (as bright as their highlight, so its thin lines
-	still read)
-]]
+-- The untracked eye takes the zone minus buttons' highlight red, bright enough for its thin lines to read
 ns.TRACKING_MARKS = {
 	tracked = { texture = "Interface/Buttons/UI-CheckBox-Check", color = "40E0D0" },
 	untracked = {
@@ -269,45 +203,30 @@ ns.TRACKING_MARKS = {
 	},
 }
 
--- After the name of the zone the player is in, in every zone order: the green check of a completed objective, as tall as the text
+-- After the name of the zone the player is in
 ns.CURRENT_ZONE_MARK = "|TInterface/RaidFrame/ReadyCheck-Ready:0|t"
 
---[[
-	Space above every zone header in the quest list except the first: half a row, so zones read as
-	separate groups (twice the space between two rows' text) without a full blank line
-]]
+-- Above every zone header but the first
 LAYOUT.HEADER_GAP = SPACE.NEAR
 
---[[
-	Buttons along the bottom: the outer ones' offsets from the window's corners, and the size of the
-	ones in between
-]]
+-- Bottom buttons: the outer ones' offsets from the window's corners
 LAYOUT.BUTTON_BOTTOM = 54
 LAYOUT.BUTTON_LEFT = 17
 LAYOUT.BUTTON_RIGHT = 43
 LAYOUT.BUTTON_WIDTH = 123
 LAYOUT.BUTTON_HEIGHT = 21
 
--- Room either side of the Share Quests button's label (its height is with the row heights above)
 LAYOUT.ZONE_SHARE_BUTTON_PADDING = SPACE.GROUP
 
---[[
-	Expand All and Track All above the quest list, left to right from the quest log's own "All" spot.
-	Each is at least as wide as a bottom button, and wider where a label needs it, with a gap between each
-	and the next (Show Map's too)
-]]
+-- Expand All and Track All, from the quest log's own "All" spot; each at least a bottom button wide
 LAYOUT.LIST_BUTTONS_X = 74
 LAYOUT.LIST_BUTTONS_Y = -53
 LAYOUT.LIST_BUTTONS_GAP = SPACE.NEAR
 LAYOUT.LABEL_PADDING = SPACE.SECTION
 
--- Center of the scroll bar slot to the right of the parchment
 LAYOUT.DETAIL_SCROLL_SLOT_X = 673 + LAYOUT.EXTRA_WIDTH
 
---[[
-	The drawn border stops short of the frame's own edges: the opaque part of Includes/Images/PWQL_BotRight stops
-	176px into the piece and 211px down it. The resize grip sits GRIP_INSET inside that corner
-]]
+-- The opaque part of Includes/Images/PWQL_BotRight stops 176px into the piece and 211px down it
 LAYOUT.ART_INSET_RIGHT = LAYOUT.BASE_WIDTH - (515 + LAYOUT.EXTRA_WIDTH + 176)
 LAYOUT.ART_INSET_BOTTOM = 256 - 211 + 1
 LAYOUT.GRIP_INSET = SPACE.LINE
@@ -319,37 +238,27 @@ LAYOUT.MINIMUM_BOTTOM_CLAMP = SPACE.GROUP
 -- Messages
 --------------------------------------------------------------------------------
 
---[[
-	Leads every message the add-on sends to other players (the master list's Target marker column). WoW
-	Forever blocks raid-marker tokens in group chat, so group messages drop it there; whispers keep it
-]]
+-- WoW Forever blocks raid-marker tokens in group chat, so group messages drop it there; whispers keep it
 ns.TARGET_MARKER = "{rt3}"
 
 -- SendChatMessage rejects anything longer, in bytes
 ns.CHAT_MESSAGE_MAX_LENGTH = 255
 
---[[
-	Share Quests shares one quest at a time, ns.GetShareInterval() seconds apart, within these bounds (the
-	Quality of Life panel's slider). Any sooner than the shortest and the game calls a party member busy
-]]
+-- Any sooner than the minimum and the game calls a party member busy
 ns.SHARE_INTERVAL_MIN = 3
 ns.SHARE_INTERVAL_MAX = 10
 
 --[[
-	In a dungeon with a party (Dungeon-Quests.lua): how often to look whether the party has gathered, and
-	the longest the announcement and the shares wait for everyone to be in range before going out to
-	whoever is. After a login or reload inside one, the party seen this long from when its first member
-	shows up counts as already served
+	Dungeon-Quests.lua: how often to check the party has gathered; the longest shares wait for everyone in
+	range; after a login or reload inside, members seen this long after the first count as already served
 ]]
 ns.DUNGEON_CHECK_INTERVAL = 2
 ns.DUNGEON_SHARE_MAX_WAIT = 60
 ns.DUNGEON_LOGIN_GRACE = 10
 
 --[[
-	Offering a zone's quests to a party member (Zone-Share-Offer.lua): how long after they join, or the
-	player does, to wait for Questie to swap quest logs; how long past that to keep trying while where they
-	are or what quests they have isn't known yet; and after a login or reload in a group, the longest to
-	wait for Questie to start before asking it for the party's quest logs
+	Zone-Share-Offer.lua: the wait after a join for Questie to swap quest logs; how long past that to keep
+	trying while zones or quests aren't known; after a login or reload in a group, the wait for Questie to start
 ]]
 ns.ZONE_OFFER_DELAY = 20
 ns.ZONE_OFFER_MAX_WAIT = 60

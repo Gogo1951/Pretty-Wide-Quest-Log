@@ -1,11 +1,6 @@
 local _, ns = ...
 
---[[
-	WoW Forever and Mists: the quest details' reward buttons (Forever-Quest-Details.lua), of the window's
-	own: icon, name in the item's quality color, and count. Blizzard's plain LargeItemButtonTemplate gives
-	the look; it has no scripts of its own. Hovering shows the reward through the tooltip's own quest log
-	calls, and a modified click links an item in chat
-]]
+-- WoW Forever and Mists: the details' own reward buttons (Forever-Quest-Details.lua); LargeItemButtonTemplate has no scripts
 
 local state = ns.questLog
 
@@ -66,10 +61,7 @@ local function FillRewardButton(button, reward)
 	end
 end
 
---[[
-	An item reward the client hasn't loaded comes back without its name. Each such item asks for its data
-	once, and the details are drawn again when it arrives
-]]
+-- An item reward the client hasn't loaded has no name: asked for once, the details drawn again when it arrives
 local itemsAskedFor = {}
 local function AskForItem(itemID)
 	if itemsAskedFor[itemID] or not (Item and Item.CreateFromItemID) then
@@ -82,11 +74,7 @@ local function AskForItem(itemID)
 	end)
 end
 
---[[
-	The reward buttons on parent, each made as it's first needed. Fill(index, reward) gives the button at
-	index the reward, asking for its item where the client hasn't loaded it, and returns the button.
-	HideFrom(index) hides the button at index and every one after it
-]]
+-- Fill(index, reward) returns the button; HideFrom(index) hides it and every one after
 function ns.CreateRewardButtons(parent)
 	local rewardButtons = {}
 
@@ -112,9 +100,8 @@ function ns.CreateRewardButtons(parent)
 		return button
 	end
 	--[[
-		The coin on the choice worth the most at a vendor (Quest-Reward-Coin.lua), choices filled from the
-		button at first on. A currency sells for nothing; an item not loaded yet puts no coin on any, and the
-		details are drawn again once it arrives (AskForItem)
+		The coin (Quest-Reward-Coin.lua) on choices filled from button first on. A currency sells for nothing;
+		an unloaded item puts no coin on any until it arrives (AskForItem)
 	]]
 	function set.MarkBest(first, choices)
 		if not ns.rewardCoin.IsOn() then
