@@ -40,7 +40,10 @@ end
 -- Quest Giver
 --------------------------------------------------------------------------------
 
--- Moved to whichever of the quest giver window's pages is showing
+--[[
+	The quest giver window gets the quest ID too, right-aligned under its last section the way the quest
+	details have it. It lives on whichever of the window's pages is showing
+]]
 local questGiverID = QuestDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 questGiverID:SetJustifyH("RIGHT")
 -- Its Wowhead button follows it from page to page
@@ -56,7 +59,10 @@ local function IsOn(region, page)
 	return parent == page
 end
 
--- A piece left showing from Blizzard's own quest details (the spacer, say) isn't on this page, so it doesn't count
+--[[
+	The last of the page's pieces Blizzard showed, which the quest ID goes under. A piece left showing
+	from Blizzard's own quest details (the spacer, say) is on that window, not this page, so it doesn't count
+]]
 local LAST_PIECES = {
 	"QuestInfoSpacerFrame",
 	"QuestInfoRewardsFrame",
@@ -102,8 +108,9 @@ local function ShowQuestGiverID(parentFrame, width)
 end
 
 --[[
-	Blizzard's own quest details call QuestInfo_Display too, so anywhere but a quest giver page with the
-	cleanup on, the gold and experience go back to Blizzard's places
+	After anything calls QuestInfo_Display: on a quest giver page with the cleanup on, the quest details'
+	gold, experience and quest ID. Anywhere else (Blizzard's own quest details, or a quest giver page with
+	the cleanup off) the gold and experience go back to Blizzard's places, where this file moved them
 ]]
 function ns.LayOutQuestGiverPage(template, parentFrame)
 	local width = template and template.contentWidth

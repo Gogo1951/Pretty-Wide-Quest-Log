@@ -1,13 +1,18 @@
 local _, ns = ...
 
 --[[
-	Every client: what skins (ElvUI) change on the quest giver window, put right while the cleanup is on. Listed
-	after Quest-Giver.lua, so its pass over a display runs after the page is spaced.
+	Every client: what skins (ElvUI) change on the quest giver window, put right while the cleanup is on
+	(ns.IsQuestGiverCleanupOn, Quest-Giver.lua): the window's see-through backdrop, and reward names left
+	white on the bare parchment. Listed after Quest-Giver.lua, so its pass over a display runs after the
+	page is spaced
 ]]
 
 --[[
-	Skins draw the window see-through around the parchment; made opaque in the skin's own color. ElvUI puts the
-	backdrop on the window on WoW Forever and Mists, on its own frame on Classic Era and TBC.
+	Skins (ElvUI) keep the parchment but draw the window around it see-through, so whatever sits behind
+	the window, Questie's tracker or a nameplate, shows through above and below the page. With the cleanup
+	on the skin's backdrop is opaque in its own color, and with it off it goes back to the skin's. ElvUI
+	puts the backdrop on the window itself on WoW Forever and Mists, and on a frame of its own on Classic
+	Era and TBC. A window no skin has touched has neither, and is left alone
 ]]
 local skinAlpha -- The skin's own backdrop alpha, from before this add-on changed it
 
@@ -39,8 +44,13 @@ end
 ns.UpdateQuestGiverBackdrop = UpdateWindowBackdrop -- For the cleanup switch (Quest-Giver.lua)
 
 --[[
-	Skins that hide the name plate leave reward names white on bare parchment; they take the description's color.
-	Buttons are shared with Blizzard's details, so every display restyles them, and again a frame later after skins.
+	Reward names, wherever QuestInfo shows rewards while the cleanup is on: the quest giver window, and
+	Blizzard's own quest details, which share its buttons. Blizzard draws them white on a dark name plate,
+	and skins (ElvUI) that hide the plate leave them white, with a shadow, on the bare parchment. With the
+	plate hidden they take the description's color, without the shadow, as the rest of the parchment's
+	text does. The buttons are shared, so every display restyles every button it shows. Skins restyle them
+	in hooks that may run after this one, so it runs again a frame later. With the cleanup off they go back
+	to the color and shadow they had
 ]]
 local namesBefore = {} -- Each name's color and shadow from before this add-on changed them
 

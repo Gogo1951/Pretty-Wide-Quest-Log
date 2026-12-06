@@ -25,7 +25,11 @@ function ns.AverageLevel(quests)
 	return total / #quests
 end
 
--- Ties keep the quest log's order: table.sort isn't stable
+--[[
+	questSort: LEVEL_HIGHEST_FIRST (the default) or LEVEL_LOWEST_FIRST by level, or ALPHABETICAL by name. With
+	completedFirst, quests ready to turn in (isComplete) go before the rest, each group in the questSort order.
+	Ties keep the quest log's order: table.sort isn't stable
+]]
 function ns.SortQuests(quests, questSort, completedFirst)
 	table.sort(quests, function(a, b)
 		if completedFirst and a.isComplete ~= b.isComplete then
@@ -46,8 +50,10 @@ function ns.SortQuests(quests, questSort, completedFirst)
 end
 
 --[[
-	By text, as no quest log gives headers a map ID (GAME NAMES). Inside a dungeon the zone text can be
-	spelled differently, so any name its quests are filed under matches too
+	Whether a zone header is the zone the player is in. Both quest logs name their zones only by text, so
+	this matches names (GAME NAMES). A class or profession header never matches. A header is an area's
+	name, and inside a dungeon the zone text is the instance's, which can be spelled differently, so there
+	a header also matches any name the dungeon's quests can be filed under (ns.CurrentDungeonNames)
 ]]
 function ns.IsCurrentZone(title)
 	if title == nil then
@@ -67,6 +73,10 @@ function ns.ZoneHeaderText(title)
 	return title
 end
 
+--[[
+	zoneSort: LEVEL_HIGHEST_FIRST (the default) or LEVEL_LOWEST_FIRST by average quest level, or
+	ALPHABETICAL; ties by name. With currentZoneFirst, the player's zone (isCurrent) goes before them all
+]]
 local function CompareZones(a, b, zoneSort, currentZoneFirst)
 	if currentZoneFirst and a.isCurrent ~= b.isCurrent then
 		return a.isCurrent
@@ -88,8 +98,9 @@ local function CompareZones(a, b, zoneSort, currentZoneFirst)
 end
 
 --[[
-	frozen (zone title -> rank, from the first sort since the window opened) keeps zones where they were,
-	so a turn-in doesn't shuffle them under the cursor; zones it doesn't know go after
+	Sorts zones by zoneSort and currentZoneFirst, except that frozen (zone title -> rank, from the first sort since the window
+	opened) keeps zones where they were, so turning in or dropping a quest doesn't shuffle them under the
+	cursor; zones it doesn't know go after. Returns the frozen ranks, made on the first call.
 ]]
 function ns.SortZones(zones, zoneSort, currentZoneFirst, frozen)
 	for _, zone in ipairs(zones) do

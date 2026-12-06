@@ -1,8 +1,9 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: the window's quest details, on frames of its own. Never call or borrow Blizzard's
-	QuestInfo: the quest giver window and Blizzard's own details use it
+	WoW Forever and Mists: the window's quest details (right pane), drawn on frames of its own from the quest
+	log's data (ns.GetSelectedQuestDetails). Nothing here calls or borrows Blizzard's QuestInfo, which the
+	quest giver window and Blizzard's own quest details use
 ]]
 
 local LAYOUT = ns.LAYOUT
@@ -22,12 +23,16 @@ local detail = CreateFrame("Frame", nil, frame)
 detail:SetPoint("TOPLEFT", LAYOUT.PARCHMENT_LEFT, -(PANE_TOP - 2))
 detail:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.PARCHMENT_LEFT)
 
--- For the accessibility option Quest Text Contrast
+-- Shown over the parchment when the accessibility "Quest Text Contrast" option is on
 detail.ContrastBG = detail:CreateTexture(nil, "BACKGROUND", nil, -1)
 detail.ContrastBG:SetAllPoints()
 detail.ContrastBG:Hide()
 
--- The quest list's slim bar: ScrollFrameTemplate's differs on each client (wider, round buttons on Mists)
+--[[
+	The scroll bar sits in the slot to the right of the parchment. It's the quest list's slim bar, set up
+	here rather than taken from ScrollFrameTemplate, whose bar is a different style on each client (wider,
+	with round buttons, on Mists)
+]]
 local detailScroll = CreateFrame("ScrollFrame", nil, detail)
 detailScroll:SetPoint("TOPLEFT", 0, -2)
 detailScroll:SetPoint("BOTTOMRIGHT", 0, 2)
@@ -59,9 +64,12 @@ local titleText = Text("QuestTitleFont")
 local objectivesText = Text("QuestFont")
 local timerText = Text("QuestFont")
 local timerNumber -- Made with the gold and experience numbers, below
-local timerExpires -- GetTime() when the shown quest's timer runs out
+local timerExpires -- When the shown quest's timer runs out (GetTime), while the pane shows one
 local sinceTimer = 0
--- Repaints come only with events, so the timer counts down on its own while the shown quest has one
+--[[
+	The timer counts down between repaints, which only events bring, as Blizzard's QuestInfo timer did. It runs
+	only while the shown quest has a timer (ns.DisplayQuestDetails)
+]]
 local function CountDown(_, elapsed)
 	sinceTimer = sinceTimer + elapsed
 	if sinceTimer < 1 or not timerExpires then
@@ -109,7 +117,7 @@ local function ObjectiveLine(index)
 	return line
 end
 
--- Blizzard's quest text colors, light ones under Quest Text Contrast
+-- The parchment's ink: Blizzard's colors for quest text, light ones while Quest Text Contrast asks for them
 local FALLBACK_TEXT_COLOR, FALLBACK_TITLE_COLOR = { 0.18, 0.12, 0.06 }, { 0, 0, 0 }
 local FINISHED_COLOR = { 0.2, 0.2, 0.2 } -- A finished objective, as Blizzard grays it on Mists
 
@@ -141,9 +149,10 @@ local rewardButtons = ns.CreateRewardButtons(detailChild)
 -- Quest Chain and Quest ID
 --------------------------------------------------------------------------------
 
--- Quest-Chain.lua
+-- The quest chain (Quest-Chain.lua), shown between the rewards and the quest ID when there is one
 local chainSection = ns.CreateQuestChainSection(detailChild)
 
+-- The quest ID, right-aligned under whatever comes last, in the description's color
 local questIDRow = CreateFrame("Frame", nil, detailChild)
 questIDRow:SetSize(WIDTH, 16)
 questIDRow.Text = questIDRow:CreateFontString(nil, "ARTWORK")
@@ -158,6 +167,10 @@ end)
 -- Layout
 --------------------------------------------------------------------------------
 
+--[[
+	The pieces go down the column one under another, each so far under the last. height adds up as they
+	go, so the scroll child ends a margin under the last piece
+]]
 local placed, last, height = {}, nil, 0
 
 local function Place(region, gap)
@@ -260,7 +273,7 @@ local function PlaceRewards(details)
 	rewardButtons.HideFrom(nextButton)
 end
 
--- WoW Forever's next waypoint comes first, when there is one
+-- Objective lines: check, name and a right-aligned count, after WoW Forever's next waypoint when there is one
 local function PlaceObjectives(details, textColor)
 	local gap = SPACE.GROUP
 	if details.waypoint then
@@ -317,7 +330,10 @@ function ns.DisplayQuestDetails(resetScroll)
 		SetColor(region, textColor)
 	end
 
-	-- Just the name: Blizzard's quest type icon and the level are already in the list
+	--[[
+		Just the quest's name: Blizzard decorates it with the quest type's icon, and that and the level are
+		already in the list
+	]]
 	local title = details.title or ""
 	if details.failed then
 		title = QUEST_TITLE_FORMAT_FAILED:format(title)

@@ -1,9 +1,19 @@
 local _, ns = ...
 
 --[[
-	Routes: Use Item buttons on the Quest Arrow (which items: Routes-Arrow-Item-Choice.lua). Secure, so never
-	the arrow's children nor anchored to it: that makes the arrow protected, unable to move or hide in combat.
-	In combat they only fade stale (STALE_ALPHA) and catch up after; count, cooldown and range still update
+	Routes: Use Item buttons on the Quest Arrow, as Questie's tracker has them. In front of each quest the
+	arrow lists where the player is (the waypoint, or "While You're Here"), a button for each item that
+	quest has to use, up to two, ready to click; which items, and where, is Routes-Arrow-Item-Choice.lua's to say. The
+	first button is the Use Quest Item key binding (Bindings.xml).
+
+	The buttons are secure (SecureActionButtonTemplate), so in combat nothing about them can change: not
+	the item, not where they sit, not whether they show. So they're never the arrow's children and never
+	anchored to it, which would make the arrow itself protected and stop it moving or hiding in combat.
+	Each sits on UIParent, at the arrow's own scale, placed in front of its quest's title on the arrow,
+	and follows the arrow out of combat as it's dragged or its list changes. In combat a button whose
+	place or item no longer matches the list stays where it was, faded (STALE_ALPHA), still using its
+	item, and everything catches up when combat ends. The count, cooldown and range shading are plain
+	textures and text on the button, so they update in combat too
 ]]
 
 local routes = ns.routes
@@ -67,7 +77,11 @@ local function ShowCooldown(button)
 	end
 end
 
--- No answer for a friendly target in combat, and WoW Forever can keep it secret, so the shading stays as it was
+--[[
+	Red while the target is out of the item's reach, as the action bars shade theirs. The client won't
+	say for a friendly target in combat, and WoW Forever can keep the answers secret then, so the shading
+	stays as it was
+]]
 local function ShowRange(button)
 	if button.spec.target or not UnitExists("target") then
 		button.icon:SetVertexColor(1, 1, 1)
@@ -115,8 +129,9 @@ local function OnLeave()
 end
 
 --[[
-	A key reaches the button down and up, a macro's /click only up, so it acts on the up half whatever
-	ActionButtonUseKeyDown says, as Good to Go's Buff Key does
+	Made out of combat as needed and kept, named so the key binding can click the first. A key reaches
+	the button twice, down and up, and a macro's /click only up, so it acts on the up half for all three
+	whatever ActionButtonUseKeyDown says, as Good to Go's Buff Key does
 ]]
 local function Button(index)
 	if buttons[index] then
@@ -214,7 +229,11 @@ local function WantedAt(index)
 	return spec
 end
 
--- In combat it can only fade buttons whose item their slot no longer wants; moves wait for PLAYER_REGEN_ENABLED
+--[[
+	Puts the buttons where wanted says, against where the arrow is now. In combat it can only fade the
+	ones holding an item their slot no longer wants; one still holding its item keeps its look where it is,
+	and the moves wait for PLAYER_REGEN_ENABLED
+]]
 local function Sync()
 	local left, top, scale = frame:GetLeft(), frame:GetTop(), frame:GetScale()
 	local placeable = left ~= nil and top ~= nil
@@ -253,7 +272,10 @@ local function Sync()
 	end
 end
 
--- In the arrow's own units from its left and top, for the hover shade to reach round (Routes-Arrow-Shade.lua)
+--[[
+	The left and bottom edges of the buttons showing, in the arrow's own units from its left and top, or
+	nil with none: the arrow's hover shade (Routes-Arrow-Shade.lua) reaches round them
+]]
 function routes.ArrowItemBounds()
 	local left, bottom
 	for _, button in ipairs(buttons) do
@@ -275,7 +297,11 @@ end
 -- When it looks again
 --------------------------------------------------------------------------------
 
--- On the arrow's own updates, so only while it shows
+--[[
+	On the arrow's own frame updates, so only while it shows: every CHECK_INTERVAL, or at once when the
+	list is laid out again; and on any frame the arrow has moved or been scaled, the buttons follow it.
+	The range shading every RANGE_INTERVAL
+]]
 local sinceCheck, sinceRange = CHECK_INTERVAL, 0
 local seenVersion, seenLeft, seenTop, seenScale
 

@@ -1,6 +1,9 @@
 local _, ns = ...
 
--- Routes: the quest list under the Quest Arrow, laid out on the arrow's own frame (Routes-Arrow.lua)
+--[[
+	Routes: the quest list under the Quest Arrow, laid out on the arrow's own frame (Routes-Arrow.lua): the
+	quests at the waypoint, what's on the way under "While You're Here", and the Next Objective
+]]
 
 local routes = ns.routes
 local L = ns.L
@@ -13,12 +16,17 @@ local WIDTH, ARROW_SIZE = layout.WIDTH, layout.ARROW_SIZE
 local NEXT_ARROW_SIZE, EYE_TEXTURE = layout.NEXT_ARROW_SIZE, layout.EYE_TEXTURE
 local ARROW_TEXTURE = layout.ARROW_TEXTURE
 local DIM_ALPHA = layout.DIM_ALPHA
-local ICON_SIZE = 16 -- The small eye and each title's arrow: a quarter of the big one
+local ICON_SIZE = 16 -- The small eye beside "While You're Here", and the arrow on each quest's title: a quarter of the big one, on the doubling scale
 
 --------------------------------------------------------------------------------
 -- The quests at the stop
 --------------------------------------------------------------------------------
 
+--[[
+	Lines of the quest list, made as needed and kept: each a quest's title, a timed quest's time left, an
+	objective, the name of someone who still needs it, the count of quests not listed, or a heading ("While
+	You're Here", "Next Objective"). Each has a left side, a count on the right where it has one, and a small icon where it has one
+]]
 local lines = {}
 local pointing = {} -- The lines with an arrow to turn, each quest's title, with line.point where it points
 routes.arrowPointingLines = pointing -- Point turns them (Routes-Arrow.lua)
@@ -49,7 +57,11 @@ local function LineHeight(fontString)
 	return size or 12
 end
 
--- The count of quests not listed stands for whole quests, so it's flush with their titles
+--[[
+	How far in a line starts from the list's left edge: objectives indented under their quest, names under
+	those, and the Next Objective's lines right of its arrow column. The count of quests not listed stands
+	for whole quests, so it's flush with their titles
+]]
 local function Indent(line)
 	local column = line.next and nextGutter or 0
 	if line.kind == "title" or line.kind == "section" or line.kind == "more" then
@@ -69,9 +81,10 @@ local pending = {}
 local nextShown = false -- Whether the Next Objective is laid out, which ListQuests returns
 
 --[[
-	For the item buttons beside each title (Routes-Arrow-Items.lua): rows of { questID, top, room, dim } in
-	the frame's units from its top, room being how far the quest's lines reach; left, the block's left edge;
-	version, counted up on every layout. The Next Objective's quest has none: the player isn't there yet
+	Where each quest's title sits, for the item buttons beside it (Routes-Arrow-Items.lua): rows, each
+	{ questID, top, room, dim } in the frame's own units from its top, room being how far down the quest's
+	lines reach (16 more is clear before what comes next); left, the block's left edge from the frame's left; and
+	version, counted up on every layout. The Next Objective's quest has none, as it isn't where the player is yet
 ]]
 local titleRows = { rows = {}, left = 0, version = 0 }
 routes.arrowTitleRows = titleRows
@@ -148,8 +161,9 @@ routes.HEARTHSTONE = HEARTHSTONE
 local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 	local settings = routes.Settings()
 	--[[
-		Each line is checked against the last list's field by field, not as text, as this runs every second,
-		so a second with nothing changed lays nothing out; a point counts as moved past a tenth of a yard
+		The lines first, so a second with nothing changed lays nothing out again. Each line is checked
+		against the last list's line in its place, field by field, rather than written out as text to compare,
+		as this runs every second; a point counts as moved past a tenth of a yard
 	]]
 	local count, changed = 0, false
 	local function Add(kind, text, red, green, blue, right, dim, icon, isNext, questID, point)
@@ -193,7 +207,12 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		local red, green, blue = ns.GetColorRGB(seconds < 60 and "QUEST_TIMER_LOW" or "INFO")
 		Add("timer", SecondsToTime(math.floor(seconds)), red, green, blue, nil, dim, nil, isNext)
 	end
-	-- Under the big arrow the first quest gets no little arrow, nor its room: the big arrow is its arrow
+	--[[
+		A stop's quests, dimmed under "While You're Here" when on the way. Each quest's title has its own
+		little arrow, to the middle of its objective area, or to the giver of one to pick up
+		(routes.ForEachStopLine), so in an area with several the player sees which way each one is. Under the
+		big arrow, the first quest has none, nor its room: the big arrow is its arrow. Under the eye it keeps its own
+	]]
 	local listedQuests = {} -- The quests listed under the arrow itself, so Timed Quests doesn't list them again
 	local function AddStop(stop, dim, skipFirst)
 		routes.ForEachStopLine(
@@ -375,21 +394,22 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		used = used + 1
 		local line = Line(used, kind)
 		line.next = entry.next
-		-- In a party an objective and the names under it are a group, so the next objective gets more room
+		--[[
+			16 above each quest, heading and the count of quests not listed, 8 under a heading as the quest
+			page leaves under its headings, and 4 between a quest's lines. In a party an objective and the
+			names under it are a group, so 8 above an objective that follows another's names
+		]]
 		if used == 1 or kind == "section" or kind == "more" then
-			y = y + SPACE.GROUP
+			line.gap = SPACE.GROUP
 		elseif previous == "section" or (kind == "objective" and previous == "name") then
-			y = y + SPACE.NEAR
+			line.gap = SPACE.NEAR
 		elseif kind == "title" then
-			y = y + SPACE.GROUP
+			line.gap = SPACE.GROUP
 		else
-			y = y + SPACE.LINE
+			line.gap = SPACE.LINE
 		end
 		previous = kind
-		line.top = y
-		if entry.next and not nextTop then
-			nextTop = y
-		end
+		line:SetWordWrap(false)
 		line:SetWidth(0) -- Unbounded while it's measured, then held to the frame below
 		line:SetText(entry.text)
 		line:SetTextColor(entry.red, entry.green, entry.blue)
@@ -424,12 +444,17 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 			line.count:Hide()
 		end
 		blockWidth = math.max(blockWidth, width + line.countWidth)
-		y = y + LineHeight(line)
 	end
 	blockWidth = math.min(math.ceil(blockWidth), WIDTH) -- Whole pixels, so the widest line isn't cut short by a fraction
 	local left = math.max(0, (WIDTH - blockWidth) / 2)
+	-- An objective too long for the block wraps onto more lines, its count level with the first
 	for i = 1, used do
 		local line = lines[i]
+		y = y + line.gap
+		line.top = y
+		if line.next and not nextTop then
+			nextTop = y
+		end
 		local x = left + Indent(line)
 		line:ClearAllPoints()
 		line.count:ClearAllPoints()
@@ -440,7 +465,13 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		end
 		line:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -line.top)
 		line:SetWidth(math.max(1, blockWidth - (x - left) - line.countWidth))
+		line.height = LineHeight(line)
+		if line.kind == "objective" then
+			line:SetWordWrap(true)
+			line.height = math.max(line.height, math.ceil(line:GetStringHeight() or 0))
+		end
 		line.count:SetPoint("TOPRIGHT", frame, "TOPLEFT", left + blockWidth, -line.top)
+		y = y + line.height
 	end
 	for i = used + 1, #lines do
 		lines[i]:Hide()
@@ -475,7 +506,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 			titleRows.rows[#titleRows.rows + 1] = lastRow
 		end
 		if lastRow then
-			lastRow.room = line.top + LineHeight(line) - lastRow.top
+			lastRow.room = line.top + line.height - lastRow.top
 		end
 	end
 	titleRows.left = left

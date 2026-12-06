@@ -1,6 +1,9 @@
 local _, ns = ...
 
--- Routes: Group Up's world map marker (Routes-Group-Up.lua); Routes-Map.lua's provider adds and removes it with the route's pins
+--[[
+	Routes: Group Up's marker on the world map, where the player is heading to join up with the group
+	(Routes-Group-Up.lua). Routes-Map.lua's data provider adds it and takes it away with the route's pins
+]]
 
 local routes = ns.routes
 local L = ns.L
@@ -22,7 +25,7 @@ local function MeetMenuEntries()
 	local rows = routes.MapMenuRows()
 	rows:AddLine(L["ROUTES_GROUP_UP"], ns.GetColorRGB("TITLE"))
 	rows:MakeHeader()
-	local red, green, blue = ns.GetColorRGB("HELP")
+	local red, green, blue = ns.GetColorRGB("BODY")
 	rows:AddLine(L["ROUTES_GROUP_UP_DESC"], red, green, blue, true)
 	return rows.entries
 end
@@ -31,7 +34,10 @@ local function OnMeetEnter(pin)
 	routes.OpenMapMenu(pin, "groupUp", MeetMenuEntries)
 end
 
--- Faded out, not hidden, while off this map: a hidden pin gets no OnUpdate to bring it back
+--[[
+	Follows the place as the group moves, every MEET_INTERVAL. Faded out, not hidden, while they're off this map:
+	a hidden pin gets no OnUpdate to bring it back
+]]
 local function OnMeetUpdate(pin, elapsed)
 	pin.sinceMove = (pin.sinceMove or 0) + elapsed
 	if pin.sinceMove < MEET_INTERVAL then

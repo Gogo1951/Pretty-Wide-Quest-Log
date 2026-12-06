@@ -21,8 +21,12 @@ function ns.BuildWindowTitle()
 end
 
 --[[
-	Returns Layout(height) and Hide(). The widening strip is cut from the middle piece's last pixels, so both its
-	seams continue the art; only the plain lower half of each upper piece stretches as the window grows
+	Draws the window art on a frame and returns a function that lays it out for a given window height, and
+	one that hides it for good.
+	Three columns of pieces, plus a strip widening the parchment where the middle and right pieces meet.
+	The strip is cut from the last few pixels of the middle piece and stretched, so both of its seams
+	continue the art on either side. The top half of each upper piece carries the window's top border
+	and keeps its proportions; only the plain lower half is stretched when the window is dragged taller
 ]]
 function ns.CreateWindowArt(frame, sublevel)
 	local pieces = {}
@@ -79,7 +83,11 @@ function ns.CreateWindowArt(frame, sublevel)
 	return Layout, Hide
 end
 
--- Whole list rows, from the default height to the screen's bottom; the screen's measures are divided by the window's scale
+--[[
+	Snaps a window height to whole list rows, between the default height and the bottom of the screen
+	(the window grows downward from its top edge). Heights are in the window's own units, which its
+	scale stretches, so the screen's measures are divided by it
+]]
 function ns.ClampHeight(frame, height, rowHeight)
 	local base = LAYOUT.BASE_HEIGHT
 	height = base + math.floor((height - base) / rowHeight + 0.5) * rowHeight
@@ -96,7 +104,11 @@ end
 -- Called as a drag of the grip below ends, for whatever waits on the window's final size (Mists-Quest-Portrait.lua)
 function ns.OnWindowResizeStopped() end
 
--- applyHeight(height) resizes, getHeight() reads; the dragged height is saved as the drag ends; frame.isResizing meanwhile
+--[[
+	A grip in the window's bottom-right corner for dragging it taller. applyHeight(height) resizes the
+	window and getHeight() returns its height now; the height it's dragged to is saved when the drag ends.
+	frame.isResizing is set while it's being dragged
+]]
 function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 	local grip = CreateFrame("Button", nil, frame)
 	grip:SetSize(16, 16)
@@ -165,7 +177,12 @@ local function CreateListButton(parent, labels)
 	return button
 end
 
--- One width for both, fitting the longest label, so neither resizes as its label switches; measured on first show, once the font is loaded
+--[[
+	Expand All / Collapse All and Track All / Untrack All, side by side above the quest list. The caller
+	anchors the first and sets their clicks and labels. Both take one width, fitting the longest label
+	in this locale, so neither changes size as its label switches. That's measured the first time they
+	show, once the font is sure to be loaded
+]]
 function ns.CreateListButtons(parent)
 	local expandButton = CreateListButton(parent, { L["EXPAND_ALL"], L["COLLAPSE_ALL"] })
 	local trackButton = CreateListButton(parent, { L["TRACK_ALL"], L["UNTRACK_ALL"] })

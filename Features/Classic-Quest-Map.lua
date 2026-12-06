@@ -1,8 +1,10 @@
 local _, ns = ...
 
 --[[
-	Classic Era and TBC: the map's layers and the quest it follows. No Blizzard quest areas or markers here,
-	so the quest comes from Questie's icons alone (Questie-Map.lua)
+	Classic Era and TBC: the map's layers and the quest it follows (Quest-Map.lua builds the map itself).
+	These clients have no quest objective areas or quest markers of Blizzard's, so the selected quest
+	comes from Questie's icons alone (Questie-Map.lua). Without them the map shows the zone the quest was
+	given in, or the player's zone where Questie doesn't know it
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -13,7 +15,10 @@ ns.AddWideQuestLogPart(function()
 	-- Map layers
 	--------------------------------------------------------------------------------
 
-	-- The canvas calls SetPassThroughButtons on each exploration pin, blocked in combat from add-on code: redraws wait
+	--[[
+		The canvas calls SetPassThroughButtons on every pin the exploration layer acquires, which WoW blocks
+		in combat when add-on code runs it, so its redraws wait out combat and run once it ends
+	]]
 	local exploration = CreateFromMixins(MapExplorationDataProviderMixin)
 	local refreshExploration = exploration.RefreshAllData
 	local explorationHeld = false

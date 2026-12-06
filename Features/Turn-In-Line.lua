@@ -5,7 +5,12 @@ local L = ns.L
 -- Ready to Turn In
 --------------------------------------------------------------------------------
 
--- XP and gold waiting in ready quests, from Questie's QuestXP; just the gold at the level cap, where quest XP stops
+--[[
+	A line centered in the bottom row, between Abandon Quest and Share Quest, totaling the XP and gold
+	waiting in quests ready to turn in (just the gold at the level cap, where quest XP stops). Both come
+	from Questie's quest data (its QuestXP module), so the line is hidden while Questie isn't loaded.
+	Hovering it lists each quest under its zone
+]]
 local questXP
 local function QuestieXP()
 	questXP = questXP or ns.ImportQuestieModule("QuestXP")
@@ -32,7 +37,10 @@ local function RewardText(xp, money)
 	return table.concat(parts, L["TURN_IN_SEPARATOR"])
 end
 
--- The long list opens over quest text, so its own tooltip is made opaque after each Show (showing restores see-through)
+--[[
+	The list is long and opens over the quest text, so it gets a tooltip of its own with a solid
+	background, set after each Show since showing restores the see-through style
+]]
 local turnInTooltip = CreateFrame("GameTooltip", "PrettyWideQuestLogTurnInTooltip", UIParent, "GameTooltipTemplate")
 
 local function MakeOpaque(tooltip)
@@ -89,8 +97,10 @@ function ns.CreateTurnInLine(parent)
 end
 
 --[[
-	Placed on first show: on Classic Era and TBC, Classic-Quest-Log.lua sets ns.abandonButton and
-	ns.shareButton only after Classic-Quest-List.lua has made the line
+	Centered in the bottom row, in the gap between Abandon Quest and Share Quest. Placed when it first
+	shows: on Classic Era and TBC those buttons are Blizzard's, and Classic-Quest-Log.lua records them as
+	ns.abandonButton and ns.shareButton only after Classic-Quest-List.lua has made the line (on WoW
+	Forever and Mists, Forever-Quest-Log.lua makes them first)
 ]]
 local function PlaceTurnInLine(line)
 	if line.placed then

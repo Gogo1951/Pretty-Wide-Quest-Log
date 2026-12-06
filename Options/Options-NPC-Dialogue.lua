@@ -26,20 +26,13 @@ local function Toggle(key, nameKey, order)
 	}
 end
 
-local function GiverCleanupToggle(order)
-	local toggle = Toggle("giverCleanup", "GIVER_CLEANUP", order)
-	toggle.width = ns.OPTIONS_LABEL_WIDTH
-	return toggle
-end
-
-local function GiverLevelsToggle(order)
-	local toggle = Toggle("giverLevels", "SHOW_QUEST_LEVELS", order)
+-- Show Quest Levels works only with the cleanup on, so it sits under it, indented, and leaves with it
+local function GiverLevelsRow(order)
+	local toggle = Toggle("giverLevels", "SHOW_QUEST_LEVELS")
 	toggle.desc = L["GIVER_LEVELS_DESCRIPTION"]:format(ns.LevelTag(40, L["QUEST_SUFFIX_DUNGEON"]))
 		.. " "
 		.. ns.QuestLevelLegend()
-	toggle.width = ns.OPTIONS_CONTROL_WIDTH
-	toggle.hidden = CleanupOff
-	return toggle
+	return Kit.SubToggleRow(order, CleanupOff, toggle)
 end
 
 -- The dialogue's font is part of the cleanup's styling, so it waits for the cleanup's switch, and says so
@@ -65,14 +58,23 @@ end
 function ns.BuildNPCDialogueOptions()
 	local args = {
 		descIntro = Kit.Desc(L["TAB_NPC_DIALOGUE_DESCRIPTION"], 1),
-		giverCleanupRow = Kit.Row(15, nil, { GiverCleanupToggle(), GiverLevelsToggle() }),
+		giverCleanup = Toggle("giverCleanup", "GIVER_CLEANUP", 15),
+		giverLevelsRow = GiverLevelsRow(15.2),
 		spacePickBestReward = Kit.Spacer(15.5),
 		pickBestReward = RewardToggle("pickBestReward", "PICK_BEST_REWARD", 16),
 		spaceMarkBestReward = Kit.Spacer(16.5),
 		markBestReward = RewardToggle("markBestReward", "MARK_BEST_REWARD", 17),
+		-- Read as each page opens (Quest-Giver-Auto.lua)
+		spaceAutoAccept = Kit.Spacer(17.5),
+		autoAccept = Toggle("autoAccept", "AUTO_ACCEPT", 18),
+		spaceAutoTurnIn = Kit.Spacer(18.5),
+		autoTurnIn = Toggle("autoTurnIn", "AUTO_TURN_IN", 19),
 	}
 	Kit.Section(args, "QuestGivers", 10, L["QUEST_GIVERS_HEADER"], L["QUEST_GIVERS_DESCRIPTION"])
-	-- With the cleanup off the font's heading and the line saying why stay, so the section says where it went
+	--[[
+		The font's controls hide while the cleanup is off; its heading and the line saying why stay, so the
+		section still says where it went
+	]]
 	ns.AddFontOptions(args, "dialogue", 20, CleanupOff)
 	args.spaceFont0.hidden, args.headerFont.hidden, args.spaceFont1.hidden = nil, nil, nil
 	args.noteFont = Kit.StatusLine(FontNeedsCleanupText, 23.5)

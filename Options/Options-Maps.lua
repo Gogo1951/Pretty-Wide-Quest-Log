@@ -3,7 +3,7 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	Maps & Objectives and its map sub-panels, registered only where Routes loaded. While Enable Waypoint Markers
+	Maps & Objectives and its map sub-panels, registered only where Routes loaded. While Enable Maps & Objectives
 	is off each map panel says so, its settings staying in view to set up beforehand.
 ]]
 
@@ -26,13 +26,17 @@ local function SkippedExample()
 	return ns.PrintedExample(ns.routes.BuildSkippedMessage({ link }))
 end
 
+-- The silver line under a map panel's intro while the markers are off, saying where their switch is
 local function NeedsMarkersText()
 	if MarkersOff() then
 		return L["MAPS_NEED_MARKERS"]
 	end
 end
 
--- A map's markers switch with Marker Size beside it, gone while the switch is off
+--[[
+	A map's markers switch with its one setting, Marker Size, beside it in the control column; the size leaves
+	while the switch is off
+]]
 local function SwitchWithSize(switchKey, nameKey, sizeKey, desc, order)
 	local switch = Toggle(switchKey, nameKey)
 	return Kit.ToggleRow(order, switch, {
@@ -53,6 +57,7 @@ local function SelectRow(key, nameKey, desc, values, sorting, order)
 	})
 end
 
+-- The intro every map's panel opens with, and the line under it while the markers are off
 local function Panel(nameKey, descKey)
 	return {
 		type = "group",
@@ -76,7 +81,7 @@ function ns.BuildMapsObjectivesOptions()
 		args = {
 			descIntro = Kit.Desc(L["TAB_WAYPOINT_MARKERS_DESCRIPTION"], 1),
 			spaceIntro = Kit.Spacer(2),
-			-- The same setting as the root panel's Waypoint Markers switch
+			-- The same setting as the root panel's Maps & Objectives switch
 			enableWaypointMarkers = Kit.FeatureSwitch("routes.showMap", 3),
 			needsQuestie = ns.RoutesNeedQuestieLine(3.1),
 			skippedExample = ns.OptionsExample(3.6, MarkersOff, SkippedExample),
@@ -117,6 +122,7 @@ function ns.BuildZoneMapOptions()
 	args.fullSizeMap = Toggle("fullSizeMap", "FULL_SIZE_MAP", 10)
 	args.spaceQuestieIcons = Kit.Spacer(10.5)
 	args.hideQuestieIcons = Toggle("hideQuestieIcons", "HIDE_QUESTIE_ICONS", 11)
+	args.hidePlannedMarkers = Toggle("hidePlannedMarkers", "HIDE_PLANNED_MARKERS", 11.2)
 	args.markerScaleSpace = Kit.Spacer(11.5)
 	args.markerScale = SelectRow(
 		"markerScale",

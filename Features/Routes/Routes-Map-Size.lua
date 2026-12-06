@@ -5,8 +5,12 @@ local _, ns = ...
 local routes = ns.routes
 
 --[[
-	Through the miniWorldMap CVar, never the map's Maximize, which would run Blizzard's panel layout as add-on
-	code; never written in combat. Leatrix Maps and Mapster never read it and lay out the full-size map too
+	The map opens full size through its own miniWorldMap setting, which every client's map reads as it
+	opens and maximizes itself by: calling its Maximize from here would run Blizzard's panel layout
+	(SetUIPanelAttribute, MaximizeUIPanel) as add-on code. Kept off while the option is on, set again after
+	the player shrinks the map, and never written in combat. Map add-ons don't stand in the way: Leatrix
+	Maps and Mapster never read miniWorldMap, and both keep their own scale and position for each size,
+	applied as the map changes size (SynchronizeDisplayState), so they lay out the full-size map too
 ]]
 local function KeepFullSize()
 	local settings = routes.Settings()

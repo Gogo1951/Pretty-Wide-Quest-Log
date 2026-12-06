@@ -612,6 +612,7 @@ end
       click            optional: the button click its Toggle row names (MINIMAP MENU)
       gate()           optional: true when this character can use it (menu only)
       opensOptions     optional: an OPTIONS_REGISTRY key its More Features row opens
+      icon             optional: a texture drawn before the name on the root panel's Features switch
 ]]
 local function FindFeature(setting)
 	for _, feature in ipairs(ns.FEATURES or {}) do
@@ -652,10 +653,14 @@ function Kit.FeatureSwitch(setting, order, width)
 end
 
 -- The root panel's Features switches, two to a line, in ns.FEATURES order. One arg.
+-- Each caption is the feature's name (Speedy Loot), after its icon when it has one;
+-- its own panel's switch keeps Enable.
 function Kit.FeatureSwitches(order)
 	local toggles = {}
 	for _, feature in ipairs(ns.FEATURES or {}) do
-		toggles[#toggles + 1] = Kit.FeatureSwitch(feature.setting)
+		local toggle = Kit.FeatureSwitch(feature.setting)
+		toggle.name = (feature.icon and "|T" .. feature.icon .. ":16|t " or "") .. ns.L[feature.name]
+		toggles[#toggles + 1] = toggle
 	end
 	return Kit.Pairs(order, nil, toggles)
 end

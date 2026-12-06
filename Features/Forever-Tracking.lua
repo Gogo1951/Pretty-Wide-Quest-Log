@@ -105,7 +105,10 @@ local function Track(questID)
 	return true
 end
 
--- Changing the watch list from add-on code in combat taints the objective tracker
+--[[
+	Changing the watch list from add-on code in combat taints the objective tracker, so it's refused in combat,
+	saying so in chat
+]]
 local function RefusedInCombat()
 	if InCombatLockdown() then
 		ns:PrintMessage(ERR_NOT_IN_COMBAT)
@@ -137,7 +140,10 @@ function ns.ToggleTracking(questID)
 	ns.RequestUpdate()
 end
 
--- In order, so Track All fills a nearly full watch list from the top down; ones Questie can't track skip silently
+--[[
+	Tracks or untracks every quest given, in order, so Track All fills a nearly full watch list from the
+	top of the list down. Quests Questie can't track are skipped without a word
+]]
 function ns.SetAllTracked(questIDs, track)
 	if RefusedInCombat() then
 		return

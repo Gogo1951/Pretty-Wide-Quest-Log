@@ -13,6 +13,11 @@ local frame = routes.arrowFrame
 local WIDTH = routes.ARROW_LAYOUT.WIDTH
 
 --[[
+	A soft dark wash behind the arrow, its list and its item buttons while the mouse is on them or their
+	menu, so the text reads over bright ground, gone again when the mouse leaves. No box or edge: easing
+	out from the edges of what it covers to nothing SHADE_FADE past them, the same on every side, with
+	round corners. Nine pieces of one soft round texture: its quarters at the corners, a strip through its
+	middle along each side, and its solid middle stretched over the rest.
 	A dark wash only while the mouse is on the arrow or its menu, so text reads over bright ground. No box,
 	edge or always-on panel (maintainer choice): it fades to nothing SHADE_FADE past what it covers
 ]]
@@ -49,7 +54,10 @@ end
 
 local shadeAlpha, shadeLeft, shadeRight, shadeBottom = 0, nil, nil, nil
 
--- In the arrow's units from its top left: the list, the arrow's art above it, the item buttons to its left
+--[[
+	Round what shows, in the arrow's units from its top left: the list (centered, frame.hitInset in from
+	each side), the arrow's art above it, and the item buttons to its left
+]]
 local function PlaceShade()
 	local inset = frame.hitInset or 0
 	local left, right = inset, WIDTH - inset

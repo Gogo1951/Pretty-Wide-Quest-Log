@@ -1,6 +1,10 @@
 local _, ns = ...
 
--- Quest text styling: the section heading font, Blizzard's style kept to put back, the QuestInfo pieces
+--[[
+	Quest text's styling: the section heading font, the line spacing quest text takes, Blizzard's own style
+	kept to put back, the QuestInfo pieces the quest giver window cleanup restyles, and the room left under
+	a quest giver page's last piece
+]]
 
 --[[
 	Not shrunk under ElvUI, whose title font is already small. Skins set QuestTitleFont after the headings are
@@ -50,7 +54,11 @@ function ns.BlizzardFontFile(region)
 	return style and style.file
 end
 
--- One remembered before Blizzard gave it any font keeps the one it has (SetFont takes no empty font)
+--[[
+	Puts a remembered FontString's font and line spacing back, keeping its color. One Blizzard had given
+	neither a font object nor a font yet when it was remembered has no font to put back, so it keeps the
+	one it has (SetFont takes no empty font)
+]]
 function ns.RestoreBlizzardStyle(region)
 	local style = blizzardStyle[region]
 	if not style then
@@ -66,7 +74,11 @@ function ns.RestoreBlizzardStyle(region)
 	region:SetSpacing(style.spacing)
 end
 
--- Given a font area (Fonts.lua), the font is the area's copy of the heading font or of Blizzard's own
+--[[
+	Sets a FontString of quest text LAYOUT.LINE_SPACING between lines, and with sectionHeading true gives
+	it the section heading font first. Given a font area (Fonts.lua), the font is the area's copy: of the
+	section heading font, or of the font Blizzard gave it (remembered, or the one it has)
+]]
 function ns.StyleQuestText(region, sectionHeading, area)
 	local font
 	if sectionHeading then
@@ -82,8 +94,10 @@ function ns.StyleQuestText(region, sectionHeading, area)
 end
 
 --[[
-	Shared by the quest giver window and, on WoW Forever and Mists, Blizzard's own quest details; they follow
-	the giver cleanup (ns.ApplyQuestGiverCleanup), back to Blizzard's while it's off
+	QuestInfo pieces, shared on every client by the quest giver window's detail and reward pages, and on
+	WoW Forever and Mists by Blizzard's own quest details (the map's on WoW Forever, the quest log's on
+	Mists) too. They follow the quest giver window cleanup (ns.ApplyQuestGiverCleanup), going back to
+	Blizzard's while it's off. A piece a client lacks is skipped
 ]]
 local QUEST_INFO_TEXT = {
 	"QuestInfoTitleHeader",
@@ -128,7 +142,12 @@ function ns.RestoreQuestInfoStyle()
 	EachQuestInfoPiece(ns.RestoreBlizzardStyle)
 end
 
--- A scroll frame scrolls only as far as its last piece, so this keeps the page's margin under region at the bottom
+--[[
+	An empty piece PAGE_TOP tall under region (the quest ID at the end of a quest giver page), showing
+	whenever region does. A scroll frame scrolls as far as the last thing on its page, so this leaves the
+	page's own margin under region when scrolled to the bottom, rather than region against the edge.
+	Returns it, for a region that moves to another parent
+]]
 function ns.CreateRoomBelow(parent, region)
 	local room = parent:CreateTexture(nil, "BACKGROUND")
 	room:SetColorTexture(0, 0, 0, 0)

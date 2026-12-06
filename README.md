@@ -39,6 +39,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 * **Know What You're Signing Up For** // A quest giver's list shows level tags like [40D] before you accept.
 * **One Click to Wowhead** // The quest ID under every quest links straight to Wowhead.
 * **Best Reward, Already Picked** // A gold coin marks the reward that sells for the most, and it's picked for you at turn-in, or Pawn's upgrade if you run Pawn.
+* **Skip the Clicking** // Switch it on and the quests your route wants are accepted, and finished ones handed in, the moment you talk to the quest giver. Hold Shift to do it yourself.
 * **Your Look, Your Call** // Pick the font for quest giver and gossip windows, or switch the cleanup off.
 
 ### Party Quest Sharing
@@ -79,7 +80,7 @@ While the route is on your zone map, the add-on keeps the game's Mini World Map 
 
 ## Testing & Localization Status
 
-🔴 World of Warcraft // 12.1.0
+🔴 World of Warcraft // 12.1.7
 
 🟢 Mists of Pandaria Classic // 5.5.4
 

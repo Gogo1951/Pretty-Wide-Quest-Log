@@ -2,7 +2,11 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
--- The Font section at the foot of each Wide Quest Log panel (Fonts.lua)
+--[[
+	The Font section at the foot of each Wide Quest Log panel, one text area's settings (Fonts.lua): the
+	font, its size against the game's, the outline, the shadow and Blizzard's Slug renderer, with a Reset
+	putting them back. Each change shows at once (ns.ApplyFontSettings)
+]]
 
 local OUTLINE_NAMES = {
 	DEFAULT = "FONT_GAME_DEFAULT",
@@ -19,7 +23,10 @@ local function OutlineValues()
 	return values
 end
 
--- Takes 20 orders from order up; hidden hides the whole section, disabled grays its controls
+--[[
+	Adds the Font section for area to a panel's args from order up (it takes 20). hidden hides the whole
+	section; disabled grays out its controls
+]]
 function ns.AddFontOptions(args, area, order, hidden, disabled)
 	local function Get(key)
 		return ns.FontSettings(area)[key]
@@ -109,7 +116,7 @@ function ns.AddFontOptions(args, area, order, hidden, disabled)
 		hidden = hidden,
 	}, "slug")
 
-	-- Asks first, as it discards every setting in the section
+	-- Reset Font discards every setting in the section, so it asks first; gray while there's nothing to reset
 	args.spaceFontReset = Kit.Spacer(order + 17, hidden)
 	args.fontReset = Kit.ResetRow(order + 18, hidden, L["FONT_RESET"], L["FONT_RESET_DESCRIPTION"], function()
 		if disabled and disabled() then

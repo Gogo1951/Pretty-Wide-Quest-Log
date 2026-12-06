@@ -3,6 +3,15 @@ local _, ns = ...
 --[[
 	Routes: Route Focus (routeFocus) on top of the solver's order. Log quests are always routed: Most XP per
 	Hour drops only pick-ups. Either focus then works no area before every quest planned there is taken.
+
+	Most XP per Hour ("xp", experimental): solved once, then quests to pick up that pay less XP for the time
+	they add than the route as a whole earns are dropped, worst first, each with everything planned after
+	it (its objectives, turn-in and follow-ups), and the rest solved again from what's left. Time is the walk
+	at RUN_SPEED and KILL_SECONDS a kill or item, counted from Questie's objective text; XP is Questie's for
+	the quest at the player's level (QuestXP) and MobXP for each kill. A dropped quest that's available now
+	is on the map only, saying why. One Zone Info's + asked for, one put on the route from its marker, and
+	one the party has are never dropped. Played through the Barrens offline, the route earned 14% more XP an
+	hour; how much depends on the seconds a kill really takes
 ]]
 
 local routes = ns.routes
@@ -168,7 +177,11 @@ local function Seconds(a, b)
 	return math.sqrt(dx * dx + dy * dy) / RUN_SPEED
 end
 
--- XP and seconds of work at a node; a pick-up whose objectives aren't planned counts its whole quest there
+--[[
+	A node's XP and the seconds of work it takes there: a turn-in pays the quest's XP, an objective its
+	kills' and takes their time. A quest to pick up whose objectives aren't planned (one not planned whole,
+	Routes-Chains.lua) counts its quest's XP and work at its pick-up, as it'll be done once it's taken
+]]
 local function Worth(node, planned)
 	if node.kind == "turnIn" then
 		return QuestRewardXP(node.questID), 0
@@ -306,7 +319,11 @@ local function MostXP(start, nodes, yield, previous)
 		return route, cost
 	end
 
-	-- A dropped quest available now goes map-only; a dropped follow-up isn't available yet, so it's left out
+	--[[
+		A dropped quest available now is on the map only, saying why, so Questie's own icon for it is hidden
+		as for every other pick-up; a right-click puts it back on the route. A follow-up dropped isn't
+		available yet, so it's simply left out
+	]]
 	local mapOnly = routes.mapOnlyPickUps
 	for _, node in ipairs(dropped) do
 		if not node.predicted and node.blobs then
@@ -339,7 +356,10 @@ end
 -- The route, by its focus
 --------------------------------------------------------------------------------
 
--- As Solver.Solve, ordered by Route Focus
+--[[
+	The nodes in route order and the route's cost, as Solver.Solve returns them, ordered and chosen by Route
+	Focus. previous is the last route's Snapshot, as Solve takes it
+]]
 function routes.SolveForFocus(start, nodes, yield, previous)
 	local route, cost
 	if routes.Settings().routeFocus == "xp" then

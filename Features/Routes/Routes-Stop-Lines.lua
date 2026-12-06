@@ -14,7 +14,11 @@ local IsArea = routes.IsArea
 -- What a stop holds, for the arrow and the map's tooltip
 --------------------------------------------------------------------------------
 
--- The level tag's letter as the quest list's (ns.GetQuestTagByID), Questie's tag where the client has none
+--[[
+	"[13] Quest Name" and its difficulty color, or "[13D]" and so on for a dungeon quest: the letter comes
+	as the quest list's does, from the tag ID and the client's elite flag (ns.GetQuestTagByID), with
+	Questie's tag ID for a quest the client has no tag for
+]]
 function routes.QuestTitle(task)
 	local level = task.quest and tonumber(task.quest.level)
 	if not level or level <= 0 then
@@ -31,10 +35,15 @@ function routes.QuestTitle(task)
 		end
 	end
 	local suffix = ns.QuestSuffix(tagID, isElite)
-	local color = GetQuestDifficultyColor(level)
+	local color = ns.QuestColor(task.questID, level)
 	return ns.LevelTitle(level, task.questName, suffix), color.r, color.g, color.b
 end
 
+--[[
+	The title line over a quest's objectives: routes.QuestTitle, or for a quest not taken yet, whose
+	objectives are planned ahead (Routes-Chains.lua), "After you pick up [12] Quest Name" in the same color,
+	or for a party member's, "After your party picks up"
+]]
 function routes.ObjectivesTitle(task)
 	local title, red, green, blue = routes.QuestTitle(task)
 	if task.predicted then
@@ -43,17 +52,21 @@ function routes.ObjectivesTitle(task)
 	return title, red, green, blue
 end
 
+-- Where a task is done: the place the route chose for it
 function routes.TaskPoint(task)
 	return task.candidates and task.candidates[task.choice or 1]
 end
 
+-- Whether a task's place is an area (a camp of mobs, a field of objects) rather than one place
 function routes.IsAreaPoint(point)
 	return point ~= nil and IsArea(point)
 end
 
 --[[
-	A flight path is done the moment it's known, not at the next plan; a done objective someone in the
-	party still needs (helping, Routes-Nodes.lua) stays until nobody does
+	Whether a task is still to do: an objective not yet done, a turn-in, or a flight path not yet
+	discovered, which is done the moment the flight master says so, not at the next plan. An objective of
+	the player's that they've done but someone in the party still needs (helping, Routes-Nodes.lua) is
+	left until nobody does
 ]]
 function routes.IsTaskLeft(task)
 	if task.kind == "flightPath" then
@@ -66,6 +79,7 @@ function routes.IsTaskLeft(task)
 	return task.helping == true and routes.IsHelpNeeded(task)
 end
 
+-- Yards from a point to a task's place, or past the edge of its area, nothing when it has none
 function routes.TaskDistance(task, x, y)
 	local point = routes.TaskPoint(task)
 	if not (point and x) then
@@ -79,6 +93,7 @@ function routes.TaskDistance(task, x, y)
 	return yards
 end
 
+-- The player's position where it's on the stop's map, for sorting what's there by distance
 local function PositionAt(stop)
 	local x, y, instance = routes.PlayerPosition()
 	if x and instance == stop.instance then
@@ -88,8 +103,13 @@ end
 routes.PositionAt = PositionAt
 
 --[[
-	Each { task, tasks, here, left, turnIn, pickUp, pickUpTask, flightPath, fly, distance }: here and left
-	are its objectives at the stop and those still to do. Nearest first given a position, else route order
+	The quests at a stop, each { task, here, turnIn, pickUp, flightPath, fly, distance }: task the first of
+	its tasks there, here the set of its objectives done at the stop, left those of them still to do
+	(routes.IsTaskLeft), turnIn whether it's turned in there, pickUp whether it's picked up there, with
+	pickUpTask the task that picks it up, and tasks all of its tasks there. A flight
+	path to discover or a flight to take, which have no quest, are entries of their own with flightPath or
+	fly set. Given the player's position,
+	nearest first, each with distance[objective] for its objectives' places; else in route order
 ]]
 function routes.QuestsAt(stop, x, y)
 	local quests, byID = {}, {}
@@ -134,7 +154,11 @@ function routes.QuestsAt(stop, x, y)
 	return quests
 end
 
--- The little arrow aims at the middle of the objectives still to do here, else the turn-in or flight master
+--[[
+	Where a quest's line in the list points its little arrow: the middle of the places of its objectives at
+	the stop still to do, so the center of its objective area, or between its areas where it has more than
+	one there; else the turn-in or flight master, where that's all it has there. Nothing when none has a place
+]]
 local function QuestPoint(entry)
 	local function Middle(objectives)
 		local sumX, sumY, count = 0, 0, 0
@@ -162,17 +186,51 @@ function routes.QuestObjectives(entry)
 			objectives[#objectives + 1] = quest.Objectives[index]
 		end
 	end
+	--[[
+		Questie's extra objective naming a log objective (Trial of the Lake's Shrine Bauble) is the same thing:
+		the log's line, with its count, stands for both, still to do here while the log's isn't done
+	]]
+	local function Name(objective)
+		local text = objective.Description
+		return type(text) == "string" and text ~= "" and text or nil
+	end
+	local logByName = {}
+	for _, objective in ipairs(objectives) do
+		local name = Name(objective)
+		if name then
+			logByName[name] = objective
+		end
+	end
+	local twins = {}
 	for objective in pairs(entry.here) do
 		if not tContains(objectives, objective) then
-			objectives[#objectives + 1] = objective
+			local name = Name(objective)
+			local twin = name and logByName[name]
+			if twin then
+				twins[objective] = twin
+			else
+				objectives[#objectives + 1] = objective
+			end
 		end
+	end
+	for extra, twin in pairs(twins) do
+		entry.here[extra], entry.here[twin] = nil, true
+		if entry.left[extra] and not twin.Completed then
+			entry.left[twin] = true
+			local yards = entry.distance[extra]
+			if yards then
+				entry.distance[twin] = math.min(entry.distance[twin] or yards, yards)
+			end
+		end
+		entry.left[extra], entry.distance[extra] = nil, nil
 	end
 	return objectives
 end
 
 --[[
-	An event or escort objective often has no log text (a party member's, Routes-Party.lua), so Questie's
-	text, else the quest's name, rather than a blank line
+	What an objective is called. An event or escort objective often has no text in the quest log, nor a
+	mob, object or item to name it by (a party member's, Routes-Party.lua), so the text Questie's data
+	gives it, else the quest's own name, rather than a blank line
 ]]
 function routes.ObjectiveName(objective)
 	local text = objective.Description
@@ -216,7 +274,10 @@ function routes.ClassColor(unit)
 	return ns.GetColorRGB("TEXT")
 end
 
--- Questie's own extra objectives (SpecialObjectives) aren't shared, so they have no member progress
+--[[
+	A member's progress on an objective, from Questie's share of their quest log, by the objective's place
+	in the quest. Questie's own extra objectives (SpecialObjectives) aren't shared, so they have none
+]]
 local function MemberObjective(quest, member, objective)
 	local index = objective.Index
 	if index and type(quest.Objectives) == "table" and quest.Objectives[index] == objective then
@@ -226,7 +287,11 @@ local function MemberObjective(quest, member, objective)
 end
 routes.MemberObjective = MemberObjective -- For the map's tooltip (Routes-Map-Tooltip.lua)
 
--- Each { name, unit, have, need }: the player first where it's their quest; anyone done is left off
+--[[
+	Who still needs an objective, in a party, each { name, unit, have, need }: the player first, where it's
+	their quest, then each of members (routes.MemberProgress for the quest, worked out once per quest), by
+	name. Anyone done with it is left off
+]]
 local function StillNeeded(entry, objective, members)
 	local quest = entry.task.quest or {}
 	local rows = {}
@@ -250,8 +315,15 @@ end
 routes.StillNeeded = StillNeeded -- For the dungeon's list under the eye (Routes-Arrow-List.lua)
 
 --[[
-	callback(kind, text, r, g, b, count, questID, point), kind "title", "objective", "name" or "more". A
-	title's quest ID is what the Quest Arrow's item buttons go by (Routes-Arrow-Items.lua). Action lines
+	Calls back with each line describing the stop's quests: kind ("title", "objective", "name" or "more"),
+	text, r, g, b, then the count on the right, if any, on a quest's title its quest ID, which the
+	Quest Arrow's item buttons go by (Routes-Arrow-Items.lua), and on every title the place its line's own
+	little arrow points to (QuestPoint): the middle of its objective area, or the giver of one to pick up. Under each quest, only what's to do at the stop: its
+	objectives there still to do (routes.IsTaskLeft, so a done one the party needs too), each with its count, "4 / 12", as the quest log writes it. In a party,
+	with Show Party Objectives on (routes.ShowsParty), who still needs each objective is listed under it with their own count, the player first, the rest by
+	name, each in their class color; the objective has no count of its own then. Where it's only turned in
+	there, the quest is one line, "Turn in [2] Wayward Weapons". At most maxQuests quests, then a count of
+	the rest. A corpse is one line too, "Run Back to Your Corpse", in the same gold as a turn-in. Action lines
 	(corpse, turn-in, flight) stay standard TITLE gold: a maintainer choice
 ]]
 function routes.ForEachStopLine(stop, maxQuests, callback)
@@ -266,6 +338,7 @@ function routes.ForEachStopLine(stop, maxQuests, callback)
 			callback("more", string.format(L["ROUTES_MORE_TASKS"], #quests - maxQuests), ns.GetColorRGB("HELP"))
 			return
 		end
+		-- Its objectives here, nearest first, else in the quest log's order
 		local toDo, logOrder = {}, {}
 		for index, objective in ipairs(routes.QuestObjectives(entry)) do
 			if entry.left[objective] then
@@ -280,7 +353,14 @@ function routes.ForEachStopLine(stop, maxQuests, callback)
 			end
 			return logOrder[a] < logOrder[b]
 		end)
-		-- A pick-up keeps its difficulty color, so how worth the walk it is shows at a glance
+		--[[
+			A flight path to discover is one line, "Get the Flight Path from Devrak", in the turn-in's gold, and a
+			flight to take is too, "Talk to Omusa Thunderhorn to fly to Camp Taurajo". A
+			quest to pick up is one line too, "Pick up [12] Quest Name", in its difficulty color, so how worth the
+			walk it is shows at a glance. The turn-in comes after the quest's objectives, so once none are left
+			here it's the one line, in the turn-in's gold (routes.TaskColor) rather than the quest's difficulty
+			color. Otherwise the quest's objectives, each under its title
+		]]
 		local point = QuestPoint(entry)
 		if entry.flightPath then
 			local text = string.format(L["ROUTES_FLIGHT_PATH_FROM"], entry.task.flightMaster or "")

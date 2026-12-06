@@ -1,6 +1,15 @@
 local ADDON_NAME, ns = ...
 
--- Routes on the world map: a data provider, as Questie and HandyNotes use, on whatever map it shows
+--[[
+	Routes: the route on the world map, as sketched in Questie issues #2498 and #2500. A
+	line of small dark gray dots, a little see-through so it doesn't clutter the map, marches from the player
+	through every stop. Each stop is one simple marker, a disc in its objective's Questie color with
+	Questie's icon for the objective on it, in place of Questie's icon on every spawn, which are hidden
+	for the objectives on the route. Hovering a marker brings back Questie's icons for its objectives,
+	every place they can be done, and lists its quests. Drawn through a data provider, as Questie and HandyNotes draw theirs, on
+	whatever map the world map shows, zone or continent. The whole route is planned, but the zone map draws
+	only the next few waypoints (Waypoints Shown) and then a "…" marker; hovering it brings in the rest
+]]
 
 local routes = ns.routes
 
@@ -10,7 +19,10 @@ ns.routesMap = routesMap
 
 local LINE_TEMPLATE = "PrettyWideQuestLogRouteLinePinTemplate"
 local STOP_TEMPLATE = "PrettyWideQuestLogRouteStopPinTemplate"
--- A marker and Questie's icon on it at Medium, as Routes.xml draws them
+--[[
+	A marker and Questie's icon on it at Medium, as Routes.xml draws them. The disc's ring takes the outer
+	eighth of it on each side, so its middle is three quarters across, room for the icon, corners and all
+]]
 local STOP_SIZE, STOP_ICON_SIZE = 32, 16
 local LINE_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_LINE" -- Under Questie's icons
 local STOP_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_STOP" -- Over them
@@ -35,9 +47,14 @@ PrettyWideQuestLogRoutePinMixin = CreateFromMixins(MapCanvasPinMixin)
 function PrettyWideQuestLogRoutePinMixin.SetPassThroughButtons() end
 
 --[[
-	Each pin works out its own level from Questie's layer; never add a layer to the map's list. That rewrites
-	Blizzard's layer levels from add-on code, so its pins are set up tainted and a click on a quest marker
-	errors in combat (GitHub #23). The levels either side of Questie's belong to layers WoW Forever never draws
+	Where the route's pins sit among the world map's layers, by the level Blizzard gave Questie's layer: the
+	line just under Questie's icons, camps just over them and the waypoints over the camps. Adding a layer to
+	the map's list moves Blizzard's layers above or below it, which rewrites their levels from add-on code for
+	the rest of the session. Every Blizzard pin reads those levels as it's placed, so each is then set up
+	tainted, and a click or hover on one of Blizzard's quest markers marks the objective tracker dirty as
+	add-on code, an error in combat (GitHub #23). So each pin works out its own level, and the route adds no
+	layers. On WoW Forever's map the levels either side of Questie's belong to layers it never draws
+	(dragonriding races, gossip, debug)
 ]]
 local MORE_LEVEL = "PIN_FRAME_LEVEL_PWQL_ROUTE_MORE" -- The "…" marker, over everything, the waypoints too
 local LEVEL_OFFSETS = { [LINE_LEVEL] = -1, [CAMP_LEVEL] = 1, [STOP_LEVEL] = 2, [MORE_LEVEL] = 3 }
@@ -96,7 +113,10 @@ routes.WIDE_MAP_SCALE = WIDE_MAP_SCALE
 local IsWideMap = routes.IsWideMap
 local IsUntracked = routes.IsUntrackedStop
 
--- The zone the route was planned in, or a cave, building or city inside it; other maps show camps alone
+--[[
+	Whether a map shows the route: the zone it was planned in, or a cave, building or city inside it. Any
+	other map, the continent's included, shows the camps alone
+]]
 local function IsRouteMap(mapID)
 	local first = routes.stops[1]
 	return first ~= nil and first.mapID ~= nil and mapID ~= nil and routes.IsInZone(mapID, first.mapID)
@@ -105,8 +125,11 @@ end
 local ContinentOf = routes.ContinentOf -- Routes-Map-Zones.lua
 
 --[[
-	A zone's map reaches past its edges, and the neighbors' camps there aren't its own. The zone under a camp
-	is asked of the continent's map, which knows where each zone ends, and kept on the camp; one out at sea stays
+	Whether a camp stands in the zone a zone's map is of (a cave's map counting as its zone's), with the
+	cities and caves inside it and a zone linked to it (routes.IsInZone). A zone's map reaches over its
+	neighbors' edges, and their markers there are theirs, not this map's: the Barrens' map shows none of
+	Mulgore's, Durotar's or Stonetalon's. The map under the camp is asked of the continent's map, which
+	knows where each zone ends, and kept on the camp; a camp nothing claims there, out at sea, stays
 ]]
 local function IsInMapZone(camp, mapID)
 	local continent = ContinentOf(mapID)
@@ -150,15 +173,18 @@ end
 routes.RestyleMarkers = RestyleMarkers -- After a click on a marker (Routes-Map-Clicks.lua)
 
 --[[
-	A marker's size on a map, times its size at Medium, in the UI's scale: Classic Era and TBC draw their
-	full-size map at about 1.8 times it. SetScalingLimits' first number sets only how fast a pin grows with
-	zoom, not its size
+	A marker's size on a map, times its size at Medium. Keeps its size on screen as the map zooms, as
+	Questie's pins do (HereBeDragons-Pins scales them the same). The markerScale setting (wideMarkerScale on
+	a continent's or the world's map) sizes the marker itself: SetScalingLimits' first number only sets how
+	fast a pin grows as the map zooms in, not how big it is. Classic Era and TBC draw their full-size map at
+	about 1.8 times the UI's scale, so a size in the map's scale draws a marker that much bigger there. The
+	size is in the rest of the UI's scale, so a marker looks the same size on every client
 ]]
 local function MarkerSize(map)
 	local settings = routes.Settings()
 	local size = settings.markerScale
 	if IsWideMap(map:GetMapID()) then
-		size = settings.wideMarkerScale * WIDE_MAP_SCALE
+		size = settings.wideMarkerScale * WIDE_MAP_SCALE -- Its own size there (Maps & Objectives)
 	end
 	return size * UIParent:GetEffectiveScale() / map:GetEffectiveScale()
 end
@@ -281,7 +307,26 @@ function providerMixin:RemoveAllData()
 	routes.hoveredStop = nil -- Its pin is gone, and the mouse may never leave it
 end
 
--- Past Waypoints Shown: a "…" marker, and the rest placed unseen for its hover
+--[[
+	A waypoint or marker for a quest not taken yet (Routes-Chains.lua), its "After You…" pick-up and what
+	follows it, while Hide Waypoints You Can't Do Yet is on: unmarked, the line still bending where it is
+]]
+local function IsHiddenAhead(marker)
+	if not routes.Settings().hidePlannedMarkers or #(marker.tasks or {}) == 0 then
+		return false
+	end
+	for _, task in ipairs(marker.tasks) do
+		if not task.predicted then
+			return false
+		end
+	end
+	return true
+end
+
+--[[
+	The line and the waypoints, on a map of the route's zone. Past the last one Waypoints Shown lets it draw,
+	a "…" marker, and the rest placed unseen for its hover
+]]
 local function DrawRoute(map, mapID, textures)
 	local stops = routes.stops
 	local positions, landings = {}, {}
@@ -327,11 +372,15 @@ local function DrawRoute(map, mapID, textures)
 		routes.SetRouteLine(pin)
 	end
 
-	-- A fly waypoint has a marker at both ends of the flight, so the next leg starts at a marker
+	--[[
+		A fly waypoint has its marker at both ends of the flight, the flight master it leaves from and the one
+		it lands at, so the leg after it starts at a marker rather than out of nothing
+	]]
 	for i, stop in ipairs(stops) do
 		local tail = i > lastShown
+		local hidden = IsHiddenAhead(stop)
 		for end_, position in ipairs({ positions[i], landings[i] or false }) do
-			if IsOnMap(position) then
+			if IsOnMap(position) and not hidden then
 				local pin = AddStopPin(map, stop, position, textures, nil, tail, end_ == 2)
 				if tail then
 					routes.AddTailMarker(pin)
@@ -342,8 +391,10 @@ local function DrawRoute(map, mapID, textures)
 end
 
 --[[
-	One marker for an objective's camps: around the camp with the most spawns within GATHER_REACH, at their
-	spawn-weighted middle, so a thinly spread objective is marked in the thick of it, not at a lone spawn
+	One marker for an objective's camps on a map: around the camp with the most of its spawns within
+	GATHER_REACH, at the middle of those camps weighted by their spawns, naming what they name. So an
+	objective spread thin, objects scattered over a zone, is one marker in the thick of them rather than
+	one at a lone spawn
 ]]
 local function Gathered(camps)
 	if #camps == 1 then
@@ -397,7 +448,10 @@ local function Gathered(camps)
 	}
 end
 
--- Keys with a drawn waypoint (Waypoints Shown); those further on keep their camp markers
+--[[
+	The task keys the route draws a waypoint for: those up to the last one Waypoints Shown lets it draw. An
+	objective further on keeps its camp marker, so nothing the route will take is missing from the map
+]]
 local function RouteKeys()
 	local keys = {}
 	for i, stop in ipairs(routes.stops) do
@@ -413,7 +467,11 @@ local function RouteKeys()
 	return keys
 end
 
--- Route pick-ups with no waypoint drawn here: Questie's icon is hidden, so each gets a camp marker
+--[[
+	The route's quests to pick up with no waypoint drawn on this map: past Waypoints Shown, on another zone's
+	map, or on a flight. A pick-up has no camp, and Questie's icon for it is hidden, so each is drawn here as
+	a camp marker of its own rather than left off the map
+]]
 local function UndrawnPickUps(routeKeys)
 	local markers = {}
 	for _, stop in ipairs(routes.stops) do
@@ -465,7 +523,10 @@ function providerMixin:RefreshAllData()
 		camps[#camps + 1] = marker
 	end
 	local wide = IsWideMap(mapID)
-	-- A zone's map marks each pick-up its zone's disc counts (Routes-Map-Zones.lua) that has no marker yet
+	--[[
+		A zone's map has a marker for each quest to pick up there its zone's disc counts (Routes-Map-Zones.lua),
+		the route's zone's too, for those the route has no marker for
+	]]
 	local elsewhere = {}
 	if not wide then
 		local have = {}
@@ -484,6 +545,7 @@ function providerMixin:RefreshAllData()
 		local key = camp.tasks[1].key
 		if
 			not routeKeys[key]
+			and not IsHiddenAhead(camp)
 			and IsOnMap(MapPosition(mapID, camp.x, camp.y, camp.instance))
 			and (wide or IsInMapZone(camp, mapID))
 		then
@@ -521,7 +583,10 @@ function providerMixin:RefreshAllData()
 			marker = byKey[key][1]
 			position = MapPosition(mapID, marker.x, marker.y, marker.instance)
 		end
-		-- Dim on the route's zone only while the route could take it; an escort to pick up later stays full
+		--[[
+			Dim on the route's zone only while the route could take it; one it won't has its ring instead.
+			An escort to pick up later stays at full strength
+		]]
 		local escort = marker.tasks[1].kind == "pickUp" and marker.tasks[1].escort
 		AddStopPin(map, marker, position, textures, onRoute and not escort)
 	end

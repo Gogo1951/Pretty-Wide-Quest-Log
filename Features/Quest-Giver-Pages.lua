@@ -1,6 +1,10 @@
 local _, ns = ...
 
--- Every client: the quest giver's greeting and progress pages, following the cleanup (Quest-Giver.lua)
+--[[
+	Every client: the quest giver window's greeting page, its quest lines tagged with their levels and
+	spaced on the scale, and its progress page, with the quest ID under it. Both follow the quest giver
+	window cleanup (Quest-Giver.lua)
+]]
 
 local TagQuestLine = ns.TagQuestLine
 
@@ -9,8 +13,9 @@ local TagQuestLine = ns.TagQuestLine
 --------------------------------------------------------------------------------
 
 --[[
-	Named buttons on Classic Era and TBC, pooled ones on WoW Forever. Each button's ID indexes the active or
-	available quests, as isActive says
+	The quest giver window's greeting page, for a quest giver with quests and nothing else to say. Its
+	quest lines are named buttons on Classic Era and TBC, and pooled ones on WoW Forever. Each button's ID
+	indexes the active or available quests, as isActive says
 ]]
 local function GreetingQuestButtons()
 	local pool = QuestFrameGreetingPanel.titleButtonPool
@@ -117,7 +122,11 @@ end
 -- The quest giver's progress page
 --------------------------------------------------------------------------------
 
--- Drawn with its own pieces on every client, not QuestInfo
+--[[
+	The page that asks for a quest's required items is drawn with its own pieces on every client, not
+	QuestInfo. It gets the quest details' space around its "Required items:" heading, and the quest ID
+	right-aligned under the last thing on it
+]]
 local progressPage = QuestProgressScrollChildFrame
 if progressPage and QuestFrameProgressItems_Update then
 	local LAYOUT = ns.LAYOUT
@@ -148,7 +157,10 @@ if progressPage and QuestFrameProgressItems_Update then
 		end
 	end
 
-	-- The left button of the last item row (the second sits beside it), else the gold, the heading or the text
+	--[[
+		The last thing on the page: the left button of the last row of required items (the second of
+		each row sits beside the first), else the gold, the heading or the text
+	]]
 	local function LastShown()
 		local count = 0
 		while _G["QuestProgressItem" .. (count + 1)] and _G["QuestProgressItem" .. (count + 1)]:IsShown() do

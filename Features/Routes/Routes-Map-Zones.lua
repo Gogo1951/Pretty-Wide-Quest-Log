@@ -1,9 +1,23 @@
 local _, ns = ...
 
 --[[
-	Routes: one level-colored disc per zone on a continent's or the world's map (Routes-Map.lua), as a marker
-	per quest piles up past reading. It counts what routes.ZonePickUps draws, placed by ZoneAt as a zone's map
-	places its markers, so a disc never counts a quest its zone's map has no marker for
+	Routes: each zone's disc on a continent's or the world's map (Routes-Map.lua), in place of a marker for
+	every quest, which pile up there past reading. One disc in the middle of each zone with quests to pick
+	up, in the level color most of them have, as WoW colors a quest by its level against the player's: red
+	5 or more above, orange 3 or 4 above, yellow 2 below to 2 above, green below that down to Questie's
+	green range, gray past it. A tie goes to the color nearest the player's level (TIE_ORDER). A zone with
+	nothing to pick up has no disc. Hovering it lists how many of each color, then the player's objectives
+	there; clicking it opens the zone's map. Turn-ins have their own markers, and objectives are the zone
+	map's alone.
+
+	The quests to pick up are the ones a zone's map draws a marker for (routes.ZonePickUps): every one Questie
+	shows as available (its AvailableQuests module, so its own level, repeatable, dungeon and hidden filters
+	hold) but one below Lowest Quest Level, and none with What to Route on Your Quests Only. A group,
+	dungeon or raid quest has its marker but isn't counted in a level color: the menu counts those on a row
+	of their own, in the dungeon marker's ring blue, and leaves the disc's color to the rest. A zone with
+	only those has a blue disc. A quest or objective is in the zone where the
+	continent's map has its giver's or its mobs' place, as a zone's map decides which markers are its own
+	(ZoneAt), a city counting as its zone: so a disc never counts a quest its zone's map has no marker for
 ]]
 
 local routes = ns.routes
@@ -12,7 +26,10 @@ local L = ns.L
 local ROW_INDENT = " " -- A row a space in from its heading, as a stop's menu has them
 local OBJECTIVE_LIMIT = 5 -- Objectives listed before the rest are counted, in gray, as "And 3 more..."
 
--- Level colors in menu order, each with its label and QuestDifficultyColors key
+--[[
+	The level colors, as the menu lists them, each with its label and the client's quest difficulty color
+	(QuestDifficultyColors) the disc and row take
+]]
 local COLORS = {
 	{ key = "red", label = "ROUTES_ZONE_AVAILABLE_RED", difficulty = "impossible" },
 	{ key = "orange", label = "ROUTES_ZONE_AVAILABLE_ORANGE", difficulty = "verydifficult" },
@@ -31,7 +48,10 @@ local GROUP_TAGS = { ELITE = true, GROUP = true, DUNGEON = true, RAID = true }
 -- Quests drawn as discs or zone map pick-ups; their Questie ! icons hide there (Routes-Map-Questie-Icons.lua)
 routes.zoneDiscQuests = {}
 
--- A disc whose zone has only group, dungeon and raid quests: the dungeon marker's ring blue
+--[[
+	The color of a disc whose zone has only group, dungeon and raid quests to pick up: the dungeon marker's
+	ring blue, as the menu's row for them is
+]]
 local GROUP_COLOR = "group"
 
 -- A level color's red, green and blue, from the client's quest difficulty colors; the group color's blue
@@ -54,7 +74,10 @@ end
 -- Which zones a quest is in
 --------------------------------------------------------------------------------
 
--- A quest's givers as blobs by world instance, kept by quest ID: spawns don't move
+--[[
+	A quest's givers as blobs across every continent, by world instance, worked out once by quest ID: spawns
+	don't move
+]]
 local starterBlobs = {}
 
 local function NoYield() end
@@ -75,7 +98,11 @@ local function StarterWorldBlobs(QuestieDB, questID)
 	return cached
 end
 
--- Must match how a zone's map picks its markers (IsInMapZone, Routes-Map.lua): a city counts as its zone
+--[[
+	The zone a point in world yards stands in, as a zone's map decides which markers are its own
+	(IsInMapZone, Routes-Map.lua): the zone under it on its continent's map, a city counting as the zone it's
+	in (routes.ZoneOf). Nothing out at sea, or on no continent the client knows
+]]
 local function ZoneAt(x, y, instance)
 	local data = ns.zoneInfoData
 	if not (data and x) then
@@ -92,7 +119,10 @@ local function ZoneAt(x, y, instance)
 	return nil
 end
 
--- Zones a quest's givers stand in, kept by quest ID; nothing kept till HereBeDragons can place them
+--[[
+	The zones a quest's givers stand in (ZoneAt, each blob's middle, as its marker is placed), each once,
+	worked out once by quest ID: spawns don't move. Nothing kept till HereBeDragons is there to place them
+]]
 local questZones = {}
 
 local function QuestZones(QuestieDB, questID)
@@ -121,8 +151,9 @@ end
 routes.ZoneAt = ZoneAt -- For the zone a right-click on another zone's marker is for (Routes-Map-Clicks.lua)
 
 --[[
-	Only then does Zone Info's + plan the route and the signature count it (Zone-Info-Data.lua,
-	Routes-Pick-Ups.lua). Yes while its givers can't be placed yet
+	Whether a quest has a giver in the route's zone, a city in it or a zone linked to it (QuestZones,
+	routes.IsChangeHere): tracking it with Zone Info's + plans the route only then, and the route's signature
+	counts it only then (Zone-Info-Data.lua, Routes-Pick-Ups.lua). Yes while its givers can't be placed yet
 ]]
 function routes.HasGiverHere(questID)
 	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
@@ -159,6 +190,10 @@ local function IsUnder(zoneID, mapID)
 	return false
 end
 
+--[[
+	The middle of a zone on the map shown, from the rectangle it fills there; nothing for a zone on another
+	continent, or off the map
+]]
 local function ZoneCenter(zoneID, mapID)
 	if not IsUnder(zoneID, mapID) then
 		return nil
@@ -208,7 +243,10 @@ local function ColorOf(QuestieDB, questID)
 	return "green"
 end
 
--- For pick-up markers on zone maps and the minimap (routes.TaskColor), matching the disc's count
+--[[
+	A quest's level color (ColorOf), for its pick-up marker's disc on a zone's map and the minimap
+	(routes.TaskColor), the same a zone's disc counts it in. Nothing without Questie's database
+]]
 function routes.QuestColorKey(questID)
 	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
 	if not (QuestieDB and routes.pickUpHelpers and questID) then
@@ -299,6 +337,7 @@ function routes.ZoneGroups(mapID, camps)
 
 	-- A zone with nothing to pick up has no disc, so only those already found list objectives
 	for _, group in ipairs(groups) do
+		-- One with only group, dungeon and raid quests is blue
 		group.color = MostCommon(group.counts) or (group.groupCount > 0 and GROUP_COLOR) or nil
 	end
 	for _, camp in ipairs(camps) do
@@ -328,10 +367,20 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Pick-ups on a zone's map the route has no marker for (have: keys already marked), as camps. Off the
-	route's zone each is off route ("zone") till a right-click adds it (routes.AddPickUp, kept to that zone by
-	homeZone). On the route's zone the ones left have their giver filed under another zone (Routes-Blobs.lua's
-	AddSpawns): no right-click, as the route couldn't take them
+	The quests to pick up on a zone's map the route has no marker for, as camps (Routes-Camps.lua). On a
+	zone's map the route isn't planned in, each
+	gets its marker, hover and right-click as a map-only pick-up in the route's zone does: every quest
+	Questie shows as available with a giver in the zone (QuestZones), a city in it or a zone linked to it
+	(routes.IsInZone, so Thunder Bluff's on Mulgore's map), but one below Lowest Quest Level, as the route's
+	zone leaves those off too. Each is off the route ("zone", the gray ring) till a right-click puts it on
+	(routes.AddPickUp, kept to that zone by homeZone), then on it once the player gets there, its ring black
+	and a right-click taking it back off. have: task keys the map already has a marker for, left out.
+	Questie's ! icons for them are hidden (routes.zoneDiscQuests). Nothing with What to Route on Your Quests
+	Only, which leaves every pick-up off the map.
+
+	On the route's zone's map (routeZone), the ones left are those the route can't plan, Questie filing
+	their giver under another zone though it stands in this one (Routes-Blobs.lua's AddSpawns): each gets
+	its marker and hover, gray-ringed, but no right-click (unplanned), as the route couldn't take it there
 ]]
 function routes.ZonePickUps(mapID, have, routeZone)
 	local camps, quests = {}, {}

@@ -54,7 +54,7 @@ local function MoreMenuEntries(pin, hidden)
 	local title = hidden == 1 and L["ROUTES_MORE_WAYPOINT"] or L["ROUTES_MORE_WAYPOINTS"]:format(hidden or 0)
 	rows:AddLine(title, ns.GetColorRGB("TITLE"))
 	rows:MakeHeader()
-	local red, green, blue = ns.GetColorRGB("HELP")
+	local red, green, blue = ns.GetColorRGB("BODY")
 	rows:AddLine(L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"], red, green, blue, true)
 	rows:AddHints({ { nil, L["ROUTES_CLICK_SHOW_ROUTE"], ShowWholeRoute } })
 	return rows.entries

@@ -9,8 +9,10 @@ ns.AddWideQuestLogPart(function()
 	local rowHeight = ns.GetQuestRowHeight()
 
 	--[[
-		Blizzard's code reads what this layout writes: the panel attributes (here), QUESTS_DISPLAYED
-		(Classic-Quest-Rows.lua) and QUEST_WATCH_LIST (Classic-Tracking.lua). All unprotected on these clients
+		Blizzard's code reads a few things this layout writes: the window's panel attributes (here), the
+		number of list rows (QUESTS_DISPLAYED, Classic-Quest-Rows.lua) and entries taken off QUEST_WATCH_LIST
+		(Classic-Tracking.lua). It also calls QuestLog_Update and HideUIPanel. All of it is unprotected on
+		these clients (README-Technical: Taint)
 	]]
 
 	-- Set once ElvUI's skin has drawn the window, which then shows no parchment at all (ns.HideQuestLogParchment)
@@ -41,7 +43,11 @@ ns.AddWideQuestLogPart(function()
 	ns.SetAreaFont(QuestLogTitleText, "window")
 	ns.SetAreaFont(_G.QuestLogQuestCount, "window")
 
-	-- XML textures give GetTextureFilePath() nil on current clients, so the file ID first, the path (prefix .. name) as a fallback
+	--[[
+		Which piece of Blizzard's art a texture is, if it's one of pieces (fileDataID -> name). On current
+		clients XML textures resolve to fileDataIDs and GetTextureFilePath() returns nil, so the ID comes
+		first, with the file name (prefix .. name) as a fallback
+	]]
 	local function IdentifyBlizzardArt(region, pieces, prefix)
 		local fileID = region.GetTextureFileID and region:GetTextureFileID()
 		if fileID and pieces[fileID] then
@@ -75,7 +81,10 @@ ns.AddWideQuestLogPart(function()
 	end
 	local LayoutArt, HideArt = ns.CreateWindowArt(QuestLogFrame, 1)
 
-	-- Bottom buttons pinned to the top edge are re-hung off the bottom, so they follow a taller window
+	--[[
+		Some of the bottom row of buttons are pinned to the window's top edge; re-hang them off the bottom
+		edge so they follow it when the window is dragged taller
+	]]
 	for _, child in ipairs({ QuestLogFrame:GetChildren() }) do
 		for i = 1, child:GetNumPoints() do
 			local point, relativeTo, relativePoint, x, y = child:GetPoint(i)
@@ -92,7 +101,11 @@ ns.AddWideQuestLogPart(function()
 	-- Resizing
 	--------------------------------------------------------------------------------
 
-	-- Dragging taller trades the panel manager's room above the action bars a pixel at a time, the only room to grow at a normal UI scale
+	--[[
+		Height the window may take out of the space the panel manager keeps below it. The default window
+		stops well above the action bars; dragging it taller trades that away a pixel at a time, which is
+		the only way there's meaningful room to grow at a normal UI scale
+	]]
 	local function BottomClamp(height)
 		return math.max(LAYOUT.MINIMUM_BOTTOM_CLAMP, BOTTOM_CLAMP - (height - BASE_HEIGHT))
 	end
@@ -145,7 +158,10 @@ ns.AddWideQuestLogPart(function()
 
 		QuestLogFrame:SetHeight(height)
 
-		-- Or the panel manager scales the whole window down to fit the room it thinks the window still needs
+		--[[
+			Keep the panel manager's idea of the window in step, or it scales the whole window down to fit
+			the space it thinks the window still needs
+		]]
 		SetPanelAttribute("height", height)
 		SetPanelAttribute("bottomClampOverride", BottomClamp(height))
 
@@ -165,7 +181,10 @@ ns.AddWideQuestLogPart(function()
 		return currentHeight
 	end)
 
-	-- ElvUI's backdrop sits inside the frame's edges, so the grip follows its corner
+	--[[
+		ElvUI draws the window as a backdrop inset from the frame's own edges, so follow that corner when
+		it exists rather than the frame's, which sits outside the visible window
+	]]
 	local function AnchorGrip()
 		if QuestLogFrame.backdrop then
 			grip:ClearAllPoints()
@@ -175,7 +194,10 @@ ns.AddWideQuestLogPart(function()
 
 	ApplyHeight(BASE_HEIGHT)
 
-	-- ElvUI's skin can't know this add-on's art, so once it has drawn (Classic-ElvUI.lua) no parchment shows
+	--[[
+		ElvUI's skin draws the window as a backdrop of its own and can't know about this add-on's art, so
+		once it has (Classic-ElvUI.lua) no parchment shows. Without its skin the add-on's art stays
+	]]
 	function ns.HideQuestLogParchment()
 		hideParchment = true
 		HideArt()
@@ -190,7 +212,11 @@ ns.AddWideQuestLogPart(function()
 		ns.ResetZoneOrder() -- Sorted afresh next time the window opens
 	end)
 
-	-- Saved height applies on every open, not at load: screen size and UI scale aren't settled, and the clamp would cut it short
+	--[[
+		The saved height is applied every time the window opens rather than when it loads, because the
+		screen size and UI scale aren't settled then and the clamp to the screen would cut it short. The
+		saved value is left alone, so a smaller screen only shrinks the window, not the setting
+	]]
 	QuestLogFrame:HookScript("OnShow", function()
 		AnchorGrip()
 		QuestLogFrame:SetScale(ns.db.global.scale)

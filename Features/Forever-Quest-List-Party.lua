@@ -6,8 +6,9 @@ local _, ns = ...
 ]]
 
 --[[
-	The game answers only for members in range, so where it says no (or keeps the answer secret) the member's
-	Questie share counts too (Routes-Party.lua). The second return: whether a "no" is unknown rather than known
+	Whether a party unit has a quest. The game only answers for members in range, so where it says no (or keeps
+	the answer secret) a share from the member's Questie counts too (Routes-Party.lua). The second return is
+	whether a "no" is unknown rather than known: the answer stayed secret, or the member is out of range
 ]]
 local function IsPartyMemberOnQuest(unit, questID, questLogIndex)
 	local onQuest = ns.IsUnitOnQuest(unit, questID, questLogIndex)
@@ -22,7 +23,11 @@ local function IsPartyMemberOnQuest(unit, questID, questLogIndex)
 	return false, not (readable and ns.IsReadable(visible) and visible)
 end
 
--- Only the player's party (their raid subgroup in a raid); a secret name or class only leaves the name off
+--[[
+	How many party members have a quest, their names (class-colored where the class is readable), and whether
+	any member's answer is unknown (IsPartyMemberOnQuest). Only the player's party (their raid subgroup in a
+	raid). A secret name or class only leaves the member's name off the tooltip
+]]
 local function GetPartyOnQuest(questID, questLogIndex)
 	local count, names, anyUnknown = 0, {}, false
 	if not IsInGroup() then
@@ -60,7 +65,11 @@ function ns.CountPartyOnQuest(questID, questLogIndex)
 	return count
 end
 
--- With any answer unknown (secret, or a member out of range), "none" would be a guess, so it isn't shown
+--[[
+	While in a group, hovering a quest's row lists the party members who have it, as Blizzard's own quest
+	log rows do on Classic Era and TBC, under the client's own labels. With any answer unknown (secret, or a
+	member out of range), "none" would be a guess, so it isn't shown
+]]
 function ns.ShowPartyOnQuest(row, questID, questLogIndex)
 	if not IsInGroup() then
 		return

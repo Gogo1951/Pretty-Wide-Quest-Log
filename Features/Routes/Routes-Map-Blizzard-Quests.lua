@@ -11,9 +11,11 @@ local hidden = setmetatable({}, { __mode = "k" }) -- The pins hidden here, to sh
 local questProviders, blobProviders = {}, {}
 
 --[[
-	Most of the mixin's own functions match, so a provider another add-on post-hooked still counts. Those inherited
-	from MapCanvasDataProviderMixin don't count: the player's own layer would pass as the quest area layer, and
-	hiding its pin hides the player's arrow
+	Whether a provider on the map was made from one of Blizzard's mixins: most of the functions the mixin
+	adds or overrides are the provider's too, so one another add-on post-hooked still counts. What every
+	layer inherits from MapCanvasDataProviderMixin doesn't count, or any layer would pass: the player's
+	own (GroupMembersDataProviderMixin) shares more than half the quest area layer's functions that way,
+	and hiding its pin hid the player's arrow on the world map
 ]]
 local function IsFromMixin(object, mixin)
 	local base = MapCanvasDataProviderMixin or {}
@@ -62,7 +64,12 @@ local function SetHidden(pin, hide)
 	end
 end
 
--- Only Hide and Show: nothing of Blizzard's is replaced or written, so the map stays untainted and a re-handed marker shows on its own
+--[[
+	Hides Blizzard's quest markers for the route's quests, and the objective area layer, which draws every
+	quest's area on one pin, while the route has anything on the map; shows again what it hid otherwise.
+	Only Hide and Show are called: no Blizzard function or field is replaced or written, so the map stays
+	untainted, and a marker Blizzard hands out again shows on its own
+]]
 local function ApplyBlizzardQuests()
 	if not WorldMapFrame then
 		return
@@ -95,7 +102,10 @@ local function RequestApplyBlizzardQuests()
 	end)
 end
 
--- Post-hooks those providers' redraws alone (hooksecurefunc, never a replacement); a client without them finds none
+--[[
+	Finds Blizzard's quest marker and objective area layers on the world map, and post-hooks their redraws
+	on those providers alone (hooksecurefunc, never a replacement). A client without them finds none
+]]
 local function HookBlizzardQuests(map)
 	local quest, blob = QuestDataProviderMixin, QuestBlobDataProviderMixin
 	if not (map.dataProviders and (quest or blob)) then

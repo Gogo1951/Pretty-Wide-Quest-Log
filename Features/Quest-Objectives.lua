@@ -1,14 +1,24 @@
 local _, ns = ...
 
--- Objective lines on both quest logs (ns.StyleObjective), and the inline icons and two-space inset numbers share
+--[[
+	Objective lines, on both quest logs: a check for a finished objective and its count in a column of its
+	own (ns.StyleObjective), and the inline icons and two-space inset other numbers share with them
+]]
 
--- An unfinished objective gets a blank the check's size, so the names line up
+--[[
+	Objective lines in the quest details: a green check for a finished objective (or
+	a blank the same size, so the names line up), the objective's name, and its count ("8 / 8")
+	right-aligned in a column of its own, two spaces in from the right edge of the text column
+]]
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local NO_CHECK_TEXTURE = "Interface\\Common\\spacer"
 
 --[[
-	Icons are sized to the font in pixels and dropped CHECK_DROP of their size to sit on the baseline: left to
-	size itself (":0") the check came out small and riding high in ElvUI's quest font. Quest-Chain.lua uses it too.
+	The check (or the blank in its place) for a line in region's font, sized to the font in so many
+	pixels, and CHECK_DROP of its size lower than the game would put it, which is high beside the
+	text, so its foot sits on the line the letters sit on. Left to size itself (":0"), it came out small
+	and riding high beside the text in ElvUI's quest font. The quest chain's turned-in parts use it too
+	(Quest-Chain.lua). ns.InlineIcon does the same for any texture
 ]]
 local CHECK_DROP = 0.25
 
@@ -47,8 +57,10 @@ end
 local COUNT_GAP = ns.LAYOUT.SPACE.NEAR -- Between a name and its count
 
 --[[
-	Body text wraps short of the column's edge, so a number flush against it looks like it runs past. Numbers
-	end two spaces in, measured between zeros, as a FontString may not draw trailing spaces.
+	Body text wraps short of the column's edge, so a number flush against it (an objective's count, gold,
+	experience, the quest ID) looks like it runs past the text. Those numbers end two spaces in instead, measured in
+	the font given, on a hidden FontString: a pair of spaces between two zeros, less the zeros alone,
+	since a FontString may not draw trailing spaces
 ]]
 local measure = UIParent:CreateFontString(nil, "ARTWORK")
 measure:Hide()
@@ -117,7 +129,12 @@ local function MatchFont(region, source)
 	region:SetTextColor(red, green, blue, alpha)
 end
 
--- Takes fontSource's font (the description's), as Blizzard draws objectives a size smaller than the quest text
+--[[
+	Styles an objective line (a FontString: Blizzard's in the Classic quest log, the window's own on WoW
+	Forever and Mists), whose left edge is the left edge of a text column width wide. text and finished
+	are the objective's, from GetQuestLogLeaderBoard(). Blizzard draws objectives a size smaller than the
+	rest of the quest text; they take fontSource's font (the description's) instead
+]]
 function ns.StyleObjective(line, text, finished, width, fontSource)
 	local name, countText = SplitObjective(text or "")
 	MatchFont(line, fontSource)

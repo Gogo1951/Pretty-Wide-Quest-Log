@@ -138,12 +138,7 @@ local function StopMenuEntries(pin, stop)
 	if rightClick then
 		hints[#hints + 1] = { L["ROUTES_CLICK_RIGHT"], rightClick, action }
 	end
-	hints[#hints + 1] = {
-		L["ROUTES_CLICK_MIDDLE"],
-		L["ROUTES_MIDDLE_CLICK_RESET_ZONE"],
-		ResetZone,
-		{ title = L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], body = routes.ZoneResetTip(), bodyColor = "HELP" },
-	}
+	hints[#hints + 1] = { L["ROUTES_CLICK_MIDDLE"], L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], ResetZone }
 	rows:AddHints(hints)
 	return rows.entries
 end

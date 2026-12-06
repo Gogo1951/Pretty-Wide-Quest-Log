@@ -4,7 +4,10 @@ local _, ns = ...
 
 local routes = ns.routes
 
--- Questie 12.8.0 names its pin template on its HereBeDragons-Pins; older Questie uses this fixed name
+--[[
+	The template of the pins Questie's icons sit on. Questie 12.8.0 names it after the addon and says so on
+	its HereBeDragons-Pins; before that it was a fixed name
+]]
 local OLD_QUESTIE_TEMPLATE = "HereBeDragonsPinsTemplateQuestie"
 local function QuestieTemplate()
 	local pins = ns.QuestieHereBeDragonsPins()
@@ -15,7 +18,10 @@ end
 -- Questie's icons
 --------------------------------------------------------------------------------
 
--- A party objective is noted by quest and index too: Questie's party icons hold an objective of its own making
+--[[
+	Notes a task's objective, turn-in or pick-up in the sets: a party objective by its quest and place in it too,
+	as Questie's map icons for a party member's objective hold an objective of Questie's own making
+]]
 local function NoteTask(task, objectives, turnIns, pickUps)
 	if task.kind == "turnIn" then
 		turnIns[task.questID] = true
@@ -29,6 +35,10 @@ local function NoteTask(task, objectives, turnIns, pickUps)
 	end
 end
 
+--[[
+	What the route and the camps stand in for: each objective on them, each quest they turn in and each
+	they pick up. Questie's icons for these are hidden on every map, and lend the markers their look
+]]
 local function RouteTasks()
 	local objectives, turnIns, pickUps = {}, {}, {}
 	for _, list in ipairs({ routes.stops, routes.camps }) do
@@ -41,6 +51,7 @@ local function RouteTasks()
 	return objectives, turnIns, pickUps
 end
 
+-- The stop under the mouse, whose objectives' icons Questie shows again while it's hovered
 routes.hoveredStop = nil -- Set and cleared by the stop pins (Routes-Map-Clicks.lua, Routes-Map.lua)
 
 local function HoveredTasks()
@@ -65,13 +76,22 @@ local function IsRouteIcon(data, objectives, turnIns, pickUps)
 		or (objective.IsPartyObjective and objectives[routes.PartyObjectiveKey(objective.questId, objective.Index)])
 end
 
--- Every party icon hides: the route draws those it plans, and the rest it leaves out on purpose rather than crowd the map
+--[[
+	Questie's dimmed icons for a party member's objective, on a quest the player doesn't have. The route
+	draws the ones it plans for as white-ringed waypoints; the rest it leaves out on purpose (Include Party
+	Members' Quests off, a member turned off in the Quest Arrow's menu or away from the zone, a dungeon
+	quest), so Questie's icons for those are hidden as well rather than crowding the map
+]]
 local function IsPartyIcon(data)
 	local objective = data.Type ~= "available" and data.Type ~= "complete" and data.ObjectiveData
 	return objective and objective.IsPartyObjective == true or false
 end
 
--- A many-source item start keeps its Questie ! (the route has no marker for it); cached, as Questie's database doesn't change
+--[[
+	Whether a quest's Questie ! stays while every other is hidden: one started by an item that several kinds
+	of creature or object drop, which the route has no marker for (routes.pickUpHelpers.IsManySourceDrop).
+	Kept by quest ID once Questie's database answers; the database doesn't change
+]]
 local keepsIcon = {}
 local function KeepsQuestieIcon(questID)
 	local kept = keepsIcon[questID]
@@ -98,12 +118,16 @@ local function Sets()
 	local now = GetTime()
 	if setsTime ~= now then
 		setsTime = now
+		-- Not on a continent's or the world's map while it has no markers to stand in for them
 		local mapID = WorldMapFrame and WorldMapFrame:GetMapID()
 		sets.hide = routes.IsMapShownOn(mapID) and routes.Settings().hideQuestieIcons
 		sets.zoneMapID = mapID and not routes.IsWideMap(mapID) and mapID or nil -- A zone's map keeps to its zone
 		sets.allPickUps = routes.PlansPickUps() -- Every Questie ! but a many-source drop's hides (IsHiddenPickUp)
 		sets.objectives, sets.turnIns, sets.pickUps = RouteTasks()
-		-- The zone discs' quests (Routes-Map-Zones.lua) count as on the route
+		--[[
+			Every quest to pick up the map's zone discs count, on a continent's or the world's map, or that has
+			a marker on a zone's map in place of the route's (Routes-Map-Zones.lua)
+		]]
 		for questID in pairs(routes.zoneDiscQuests or {}) do
 			sets.pickUps[questID] = true
 		end
@@ -113,8 +137,10 @@ local function Sets()
 end
 
 --[[
-	A zone's map reaches over its neighbors' edges, and their icons there are theirs; a city or linked zone
-	counts as in it. Cached per pin place, as pins are handed out again
+	Whether a pin stands outside the zone a zone's map is of, as the route's markers keep to it
+	(routes.IsInMapZone): a zone's map reaches over its neighbors' edges, and their icons there are theirs.
+	A city in it or a zone linked to it counts as in it, so Thunder Bluff's show on Mulgore's map. Worked
+	out once for each pin's place on the map, a pin being handed out again for another icon
 ]]
 local function IsOtherZonePin(pin, mapID)
 	local x, y = pin:GetPosition()
@@ -170,7 +196,11 @@ local function ApplyQuestieIcons()
 	end
 end
 
--- Checked as it lands, not a frame later: Questie redraws party objectives on every progress update and they'd flash
+--[[
+	The pin Questie just placed for an icon, checked as it lands rather than a frame later: Questie redraws
+	a party member's objectives whenever their progress comes in, and a frame is long enough to see them
+	flash. HereBeDragons parents the icon to its pin
+]]
 local function ApplyToPlacedIcon(icon)
 	local pin = icon and icon.GetParent and icon:GetParent()
 	if pin and pin.icon == icon then
@@ -209,7 +239,7 @@ local function QuestieTextures()
 	return byObjective, byTurnIn, byPickUp
 end
 
--- Called as the route draws (Routes-Map.lua)
+-- The route and its markers call these as they draw (Routes-Map.lua)
 routes.ApplyQuestieIcons = ApplyQuestieIcons
 routes.RequestApplyQuestieIcons = RequestApplyQuestieIcons
 routes.ApplyToPlacedQuestieIcon = ApplyToPlacedIcon

@@ -1,8 +1,9 @@
 local _, ns = ...
 
 --[[
-	Every client: the dungeon or zone the player is in, and which log quests belong to it. A zone's spawn
-	counts where its area's map is the zone or inside it, never a dungeon inside it
+	Every client: the dungeon or zone the player is in, and which of their quests belong to it, from the quest
+	log and Questie. A dungeon is known by Questie's area IDs for it, a zone by its map: a spawn counts there
+	when its area's map is the zone or inside it, never a dungeon inside it
 ]]
 
 --------------------------------------------------------------------------------
@@ -17,8 +18,9 @@ local function QuestieZoneDB()
 end
 
 --[[
-	Keyed by the game's instance ID, so it never depends on Questie. Questie files some dungeons' quests
-	under a second area ID
+	The dungeon the player is in, or nil outside one: its name, a key that's the same for every instance
+	of it (the game's instance ID, so it never depends on Questie), the zone IDs its quest data uses (Questie
+	files some dungeons' quests under a second ID) and the names its quest log header can carry
 ]]
 local function CurrentDungeon()
 	local instanceName, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
@@ -70,6 +72,11 @@ local function QuestieAreaLookup()
 	return zoneDB and type(zoneDB.GetUiMapIdByAreaId) == "function" and zoneDB or nil
 end
 
+--[[
+	The zone the player is in outside a dungeon, shaped as a dungeon is, or nil inside one or where the
+	client won't say: its name, its map as the key, the names its quest log header can carry, and the
+	map spawns are placed by (zoneMapID)
+]]
 -- Shaped as a dungeon, so ns.ZoneQuests can be ns.DungeonQuests
 function ns.CurrentZone()
 	local _, instanceType = GetInstanceInfo()
@@ -94,7 +101,11 @@ function ns.CurrentZone()
 	return zone
 end
 
--- Maps cached by area ID: this is asked per spawn
+--[[
+	Whether an area ID from Questie's database is in the dungeon or zone: one of the dungeon's own, or for
+	a zone, an area whose map is the zone or inside it and isn't a dungeon's. Maps are kept by area, as
+	this is asked per spawn
+]]
 local areaMaps = {}
 local function AreaHas(area, areaID)
 	if area.areaIDs[areaID] then
@@ -161,7 +172,17 @@ local function ObjectIn(objectID, dungeon)
 	return SpawnsIn(Query("QueryObjectSingle", objectID, "spawns"), dungeon)
 end
 
+-- Questie's own list of items with too many sources to show (cloth, herbs, leather): Wool Cloth drops in every dungeon
+local function TooManySources(itemID)
+	local corrections = ns.ImportQuestieModule("QuestieCorrections")
+	local blacklist = corrections and corrections.questItemBlacklist
+	return type(blacklist) == "table" and blacklist[itemID] and true or false
+end
+
 local function ItemIn(itemID, dungeon)
+	if TooManySources(itemID) then
+		return false
+	end
 	for _, npcID in pairs(Query("QueryItemSingle", itemID, "npcDrops") or {}) do
 		if NpcIn(npcID, dungeon) then
 			return true
@@ -180,7 +201,11 @@ local REFERENCE_CHECKS = { monster = NpcIn, object = ObjectIn, item = ItemIn }
 -- Questie's objectives list creatures, objects and items in its first three slots
 local OBJECTIVE_CHECKS = { NpcIn, ObjectIn, ItemIn }
 
--- Objectives count too, not only the quest's zone: that catches class quests filed under another zone
+--[[
+	Whether Questie places the quest, or any of its objectives, in the dungeon: the quest filed under the
+	dungeon, a creature, object or item it asks for found there, or a spot to explore there. This is what
+	catches class quests and others filed under another zone
+]]
 local function QuestieQuestIn(questID, dungeon)
 	if next(dungeon.areaIDs) == nil and not (dungeon.zoneMapID and QuestieAreaLookup()) then
 		return false
@@ -237,7 +262,32 @@ local function QuestieQuestIn(questID, dungeon)
 	return false
 end
 
--- World event quests are never a dungeon's own, though Questie can still place one there
+-- Whoever takes the quest back, a creature or an object, stands in the dungeon
+local function QuestieTurnInIn(questID, dungeon)
+	if next(dungeon.areaIDs) == nil and not (dungeon.zoneMapID and QuestieAreaLookup()) then
+		return false
+	end
+	local finishedBy = Query("QueryQuestSingle", questID, "finishedBy")
+	if type(finishedBy) ~= "table" then
+		return false
+	end
+	for _, npcID in pairs(type(finishedBy[1]) == "table" and finishedBy[1] or {}) do
+		if NpcIn(npcID, dungeon) then
+			return true
+		end
+	end
+	for _, objectID in pairs(type(finishedBy[2]) == "table" and finishedBy[2] or {}) do
+		if ObjectIn(objectID, dungeon) then
+			return true
+		end
+	end
+	return false
+end
+
+--[[
+	Whether Questie lists the quest under a world event (a holiday or the Darkmoon Faire). These are
+	never a dungeon's own quests, though Questie can still place one there
+]]
 local function IsEventQuest(questID)
 	local questieEvent = ns.ImportQuestieModule("QuestieEvent")
 	if not (questieEvent and type(questieEvent.IsEventQuest) == "function") then
@@ -251,7 +301,11 @@ end
 -- The Dungeon's Quests
 --------------------------------------------------------------------------------
 
--- matchedBy is for the Sharing Context report
+--[[
+	The quests in the log for the dungeon, in quest log order (ns.LogQuests): those listed under its
+	header, and those Questie places there, leaving out world event quests. Without Questie, the header
+	alone decides. Each is marked with what placed it, for the Sharing Context report
+]]
 function ns.DungeonQuests(dungeon)
 	local quests = {}
 	for _, quest in ipairs(ns.LogQuests()) do
@@ -279,9 +333,13 @@ ns.CurrentDungeon = CurrentDungeon
 ns.QuestieQuestIn = QuestieQuestIn
 ns.IsEventQuest = IsEventQuest
 
+-- For Dungeon Objectives (Routes-Arrow.lua): a finished quest stays listed while its turn-in is in the dungeon
+ns.QuestieTurnInIn = QuestieTurnInIn
+
 --[[
-	For the current-zone mark (Quest-Sort.lua), asked per header every repaint, so kept until the instance,
-	the zone text or whether Questie's zone data is there changes
+	The names the current dungeon's quest log header can carry, nil outside one, for the current-zone mark
+	(Quest-Sort.lua). The quest list asks for every header on every repaint, so the names are kept until
+	the instance, the zone text or whether Questie's zone data is there changes
 ]]
 local dungeonNamesKey, dungeonNames
 function ns.CurrentDungeonNames()

@@ -1,7 +1,11 @@
 local _, ns = ...
 
 --[[
-	Routes, every client: one route through the log's quests, the way QuestHelper drew one. Settings on
+	Routes, every client: a route through every quest in the log, the way QuestHelper drew one. Each
+	objective's spawns in Questie's database are gathered into blobs, one blob per objective is picked, and
+	the blobs and turn-ins are put in the shortest order (Routes-Solver.lua), a few milliseconds a frame
+	(Routes-Planner.lua). The route is drawn on the world map (Routes-Map.lua), and an arrow points at the
+	first stop with tasks left outside the area the player is in (Routes-Arrow.lua). Settings on
 	ns.db.profile.routes, the arrow's spot on ns.db.global.routesArrowPoint.
 ]]
 
@@ -9,8 +13,11 @@ local routes = {}
 ns.routes = routes
 
 --[[
-	In an area means among its mobs, not on the way: Questie's camp spawns lie about 22 yards apart, up to 75
-	at the most spread out, so 60 covers almost every camp. AREA_GRACE keeps the edge from flickering.
+	Being in an objective's area means being among its mobs or objects, not on the way to them. Questie's
+	spawns in a camp lie about 22 yards apart (the middle of every hostile camp in Tirisfal Glades), 40 for
+	nine in ten, and up to 75 for the most spread out, as darkhounds and duskbats are. 60 yards from the
+	nearest spawn covers the gaps of almost every camp, and the eye shows a few seconds' run from the edge
+	of it, never from across the zone. Once in, AREA_GRACE more, so its edge doesn't flicker in and out
 ]]
 routes.AREA_REACH = 60 -- Yards from an objective's nearest spawn that count as being in its area
 routes.AREA_GRACE = 30 -- Yards past an objective area's edge the player can stray and still be in it
@@ -19,7 +26,10 @@ routes.AREA_GRACE = 30 -- Yards past an objective area's edge the player can str
 -- Settings
 --------------------------------------------------------------------------------
 
--- The defaults table itself until the saved settings load: never write to it then
+--[[
+	On the profile, so Reset Profile restores them. The defaults table itself until the saved settings
+	load: never write to it then
+]]
 function routes.Settings()
 	if not ns.db then
 		return ns.DATABASE_DEFAULTS.profile.routes
@@ -27,7 +37,7 @@ function routes.Settings()
 	return ns.db.profile.routes
 end
 
--- Account-wide, so no profile change moves the arrow
+-- Where the Quest Arrow was dragged to, kept for the whole account so no profile change moves it
 function routes.ArrowPoint()
 	return ns.db and ns.db.global.routesArrowPoint
 end
@@ -126,7 +136,11 @@ function routes.Print(message)
 	ns:PrintMessage(message)
 end
 
--- Click hints as rows (README-Notes): action left in blue, click right in gray; each { click, action }
+--[[
+	A tooltip's click hints, as the menus' footer rows read (README-Notes): what it does on the left in the
+	add-on's blue, the click on the right in gray, a blank line between each and between them and anything
+	above. Each is { click, what it does }, such as { "Click", "Track Quest" }
+]]
 function routes.AddClickHints(tooltip, hints)
 	local red, green, blue = ns.GetColorRGB("INFO")
 	local mutedRed, mutedGreen, mutedBlue = ns.GetColorRGB("MUTED")
@@ -141,7 +155,10 @@ function routes.AddClickHints(tooltip, hints)
 	end
 end
 
--- Questie's quest link, then back to the message's white; else the name
+--[[
+	A quest as printed in chat: Questie's quest link, clickable for its tooltip, then the message's own
+	white again; or its name, where Questie can't make one
+]]
 function routes.QuestLink(questID, name)
 	local QuestieLink = ns.ImportQuestieModule("QuestieLink")
 	if questID and QuestieLink and type(QuestieLink.GetQuestHyperLink) == "function" then
@@ -160,7 +177,7 @@ function routes.HereBeDragons()
 	return hereBeDragons
 end
 
--- Every entry, keys too: spawn lists, for the blob caches
+-- How many entries a table holds, its keys as well as its list: an objective's spawn list, for the blob caches
 function routes.CountEntries(list)
 	local count = 0
 	for _ in pairs(list) do
@@ -169,14 +186,21 @@ function routes.CountEntries(list)
 	return count
 end
 
--- No name for an event's spawns: they're a place (an escort's end) named only by the objective's text again
+--[[
+	The name an entry of an objective's spawn list lends its blob: none for an event's, whose spawns are a
+	place, such as where an escort ends, and whose name is only the objective's text again
+]]
 function routes.SpawnName(objective, spawnData)
 	local event = objective.Type == "event"
 		or (Questie and spawnData.Icon ~= nil and spawnData.Icon == Questie.ICON_TYPE_EVENT)
 	return not event and spawnData.Name or nil
 end
 
--- From the cursor's position, not IsMouseOver, so a controller's cursor counts (as Menu-Kit's Kit.IsCursorOver)
+--[[
+	Whether the cursor is over a shown frame, inset from its left and right edges by inset. Read from the
+	cursor's position rather than IsMouseOver, so a controller's on-screen cursor counts too, as Menu-Kit's
+	Kit.IsCursorOver does
+]]
 function routes.IsCursorOver(frame, inset)
 	if not (frame and frame:IsVisible()) then
 		return false
@@ -197,20 +221,25 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The route as drawn: each stop { x, y, instance, radius, tasks }, x and y in world yards, radius its blob's
-	reach. routes.start is where the player stood when it was planned.
+	routes.stops is the route as drawn: each stop { x, y, instance, radius, tasks }, x and y in world
+	yards, radius how far its blob reaches, tasks the objectives and turn-ins done there. routes.start is
+	where the player stood when it was planned. Listeners run whenever it changes
 ]]
 routes.stops = {}
 -- Every place each objective can be done, in every zone, shaped as stops, for the map (Routes-Camps.lua)
 routes.camps = {}
 --[[
-	Ignored task keys, each { label, questID, order, zone } (Routes-Ignore.lua): the player's own saved in
-	char.routesIgnored; a party member's go once everyone with its quest leaves the group.
+	Task keys left off the route, each { label, questID, order, zone }: what the Quest Arrow's menu lists it
+	as, its quest, when it was ignored, so the list keeps that order, and the zone whose reset clears it
+	(Routes-Ignore.lua). The player's own are saved for the character (char.routesIgnored), so they last
+	through a logout and a group change; a party member's go once everyone who had its quest leaves the group
 ]]
 routes.skipped = {}
 --[[
-	Map-only pick-ups right-clicked onto the route, each { questID, zone }, until that zone is reset
-	(Routes-Ignore.lua); saved in char.routesAdded.
+	Pick-up keys the route takes though they'd be on the map only by default (a dungeon or raid quest's, an
+	escort's or one leading to another zone), each { questID, zone }: added with a right-click on its map
+	marker, and back to the map only once the zone they were added in is reset (Routes-Ignore.lua). Saved
+	for the character (char.routesAdded)
 ]]
 routes.added = {}
 routes.ignoredMembers = {} -- Party members whose quests are left out, by name as routes.UnitFullName gives it
@@ -242,12 +271,16 @@ function routes.ResetArrowPosition()
 	end
 end
 
--- The Quest Route (showLine) draws only between the markers, so it never needs a plan of its own
+--[[
+	Whether anything shows the route: the Waypoint Markers on the zone map or the Quest Arrow. The Quest
+	Route (showLine) is drawn only between the markers, so it never needs a plan of its own
+]]
 function routes.IsWanted()
 	local settings = routes.Settings()
 	return (settings.showMap or settings.showArrow) and true or false
 end
 
+-- Whether the map shows the route at all: the Waypoint Markers, the camps, and the Quest Route between them
 function routes.IsMapShown()
 	local settings = routes.Settings()
 	return settings.showMap
@@ -264,7 +297,10 @@ function routes.IsMapShownOn(mapID)
 	if not routes.IsMapShown() then
 		return false
 	end
-	return routes.Settings().showWideMapMarkers or not routes.IsWideMap(mapID)
+	if routes.IsWideMap(mapID) then
+		return routes.Settings().showWideMapMarkers
+	end
+	return routes.Settings().showZoneMapMarkers ~= false -- The Quest Arrow menu's Show on Zone Map: None
 end
 
 -- A switch that brings the route back into view plans it, rather than waiting for the next change
@@ -274,7 +310,10 @@ local function PlanIfShownAgain(key)
 	end
 end
 
--- Redraws what shows the setting; a route nothing shows any more is cleared
+--[[
+	Changes a setting and redraws what shows it, as the Options Interface's switches do; a route nothing
+	shows any more is cleared
+]]
 function routes.SetSetting(key, value)
 	local was = routes.Settings()[key]
 	routes.Settings()[key] = value

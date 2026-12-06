@@ -1,10 +1,15 @@
 local _, ns = ...
 
 --[[
-	Classic Era and TBC: the quest list's rows (Classic-Quest-List.lua). Made when the list's part builds, as
-	Blizzard's rows are only measured then
+	Classic Era and TBC: the quest list's rows (Classic-Quest-List.lua), how many there are and where each
+	goes, padded and with a gap above each zone. Made when the list's part builds, as Blizzard's rows are
+	only measured then
 ]]
 
+--[[
+	The rows for the quest list, hookRow run on each one made here. Returns ShowRowCount, RowsThatFit and
+	PositionRows for the list's update; the window's height sets the rows it holds (ns.SetQuestRowCount)
+]]
 function ns.CreateClassicQuestRows(hookRow)
 	local LAYOUT = ns.LAYOUT
 
@@ -13,11 +18,19 @@ function ns.CreateClassicQuestRows(hookRow)
 		frameHeight = QUESTLOG_QUEST_HEIGHT
 	end
 
-	-- A quest's slot is the list's row step, which the window's height snaps to and counts rows by
+	--[[
+		Each row sits in a slot of its own, padded as the WoW Forever list's rows are: a quest's
+		LAYOUT.QUEST_ROW_HEIGHT and a zone header's LAYOUT.HEADER_ROW_HEIGHT, with the row's frame centered
+		in it. A quest's slot is the list's row step, which the window's height snaps to and counts rows by
+	]]
 	local questPitch = frameHeight + LAYOUT.QUEST_ROW_HEIGHT - LAYOUT.ROW_HEIGHT
 	local headerPitch = frameHeight + LAYOUT.HEADER_ROW_HEIGHT - LAYOUT.ROW_HEIGHT
 
-	-- QuestLog_Update() fills rows only up to QUESTS_DISPLAYED; rows past it must be hidden here or they draw past the bottom
+	--[[
+		QuestLog_Update() only fills rows up to QUESTS_DISPLAYED, so rows a taller window created and a
+		shorter list no longer needs have to be hidden here or they keep drawing past the bottom edge.
+		Returns whether the number of rows changed
+	]]
 	local createdRows = QUESTS_DISPLAYED
 	local function ShowRowCount(count)
 		if count == QUESTS_DISPLAYED then
@@ -38,7 +51,10 @@ function ns.CreateClassicQuestRows(hookRow)
 		return true
 	end
 
-	-- Set from Classic-Quest-Log.lua; the list may show fewer (RowsThatFit)
+	--[[
+		The rows the window's height holds, from Classic-Quest-Log.lua. The list shows fewer when the padding
+		and gaps at its end take more room (RowsThatFit). Returns whether the number changed
+	]]
 	local rowCapacity = QUESTS_DISPLAYED
 	local function SetQuestRowCount(count)
 		if count == rowCapacity then
@@ -57,6 +73,11 @@ function ns.CreateClassicQuestRows(hookRow)
 		return (ns.db and ns.db.profile.zoneGap) and LAYOUT.HEADER_GAP or 0
 	end
 
+	--[[
+		Where each of count rows' frames goes (QUESTS_DISPLAYED when not given), from the top of the first
+		row's, with the list scrolled to offset: each row in its padded slot, and with zoneGap on, a gap above
+		every zone but the one in the first row
+	]]
 	local function RowTops(order, offset, count)
 		local gap = ZoneGap()
 		local entryCount = GetNumQuestLogEntries()
@@ -79,8 +100,10 @@ function ns.CreateClassicQuestRows(hookRow)
 	end
 
 	--[[
-		As many as fit scrolled to the end, so Blizzard's scroll range reaches the last entry: QuestLog_Update()
-		resets that range on every update, so a wider one made here would be lost
+		How many rows the list shows: as many as fit with it scrolled to the end, padding and gaps included, so
+		Blizzard's own scroll range (entries less QUESTS_DISPLAYED) reaches the last entry. QuestLog_Update()
+		sets that range again on every update, so a wider one made here would be lost, scrolling the list
+		back up. Higher up the list, where fewer gaps are in view, this can leave room at the bottom
 	]]
 	local function RowsThatFit(order)
 		local entryCount = GetNumQuestLogEntries()
@@ -97,7 +120,10 @@ function ns.CreateClassicQuestRows(hookRow)
 		return count
 	end
 
-	-- Moves Blizzard's own rows rather than replacing them
+	--[[
+		The padding and gaps (RowTops), made by moving Blizzard's own rows rather than replacing them. Rows
+		pushed past the bottom are hidden
+	]]
 	local function PositionRows(order)
 		local offset = FauxScrollFrame_GetOffset(QuestLogListScrollFrame)
 		local paneHeight = QuestLogListScrollFrame:GetHeight()

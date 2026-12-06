@@ -1,9 +1,25 @@
 local _, ns = ...
 
 --[[
-	Routes: undiscovered flight paths as "flightPath" nodes. No call says which paths a character has away
-	from a flight master, and one with old paths would be sent to every master, so a continent adds none until
-	a lined-up flight map there was read (routesFlightMapSeen); a new character counts as seen everywhere
+	Routes: flight paths the player hasn't discovered, as objectives on the route, with Discover Flight
+	Paths (showFlightPaths) on. Every flight master of the player's faction in the zone whose flight path
+	the character doesn't have is a node of kind "flightPath", at the flight master, as a turn-in is at its
+	NPC.
+
+	Which flight paths a character has is kept for the character (ns.db.char.routesFlightMasters, by the
+	flight master's NPC ID): no call says it away from a flight master. Opening a flight map marks the
+	flight master the player is talking to, and every other flight path the map shows as known, each
+	matched to the Questie flight master standing within MATCH_REACH of where the map puts it. The map's
+	places are only trusted once the flight master the player stands at lines up with the player: a client
+	whose flight map is drawn differently from its world map marks only that one. "New flight path
+	discovered" marks the flight master the player is talking to as well.
+
+	A character that had flight paths before this was tracked would be sent to every flight master, so on
+	each continent no flight path is put on the route until a flight map there has been read: one Questie
+	could match and that lined up (routesFlightMapSeen, by HereBeDragons instance). A flight map shows only
+	its own continent's flight paths. A character at NEW_CHARACTER_LEVEL or below when first seen is taken
+	to have none anywhere (routesFlightMapSeen.all), so a new one is sent to its first flight master
+	straight away
 ]]
 
 local routes = ns.routes
@@ -18,7 +34,10 @@ routes.FLIGHT_ICON = "Interface\\Minimap\\tracking\\flightmaster"
 
 local MATCH_REACH = 150 -- Yards from where the flight map puts a flight path that its flight master can stand
 local NEW_CHARACTER_LEVEL = 10 -- At or below, a character first seen is taken to have no flight paths
--- No flight path to discover: the druids' Moonglade masters, Bunthen Plainswind, Silva Fil'naveth
+--[[
+	Flight masters that are no flight path to discover: the druids' own to Moonglade, Bunthen Plainswind in
+	Thunder Bluff and Silva Fil'naveth in Rut'theran Village
+]]
 local NOT_FLIGHT_PATHS = ns.NOT_FLIGHT_PATH_NPC_IDS
 
 local function NoYield() end
@@ -31,18 +50,22 @@ local function Saved()
 	return ns.db and ns.db.char
 end
 
+-- Whether the character has the flight master's flight path, as far as has been seen
 function routes.IsFlightMasterKnown(npcID)
 	local saved = Saved()
 	return saved ~= nil and type(saved.routesFlightMasters) == "table" and saved.routesFlightMasters[npcID] == true
 end
 
--- By HereBeDragons instance, plus all for a new character
+-- The continents whose flight map the character has read, by HereBeDragons instance, and all for a new character
 local function Seen()
 	local saved = Saved()
 	return saved and type(saved.routesFlightMapSeen) == "table" and saved.routesFlightMapSeen or nil
 end
 
--- With no instance given, the one the player is on
+--[[
+	Whether the character's flight paths are tracked on a continent: its flight map read, or a new
+	character. With no instance given, the one the player is on
+]]
 local function IsTracked(instance)
 	local seen = Seen()
 	if not seen then
@@ -55,6 +78,7 @@ local function IsTracked(instance)
 end
 routes.IsFlightTracked = IsTracked
 
+-- How many flight masters the character is known to have, for the signature and Routes Context
 function routes.KnownFlightCount()
 	local saved = Saved()
 	return saved and type(saved.routesFlightMasters) == "table" and routes.CountEntries(saved.routesFlightMasters) or 0
@@ -113,7 +137,11 @@ local function IsFriendly(QuestieDB, friendlyTo)
 		or (friendlyTo == "A" and faction == "Alliance")
 end
 
--- Worked out once, as a faction doesn't change; nothing kept while Questie has no townsfolk list yet
+--[[
+	The flight masters of the player's faction, each { npcID, name, spawns }, from Questie's townsfolk list,
+	which it builds before it starts. Worked out once, as a faction doesn't change; nothing is kept while
+	Questie has no list yet, so the next plan asks again
+]]
 local flightMasters
 
 local function FlightMasters()
@@ -187,7 +215,7 @@ local function TaxiMapID()
 	return mapID
 end
 
--- 0-1 across the map it's drawn on
+-- Where the flight map puts a flight path, 0-1 across the map it's drawn on
 local function NodePosition(node)
 	local position = node.position
 	if type(position) == "table" and type(position.x) == "number" and type(position.y) == "number" then
@@ -201,12 +229,18 @@ local function NodePosition(node)
 	end
 end
 
--- For Routes Context
+--[[
+	What the last flight map said, for Routes Context: how many flight paths it showed as known, how many
+	of them were matched to a flight master, and whether its places lined up with the world's
+]]
 routes.lastFlightMap = nil
 
 --[[
-	A client whose flight map is drawn unlike its world map would mark the wrong masters, so places count only
-	once the master the player stands at lines up; returns the instance only then, so the continent counts as seen
+	The flight paths a flight map shows as known (Current or Reachable), each matched to its flight master
+	where the map's places line up: the one the player stands at must fall within MATCH_REACH of them, as a
+	client whose flight map is drawn unlike its world map would mark the wrong masters.
+	Returns the continent's instance when the map was read, lined up and Questie had flight masters to
+	match, so it can count as seen; nothing when it couldn't be read
 ]]
 local function ReadFlightMap(known)
 	local hereBeDragons = routes.HereBeDragons()
@@ -251,7 +285,7 @@ local function ReadFlightMap(known)
 	end
 end
 
--- Core's EVENTS
+-- Core's EVENTS: a flight map opened, at a flight master
 function routes:OnTaximapOpened()
 	local saved = Saved()
 	if not saved then
@@ -271,7 +305,7 @@ function routes:OnTaximapOpened()
 	MarkKnown(known)
 end
 
--- Core's EVENTS; said while talking to the new flight path's master
+-- Core's EVENTS: "New flight path discovered!", said while talking to its flight master
 function routes:OnUiInfoMessage(_, message)
 	if ERR_NEWTAXIPATH and message == ERR_NEWTAXIPATH then
 		local npcID = TalkingTo()
@@ -297,7 +331,11 @@ local function FlightMasterBlobs(master, start, yield)
 	return blobs
 end
 
--- flightMaster is the master's name
+--[[
+	Adds a "flightPath" node to nodes for every flight master of the player's faction in the zone whose
+	flight path the character doesn't have, and the player hasn't ignored. Each is
+	{ key, kind, npcID, flightMaster, candidates, blobs, ready }, flightMaster its name
+]]
 function routes.AddFlightPathNodes(nodes, start, yield)
 	if not routes.Settings().showFlightPaths or not IsTracked(start.instance) then
 		return
@@ -327,7 +365,12 @@ end
 -- Flying
 --------------------------------------------------------------------------------
 
--- By flight master NPC ID, the flight map's name before the comma ("Camp Taurajo, The Barrens")
+--[[
+	What the flight map calls each flight path, by flight master NPC ID ("Camp Taurajo"), kept once found:
+	C_TaxiMap.GetTaxiNodesForMap names the zone's flight paths anywhere, and each is matched to the flight
+	master standing within MATCH_REACH of where it puts it. The part before a comma, as the flight map adds
+	the zone ("Camp Taurajo, The Barrens")
+]]
 local placeNames = {}
 
 local function NamePlaces(flights, start)
@@ -393,7 +436,10 @@ function routes.KnownFlights(start, yield)
 	return flights
 end
 
--- Ignored "fly:from:to" keys as from to a set of to, so the solver walks those legs
+--[[
+	The fly waypoints the player ignored (routes.AddFlightStops' "fly:from:to" keys), as flight master NPC
+	ID to a set of the ones to fly to, for the solver to walk those legs instead; nil with none
+]]
 function routes.SkippedFlights()
 	local skipped
 	for key in pairs(routes.skipped) do
@@ -434,7 +480,10 @@ local function FlightStop(from, to, key, start)
 	}
 end
 
--- A fly waypoint before each stop the plan flies to
+--[[
+	The stops with a fly waypoint before each one the plan flies to (ns.routesSolver.FlightLeg): at the
+	flight master to fly from, the leg after it drawn from the one it lands at. Not one the player ignored
+]]
 function routes.AddFlightStops(stops, start)
 	if not start.flights then
 		return stops
@@ -454,14 +503,21 @@ function routes.AddFlightStops(stops, start)
 	return withFlights
 end
 
+-- What a fly waypoint is called on the Quest Arrow's menu and in chat: "Flight to Camp Taurajo"
 function routes.FlightLabel(task)
 	return string.format(L["ROUTES_MENU_FLY"], task.destination or "")
 end
 
+-- What flying adds to the route's signature: how many flight paths the character has
 function routes.FlyingSignature()
 	return "fly:" .. tostring(routes.KnownFlightCount())
 end
 
+--[[
+	What flight paths add to the route's signature: the setting, whether they're tracked yet on this
+	continent, how many the character has, and how many flight masters Questie lists, so the route is
+	planned again as any changes
+]]
 function routes.FlightPathSignature()
 	if not routes.Settings().showFlightPaths then
 		return "no-flights"
@@ -474,6 +530,7 @@ function routes.FlightPathSignature()
 	}, ":")
 end
 
+-- What a flight path is called on the Quest Arrow's menu and in chat: "Devrak Flight Path"
 function routes.FlightPathLabel(task)
 	return string.format(L["ROUTES_MENU_FLIGHT_PATH"], task.flightMaster or "")
 end

@@ -1,6 +1,30 @@
 local ADDON_NAME, ns = ...
 
--- Routes: the Quest Arrow, held by its top so the list grows and shrinks below it
+--[[
+	Routes: the Quest Arrow, as TomTom's does it, pointing at the first stop on the route with a task left
+	outside the area the player is in. Under it, how far the stop is, then every quest at the stop,
+	centered under the arrow as a block: its level and name, and indented under it what's to do there, its
+	objectives with their counts or "Turn In Quest" (routes.ForEachStopLine).
+
+	The arrow is green while it points within ON_COURSE degrees of straight ahead, yellow out to
+	OFF_COURSE either side, and red beyond, behind the player: which way to turn, at a glance. It turns
+	with the player's facing, and its color follows where they're going: their facing, or while they back
+	up or strafe, the way they're moving (ColorHeading), so closing in backwards isn't red. It points
+	to the next stop, all the way to one that's one place (an NPC, an object, the corpse), and becomes a
+	blue eye that breathes within 10 yards of it, "You're There".
+
+	Heading for an area, it points at the camp's nearest spawn and counts down to its edge, routes.AREA_REACH
+	short of it, where the eye takes over. In an area (within routes.AREA_REACH of an objective's spawns) it
+	tells working from passing through.
+	The objectives of the waypoint the route sent the player to, or one pinned there for being worked,
+	are "work here": the eye, "Current Objective Area", over a note, "Finish Here Before Moving On" where
+	one of them can be done nowhere else or "More of These Along the Route" where the route passes more of each,
+	and the list. Any other objective the player is among is on the way: the arrow keeps pointing, and it's
+	listed dimmed under "While You're Here", to tag without stopping; with many, only the nearest
+	(Routes-Arrow-Survey.lua).
+
+	Held by its top so the list grows and shrinks below it
+]]
 
 local routes = ns.routes
 local L = ns.L
@@ -16,7 +40,11 @@ local WIDTH = 512 -- Widest the quest list gets before its lines are cut short
 local TURN_INTERVAL = 0.03 -- Seconds between turns of the arrow
 local TEXT_INTERVAL = 0.25 -- Seconds between rewrites of the distance
 local LIST_INTERVAL = 1 -- Seconds between rewrites of the quests, whose counts change only as the player works
--- Degrees off ahead: green within ON_COURSE, yellow to OFF_COURSE, red beyond, blended over BLEND at each line
+--[[
+	Degrees either side of straight ahead: green within ON_COURSE (a fifth of the circle, 72 degrees in
+	all), yellow out to OFF_COURSE (a fifth more each side), red beyond, the two fifths behind. Each line
+	blends from one color to the next over BLEND degrees centered on it
+]]
 local ON_COURSE = 36
 local OFF_COURSE = 108
 local BLEND = 20
@@ -53,10 +81,18 @@ arrow:SetSize(ARROW_SIZE, ARROW_SIZE)
 -- By its middle, so the eye breathes in place without moving the text under it
 arrow:SetPoint("CENTER", frame, "TOP", 0, -ARROW_SIZE / 2)
 
--- Turned, the arrow's art reaches within 2px of its square's bottom, so the distance keeps SPACE.LINE below it
+--[[
+	Under the arrow as a label under its icon: how far, in silver like the list's counts, or what the eye
+	says, in the eye's blue. The arrow's art leaves 10px clear under it pointing ahead, but turned, a corner
+	of it reaches within 2px of the bottom of its square, so the line keeps SPACE.LINE below the square
+]]
 local distance = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 distance:SetPoint("TOP", frame, "TOP", 0, -(ARROW_SIZE + SPACE.LINE))
 
+--[[
+	Under "Current Objective Area": whether to finish here or move on, in silver, the list's size, as the
+	second line of what the eye says
+]]
 local note = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 note:SetPoint("TOP", distance, "BOTTOM", 0, -SPACE.LINE)
 
@@ -102,7 +138,11 @@ routes.ARROW_LAYOUT = {
 -- Where it sits
 --------------------------------------------------------------------------------
 
--- StopMovingOrSizing anchors by the nearest corner or edge, which would move the arrow as the list changes height
+--[[
+	Holds the frame by its top middle where it is now, and saves that spot, so the arrow stays put and the
+	list grows and shrinks below it. StopMovingOrSizing anchors by whichever corner or edge is nearest
+	instead, which would move the arrow each time the list changed height
+]]
 local function HoldByTop()
 	local left, top, width = frame:GetLeft(), frame:GetTop(), frame:GetWidth()
 	if not (left and top) then
@@ -115,7 +155,10 @@ local function HoldByTop()
 	routes.SetArrowPoint({ "TOP", "BOTTOMLEFT", x * scale, top * scale })
 end
 
--- Saved in screen units, and a frame's offsets are in its own scale
+--[[
+	The spot is saved in the screen's units, and a frame's offsets are in its own scale, so they're divided
+	by it. A spot saved by another anchor point is saved again by its top
+]]
 local function PlaceFrame()
 	frame:ClearAllPoints()
 	local scale = frame:GetScale()
@@ -131,7 +174,7 @@ local function PlaceFrame()
 end
 routes.ResetArrow = PlaceFrame
 
--- For the arrow's menu (Routes-Arrow-Menu.lua), open while the mouse is on the arrow or the menu
+-- The arrow's menu (Routes-Arrow-Menu.lua) opens with the mouse over it and stays open while the mouse is on the arrow or the menu
 routes.arrowFrame = frame
 
 -- Whether the cursor is over the arrow and its list, not the empty width either side (frame.hitInset)
@@ -177,7 +220,10 @@ end
 frame:SetScript("OnDragStart", StartDrag)
 frame:SetScript("OnDragStop", StopDrag)
 
--- The menu's Drag row: the menu hides as the drag starts, taking the row's OnDragStop, so the button coming up ends it
+--[[
+	A drag begun on the menu's Drag row: the arrow moves with the mouse as if it had been dragged itself. The
+	menu hides as the drag starts, taking the row and its OnDragStop with it, so the button coming up ends it
+]]
 local dragWatcher = CreateFrame("Frame")
 dragWatcher:Hide()
 dragWatcher:SetScript("OnUpdate", function(self)
@@ -198,6 +244,7 @@ end
 -- Pointing
 --------------------------------------------------------------------------------
 
+-- From one color to the next across BLEND degrees centered on the line between them: a share of 0 to 1
 local function Across(degrees, line)
 	return math.min(1, math.max(0, (degrees - line) / BLEND + 0.5))
 end
@@ -208,7 +255,10 @@ local function Mix(fromKey, toKey, share)
 	return r1 + (r2 - r1) * share, g1 + (g2 - g1) * share, b1 + (b2 - b1) * share
 end
 
--- turn in radians: solid bands, blended only at the lines so the color doesn't snap
+--[[
+	By how far the target is from where the player is going (radians, either way): solid colors through
+	the middle of each band, easy to read at a glance, and a short blend at the lines so it doesn't snap
+]]
 local function Shade(turn)
 	local degrees = math.abs(math.deg((turn + math.pi) % (2 * math.pi) - math.pi))
 	if degrees < (ON_COURSE + OFF_COURSE) / 2 then
@@ -252,7 +302,11 @@ local function TravelHeading(hereBeDragons, now, x, y, instance)
 	end
 end
 
--- Facing answers a turn at once and travel lags half a second, so facing colors it unless the two disagree
+--[[
+	What the arrow's color is measured from: the facing, unless the player is moving well away from it,
+	backing up or strafing, when it's the way they're moving. Facing answers a turn at once, where the way
+	they're moving lags half a second behind, so it's kept whenever the two roughly agree
+]]
 local function ColorHeading(heading, facing)
 	if heading and math.abs((heading - facing + math.pi) % (2 * math.pi) - math.pi) > FACING_TRUST then
 		routes.arrowColoredBy = "travel"
@@ -272,7 +326,10 @@ local listed, listedNext -- What the list under the arrow shows, and its Next Ob
 local nextShown = false -- Whether the list laid out the Next Objective, so Point turns its arrow
 local listedMeet -- The party member the list was written for, while grouping up
 
--- A stop's nearest place, worked out again as the distance is rewritten or the stop changes, not each turn
+--[[
+	Which of a stop's places is nearest, for the arrow and the Next Objective's arrow: worked out again as the
+	distance is rewritten (TEXT_INTERVAL) or the stop changes, not each turn
+]]
 local aimedAt, aimedPlace, aimedTask, aimedSpawnX, aimedSpawnY
 local nextAimedAt, nextAimedPlace
 
@@ -299,7 +356,11 @@ local function PointNext(hereBeDragons, x, y, instance, facing, heading, rewrite
 	end
 end
 
--- Routes-Arrow-List.lua lays the title arrows out hidden, so none shows unturned
+--[[
+	The little arrow on each quest's title in the list, to the middle of its objective area or its giver,
+	turned and colored as the big one would be (Routes-Arrow-List.lua lays them out, hidden until turned
+	here, so none shows unturned)
+]]
 local function PointLines(hereBeDragons, x, y, instance, facing, heading)
 	for _, line in ipairs(routes.arrowPointingLines or {}) do
 		local point = line.point
@@ -384,11 +445,23 @@ local function DungeonQuestIDs()
 		return nil
 	end
 	dungeonKey, dungeonCheckedAt = dungeon.key, now
-	local log, questIDs = routes.QuestLog(), {}
+	local log, questIDs, inDungeon = routes.QuestLog(), {}, {}
 	for _, quest in ipairs(ns.DungeonQuests(dungeon)) do
-		local logQuest = log[quest.questID]
-		if type(logQuest) == "table" and routes.QuestState(logQuest) ~= 1 then
-			questIDs[#questIDs + 1] = quest.questID
+		inDungeon[quest.questID] = true
+	end
+	-- Something left to do here, or done and turned in here: the list shows "Turn in" for those
+	for _, quest in ipairs(ns.LogQuests()) do
+		local questID, logQuest = quest.questID, log[quest.questID]
+		if type(logQuest) == "table" then
+			local keep
+			if routes.QuestState(logQuest) == 1 then
+				keep = not ns.IsEventQuest(questID) and ns.QuestieTurnInIn(questID, dungeon)
+			else
+				keep = inDungeon[questID]
+			end
+			if keep then
+				questIDs[#questIDs + 1] = questID
+			end
 		end
 	end
 	dungeonQuestIDs = #questIDs > 0 and questIDs or nil
@@ -464,6 +537,7 @@ local function Point(self, elapsed)
 	local x, y, instance = routes.PlayerPosition()
 	local facing = GetPlayerFacing()
 	local located = hereBeDragons and x and facing and stop and instance == stop.instance
+	-- Once a second: what's around, where next, and the counts, which change only as the player works
 	local survey = sinceList >= LIST_INTERVAL
 	if survey then
 		sinceList = 0
@@ -478,6 +552,10 @@ local function Point(self, elapsed)
 		return PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing)
 	end
 
+	--[[
+		Working an area: the eye, listing it, and with showNextObjective the next destination under it.
+		Otherwise the arrow to the destination, and with showNextObjective the waypoint after it under it
+	]]
 	local view, label, nextStop = destination, nil, afterDestination
 	if here then
 		view, label, nextStop = here, L["ROUTES_OBJECTIVE_AREA"], destination
@@ -520,7 +598,10 @@ local function Point(self, elapsed)
 				aimedPlace, aimedTask = NearestPlace(view, fromX, fromY)
 			end
 			local place = aimedPlace or view
-			-- An area's nearest spawn, less AREA_REACH where the eye takes over, not the camp's middle, which the eye shows well before
+			--[[
+				To an area: at its nearest spawn, counting down to where the eye takes over, routes.AREA_REACH
+				short of it, rather than to the middle of the camp, which the eye shows well before reaching
+			]]
 			aimedSpawnX, aimedSpawnY = nil, nil
 			if aimedTask and place ~= view and routes.IsAreaPoint(place) then
 				aimedSpawnX, aimedSpawnY = NearestSpawn(aimedTask, place, fromX, fromY)
@@ -557,6 +638,7 @@ local function Point(self, elapsed)
 		rewrite = true
 	end
 	if eye then
+		-- An eye in the add-on's blue, upright as there's nowhere left to point, breathing
 		local breath = (1 - math.cos(2 * math.pi * GetTime() / BREATH_PERIOD)) / 2
 		local size = ARROW_SIZE * (1 + BREATH_GROWTH * breath)
 		arrow:SetSize(size, size)
@@ -573,7 +655,7 @@ local function Point(self, elapsed)
 		eyeLabel, rewrite = nil, true -- Back to the arrow: its distance at once, not the eye's words
 	end
 
-	-- A corpse is reached from within its radius
+	-- Pointing, at an area from outside it, or to a place; a corpse is reached from within its radius
 	local arrived = view.corpse and yards <= view.radius
 	arrow:SetRotation(angle - facing)
 	arrow:SetVertexColor(Shade(angle - heading))
@@ -590,6 +672,7 @@ frame:SetScript("OnUpdate", Point)
 -- Showing it
 --------------------------------------------------------------------------------
 
+-- In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer
 -- A dungeon or raid with quests left in it isn't away: the eye lists them (PointInDungeon)
 local function IsAway(settings)
 	return routes.IsOnTaxi()

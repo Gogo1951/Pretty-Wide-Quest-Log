@@ -38,17 +38,17 @@ L["FEATURE_QUEST_LOG_DESCRIPTION"] =
 	"將暴雪任務日誌換成寬版任務日誌，地圖就在旁邊。重新載入介面後生效。"
 L["ENABLE_QUALITY_OF_LIFE"] = "啟用隊伍任務分享"
 L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
-	"幫助隊友接到你的任務：分享節奏、分享漏掉某人時的密語，以及地城任務的通報和分享。即使關閉此項，任務日誌中每個區域的分享任務按鈕仍然可用。"
+	"幫助隊友接到你的任務。分享你接取的任務，分享漏掉某人時發送密語，告訴你新隊友需要什麼，並通報和分享地城任務。即使關閉此項，任務日誌中每個區域的分享任務按鈕仍然可用。"
 L["QUEST_TOOLTIPS"] = "任務滑鼠提示"
 L["ENABLE_QUEST_TOOLTIPS"] = "啟用任務滑鼠提示"
 L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 	"將Questie加入怪物、物件、物品和地圖圖示滑鼠提示中的任務行，依任務箭頭列出路徑點的方式排列，並在每個目標下顯示隊友的進度。關閉後顯示Questie自己的任務行。"
-L["ENABLE_WAYPOINT_MARKERS"] = "啟用路徑點標記"
+L["ENABLE_WAYPOINT_MARKERS"] = "啟用地圖與目標"
 L["FEATURE_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"將區域地圖上每個任務目標的任務圖示合併為一個標記，也就是一個路徑點，放在其怪物或物品最多的地方，每個回報地點也各有一個。將滑鼠移到標記上可查看它所取代的圖示。"
 L["ENABLE_QUEST_ROUTE"] = "啟用任務路線"
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
-	"在區域地圖上畫出一條經過你的路徑點標記的路線，由近而遠，以從你的位置依序通往每個標記的移動圓點顯示。需要路徑點標記。"
+	"在區域地圖上畫出一條經過你的路徑點標記的路線，依應完成的順序排列，以從你的位置依序通往每個標記的移動圓點顯示。需要地圖與目標。"
 L["ENABLE_QUEST_ARROW"] = "啟用任務箭頭"
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
 	"在畫面上顯示一個箭頭，即任務箭頭，指向路線上的下一個路徑點，並列出要在那裡完成的任務和目標。預設在團隊和副本中隱藏。"
@@ -70,7 +70,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "開啟此插件的設定介面。"
 
 L["TAB_WIDE_QUEST_LOG"] = "寬版任務日誌"
 L["TAB_QUEST_LOG_DESCRIPTION"] =
-	"以寬版任務日誌取代暴雪任務日誌：任務依區域列出，旁邊顯示所選任務的詳細資訊及其地圖。"
+	"以寬版任務日誌取代暴雪任務日誌。任務依區域列出，旁邊顯示所選任務的詳細資訊及其地圖。"
 L["QUEST_LOG_SORTING_HEADER"] = "排序"
 L["QUEST_LOG_SORTING_DESCRIPTION"] = "選擇區域及其下任務的順序。"
 L["QUEST_LOG_ROWS_HEADER"] = "任務列"
@@ -110,7 +110,7 @@ L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 L["NEEDS_QUESTIE_HINT"] = "啟用 Questie 後才能使用此功能。"
 L["SHOW_ZONE_INFO"] = "顯示區域資訊"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"在地圖下方列出：為地圖所示區域可在其他區域接取的任務，以及該區域任務要求帶去的物品。地圖會縮小到視窗高度的一半來騰出空間。"
+	"在地圖下方列出可在其他區域為地圖所示區域接取的任務，以及該區域任務要求帶去的物品。地圖會縮小到視窗高度的一半來騰出空間。"
 L["WINDOW_SCALE"] = "任務日誌縮放"
 L["WINDOW_SCALE_DESCRIPTION"] = "放大或縮小任務日誌。旁邊的地圖會隨之一起縮放。"
 L["MAP_SCALE"] = "地圖縮放"
@@ -144,7 +144,7 @@ L["TAB_QUEST_DETAILS_DESCRIPTION"] = "所選任務的詳細資訊，顯示在任
 
 L["TAB_NPC_DIALOGUE"] = "NPC對話"
 L["TAB_NPC_DIALOGUE_DESCRIPTION"] =
-	"與NPC交談時開啟的視窗：任務NPC視窗和對話視窗。無論是否使用寬版任務日誌，這些設定都有效。"
+	"與NPC交談時開啟的任務NPC視窗和對話視窗。無論是否使用寬版任務日誌，這些設定都有效。"
 L["QUEST_GIVERS_HEADER"] = "任務NPC"
 L["QUEST_GIVERS_DESCRIPTION"] = "任務NPC開啟的視窗，你在這裡接受和回報任務。"
 L["GIVER_CLEANUP"] = "任務NPC視窗整理"
@@ -154,10 +154,16 @@ L["GIVER_CLEANUP_DESCRIPTION"] =
 L["GIVER_LEVELS_DESCRIPTION"] = "在任務NPC的任務清單中加上任務日誌的等級標籤，例如 %s。"
 L["PICK_BEST_REWARD"] = "選擇最佳獎勵"
 L["PICK_BEST_REWARD_DESCRIPTION"] =
-	"交付有獎勵可選的任務時，在你點擊之前先選好一個：Pawn認為是提升的第一個，否則選售價最高的那個。點擊其他獎勵即可改選。"
+	"交付有獎勵可選的任務時，在你點擊之前先選好一個。它會選Pawn認為是提升的第一個，否則選售價最高的那個。點擊其他獎勵即可改選。"
 L["MARK_BEST_REWARD"] = "標記最值錢的獎勵"
 L["MARK_BEST_REWARD_DESCRIPTION"] =
 	"在售價最高的獎勵上顯示一枚金幣，任務NPC視窗和任務日誌中都會顯示。"
+L["AUTO_ACCEPT"] = "自動接受任務"
+L["AUTO_ACCEPT_DESCRIPTION"] =
+	"接受你的任務路線設定會讓你去接取的任務。護送、地城及這些設定未包含的其他任務仍會等你處理。與任務NPC交談時按住Shift即可自己操作。"
+L["AUTO_TURN_IN"] = "自動回報任務"
+L["AUTO_TURN_IN_DESCRIPTION"] =
+	"回報你已完成的任務。有獎勵可選的任務會等你選好一個。與任務NPC交談時按住Shift即可自己操作。"
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "此字型是任務NPC視窗整理的一部分，因此需要開啟該功能。"
 
 --------------------------------------------------------------------------------
@@ -166,8 +172,8 @@ L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "此字型是任務NPC視窗整理的一部�
 
 L["FONT_HEADER"] = "字型"
 L["FONT_LIST_DESCRIPTION"] = "任務清單中區域名稱和任務的字型。"
-L["FONT_DETAILS_DESCRIPTION"] = "任務詳細資訊的字型：標題、小標題和任務文字。"
-L["FONT_DIALOGUE_DESCRIPTION"] = "任務NPC視窗和對話視窗的字型：標題、小標題和任務文字。"
+L["FONT_DETAILS_DESCRIPTION"] = "任務詳細資訊的字型，用於標題、小標題和任務文字。"
+L["FONT_DIALOGUE_DESCRIPTION"] = "任務NPC視窗和對話視窗的字型，用於標題、小標題和任務文字。"
 L["FONT_WINDOW_DESCRIPTION"] = "視窗標題、任務數量和回報列的字型。"
 L["FONT_FACE"] = "字體樣式"
 L["FONT_FACE_DESCRIPTION"] =
@@ -219,14 +225,15 @@ L["SHARE_ON_PICK_UP_DESCRIPTION"] =
 L["SHARE_ON_PICK_UP_PRINT"] = "已將%s分享給%s。"
 L["ZONE_SHARE_OFFERS"] = "告訴我新隊友需要什麼"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
-	"有人加入你的隊伍時，在聊天框告訴你：你在這個區域的任務中，有多少是對方沒有而你可以分享的，方便你點擊分享任務。不會向任何人發送訊息。在地城或團隊中不會提醒。"
+	"有人加入你的隊伍時，在聊天框告訴你在這個區域的任務中有多少是對方沒有而你可以分享的，方便你點擊分享任務。不會向任何人發送訊息。在地城或團隊中不會提醒。"
 L["ZONE_SHARE_OFFERS_SOUND"] = "播放音效"
 L["ZONE_SHARE_OFFERS_SOUND_DESCRIPTION"] = "在訊息的同時播放提示音，適合聊天繁忙的時候。"
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "立即播放這個音效，無論音效是否開啟。"
 L["SAMPLE_EXAMPLE"] = "範例"
 L["SAMPLE_QUEST_LOADING"] = "正在載入任務ID：%d"
 L["DUNGEON_QUESTS_HEADER"] = "地城任務"
-L["DUNGEON_QUESTS_INTRO"] = "當你和隊伍進入地城時，會通報並分享你在其中的任務。"
+L["DUNGEON_QUESTS_INTRO"] =
+	"當你和隊伍進入地城時，會通報並分享你在其中的任務，並在聊天中列出你漏掉的任務。"
 L["DUNGEON_ANNOUNCE"] = "地城任務自動通報"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
 	"告訴隊友你在剛進入的地城裡還有哪些任務要做，讓大家知道要留意什麼。可以回報的任務不會列出。裝有 Questie 時，目標位於其中的任務也算在內，包括職業任務。在團隊中不會進行。"
@@ -256,10 +263,9 @@ L["MAPS_SUB_PANELS_DESCRIPTION"] =
 	"每張地圖的設定位於此頁面下方的各個頁面中：小地圖、區域地圖，以及大陸與世界地圖。"
 L["ROUTES_NEED_QUESTIE"] = "Questie 已關閉，因此沒有可顯示的路線。請在插件列表中啟用 Questie。"
 L["MAPS_NEED_MARKERS"] =
-	"路徑點標記已關閉，因此這些設定不會生效。它的開關在地圖與目標頁面上。"
+	"地圖與目標已關閉，因此這些設定不會生效。它的開關在地圖與目標頁面上。"
 L["TAB_MINIMAP"] = "小地圖"
-L["TAB_MINIMAP_DESCRIPTION"] =
-	"小地圖上的 Questie 圖示會準確顯示目標的重生位置和拾取地點，因此始終保留。路線標記可以顯示在它們旁邊。"
+L["TAB_MINIMAP_DESCRIPTION"] = "路線的路徑點標記可以顯示在小地圖上的 Questie 圖示旁邊。"
 L["SHOW_MINIMAP_MARKERS"] = "在小地圖上顯示路徑點標記"
 L["SHOW_MINIMAP_MARKERS_DESCRIPTION"] =
 	"在小地圖上為路線的每個路徑點放置一個小標記，位於 Questie 圖示旁邊。將滑鼠游標停在標記上可查看其任務。"
@@ -272,17 +278,21 @@ L["FULL_SIZE_MAP_DESCRIPTION"] =
 L["HIDE_QUESTIE_ICONS"] = "隱藏路線上的任務圖示"
 L["HIDE_QUESTIE_ICONS_DESCRIPTION"] =
 	"隱藏路線上目標的 Questie 地圖圖示，以及暴雪內建的任務標識和目標區域，由路線標記代替顯示。隊友目標的 Questie 半透明圖示也會隱藏。將滑鼠游標停在標記上可查看 Questie 圖示。"
+L["HIDE_PLANNED_MARKERS"] = "隱藏暫時無法完成的路徑點"
+L["HIDE_PLANNED_MARKERS_DESCRIPTION"] =
+	'隱藏暫時還不能接取的任務及其目標和交還處的標記，即顯示"……後"的那些。路線仍會經過這些位置，等你能接取或交還該任務時，標記就會顯示。'
 L["MARKER_SIZE"] = "標記大小"
 L["MARKER_SIZE_DESCRIPTION"] = "路線標記在區域地圖上的大小。"
 L["MARKER_SIZE_SMALL"] = "小"
 L["MARKER_SIZE_MEDIUM"] = "中"
 L["MARKER_SIZE_LARGE"] = "大"
 L["MARKER_SIZE_HUGE"] = "特大"
-L["WAYPOINTS_SHOWN"] = "顯示的路徑點"
+-- TRANSLATORS: a setting on the Zone Map page, and the Quest Arrow menu's row whose sub-menu picks the same thing
+L["WAYPOINTS_SHOWN"] = "在區域地圖上顯示"
 L["WAYPOINTS_SHOWN_DESCRIPTION"] =
-	"區域地圖繪製多少路線。完整路線仍會規劃：在這些路徑點之後，一個 … 標記指向路線的下一步，滑鼠懸停即可看到其餘部分。點擊它會顯示完整路線，直到你關閉地圖。"
--- TRANSLATORS: a Waypoints Shown choice; %d is how many waypoints, 5, 10 or 20
-L["WAYPOINTS_SHOWN_NEXT"] = "接下來 %d 個"
+	"區域地圖繪製多少路線。完整路線仍會規劃。在這些路徑點之後，一個 … 標記指向路線的下一步，滑鼠懸停即可看到其餘部分。點擊它會顯示完整路線，直到你關閉地圖。"
+-- TRANSLATORS: a choice of WAYPOINTS_SHOWN, on the Zone Map page and the Quest Arrow's menu; %d is how many waypoints, 5, 10 or 20
+L["WAYPOINTS_SHOWN_NEXT"] = "接下來 %d 個目標"
 L["WAYPOINTS_SHOWN_ALL"] = "完整路線"
 L["TAB_WIDE_MAP"] = "大陸與世界地圖"
 L["TAB_WIDE_MAP_DESCRIPTION"] =
@@ -301,7 +311,9 @@ L["TAB_QUEST_ROUTE"] = "任務路線"
 L["TAB_QUEST_ROUTE_DESCRIPTION"] =
 	"區域地圖上的一條路線，從你所在的位置出發，按完成順序經過你的路徑點標記。"
 L["FEATURE_QUEST_ROUTE_NEEDS_MARKERS"] =
-	"任務路線連接各個路徑點標記，因此只有在路徑點標記開啟時才會顯示。"
+	"任務路線連接各個路徑點標記，因此只有在地圖與目標開啟時才會顯示。"
+L["QUEST_ROUTE_OFF_STILL_ARROW"] =
+	"任務路線已關閉，因此不會繪製線條。這些設定仍會決定任務箭頭的路徑點。"
 L["ROUTES_LINE_HEADER"] = "路線線條"
 L["ROUTES_LINE_DESCRIPTION"] = "從你的位置通往每個標記的移動圓點。"
 L["LINE_SPEED"] = "線條速度"
@@ -323,10 +335,10 @@ L["LOCAL_QUEST_RANGE"] = "搜尋範圍"
 L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
 	"發布任務者離你多少碼以內才算數。低於 400 時，你可能會在路線發現任務發布者之前就從其身邊走過。"
 L["LOCAL_ESCORT_QUESTS"] = "護送任務"
-L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] = "需要一路保護 NPC 的任務，耗時且常需隊伍。"
+L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] = "引導你接取需要一路保護 NPC 的任務，耗時且常需隊伍。"
 L["LOCAL_OTHER_ZONE_QUESTS"] = "目標在其他區域的任務"
 L["LOCAL_OTHER_ZONE_QUESTS_DESCRIPTION"] =
-	"有目標或交任務地點只在你所在區域之外的任務，例如讓你前往下一個城鎮的任務。"
+	"引導你接取目標或交任務地點只在你所在區域之外的任務，例如讓你前往下一個城鎮的任務。"
 L["LOCAL_QUEST_LEVEL"] = "最低任務等級"
 L["LOCAL_QUEST_LEVEL_DESCRIPTION"] =
 	'比你低這麼多級以上的任務不計入。"無限制"也包含灰色任務，以 Questie 顯示的為準。'
@@ -346,13 +358,13 @@ L["WHAT_TO_ROUTE_DESCRIPTION"] =
 	"任務日誌裡的任務總在路線上；這些設定選擇路線引導你去接什麼。"
 L["PLAN_AHEAD_HEADER"] = "提前規劃"
 L["PLAN_AHEAD_DESCRIPTION"] = "路線向前尋找可接任務的範圍。"
--- TRANSLATORS: Plan Ahead's three choices are also choices on the Quest Arrow's menu
-L["PLAN_AHEAD_YOURS"] = "僅你的任務"
+-- TRANSLATORS: Plan Ahead's three choices, also the choices under ROUTES_MENU_ROUTE_HEADER on the Quest Arrow's menu
+L["PLAN_AHEAD_YOURS"] = "僅我的任務"
 L["PLAN_AHEAD_YOURS_DESCRIPTION"] = "只有你任務日誌裡的任務，就像以前的 QuestHelper 插件。"
-L["PLAN_AHEAD_NEARBY"] = "你的任務和附近可接任務"
+L["PLAN_AHEAD_NEARBY"] = "我的任務 + 附近可接任務"
 L["PLAN_AHEAD_NEARBY_DESCRIPTION"] = "你附近的任務發布者，作為去接任務的路徑點。"
--- TRANSLATORS: the same words as PLAN_AHEAD_HEADER: the choice that plans the whole zone ahead
-L["PLAN_AHEAD_ZONE"] = "提前規劃"
+-- TRANSLATORS: the choice that plans the whole zone ahead
+L["PLAN_AHEAD_ZONE"] = "區域內所有任務"
 L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
 	"整個區域的接任務、目標和交任務，以及後續任務，讓你在前往區域某處之前就接好那裡的所有任務。尚未接受的任務目標顯示為灰色標記。規劃得越遠，計算時間越長。"
 L["QUEST_DIFFICULTY_HEADER"] = "任務難度"
@@ -363,12 +375,13 @@ L["QUEST_TYPES_DESCRIPTION"] = "路線引導你去接的任務類型。"
 L["QUEST_TYPES_UNCHECKED"] = "未勾選時仍會以灰色顯示在地圖上並註明原因。"
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "精英任務"
-L["PICK_UP_ELITE_DESCRIPTION"] = "與你同級的精英任務單人可解；高 4 級的可能需要一兩個朋友。"
+L["PICK_UP_ELITE_DESCRIPTION"] =
+	"引導你接取精英任務。與你同級的單人可解；高 4 級的可能需要一兩個朋友。"
 L["PICK_UP_GROUP"] = "團體任務"
 L["PICK_UP_GROUP_DESCRIPTION"] =
-	"為隊伍設計的任務。與你同級的通常單人可解；高幾級的可能需要一兩個朋友。"
+	"引導你接取為隊伍設計的任務。與你同級的通常單人可解；高幾級的可能需要一兩個朋友。"
 L["PICK_UP_PVP"] = "PvP 任務"
-L["PICK_UP_PVP_DESCRIPTION"] = "需要你與其他玩家戰鬥，或把你送進戰場的任務。"
+L["PICK_UP_PVP_DESCRIPTION"] = "引導你接取需要與其他玩家戰鬥，或把你送進戰場的任務。"
 L["PICK_UP_DUNGEON"] = "地城任務"
 -- TRANSLATORS: PICK_UP_DUNGEON on games with heroic dungeons (TBC and later)
 L["PICK_UP_DUNGEON_HEROIC"] = "地城和英雄任務"
@@ -404,11 +417,10 @@ L["ARROW_SIZE_DESCRIPTION"] = "任務箭頭及其下方文字的大小。"
 L["LOCK_ARROW"] = "鎖定任務箭頭"
 L["LOCK_ARROW_DESCRIPTION"] = "將任務箭頭固定在原位，拖曳不會有作用。"
 L["RESET_ARROW"] = "重置箭頭位置"
-L["RESET_ARROW_CONFIRM"] = "要將任務箭頭移回初始位置嗎？"
 L["RESET_ARROW_DESCRIPTION"] = "將任務箭頭放回初始位置，即畫面頂端中間。"
 L["QUEST_ARROW_TEXT_HEADER"] = "箭頭下方"
 L["QUEST_ARROW_TEXT_DESCRIPTION"] = "任務箭頭在下方列出的內容。"
-L["SHOW_DISTANCE"] = "顯示距離"
+L["SHOW_DISTANCE"] = "顯示到下一個目標的距離"
 -- TRANSLATORS: the first %s is ROUTES_OBJECTIVE_AREA and the second is ROUTES_ARRIVED, as the Quest Arrow shows them
 L["SHOW_DISTANCE_DESCRIPTION"] =
 	'顯示下一個路徑點還有多少碼。無論是否開啟，都會顯示"%s"和"%s"。'
@@ -422,11 +434,11 @@ L["QUESTS_LISTED_DESCRIPTION"] =
 L["SHOW_ITEM_BUTTONS"] = "顯示任務物品按鈕"
 L["SHOW_ITEM_BUTTONS_DESCRIPTION"] =
 	"在任務箭頭列出的每個有可用物品的任務旁放一個按鈕，例如需要投擲、種下或對目標使用的物品。點擊按鈕即可使用該物品，也可以在 Pretty Wide Quest Log 頁面的按鍵設定中為使用任務物品設定按鍵，以使用第一個物品。戰鬥中按鈕會保持原位，直到戰鬥結束。"
--- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_NEXT_OBJECTIVE
-L["SHOW_NEXT_OBJECTIVE"] = "顯示下一個目標"
+-- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_NEXT
+L["SHOW_NEXT_OBJECTIVE"] = "顯示後續目標"
 -- TRANSLATORS: the first %s is ROUTES_OBJECTIVE_AREA and the second is ROUTES_NEXT_OBJECTIVE, as the Quest Arrow shows them
 L["SHOW_NEXT_OBJECTIVE_DESCRIPTION"] =
-	'在"%s"時，於其下方以暗色列出"%s"：一個指向再下一個路徑點的小箭頭，以及在那裡要做的事。'
+	'在"%s"時，於其下方以暗色列出"%s"，附帶一個指向再下一個路徑點的小箭頭，以及在那裡要做的事。'
 L["QUEST_ARROW_HIDING_HEADER"] = "隱藏"
 L["QUEST_ARROW_HIDING_DESCRIPTION"] = "任務箭頭何時自動隱藏。"
 L["HIDE_IN_RAIDS"] = "在團隊中隱藏"
@@ -493,12 +505,7 @@ L["WOWHEAD_LINK_COPY"] = "按 Ctrl+C（Mac 上為 Cmd+C）複製 Wowhead 連結�
 L["EXPAND_ALL"] = "全部展開"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "沒有符合的任務。"
--- TRANSLATORS: the tooltip of the quest right-click menu's gray Share Quest row, out of a party
-L["QUEST_MENU_SHARE_NO_PARTY"] = "加入隊伍後才能分享。"
--- TRANSLATORS: the tooltip of the gray Share Quest row, for a quest the game doesn't let you share
-L["QUEST_MENU_SHARE_CANT"] = "此任務無法分享。"
--- TRANSLATORS: the tooltip of the gray Track or Untrack row while in combat
-L["QUEST_MENU_IN_COMBAT"] = "戰鬥中無法進行。"
+L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "移出路線"
 L["COLLAPSE_ALL"] = "全部收合"
 L["TRACK_ALL"] = "全部追蹤"
 L["UNTRACK_ALL"] = "全部取消追蹤"
@@ -525,6 +532,7 @@ L["ZONE_INFO_NOT_SHAREABLE"] = "不可分享"
 L["ZONE_INFO_NEEDED_FOR"] = "需要它的任務"
 L["ZONE_INFO_LINK_ITEM"] = "在聊天中連結"
 L["ZONE_INFO_IN_BAGS"] = "背包中"
+L["ZONE_INFO_IN_BANK"] = "銀行中"
 L["ZONE_INFO_MENU_QUEST"] = "此任務"
 L["ZONE_INFO_MENU_HERE"] = "你所在的位置"
 L["ZONE_INFO_MENU_LOG"] = "你的任務"
@@ -644,7 +652,6 @@ L["ROUTES_CLICK_RIGHT"] = "右鍵點擊"
 L["ROUTES_CLICK_LEFT"] = "左鍵點擊"
 L["ROUTES_CLICK_MIDDLE"] = "中鍵點擊"
 L["ROUTES_CLICK"] = "點擊"
-L["ROUTES_CLICK_SHIFT"] = "Shift + 左鍵點擊"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "使用物品"
 -- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
@@ -661,16 +668,6 @@ L["ROUTES_ADD_TO_ROUTE"] = "加入路線"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
 L["ROUTES_TAKE_OFF_ROUTE"] = "移出路線"
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "重設此區域"
--- TRANSLATORS: the tooltip of Reset This Zone: the first %s is ROUTES_RESET_ZONE_OBJECTIVES (or _ONE), the second the zone
-L["ROUTES_RESET_ZONE_TIP"] = "恢復%s，位於%s。"
--- TRANSLATORS: as ROUTES_RESET_ZONE_TIP, then the last %s is ROUTES_RESET_ZONE_QUESTS (or _ONE): quests the player put on the route there
-L["ROUTES_RESET_ZONE_TIP_ADDED"] = "恢復%s，位於%s，並移除你加入的%s。"
--- TRANSLATORS: %d is how many, 0 or 2 and more; inside ROUTES_RESET_ZONE_TIP
-L["ROUTES_RESET_ZONE_OBJECTIVES"] = "%d個已忽略的目標"
-L["ROUTES_RESET_ZONE_OBJECTIVES_ONE"] = "1個已忽略的目標"
--- TRANSLATORS: %d is how many, 2 and more; inside ROUTES_RESET_ZONE_TIP_ADDED
-L["ROUTES_RESET_ZONE_QUESTS"] = "%d個任務"
-L["ROUTES_RESET_ZONE_QUESTS_ONE"] = "1個任務"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "顯示完整路線"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
@@ -698,27 +695,27 @@ L["ROUTES_MAP_TOGGLE_NOTE"] = "隱藏後，改為顯示Questie自己的圖示。
 L["ROUTES_MAP_ZONE_MAPS"] = "區域地圖"
 -- TRANSLATORS: the same switch on a continent's or the world's map
 L["ROUTES_MAP_WORLD_MAPS"] = "大陸和世界地圖"
-L["ROUTES_ZONE_RESET"] = "區域已重設：在此忽略的目標已回到路線上。"
-L["ROUTES_GROUP_LEFT_CLEARED"] = "已離開隊伍：已忽略的隊伍目標和隊友已回到路線上。"
+L["ROUTES_ZONE_RESET"] = "區域已重設。在此忽略的目標已回到路線上。"
+L["ROUTES_GROUP_LEFT_CLEARED"] = "已離開隊伍。已忽略的隊伍目標和隊友已回到路線上。"
 -- TRANSLATORS: %s is a party member's name, or a list of them
-L["ROUTES_MEMBER_LEFT_CLEARED"] = "%s 已離開隊伍：為其忽略的目標已回到路線上。"
--- TRANSLATORS: the Quest Arrow menu's label over the current objective's rows
-L["ROUTES_MENU_SECTION_CURRENT"] = "目前目標"
--- TRANSLATORS: beside an objective under the mouse on the Quest Arrow's menu; a click leaves it off the route
-L["ROUTES_MENU_IGNORE"] = "忽略"
--- TRANSLATORS: the tooltip of an objective's row under Current Objectives on the Quest Arrow's menu
-L["ROUTES_MENU_IGNORE_TIP"] = "點擊後將其移出路線，直到重設區域。"
--- TRANSLATORS: the tooltip of an ignored objective's row in the Quest Arrow menu's Ignored list
-L["ROUTES_MENU_PUT_BACK_TIP"] = "點擊後將其放回路線。"
+L["ROUTES_MEMBER_LEFT_CLEARED"] = "%s 已離開隊伍。為其忽略的目標已回到路線上。"
 -- TRANSLATORS: rows on the Quest Arrow's menu that each open a sub-menu of its switches
-L["ROUTES_MENU_SECTION_ROUTE"] = "路線"
-L["ROUTES_MENU_SECTION_SHOW"] = "顯示"
--- TRANSLATORS: the label over the switches under the Plan Ahead choices, in the Quest Arrow menu's Route sub-menu
-L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "同時加入路線"
--- TRANSLATORS: beside an objective on the Quest Arrow's menu that is at the Next Objective, not the current one
-L["ROUTES_MENU_NEXT"] = "下一個"
--- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored
-L["ROUTES_MENU_IGNORED"] = "已忽略"
+L["ROUTES_MENU_SECTION_ROUTE"] = "規劃"
+L["ROUTES_MENU_SECTION_SHOW"] = "箭頭"
+-- TRANSLATORS: the label over the switches under the Plan Ahead choices, in the Quest Arrow menu's Plan sub-menu
+L["ROUTES_MENU_SECTION_ALSO_ROUTE"] = "同時包含"
+-- TRANSLATORS: the Quest Arrow menu's row that opens its ignore list, with how many are ignored once any are
+L["ROUTES_MENU_IGNORED"] = "忽略"
+-- TRANSLATORS: the label over the Plan Ahead choices in the Quest Arrow menu's Plan sub-menu
+L["ROUTES_MENU_ROUTE_HEADER"] = "路線"
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu: the dimmed Next Objective line under the arrow
+L["ROUTES_MENU_SHOWN_NEXT"] = "後續目標"
+-- TRANSLATORS: a choice under WAYPOINTS_SHOWN on the Quest Arrow's menu (no markers on the zone map), and the gray row in the Ignore sub-menu while nothing is ignored
+L["ROUTES_MENU_NONE"] = "無"
+-- TRANSLATORS: the Quest Arrow menu's row naming what a right-click on the arrow does
+L["ROUTES_MENU_IGNORE_CURRENT"] = "忽略目前目標"
+-- TRANSLATORS: the Quest Arrow menu's row naming what a middle-click on the arrow does
+L["ROUTES_MENU_RESET_ZONE"] = "重設目前區域"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
 L["ROUTES_MENU_TURN_IN"] = "回報 %s"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -733,24 +730,23 @@ L["ROUTES_MENU_SHOWN_FLIGHTS"] = "飛行點"
 L["ROUTES_MENU_SHOWN_PARTY"] = "隊友的任務"
 L["ROUTES_MENU_ON"] = "開啟"
 L["ROUTES_MENU_OFF"] = "關閉"
+-- TRANSLATORS: beside Arrow on the Quest Arrow's menu, how many of its switches are on; %d is the count
 L["ROUTES_MENU_COUNT_ON"] = "%d 開啟"
+-- TRANSLATORS: the same, for the switches that are off
 L["ROUTES_MENU_COUNT_OFF"] = "%d 關閉"
+-- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
 L["ROUTES_MENU_COUNTS"] = "%s，%s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "不在本區域"
 L["ROUTES_MENU_NO_QUESTIE"] = "無 Questie"
 L["ROUTES_MENU_OFFLINE"] = "離線"
-L["ROUTES_MENU_SHOWN_DISTANCE"] = "距離"
+L["ROUTES_MENU_SHOWN_DISTANCE"] = "到下一個目標的距離"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "任務與目標"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "任務物品按鈕"
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "選取按鈕"
-L["ROUTES_MENU_TARGET_BUTTON_TIP"] =
-	"在任務箭頭列出的、還有怪物要殺的任務旁放一個按鈕。點擊即可選取該怪物。"
 L["ROUTES_MENU_OPTIONS"] = "任務箭頭選項"
-L["ROUTES_MENU_LOCKED"] = "任務箭頭已鎖定。在任務箭頭選項中解鎖後才能拖曳。"
-L["ROUTES_MENU_NOTHING_TO_IGNORE"] = "此路徑點目前沒有可忽略的內容。"
-L["ROUTES_MENU_PARTY_SOLO"] = "加入隊伍後，也可將隊友的目標加入路線。"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
-L["ROUTES_ZONE_DONE"] = "%s已完成：路線上沒有剩餘內容。"
+L["ROUTES_ZONE_DONE"] = "%s已完成。接取更多任務以繼續路線。"
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
 L["ROUTES_HEARTH_TO"] = "爐石回到%s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it

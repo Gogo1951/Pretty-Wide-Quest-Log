@@ -1,6 +1,10 @@
 local ADDON_NAME, ns = ...
 
--- Routes: the route's line of marching dots on the world map (Routes-Map.lua draws it)
+--[[
+	Routes: the route's line on the world map, a line of small dots marching from the player through every
+	waypoint (Routes-Map.lua draws it). While joining up with the group (Routes-Group-Up.lua) it runs to the
+	join-up spot first, and on from there
+]]
 
 local routes = ns.routes
 
@@ -13,7 +17,11 @@ local UPDATE_INTERVAL = 0.05 -- Seconds between moves of the ants and the player
 -- The line
 --------------------------------------------------------------------------------
 
--- One pin as large as the map; it zooms with the map, so width and dot spacing are divided by the canvas scale
+--[[
+	One pin as large as the map. Each leg is a line of the dot art repeated along its length; sliding the
+	art along makes the dots march. The pin zooms with the map, so the width and the dots' spacing are
+	divided by the canvas scale, kept the same on screen
+]]
 local linePinMixin = {}
 
 function linePinMixin:CanvasScale()
@@ -57,7 +65,10 @@ function linePinMixin:LegAlpha(i)
 	return 1
 end
 
--- The leg out of the last waypoint shown: whole while the tail shows, else the stub to the "…" marker
+--[[
+	The leg out of the last waypoint shown: the whole leg while the tail shows, else the stub to the "…"
+	marker. Nothing to do while the whole route is drawn
+]]
 function linePinMixin:PlaceStubLeg()
 	local i = self.lastShown and self.lastShown + 1
 	local leg = i and self.legs[i]
@@ -86,6 +97,7 @@ function linePinMixin:ShowTail(alpha)
 	self:MarchAnts()
 end
 
+-- Every leg's width, the join-up leg's too (PlacePlayerLeg)
 function linePinMixin:ApplyWidths()
 	local thickness = LINE_WIDTH / self:CanvasScale()
 	for _, leg in ipairs(self.legs) do

@@ -4,13 +4,16 @@ local LAYOUT = ns.LAYOUT
 
 -- Every client: where the selected quest sits in its chain (Quest-Chain-Data.lua), in the quest details.
 
--- The current part's band: the text's own color, faint, so it shows on any skin
+-- Behind this quest's line, so it reads as the one you're on: the text's own color, faint, so it shows on any skin
 local CURRENT_PART_BAND_ALPHA = 0.12
 local CURRENT_PART_BAND_MARGIN = LAYOUT.SPACE.LINE -- Above and below the row, so the band leaves room around the badge
 local TURNED_IN_ALPHA = 0.6 -- A turned-in part's name, so the parts still ahead stand out
 local ROW_GAP = LAYOUT.HEADER_GAP -- Between parts: the quest list's space above a zone
 
--- Quest log colors are made for dark backgrounds, so the level sits on a dark shade of its color to read on any skin
+--[[
+	The level badge: the part's quest log color on a dark shade of the same color. Those colors are made for
+	dark backgrounds, so on its own box the level reads on the parchment and on any skin alike
+]]
 local BADGE_SHADE = 0.3 -- Of the quest log color, for the box
 local BADGE_PAD_X = LAYOUT.SPACE.NEAR -- Clear of the round ends
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
@@ -44,7 +47,10 @@ end
 -- Badges
 --------------------------------------------------------------------------------
 
--- Every badge is as wide as the widest could be, so the names line up down the chain
+--[[
+	Every badge is as wide as the widest one could be: two of the widest digit and the widest letter, in
+	the badge's font, so the names line up down the chain. Measured on a hidden FontString once per font
+]]
 local BADGE_SUFFIXES = { "", L["QUEST_SUFFIX_ELITE"] }
 for _, kind in pairs(ns.QUEST_TAG_SUFFIXES) do
 	BADGE_SUFFIXES[#BADGE_SUFFIXES + 1] = L["QUEST_SUFFIX_" .. kind]
@@ -75,7 +81,13 @@ end
 -- The Section
 --------------------------------------------------------------------------------
 
--- Each client's details place the section below the rewards
+--[[
+	A Quest Chain heading, counting this quest's place ("Quest Chain (3 of 5)"), over one row per part, marked in the objectives' check column: a check for
+	each part turned in. Then the part's level in its quest log color on a badge, and its name in the
+	Description text's color, faded once turned in. This quest's row sits on a faint band instead of a
+	mark. Hovering a row shows Questie's tooltip for that quest. Each client's details place it below
+	the rewards
+]]
 function ns.CreateQuestChainSection(parent)
 	local section = CreateFrame("Frame", nil, parent)
 	section:SetWidth(LAYOUT.CONTENT_WIDTH)
@@ -87,7 +99,10 @@ function ns.CreateQuestChainSection(parent)
 	return section
 end
 
--- A pill: two masked round caps and a middle, all one solid color so the overlaps don't show
+--[[
+	A pill: a cap at each end, the game's circle mask over a square as tall as the pill, and a middle
+	between the caps' centers. All three are one solid color, so where they overlap doesn't show
+]]
 local function CreateBadge(parent)
 	local badge = CreateFrame("Frame", nil, parent)
 	badge.pieces = {}
@@ -149,7 +164,10 @@ local function Row(section, index)
 	return row
 end
 
--- The shadow is read off the FontString, as skins (ElvUI) set it there rather than on its font object
+--[[
+	source's font, color and shadow. The shadow gives the Description heading and text their weight;
+	read off the FontString itself, as skins (ElvUI) set it there rather than on its font object
+]]
 local function CopyFont(region, source)
 	local file, size, flags = source:GetFont()
 	if file and size then
@@ -167,7 +185,10 @@ local function ColorRow(row, textSource)
 	row.Band:SetColorTexture(red, green, blue, CURRENT_PART_BAND_ALPHA)
 end
 
--- Skins (ElvUI) recolor the Description heading and text after the details fill, so the section follows each recolor
+--[[
+	Skins (ElvUI) recolor the Description heading and text only after the details are filled, so the
+	section would keep Blizzard's parchment colors. It follows each later recoloring of its sources instead
+]]
 local function FollowSourceColors(section, headingSource, textSource)
 	if section.headingSource then
 		return
@@ -186,7 +207,10 @@ local function FollowSourceColors(section, headingSource, textSource)
 	end
 end
 
--- Returns whether it shows
+--[[
+	Fills the section for questID in the fonts and colors of the details' Description heading and text.
+	Returns whether it shows
+]]
 function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 	local parts, position
 	if questID then
