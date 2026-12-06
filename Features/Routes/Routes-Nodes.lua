@@ -1,8 +1,18 @@
 local _, ns = ...
 
 --[[
-	Routes: the route's nodes from Questie's log and database. Only spawns in the player's zone count
-	(routes.IsInZone), on the player's side of a city's walls (start.city), whichever zone the quest is filed under
+	Routes: the route's nodes, from Questie's quest log and database. Every objective not yet done becomes
+	a node whose candidates are its blobs (Routes-Blobs.lua), and every done quest's turn-in a node too (a
+	quest not yet done has its turn-in planned ahead, shown only with Plan Ahead). A
+	dungeon or raid quest's objectives are left out, as they're inside the instance, but its turn-in is a
+	node like any other's, where the NPC or object is out in the world: one inside the instance is left out
+	too. Routes-Solver.lua orders them; Routes-Stops.lua
+	makes the stops.
+
+	Only the zone the player is in counts, with the caves and cities inside it and a zone linked to it
+	(routes.IsInZone), on the player's side of a city's walls (start.city): an objective's spawns or a
+	turn-in elsewhere are left out, whichever zone the quest is filed under, so a quest from another zone
+	with mobs in this one is on the route, and a quest of this zone's whose mobs are all elsewhere isn't
 ]]
 
 local routes = ns.routes
@@ -25,8 +35,10 @@ local WORKED_MEMORY = 600 -- Seconds a spread-out objective's camp, worked and l
 --------------------------------------------------------------------------------
 
 --[[
-	Blobs by objective or quest, for the zone they were made in; rebuilt only when Questie's spawn list count
-	changes. Weak keys, so a quest left behind lets go of its blobs
+	Blobs already worked out, by objective (for its spawns) and by quest (for its turn-in), for the zone
+	(and side of a city's walls) they were worked out in. Spawns don't move, so a later plan reuses them
+	rather than gathering every spawn into blobs again. An objective's are worked out again only once Questie
+	has changed its spawn list (how many entries it has). Weak keys, so a quest left behind lets go of its blobs
 ]]
 local blobCache = setmetatable({}, { __mode = "k" })
 
@@ -85,7 +97,10 @@ local function ForEachFinisher(quest, add)
 end
 routes.ForEachFinisher = ForEachFinisher
 
--- With outdoors, only spawns out in the world: a dungeon or raid quest's turn-in can be at the instance's end
+--[[
+	Where the quest is turned in: every spawn of every NPC and object that takes it. With outdoors, only
+	those out in the world, for a dungeon or raid quest whose turn-in can be at the end of the instance
+]]
 local function GatherTurnInBlobs(quest, start, yield, outdoors)
 	local points = NewPoints()
 	ForEachFinisher(quest, function(spawns, name)
@@ -110,7 +125,12 @@ local function ByKey(a, b)
 	return a.key < b.key
 end
 
--- Camps of a spread-out objective worked then left, by node key then BlobKey to when left; routes.ResetZone clears it
+--[[
+	Camps of a spread-out objective the player worked (its count went up there) and then walked out of, by
+	node key, each blob's place (BlobKey) to when they left. Leaving one says "more along the route will do":
+	for WORKED_MEMORY the route plans that objective at another of its camps, or picks it up on the way,
+	rather than pointing back. routes.ResetZone clears it
+]]
 routes.worked = {}
 
 local function BlobKey(blob)
@@ -149,13 +169,17 @@ end
 	Nodes, start ({ x, y, instance, zone }) and engaged; nil while Questie isn't ready or there's no position.
 	quest and objective are Questie's live tables; requires lists the nodes one must wait on
 ]]
-function routes.BuildNodes(yield)
+-- side: a city's map, or false for outside its walls, to plan that side of the zone instead of the player's
+function routes.BuildNodes(yield, side)
 	if not routes.IsQuestieReady() then
 		return nil
 	end
 	local x, y, instance, zone, corpse, city = routes.Origin()
 	if not (x and instance and zone) then
 		return nil
+	end
+	if side ~= nil then
+		city = side or nil
 	end
 	-- city: the side of a city's walls the route keeps to (Routes-Blobs.lua's AddSpawns), nil outside one
 	local start = { x = x, y = y, instance = instance, zone = zone, corpse = corpse, city = city }
@@ -175,7 +199,12 @@ function routes.BuildNodes(yield)
 			-- Timed and escort quests go ahead of the rest, the one turned in nearest first
 			local urgent = state ~= -1 and (timed[questID] or IsEscort(questID)) or nil
 			local turnInDistance = urgent and TurnInDistance(quest, start, yield, instanceQuest) or nil
-			-- An objective left with no node (no spawns, or ignored) means the route can't finish it: no turn-in ahead
+			--[[
+				Its objectives' nodes, and whether any objective left has none (no spawns to go to, or
+				ignored), in which case the route can't finish the quest and plans no turn-in ahead for it.
+				One the player has done that the party still needs is helping; one the route can't plan is
+				simply left off, and the player turns in
+			]]
 			local objectiveNodes, unplanned, helping = {}, false, false
 			local needs = state ~= -1 and not instanceQuest and routes.PartyNeeds(questID) or nil
 			if (state == 0 or needs) and not instanceQuest then
@@ -221,8 +250,15 @@ function routes.BuildNodes(yield)
 			end
 
 			--[[
-				Planned ahead, waiting on its objectives, until ready. Hidden without Plan Ahead but still planned,
-				or the route would end in the fields and send the player to town for a ready turn-in first
+				The turn-in: once the quest is done and the party needs none of it, ready now; before then
+				(or while helping), planned ahead, waiting on every one of its objectives' nodes (requires),
+				so the route and the Quest Arrow's Next Objective show it where it falls once they're done.
+				Without Plan Ahead (routes.PlansZone) it's still planned, hidden: the player
+				walks back to hand the quest in either way, and a route planned as if they didn't would end
+				out in the fields, sending them to town first for a turn-in that's ready and then back out
+				again. The planner drops hidden ones from what's drawn (Routes-Planner.lua). None ahead for a
+				quest with an objective the route can't do, nor a dungeon or raid quest's until it's done. A
+				dungeon or raid quest's only where it's out in the world, not at the end of the instance
 			]]
 			local key = questID .. ":turnIn"
 			local ready = state == 1 and not helping
@@ -250,7 +286,14 @@ function routes.BuildNodes(yield)
 		yield()
 	end
 
-	-- Party quests the player lacks, turn-ins planned as the player's own so the route heads back with the party
+	--[[
+		The party's quests the player doesn't have, their objectives planned as the player's own, and their
+		turn-ins (questID:pt), from Questie's database: ready once nobody needs any of it, else planned ahead
+		of the objectives and hidden without Plan Ahead, as the player's own are. The route
+		then heads back to town with the party rather than ending out where their last objective is, and the
+		party's follow-ups grow from these (Routes-Chains.lua). None of a dungeon's, and no turn-in ahead
+		while an objective the party still needs has nowhere to go
+	]]
 	local predictive = routes.PlansZone()
 	for questID, quest in pairs(routes.PartyQuests(QuestLog(), yield)) do
 		if not IsInstanceQuest(questID) then
@@ -316,7 +359,10 @@ function routes.BuildNodes(yield)
 	-- A quest whose item another quest hands out waits on that quest, done first (Routes-Sub-Quests.lua)
 	routes.AddSubQuestNodes(nodes, start, log, yield)
 
-	-- Party objectives of a quest the player is to pick up wait on the pick-up, so helping earns the credit
+	--[[
+		A quest the party has that the player is to pick up: its party objectives wait on the pick-up, so the
+		two do them together once both have it, rather than the player helping before they'd get the credit
+	]]
 	local pickUpOf = {}
 	for _, node in ipairs(nodes) do
 		if node.kind == "pickUp" and not node.party then
@@ -343,5 +389,7 @@ function routes.BuildNodes(yield)
 	-- Questie's log is a hash, so its order changes; the same quests always make the same route
 	table.sort(nodes, ByKey)
 	routes.LinkOverlaps(nodes, yield)
+	-- After LinkOverlaps, so each camp is where the route can do it (Routes-Pick-Ups.lua)
+	routes.WaitForCampPickUps(nodes)
 	return nodes, start, routes.PinEngaged(nodes, start)
 end

@@ -44,13 +44,13 @@ listBar:SetPoint("BOTTOMLEFT", listBox, "BOTTOMRIGHT", 8, 4)
 
 local noQuestsText = frame:CreateFontString(nil, "OVERLAY")
 noQuestsText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
-noQuestsText:SetPoint("TOP", listBox, "TOP", 0, -96)
+noQuestsText:SetPoint("TOP", listBox, "TOP", 0, -LAYOUT.SPACE.BLOCK)
 noQuestsText:SetText(QUESTLOG_NO_QUESTS_TEXT)
 noQuestsText:Hide()
 
 local noMatchText = frame:CreateFontString(nil, "OVERLAY")
 noMatchText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
-noMatchText:SetPoint("TOP", listBox, "TOP", 0, -96)
+noMatchText:SetPoint("TOP", listBox, "TOP", 0, -LAYOUT.SPACE.BLOCK)
 noMatchText:SetText(L["QUEST_LOG_SEARCH_NONE"])
 noMatchText:Hide()
 
@@ -99,6 +99,11 @@ local function GetQuestTag(data)
 end
 
 -- The server's rating can differ from the level; the level fallback also grays a quest disabled for the session
+--[[
+	The color the game's own quest log gives a quest: how hard the server rates it for the player, which
+	can differ from what the quest's level alone suggests. Falls back to the level, which also grays out a
+	quest disabled for the session, when the server gives no rating
+]]
 local function GetQuestColor(data)
 	local difficulty = not ns.IsQuestDisabledForSession(data.questID)
 		and C_PlayerInfo.GetContentDifficultyQuestForPlayer
@@ -151,18 +156,6 @@ local function QuestMenu()
 	return questMenu
 end
 
-local function GrayRowTip(title, reason)
-	return reason and { title = title, body = reason } or nil
-end
-
-local function ShareBlockedReason(questID)
-	if not ns.IsPushableQuest(questID) then
-		return L["QUEST_MENU_SHARE_CANT"]
-	elseif not IsInGroup() then
-		return L["QUEST_MENU_SHARE_NO_PARTY"]
-	end
-end
-
 -- Abandon Quest comes last, in red, under a spacer and a line, away from Share where a slip would land on it
 local function OpenQuestMenu(row)
 	local data = row.data
@@ -186,9 +179,6 @@ local function OpenQuestMenu(row)
 			left = trackLabel,
 			leftColor = "INFO",
 			disabled = not actions.canTrack,
-			tooltip = not actions.canTrack
-					and GrayRowTip(trackLabel, InCombatLockdown() and L["QUEST_MENU_IN_COMBAT"] or nil)
-				or nil,
 			action = function()
 				ns.ToggleTracking(questID)
 			end,
@@ -198,12 +188,47 @@ local function OpenQuestMenu(row)
 			left = SHARE_QUEST,
 			leftColor = "INFO",
 			disabled = not actions.canShare,
-			tooltip = not actions.canShare and GrayRowTip(SHARE_QUEST, ShareBlockedReason(questID)) or nil,
 			action = function()
 				ns.ShareQuest(questID)
 			end,
 		},
 	}
+	-- Leave Off the Route while the route has the quest, Put Back on the Route once it's off
+	local routes = ns.routes
+	if routes and routes.IsWanted() then
+		local ignoredKeys = routes.IgnoredQuestKeys(questID)
+		if #ignoredKeys > 0 then
+			entries[#entries + 1] = {
+				kind = "action",
+				left = L["ROUTES_RIGHT_CLICK_UNIGNORE"],
+				leftColor = "INFO",
+				action = function()
+					for _, key in ipairs(ignoredKeys) do
+						routes.UnignoreTask(key)
+					end
+				end,
+			}
+		elseif #routes.QuestTasksOnRoute(questID) > 0 then
+			entries[#entries + 1] = {
+				kind = "action",
+				left = L["QUEST_MENU_LEAVE_OFF_ROUTE"],
+				leftColor = "INFO",
+				action = function()
+					routes.IgnoreQuest(questID, data.title)
+				end,
+			}
+		end
+	end
+	if ns.WOWHEAD_QUEST_URL then
+		entries[#entries + 1] = {
+			kind = "action",
+			left = L["WOWHEAD_LINK_ACTION"],
+			leftColor = "INFO",
+			action = function()
+				StaticPopup_Show("PRETTYWIDEQUESTLOG_WOWHEAD", nil, nil, ns.WOWHEAD_QUEST_URL .. questID)
+			end,
+		}
+	end
 	if ns.CanAbandonQuest(questID) then
 		entries[#entries + 1] = { kind = "spacer" }
 		entries[#entries + 1] = { kind = "separator" }
@@ -251,6 +276,10 @@ local function Row_OnClick(self, button)
 	end
 end
 
+--[[
+	A zone name shows its Share Quests button on hover (Zone-Share.lua); a quest lists the party
+	members who have it
+]]
 local function Row_OnEnter(self)
 	ColorRow(self, true)
 	local data = self.data
@@ -315,7 +344,10 @@ local function SetupRow(row)
 	row:SetScript("OnLeave", Row_OnLeave)
 end
 
--- Rows are recycled between headers, quests and spacers, so each is set up from scratch
+--[[
+	Rows are recycled between zone headers, quests and the blank spacers above headers, so each one is
+	set up from scratch for whatever it's showing now
+]]
 local function InitRow(row, data)
 	if not row.Text then
 		SetupRow(row)
@@ -373,6 +405,7 @@ local function InitRow(row, data)
 			used = used + row.PartyCount:GetStringWidth() + SPACE.TIGHT + 16 + SPACE.LINE
 		end
 
+		-- Shorten the title if it would run into the party count or the tag
 		local room = LAYOUT.LIST_WIDTH - textX - used
 		if row.Text:GetStringWidth() > room then
 			row.Text:SetWidth(room)
@@ -419,6 +452,10 @@ trackButton:SetScript("OnClick", function(self)
 	ns.SetAllTracked(self.questIDs, self.trackAll)
 end)
 
+--[[
+	Collapse All while any zone is open, Expand All once every zone is collapsed. Track All while some
+	quest Questie or the watch list can still take isn't tracked, Untrack All once none is left
+]]
 local function UpdateListButtons(quests, allCollapsed)
 	expandButton.allCollapsed = allCollapsed
 	expandButton:SetText(allCollapsed and L["EXPAND_ALL"] or L["COLLAPSE_ALL"])
@@ -443,6 +480,10 @@ end
 -- Showing the entries
 --------------------------------------------------------------------------------
 
+--[[
+	Picks a quest to show when nothing (or a quest no longer in the log) is selected: the first one
+	showing, or failing that the first one under a collapsed zone
+]]
 local function ValidateSelection(entries, quests)
 	if state.selectedQuestID and ns.GetLogIndexForQuestID(state.selectedQuestID) then
 		return
@@ -460,7 +501,10 @@ end
 local function UpdateList(entries)
 	listBox:SetDataProvider(CreateDataProvider(entries), ScrollBoxConstants.RetainScrollPosition)
 
-	-- A quest opened from elsewhere scrolls into view once it's listed (its zone may still be opening)
+	--[[
+		Bring a quest opened from elsewhere into view once it's in the list (its zone may still have been
+		opening)
+	]]
 	if state.scrollToQuestID then
 		local index = listBox:FindElementDataIndexByPredicate(function(data)
 			return data.questID == state.scrollToQuestID
@@ -487,6 +531,7 @@ end
 
 local turnInLine = ns.CreateTurnInLine(frame)
 
+-- Rebuilds the list and settles the selection; returns how many quests the log holds
 function ns.UpdateQuestList()
 	local entries, quests, allCollapsed, total, ready = ns.BuildQuestListEntries() -- Forever-Quest-List-Entries.lua
 	ValidateSelection(entries, quests)

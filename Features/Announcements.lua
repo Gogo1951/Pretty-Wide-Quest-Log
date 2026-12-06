@@ -29,7 +29,10 @@ function ns:Notice(message)
 	UIErrorsFrame:AddMessage(L["ADDON_SHORT_NAME"] .. " // " .. message, red, green, blue, 1.0)
 end
 
--- Share Quests, the dungeon share and their Options Examples all print it
+--[[
+	What sharing an area's quests prints: none can be shared, one, or how many at the pace
+	ns.GetShareInterval() sets. Share Quests, the dungeon share and their Options Examples all print it
+]]
 function ns.BuildSharePrint(count, areaName)
 	if count == 0 then
 		return L["CHAT_SHARING_ZONE_NONE"]:format(areaName)
@@ -40,8 +43,10 @@ function ns.BuildSharePrint(count, areaName)
 end
 
 --[[
-	WoW Forever blocks raid-marker tokens in group and channel chat but allows them in whispers (as Good to
-	Go found), so there the marker leads whispers only. Bodies carry quest links: never strip pipes
+	A message for other players, not yet sent: the add-on's marker, the body from L[formatKey], then its
+	short name. WoW Forever blocks raid-marker tokens in group and channel chat but allows them in whispers
+	(as Good to Go found), so there the marker leads whispers only. Bodies can carry quest links, so pipes
+	are kept: stripping them would break the links
 ]]
 local function BuildSent(isWhisper, formatKey, ...)
 	local body = L[formatKey]:format(...)
@@ -71,8 +76,10 @@ function ns:GetGroupChatChannel()
 end
 
 --[[
-	As Good to Go's Rank Watch whispers: GetUnitName with the realm, on WoW Forever first name and surname, as
-	the first name alone reaches no one. The GUID's record stands in when the unit's name can't be read
+	A party member's name as a whisper takes it, exactly as Good to Go's Rank Watch whispers do: GetUnitName
+	with the realm, which on WoW Forever is the whole name, first name and surname ("Snaptrap Mchunter"),
+	as the first name alone reaches no one, and elsewhere the name, with the realm when it's another. The
+	GUID's record stands in when the unit's name can't be read
 ]]
 function ns.WhisperTarget(unit)
 	local name = GetUnitName(unit, true)
@@ -137,8 +144,9 @@ local function QuestReferences(questID)
 end
 
 --[[
-	The best reference whose build(reference) fits the chat limit, else the title in brackets, shortened if
-	need be, so the message is never rejected
+	How a message names a quest, build(reference) being the message with it: the best way that fits the
+	chat limit; without Questie, or when nothing else fits, its title in brackets, shortened if need be,
+	so the message is never rejected. The dungeon announcement names its quests this way too
 ]]
 function ns.FittingQuestReference(build, questID, title)
 	for _, reference in ipairs(QuestReferences(questID)) do
@@ -169,8 +177,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Zone Info's Ask for Shares line (Zone-Info.lua), at most room bytes. Stops at the first quest no reference
-	fits for, so the message is never cut short mid-name
+	Zone Info's Ask for Shares line (Zone-Info.lua), at most room bytes: each shareable quest nobody in the
+	party has (partyCount), named as the announcements name one: Questie's quest link, then Questie's
+	bracketed text, then its title in brackets; the first that still fits. Stops at the first quest none of
+	them fits for, so the message is never cut short mid-name. nil with none
 ]]
 function ns.BuildAskForSharesMessage(quests, room, partyCount)
 	local references = {}
@@ -202,7 +212,7 @@ end
 -- Zone Share Notice
 --------------------------------------------------------------------------------
 
--- Zone-Share-Offer.lua; Options shows it as its Example
+-- What the player is told when new party members are missing count of their quests in a zone (Zone-Share-Offer.lua); Options shows it as its Example
 function ns.BuildZoneShareNotice(count, zoneName)
 	if count == 1 then
 		return L["CHAT_ZONE_SHARE_NOTICE_ONE"]:format(zoneName)

@@ -1,8 +1,10 @@
 local _, ns = ...
 
 --[[
-	Every client: the selected quest's Questie icons drawn again on the docked map (Quest-Map.lua). Each
-	client's own map file decides what shows when Questie has none for the quest
+	Every client: the selected quest's Questie icons drawn again on the docked map (Quest-Map.lua), with a
+	dropdown for a quest whose icons span several zones. An objective's icons give way to its areas where it
+	has them (Questie-Map-Areas.lua), and hovering one shows its tooltip (Questie-Map-Tooltip.lua). Each
+	client's own map file decides what the map shows when Questie has no icons for the quest
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -26,8 +28,9 @@ ns.AddWideQuestLogPart(function()
 	--------------------------------------------------------------------------------
 
 	--[[
-		Manual icons carry an NPC's or object's Id, not a quest's. Icons Questie's settings hide on its own maps
-		are kept: this map shows the quest picked in the log, whatever Questie shows elsewhere
+		Leaves out route lines, Questie's manual icons (townsfolk, Show on Map), whose Id is an NPC's or
+		object's rather than a quest's, and icons faded out entirely. Icons Questie's settings hide on its own maps
+		are kept: this map shows the quest picked in the quest log, whatever Questie shows elsewhere
 	]]
 	local function IsShownIcon(icon)
 		if icon.isManualIcon or icon.type == "line" or not (icon.data and icon.texture) then
@@ -88,7 +91,11 @@ ns.AddWideQuestLogPart(function()
 
 	local GLOW_SCALE = 1.13 -- Of the icon, as Questie sizes its glow
 
-	-- Color from the icon's data: Questie shows its glow texture only once the world map has been opened
+	--[[
+		The colored glow Questie draws behind an objective's icons, in the color it gave that objective. Taken
+		from the icon's data rather than its glow texture, which Questie only shows once the world map has
+		been opened
+	]]
 	local function SetGlow(pin, icon, size)
 		local data = icon.data
 		local color = data.ObjectiveData and data.ObjectiveData.Color
@@ -109,13 +116,20 @@ ns.AddWideQuestLogPart(function()
 		pin.Glow:Show()
 	end
 
-	-- Questie's scale for the icon's kind keeps proportions; its Global Scale, for its own world map, is left out
+	--[[
+		How large one of Questie's icons is drawn on this map, with the map zoomed all the way out. Questie's
+		scale for the icon's kind keeps givers, objectives and turn-ins in proportion; its Global Scale,
+		which sizes its own world map icons, is left out
+	]]
 	local function IconSize(icon)
 		local data = icon.data
 		return ICON_SIZE * (data.GetIconScale and data:GetIconScale() or 1)
 	end
 
-	-- Quest rows one space in, as the add-on's tooltip rows are
+	--[[
+		A giver's quests to pick up as the quest list names them, "[45] A Strange Request" in its level's
+		color, under the giver's name, one space in as the add-on's tooltip rows are
+	]]
 	local function ShowGiverTooltip(pin)
 		local giver = pin.giver
 		GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
@@ -125,13 +139,16 @@ ns.AddWideQuestLogPart(function()
 		for _, quest in ipairs(giver.quests) do
 			local tagID, isElite = ns.GetQuestTagByID(quest.Id)
 			local title = ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite))
-			local color = GetQuestDifficultyColor(quest.level or 0)
+			local color = ns.QuestColor(quest.Id, quest.level)
 			GameTooltip:AddLine(" " .. title, color.r, color.g, color.b)
 		end
 		GameTooltip:Show()
 	end
 
-	-- x, y 0-1; area for an objective area's marker, giver for a Zone Info giver's (Givers, below)
+	--[[
+		One of Questie's icons drawn again at x, y (0-1), a marker for an area in that icon's look, or with
+		giver a quest giver's marker in a zone looked at from Zone Info (Givers, below)
+	]]
 	local function AddPin(map, icon, x, y, area, giver)
 		local pin = map:AcquirePin(PIN_TEMPLATE)
 		pin.data = icon.data
@@ -147,7 +164,10 @@ ns.AddWideQuestLogPart(function()
 		pin:SetScript("OnLeave", GameTooltip_Hide)
 		pin:UseFrameLevelType("PIN_FRAME_LEVEL_ACTIVE_QUEST")
 		pin:ApplyFrameLevel()
-		-- Keeps the size set above, growing a little as the map zooms in, as Questie's world map pins do
+		--[[
+			The map draws its pins at its own zoom, which shrinks them with the map; these keep them the size
+			set above, growing a little as the map zooms in, as Questie's world map pins do
+		]]
 		pin:SetScalingLimits(1, 1.0, 1.2)
 		pin:SetPosition(x, y)
 		pin:ApplyCurrentScale()
@@ -177,8 +197,10 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		While Zone Info browses another zone: Questie's own available icons there, its filters applied, less the
-		gray ones, as Zone Info leaves those out too. One entry per giver, { icon, x, y, name, quests }
+		While Zone Info's menu has another zone picked (questMap.browseMapID), every quest the character could
+		pick up there: Questie's own icons for its available quests on the zone's map, the same set its level,
+		faction and class filters chose for its world map, less the gray ones, as Zone Info leaves those out
+		too. Each giver is one entry, { icon, x, y, name, quests }, its quests lowest level first
 	]]
 	local function Givers(mapID)
 		local givers = {}
@@ -232,7 +254,14 @@ ns.AddWideQuestLogPart(function()
 		return givers
 	end
 
-	-- questMap.areaCount is how many areas and circles are shaded, for the Quest Map Context report
+	--[[
+		With Show Objective Areas on, each objective Questie has spawns for on the map is drawn as its areas
+		(Questie-Map-Areas.lua), one marker in each in the look of one of its icons there, in place of its
+		icons. The rest of the quest's icons, the turn-in among them, are drawn as Questie draws them, each
+		in a small circle of its own so it stands out as well. In a zone looked at from Zone Info, every
+		giver of a quest to pick up there gets a marker, in a gold circle as the turn-in has, under the quest's
+		own icons. questMap.areaCount is how many areas and circles are shaded, for the Quest Map Context report
+	]]
 	local questieProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 
 	function questieProvider:RemoveAllData()
@@ -322,6 +351,10 @@ ns.AddWideQuestLogPart(function()
 
 	local zoneChanged -- Whether ShowZone moved the map, which already redrew Questie's icons with every layer
 
+	--[[
+		A quest with icons in more than one zone gets a dropdown on the map to pick between them. With Zone
+		Info on (Zone-Info.lua) it's always there, as Zone Info's zone menu too
+	]]
 	local zoneDropdown = CreateFrame("DropdownButton", nil, questMap.holder, "WowStyle2DropdownTemplate")
 	zoneDropdown:SetPoint("TOPLEFT", canvas, "TOPLEFT", ns.LAYOUT.SPACE.NEAR, -ns.LAYOUT.SPACE.NEAR)
 	zoneDropdown:SetWidth(ZONE_DROPDOWN_WIDTH)
@@ -334,7 +367,11 @@ ns.AddWideQuestLogPart(function()
 		return mapInfo and mapInfo.name or tostring(mapID)
 	end
 
-	-- questMap.onZoneShown, where set, hears each zone the map is put on
+	--[[
+		While Zone Info's menu has another zone picked (questMap.browseMapID), the map stays on it, and the
+		selected quest's icons there still draw. questMap.onZoneShown, where set, hears each zone the map is put on.
+		The dropdown names the zone shown, which one zone can be under several of Zone Info's groups at once
+	]]
 	local function ShowZone(mapID)
 		mapID = questMap.browseMapID or mapID
 		shownMapID = mapID
@@ -353,11 +390,15 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
+	-- The zone the map was last put on, by the quest or by Zone Info's menu
 	function questMap.ShownZone()
 		return shownMapID
 	end
 
-	-- Held while the quest stays selected, ending any look at another zone. Returns whether it was one of its zones
+	--[[
+		One of the selected quest's zones, from the dropdown or from Zone Info's menu: the map goes there and
+		stays while the quest stays selected, ending any look at another zone. Returns whether it was one
+	]]
 	function questMap.PickQuestZone(mapID)
 		if not tContains(zones, mapID) then
 			return false
@@ -505,8 +546,10 @@ ns.AddWideQuestLogPart(function()
 	hooksecurefunc(questMap, "SetZoneInfoShown", UpdateZoneDropdown)
 
 	--[[
-		The dropdown's pick while the quest stays selected, else the player's zone if it has icons there, else the
-		zone with most, else fallbackMapID (an ID, or a function asked only then). Returns whether it has icons
+		Puts the map on a quest from Questie's icons: the zone picked from the dropdown while the quest stays
+		selected, otherwise the player's zone when the quest has icons there, otherwise the zone holding most
+		of them, otherwise fallbackMapID: a map ID, or a function returning one, asked only then.
+		questMap.questieQuestID is the quest while Questie has icons for it. Returns whether it has any
 	]]
 	function questMap.FollowQuestieQuest(questID, fallbackMapID)
 		if questID ~= shownQuestID then
@@ -537,7 +580,10 @@ ns.AddWideQuestLogPart(function()
 		return hasIcons
 	end
 
-	-- Questie adds and removes its icons a little after the log changes, a batch at a time
+	--[[
+		Questie adds and removes its icons a little after the quest log changes, and a batch at a time, so
+		the map follows the quest log and Questie's icons both, once per REFRESH_DELAY at most
+	]]
 	local refreshPending
 	function questMap.RequestRefresh()
 		if refreshPending or not canvas:IsVisible() then

@@ -1,6 +1,10 @@
 local _, ns = ...
 
--- Routes: what the Quest Arrow sees around the player, where the route goes next, and where to point
+--[[
+	Routes: what the Quest Arrow sees around the player. Which tasks' areas the player is in, and whether
+	each is work here or on the way, where the route goes next and after that, the note under "Current
+	Objective Area", and the nearest place in a stop to point at
+]]
 
 local routes = ns.routes
 local L = ns.L
@@ -24,8 +28,9 @@ local function SegmentDistanceSquared(px, py, ax, ay, bx, by)
 end
 
 --[[
-	Whether the route passes more of an objective's spawns after the waypoint at index, leaving out those
-	around that waypoint itself. Worked out once a plan
+	Whether the route passes more of an objective's mobs or objects after the waypoint at index: any of its
+	spawns within routes.AREA_REACH of the way on from there, leaving out those around that waypoint itself.
+	Worked out once a plan
 ]]
 local function MoreAhead(task, stops, index)
 	if moreCache.stops ~= stops then
@@ -64,7 +69,11 @@ local function MoreAhead(task, stops, index)
 	return found
 end
 
--- Finish here where an objective here has all its spawns in one blob, so nowhere else will do
+--[[
+	What to say under "Current Objective Area": "Finish Here Before Moving On" where an objective here has
+	all its spawns in one blob, so nowhere else will do; "More of These Along the Route" where the route passes more of
+	every one of them; else nothing
+]]
 local function AreaNote(work, stops, index)
 	local allAhead = true
 	for _, task in ipairs(work) do
@@ -79,8 +88,11 @@ local function AreaNote(work, stops, index)
 end
 
 --[[
-	A giver or flight master is one place, which routes.InArea never counts, so without this one beside the
-	area being worked would show only as the Next Objective. Returns the yards to it when near
+	Whether the player is near a quest to pick up (Routes-Pick-Ups.lua) or a flight path to discover
+	(Routes-Flights.lua): within routes.AREA_REACH of its giver or flight master, as near as counts as being
+	in an objective's area, with routes.AREA_GRACE more once they were. A giver is one place, which
+	routes.InArea never counts, so without this one beside an area the player is working would show only as
+	the Next Objective. Returns the yards to it when near, else nothing
 ]]
 local function NearPickUp(task, x, y, wasNear)
 	local point = (task.kind == "pickUp" or task.kind == "flightPath") and routes.TaskPoint(task)
@@ -109,9 +121,11 @@ local function NearestSpawnYards(task, x, y)
 end
 
 --[[
-	Nearest first, each within routes.AREA_REACH less PASSING_STEP for every one listed ahead of it, so a
-	crowd doesn't run the list long. One listed last look gets routes.AREA_GRACE more, so two about as far
-	don't swap in and out. Returns them in the route's order
+	Which of the tasks on the way "While You're Here" lists, so a crowd of them doesn't run the list long.
+	Nearest first, each must be within routes.AREA_REACH, less PASSING_STEP for every one listed ahead of
+	it: the first within 60 yards, the second 45, the third 30, the fourth 15, no more. The more there
+	are, the nearer they must be. One listed last look gets routes.AREA_GRACE more, so two about as far
+	don't swap in and out. Returns the listed ones, in the order given (the route's)
 ]]
 local function ListPassing(onTheWay, yards, wasListed)
 	local nearestFirst = {}
@@ -191,8 +205,12 @@ local function ThroughGate(view, x, y)
 end
 
 --[[
-	Every task whose area the player is in is work (at the sent-to waypoint, or engaged) or on the way.
-	Returns here, passing, the area note, the destination and the waypoint after it
+	Looks around. The waypoint the route sends the player to is its first stop with a task left. Every task
+	whose area the player is in (routes.InArea) is either work, at that waypoint or pinned there for being
+	worked (routes.engaged), or on the way, planned for a later waypoint. The next destination is the first
+	stop with a task left that isn't work. Dead, there's only the corpse. Returns here and passing (each a
+	stop's worth of tasks, or nil), the note under "Current Objective Area", the destination and the waypoint
+	after it. Passing lists only the nearest of what's on the way (ListPassing)
 ]]
 local function Survey(x, y)
 	local stops = routes.stops
@@ -285,6 +303,7 @@ local function Survey(x, y)
 	return here, passing, areaNote, destination, afterDestination
 end
 
+-- Where in a stop the arrow points: its nearest place still to go to, or the nearest edge of an area, and whose it is
 -- A city's gate points at its hidden point past the city map's edge once through it (Routes-Cities.lua)
 local function NearestPlace(stop, x, y)
 	local nearest, nearestYards, nearestTask
@@ -308,8 +327,9 @@ local function NearestPlace(stop, x, y)
 end
 
 --[[
-	The camp's edge, where routes.InArea starts counting the player in and the eye takes over. Nothing when
-	the task has no spawns there (a rider sent to its anchor's spot)
+	Heading for an area: its nearest spawn in the blob the route chose, the edge of the camp the player
+	walks into, where routes.InArea starts counting them in and the eye takes over. Nothing when the task
+	has no spawns there (a rider sent to its anchor's spot)
 ]]
 local function NearestSpawn(task, blob, x, y)
 	local spawns = task.spawns

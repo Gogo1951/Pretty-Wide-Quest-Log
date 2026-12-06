@@ -1,12 +1,20 @@
 local _, ns = ...
 
--- Rewards wherever QuestInfo shows them with the quest giver cleanup on: the giver window and Blizzard's details share the frames
+--[[
+	How a quest's rewards are drawn wherever QuestInfo shows them while the quest giver window cleanup is
+	on (the quest giver window, and Blizzard's own quest details, which share its reward frames): the
+	experience and gold in the description's font and color, and the space around the reward buttons and
+	between the rewards' sections
+]]
 
 --------------------------------------------------------------------------------
 -- Rewards
 --------------------------------------------------------------------------------
 
--- A number Blizzard draws in its white outlined font, in source's font and color
+--[[
+	Sets a number Blizzard draws in its own white outlined font (the experience reward) in source's font
+	and color (the description's), like the other numbers on the parchment
+]]
 local function StyleQuestNumber(region, source)
 	local fontObject = source:GetFontObject()
 	if fontObject then
@@ -23,7 +31,13 @@ local function IsDarkText(region)
 	return (0.299 * r + 0.587 * g + 0.114 * b) < 0.5
 end
 
--- Each coin's amount is sized as Blizzard lays the coins out, so a font change lays them out again (MoneyFrame_Update)
+--[[
+	The gold reward, wherever the experience is styled, in the description's font and color like the
+	other numbers on the parchment, rather than Blizzard's white outlined number font. Each coin's amount
+	is its button's text, sized by Blizzard when it lays the coins out, so after a change of font the
+	coins are laid out again for the same amount (MoneyFrame_Update). With styled false they go back to
+	Blizzard's font
+]]
 local moneyFont = CreateFont("PrettyWideQuestLogMoneyFont")
 local rewardMoney = QuestInfoRewardsFrame and QuestInfoRewardsFrame.MoneyFrame
 local blizzardCoinFonts = {} -- Each coin button's font object as Blizzard set it
@@ -71,9 +85,13 @@ local function StyleRewardMoney(styled)
 end
 
 --[[
-	Skins (ElvUI) append a level share, "2,950 (+20.49%)", in a green made for their dark backdrop; on the
-	parchment it takes PARCHMENT_GAIN. The skin's hook may run before or after this one, so only the leading
-	number is grouped and the color follows each change to the text
+	The experience reward, each time QuestInfo shows one, in the description's font and color, its
+	thousands grouped like the turn-in line's. With the quest giver window cleanup off it stays Blizzard's.
+
+	Skins (ElvUI) add the share of a level it's worth after the number, "2,950 (+20.49%)", in a bright green
+	made for their dark backdrop. On the parchment, where the description is dark, the share takes
+	the palette's PARCHMENT_GAIN instead. The skin adds it in a hook that may run before or after this one, so
+	only the number at the front is grouped, and the color follows each change to the text
 ]]
 local experienceFrame = QuestInfoRewardsFrame and QuestInfoRewardsFrame.XPFrame
 local experienceValue = experienceFrame and experienceFrame.ValueText
@@ -122,7 +140,12 @@ if experienceValue and QuestInfo_Display then
 	end)
 end
 
--- REWARD_BUTTONS_SPACE between reward buttons and the text above and below. Returns how much further down region went
+--[[
+	Spaces the reward buttons LAYOUT.REWARD_BUTTONS_SPACE from the text around them: a button that hangs
+	under a line of text (the first of its section) that far below it, and anything that hangs under a
+	button (the next section's line) that far below that. Returns how much further down region went,
+	for a block that has to grow to match
+]]
 function ns.SpaceAroundRewardButtons(region)
 	if (not region) or (not region:IsShown()) or (region:GetNumPoints() < 1) then
 		return 0
@@ -151,8 +174,12 @@ local function SetSpaceAbove(region, space)
 end
 
 --[[
-	Blizzard sizes the block to what it laid out, so it grows by however far its pieces moved. Without gold,
-	"You will also receive:" labels the experience line, so it stays right under it. Running again changes nothing
+	Spaces a QuestInfo rewards block to the scale, for the quest giver window on every client: the heading's
+	space under the Rewards heading, reward buttons clear of the text around them, each later section of
+	the rewards a step under the one before, and with gold and experience both shown, a blank line's worth
+	between them (without gold, "You will also receive:" is the experience line's own label, so it stays
+	right under it). Blizzard sizes the block to fit what it laid out, so the block grows by however much
+	further down its pieces went. Running it again on the same layout changes nothing
 ]]
 function ns.SpaceRewardsBlock(rewards)
 	if not (rewards and rewards:IsShown()) then

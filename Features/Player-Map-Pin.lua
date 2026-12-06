@@ -1,8 +1,14 @@
 local _, ns = ...
 
 --[[
-	The docked map's player arrow (Blizzard's world map arrow art); the world map and minimap keep Blizzard's own.
-	Only the art hides, never the pin, so its OnUpdate keeps watching. Template in Quest-Map.xml.
+	Where the player is on the quest map docked to the quest log (Quest-Map.lua), which has no player arrow
+	of its own: Blizzard's world map arrow, at the size Blizzard draws it, turned the way the player faces.
+	The world map and the minimap are left to Blizzard's own player arrow and party dots.
+
+	It's hidden while the player is off the shown map, or where the game won't say where they are or which
+	way they face, as in instances. It moves while they do, every INTERVAL. Only the art hides, never the
+	pin, so its OnUpdate keeps watching. Its template is in Quest-Map.xml, and it takes no mouse, so the map
+	still drags under it
 ]]
 
 local PLAYER_TEMPLATE = "PrettyWideQuestLogPlayerPinTemplate"
@@ -10,7 +16,11 @@ local PLAYER_TEMPLATE = "PrettyWideQuestLogPlayerPinTemplate"
 local PLAYER_LEVEL = "PIN_FRAME_LEVEL_PWQL_PLAYER"
 local INTERVAL = 0.03 -- Seconds between moves, as often as the Quest Arrow turns
 
--- 0 to 1 across the map, past it when off it: HereBeDragons as the route uses, else Blizzard's answer
+--[[
+	Where the player is on a map, 0 to 1 across it, or past it when they're off it. Found the way the Quest
+	Arrow and the route's markers find the player (HereBeDragons, Routes-Geography.lua), with Blizzard's own
+	answer when Questie's copy of it isn't loaded or has none
+]]
 local function PlayerMapPosition(mapID)
 	local routes = ns.routes
 	local hereBeDragons = routes and routes.HereBeDragons()
@@ -72,6 +82,10 @@ function providerMixin:RefreshAllData()
 	pin:ApplyCurrentScale()
 end
 
+--[[
+	The level the player is drawn at, added on top of a map's others. The quest map calls it once it has
+	added its own, before the map first draws
+]]
 -- Call after the map's other levels, before its first draw, or the player falls under them
 function ns.AddPlayerPinLevel(map)
 	map:GetPinFrameLevelsManager():AddFrameLevel(PLAYER_LEVEL)

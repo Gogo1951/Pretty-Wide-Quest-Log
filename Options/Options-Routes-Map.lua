@@ -3,8 +3,12 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	The Quest Route panel, registered after Maps & Objectives where Routes is loaded (Options.lua). The
-	markers' switch and settings are under Maps & Objectives (Options-Maps.lua)
+	The Quest Route panel of the Options Interface, which Options.lua registers after Maps & Objectives where
+	Routes (Features/Routes) is loaded. The settings are Routes' own, on the profile (routes.Settings). The
+	Route Line hides while the switch at the top of it is off; What to Route and Party, what the route
+	takes in, show while anything follows the route (the Waypoint Markers or the Quest
+	Arrow). The Quest Route is drawn between the markers, so its switch is grayed out while they're off.
+	The markers' switch, and their settings map by map, are under Maps & Objectives (Options-Maps.lua)
 ]]
 
 local function Settings()
@@ -20,7 +24,7 @@ local function RouteHidden()
 	return MarkersHidden() or not Settings().showLine
 end
 
--- What the route takes in shows for anything that follows it: the markers or the Quest Arrow
+-- What the route takes in shows for anything that follows it: the markers (and so the route) or the Quest Arrow
 local function TakenInHidden()
 	return not (Settings().showMap or Settings().showArrow)
 end
@@ -51,13 +55,24 @@ local LINE_SPEEDS =
 	{ [0] = "LINE_SPEED_STILL", [0.75] = "LINE_SPEED_SLOW", [1.5] = "LINE_SPEED_NORMAL", [3] = "LINE_SPEED_FAST" }
 local LINE_SPEED_ORDER = { 0, 0.75, 1.5, 3 }
 
+-- The silver line under the grayed-out switch, saying what turns it back on
 local function NeedsMarkersText()
 	if MarkersHidden() then
 		return L["FEATURE_QUEST_ROUTE_NEEDS_MARKERS"]
 	end
 end
 
--- What to Route guides pick-ups only: quests in the log are always routed (Routes-Pick-Ups.lua)
+-- With the markers on and the line off, the page's settings still choose the Quest Arrow's waypoints
+local function RouteOffText()
+	if not MarkersHidden() and not Settings().showLine then
+		return L["QUEST_ROUTE_OFF_STILL_ARROW"]
+	end
+end
+
+--[[
+	What to Route: which quests the route guides the player to pick up (Routes-Pick-Ups.lua). Quests in the
+	log are always on the route, so every setting here is about pick-ups
+]]
 
 -- The tooltip lists every choice in order, so they can be compared before picking one
 local function ChoiceRow(key, captionKey, descKey, order, nameKeys, sorting)
@@ -93,6 +108,10 @@ end
 local HIGHEST_LEVEL_STEPS = { 0, 3, 6, 9 }
 local LOWEST_LEVEL_STEPS = { 3, 6, 9, 0 }
 
+--[[
+	A row of levels above or below the player (formatKey: "%d Levels Above You" or below), steps of 3, 6 and
+	9, and 0 named by zeroKey (Your Level, No Limit)
+]]
 local function LevelRow(args, key, nameKey, order, formatKey, steps, zeroKey)
 	args[key .. "Space"] = Kit.Spacer(order - 0.02, TakenInHidden)
 	args[key] = ns.OptionsRoutesLabelRow(order, TakenInHidden, L[nameKey], L[nameKey .. "_DESCRIPTION"], key, {
@@ -108,7 +127,11 @@ local function LevelRow(args, key, nameKey, order, formatKey, steps, zeroKey)
 	})
 end
 
--- Tag 1 is Elite on Era and Forever, Group from TBC on (ns.QUEST_TAG_SUFFIXES); Dungeon adds Heroic where tag 85 exists
+--[[
+	Quest Types to Pick Up Along the Route, as this game tags quests (ns.QUEST_TAG_SUFFIXES): Elite on Era
+	and Forever, Group from TBC on, both the tag with ID 1; Dungeon named with Heroic where the game has
+	heroic quests (tag 85)
+]]
 local function EliteNameKey()
 	return (ns.QUEST_TAG_SUFFIXES or {})[1] == "GROUP" and "PICK_UP_GROUP" or "PICK_UP_ELITE"
 end
@@ -132,8 +155,16 @@ local function ZoneDoneExample()
 	return ns.PrintedExample(L["ROUTES_ZONE_DONE"]:format(zone))
 end
 
+--[[
+	The What to Route sections, under the Quest Route switch, then Party, then the Route Line: the big choices
+	first, What to Route's own Plan Ahead and Route Focus dropdowns, then the pick-up filters, Quest Types and
+	Quest Difficulty
+]]
 local function AddWhatToRouteSection(args)
-	-- Plan Ahead is the same setting as the Quest Arrow menu's What to Route
+	--[[
+		What to Route: Plan Ahead, the same setting as the Quest Arrow menu's What to Route, with its Search
+		Range under it, then Route Focus and Flight Paths
+	]]
 	args.spaceWhat0 = Kit.Spacer(38, TakenInHidden)
 	args.headerWhat = Kit.Header(L["WHAT_TO_ROUTE_HEADER"], 38.01, TakenInHidden)
 	args.spaceWhat1 = Kit.Spacer(38.02, TakenInHidden)
@@ -216,6 +247,7 @@ function ns.BuildQuestRouteOptions()
 			spaceIntro = Kit.Spacer(2),
 			enableQuestRoute = Kit.FeatureSwitch("routes.showLine", 3),
 			needsMarkers = Kit.StatusLine(NeedsMarkersText, 4),
+			routeOffLine = Kit.StatusLine(RouteOffText, 4.2),
 			needsQuestie = ns.RoutesNeedQuestieLine(4.1),
 
 			lineSpeed = ns.OptionsRoutesLabelRow(

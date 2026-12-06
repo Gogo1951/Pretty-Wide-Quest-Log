@@ -6,12 +6,16 @@ local routes = ns.routes
 local L = ns.L
 
 --[[
-	Rows as the other add-ons lay them out: a space in from the title, counts on the right, the check (or a
-	blank its size, so names line up) in line with the player's name above. Alone, the player's name is left off
+	A stop's quests on the map's tooltip, as the other add-ons lay out a tooltip's rows: a space in from the
+	title, the name on the left and its count ("4 / 12") on the right. Each objective leads with the quest
+	log's check once it's done (or a blank the same size, so the names line up), in line with the name of
+	the player it's under. In a party each quest is split by who has it: the player first, where they have
+	it, then each member Questie shares a quest log for, with their own progress. Alone, the player's name
+	is left off and the checks sit where it would
 ]]
 local ROW_INDENT = " "
 
--- By the pick-up task's offRoute (Routes-Pick-Ups.lua)
+-- Why a quest to pick up is on the map but not the route, by its task's offRoute (Routes-Pick-Ups.lua)
 local OFF_ROUTE_REASONS = {
 	dungeon = "ROUTES_OFF_ROUTE_DUNGEON",
 	raid = "ROUTES_OFF_ROUTE_RAID",
@@ -48,6 +52,10 @@ local function AddObjective(tooltip, objective, have, need, done)
 	end
 end
 
+--[[
+	A player's name, in a party, then their progress on the objectives here; nothing where they have none of
+	them. A blank line comes before every player's but the quest's first (shown). Returns whether it added any
+]]
 local function AddPlayer(tooltip, name, rows, inParty, shown)
 	if #rows == 0 then
 		return false
@@ -64,6 +72,7 @@ local function AddPlayer(tooltip, name, rows, inParty, shown)
 	return true
 end
 
+-- Under a quest's title: the player's progress on its objectives here, then each party member's
 local function AddProgress(tooltip, entry, objectives)
 	local quest = entry.task.quest or {}
 	local inParty = routes.ShowsParty()
@@ -103,9 +112,14 @@ local function AddProgress(tooltip, entry, objectives)
 	end
 end
 
+--[[
+	Adds a stop's quests to the tooltip, a blank line between them: each quest's title, then its objectives
+	at the stop, done or not, in the quest log's order. Where nothing's left but the turn-in, the quest is
+	one line, "Turn in [2] Wayward Weapons". A corpse is one line too, "Run Back to Your Corpse"
+]]
 function routes.AddStopTooltip(tooltip, stop)
 	if stop.corpse then
-		tooltip:AddLine(L["ROUTES_CORPSE"], ns.GetColorRGB("TEXT"))
+		tooltip:AddLine(L["ROUTES_CORPSE"], ns.GetColorRGB("TITLE"))
 		return
 	end
 	for _, entry in ipairs(routes.QuestsAt(stop, routes.PositionAt(stop))) do
@@ -127,10 +141,10 @@ function routes.AddStopTooltip(tooltip, stop)
 		elseif entry.pickUp then
 			local title, red, green, blue = routes.QuestTitle(entry.task)
 			tooltip:AddLine(string.format(L["ROUTES_PICK_UP_QUEST"], title), red, green, blue)
-			-- Why a map-only pick-up isn't on the route, indented as objectives are
+			-- Why a map-only pick-up isn't on the route (Routes-Pick-Ups.lua), indented a space as objectives are
 			local reason = OFF_ROUTE_REASONS[entry.task.offRoute or ""]
 			if reason then
-				tooltip:AddLine(ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("HELP"))
+				tooltip:AddLine(ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("MUTED"))
 			end
 			-- A follow-up planned ahead (Routes-Chains.lua): the turn-in that unlocks it, the party's for theirs
 			local after = entry.task.after

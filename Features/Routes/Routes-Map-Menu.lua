@@ -27,7 +27,10 @@ local function Color(red, green, blue)
 	return red and { red, green, blue } or nil
 end
 
--- Takes a tooltip's AddLine and AddDoubleLine, so routes.AddStopTooltip's lines become rows: a blank line a spacer
+--[[
+	Takes a tooltip's AddLine and AddDoubleLine, so a stop's tooltip lines (routes.AddStopTooltip) become the
+	menu's rows: a blank line a spacer, a line with no color gold, as a tooltip's is
+]]
 local rowsMixin = {}
 
 function rowsMixin:NumLines()
@@ -66,7 +69,7 @@ function rowsMixin:AddSection(text)
 end
 
 --[[
-	Each hint { click, what it does, action, tooltip } is a row; a nil click leaves the right empty, as only the
+	Each hint { click, what it does, action } is a row; a nil click leaves the right empty, as only the
 	route's markers name their clicks (README-Notes.md)
 ]]
 function rowsMixin:AddHints(hints)
@@ -81,12 +84,14 @@ function rowsMixin:AddHints(hints)
 			right = hint[1],
 			rightColor = "MUTED",
 			action = hint[3],
-			tooltip = hint[4],
 		})
 	end
 end
 
--- Every menu opens this way: what was hovered on the left in its own color, PWQL on the right, then a spacer
+--[[
+	Makes the first row the menu's header, as every menu opens: what was hovered on the left, keeping its own
+	color, PWQL on the right in gray, then a spacer
+]]
 function rowsMixin:MakeHeader()
 	local first = self.entries[1]
 	if not (first and first.left) then
@@ -178,7 +183,11 @@ menu:HookScript("OnHide", function()
 	end
 end)
 
--- build returns the rows, or nothing once the marker shows something else; the same pin and subject keeps the menu
+--[[
+	Opens the menu beside a marker: build returns its rows, or nothing once the marker shows something else;
+	onClose runs as it closes. The same marker for the same thing, hovered again, keeps the menu as it is.
+	Returns whether it opened
+]]
 function routes.OpenMapMenu(pin, what, build, onClose)
 	if menu:IsShown() and owner == pin and subject == what then
 		lastOver = GetTime()

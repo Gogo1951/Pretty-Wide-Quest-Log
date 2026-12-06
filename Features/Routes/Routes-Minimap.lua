@@ -5,7 +5,11 @@ local ADDON_NAME, ns = ...
 local routes = ns.routes
 
 local PIN_REF = "PrettyWideQuestLogRouteMinimap" -- HereBeDragons-Pins keeps each add-on's icons under its own name
--- At Medium, three quarters of the zone map's, as big as Questie's minimap icons (picked by eye); the icon clears the ring
+--[[
+	A marker and its icon at Medium: three quarters of the zone map's 32 and 16 pixels, as big as Questie's
+	own minimap icons beside them, picked by eye as the zone map's were. The disc's ring takes the outer
+	eighth on each side, so the icon's half of it clears the ring, corners and all
+]]
 local MARKER_SIZE, MARKER_ICON_SIZE = 24, 12
 local NO_TEXTURES = { objectives = {}, turnIns = {}, pickUps = {} } -- Questie's icon for each kind, not its pins'
 
@@ -26,7 +30,7 @@ local function OnMarkerMouseUp(marker, button)
 	routes.OnStopMouseUp(marker, button) -- Routes-Map-Clicks.lua
 end
 
--- As Routes.xml's stop template draws one
+-- A marker as the zone map's stop template draws one (Routes.xml): the disc, the ring over it, the icon on top
 local function NewMarker()
 	local marker = CreateFrame("Frame")
 	marker.Disc = marker:CreateTexture(nil, "ARTWORK", nil, 0)
@@ -48,7 +52,7 @@ local function NewMarker()
 	return marker
 end
 
--- Never on a flight path, where it's planned again on landing
+-- Whether the minimap shows the route: with the Waypoint Markers on, and never on a flight path, where it's planned again on landing
 local function IsShown()
 	local settings = routes.Settings()
 	return routes.IsMapShown() and settings.showMinimapMarkers and not routes.IsOnTaxi()

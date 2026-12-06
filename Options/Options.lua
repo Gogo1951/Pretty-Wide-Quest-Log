@@ -6,6 +6,10 @@ local Kit = ns.OptionsKit
 -- Registration
 --------------------------------------------------------------------------------
 
+--[[
+	A sub-panel: listed in the tree by its own name, under its parent, with a page title naming the parent too.
+	Returns its frame
+]]
 local function RegisterSubPanel(key, builder, parentKey, parentNameKey, nameKey)
 	local frame = Kit.RegisterPanel(key, builder, L[nameKey], parentKey)
 	if frame and frame.obj and frame.obj.SetTitle then
@@ -33,7 +37,10 @@ function ns.RegisterOptionsPanels()
 		Keep(RegisterSubPanel(panel[1], panel[2], "QuestLog", "TAB_WIDE_QUEST_LOG", panel[3]))
 	end
 
-	-- The game lists panels in the order they're registered
+	--[[
+		Maps & Objectives, with a panel for each kind of map under it, then Quest Route and Quest Arrow, where
+		Routes is loaded. The game lists panels in the order they're registered
+	]]
 	if ns.routes then
 		Keep(Kit.RegisterPanel("MapsObjectives", ns.BuildMapsObjectivesOptions, L["TAB_MAPS_OBJECTIVES"]))
 		for _, panel in ipairs({

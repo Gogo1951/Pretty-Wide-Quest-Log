@@ -1,12 +1,33 @@
 local _, ns = ...
 
 --[[
-	Routes: orders the stops as an open travelling salesman problem (QuestHelper's way), from the player to
-	the last stop. Node: { candidates = { { x, y, penalty }, ... }, requires = { node, ... } }, x and y in
-	yards; a chosen candidate's penalty adds to the length. Solve sets node.choice and returns the nodes in order.
-	Moves are weighed through index maps, never by building the moved route (over 100 MB of garbage a plan).
+	Routes: orders the route's stops, the way QuestHelper did, as a travelling salesman
+	problem with two twists. Each stop is a node with several candidate places (an objective's mobs may
+	gather in a few spots, and the route only needs one), and some nodes must come after others (a quest's
+	turn-in after its objectives). The route is open: it starts at the player and ends at the last stop.
+
+	Cheapest insertion builds a first route, then three moves improve it until none helps: pick another
+	candidate for a node, move a run of one to three nodes elsewhere (or-opt), and reverse a stretch (2-opt).
+	A move that would put a turn-in before one of its objectives is refused. Last, nothing far off is left
+	between two places of one camp (KeepCampsWhole). Moves are weighed through index maps, without
+	building the routes they'd make: a route of 90 stops weighs hundreds of thousands, and building each
+	would make over 100 MB of garbage a plan.
+
+	The caller passes a yield function, called often, which can pause the work and pick it up on the next
+	frame.
+
+	Each node: { candidates = { { x, y, penalty }, ... }, requires = { node, ... } }. x and y are in
+	yards; a candidate's penalty is added to the route's length when it is chosen, so a sparse spot loses
+	out to a dense one unless it's on the way. Solve sets node.choice and returns the nodes in order.
+
+	A leg costs its yards, and a trip somewhere else costs TRIP_COST more: a leg within a camp nothing
+	more, one past TRIP_FAR all of it, between the two a share. The shortest route in yards alone will
+	leave a camp half done for a turn-in or another camp and come back, when finishing the camp first is
+	all but as short; this keeps it to finishing what's around before setting off.
+
 	A flight leaves from the nearest flight master (start.flights, Routes-Flights.lua) and lands at the nearest
-	known one, so a leg can cost more one way than the other.
+	known one, so a leg can cost more one way than the other. A flight the player ignored
+	(start.skippedFlights) is walked instead
 ]]
 
 local Solver = {}
@@ -116,8 +137,10 @@ end
 local NONE = {} -- For a node that requires nothing, so the loops over requirements make no table
 
 --[[
-	Each node's index: one reused table per coroutine (weak keys), as the searches ask thousands of times a
-	plan. Never hold it across another call to Positions.
+	Each node's place in the route. The searches ask for it thousands of times a plan, so each plan's
+	coroutine (the planner yields between frames) fills one table over and over rather than making a new
+	one each time; a coroutine done with is let go (weak keys). Each caller is done with it before the next
+	asks, and none holds it across a call that asks again
 ]]
 local positionsFor = setmetatable({}, { __mode = "k" })
 local MAIN_THREAD = {}
@@ -171,7 +194,11 @@ local function FirstSlot(node, positions)
 	return slot
 end
 
--- Cheapest insertion; given route and placed (WarmRoute), it adds only the nodes not yet placed
+--[[
+	Cheapest insertion: of every node whose required nodes are in, every candidate and every place it may
+	go, adds the one that lengthens the route least, until all are in. From an empty route, or from route,
+	a start already made (WarmRoute) with placed the set of its nodes, adding only the rest
+]]
 local function Construct(start, nodes, yield, route, placed)
 	route, placed = route or {}, placed or {}
 	for _ = 1, #nodes - #route do
@@ -242,7 +269,10 @@ local function ImproveChoice(start, route, i)
 	return true
 end
 
--- New index of route[i] when or-opt moves first..last after node gap of the route without the run
+--[[
+	Where the node at index i lands when or-opt moves the run first..last into the gap after the rest's
+	node gap (the rest being the route without the run), reversed or not
+]]
 local function OrOptIndex(i, first, last, gap, reverse)
 	if i >= first and i <= last then
 		return gap + 1 + (reverse and last - i or i - first)
@@ -492,7 +522,13 @@ local function Copy(route)
 	return copy
 end
 
--- Throws nodes elsewhere and searches again; a fixed seed, never math.random, or equal routes flicker
+--[[
+	The local search stops at the first route no single move improves, which can be well short of the
+	best. So a few times over, a couple of nodes are thrown somewhere else (anywhere their requirements
+	allow, on any candidate) and the search runs again from there, keeping whichever route is shortest.
+	The throws come from a fixed seed, so the same quests always give the same route, and the route
+	doesn't flicker between equally good answers each time it's worked out again
+]]
 local function Shake(start, route, yield, most)
 	local count = #route
 	if count < 3 or most == 0 then
@@ -554,7 +590,11 @@ local function Yards(a, b)
 	return sqrt(dx * dx + dy * dy)
 end
 
--- Neighbors within CAMP_SPAN, detour over CAMP_SPAN and twice their leg (so a camp's own place never counts)
+--[[
+	Whether the node at index splits a camp: the places either side of it within CAMP_SPAN of each other,
+	and going out to it and back more than CAMP_SPAN out of the way, and more than twice the walk it
+	interrupts, so a place of the camp's own between two others never counts
+]]
 local function SplitsCamp(start, route, index)
 	local previous = index == 1 and start or Point(route[index - 1])
 	local nextNode = route[index + 1]
@@ -568,8 +608,12 @@ local function SplitsCamp(start, route, index)
 end
 
 --[[
-	A node splitting a camp (a turn-in in town between two camps in the hills) moves to its cheapest slot that
-	splits none, within its requirements, or stays. Yards alone do it now and then, and nothing reads worse.
+	The route never leaves a camp half done to come back to it: a node between two places within CAMP_SPAN
+	of each other, when the trip out to it and back is more than that out of the way, a turn-in in town
+	between two camps of mobs in the hills, moves to where it costs least without splitting one, nowhere before what it waits on or
+	after what waits on it. The shortest route in yards will do it now and then, when the walk out and back
+	is only a little shorter than going on and coming to it later, and nothing reads worse on the map.
+	Where no other place will do, it stays
 ]]
 local function KeepCampsWhole(start, route, yield)
 	for _ = 1, #route do
@@ -622,7 +666,10 @@ end
 -- Starting from the last route
 --------------------------------------------------------------------------------
 
--- What a warm Solve needs: node keys in order and each one's chosen place
+--[[
+	What Solve needs of a route to start the next one from it: its nodes' keys in order, and the place each
+	was chosen at
+]]
 function Solver.Snapshot(route)
 	local keys, points = {}, {}
 	for index, node in ipairs(route) do
@@ -649,8 +696,10 @@ local function NearestCandidate(node, place)
 end
 
 --[[
-	The last route (a Snapshot) as this one's start: its nodes still here, in order, at the candidate nearest
-	where they were; a node waits until what it requires is in. Construct adds the rest. Returns route, placed.
+	The last route (previous, a Snapshot) as the start of this one: its nodes still here, in its order, each
+	at the candidate nearest where it was. A node whose required nodes aren't all in yet waits, and goes in
+	as soon as they are; one still waiting at the end, and every node new since, Construct adds. Returns the
+	route and the set of its nodes
 ]]
 local function WarmRoute(nodes, previous)
 	local byKey = {}
@@ -671,7 +720,7 @@ local function WarmRoute(nodes, previous)
 		if node and not placed[node] then
 			if IsReady(node, placed) then
 				Place(node)
-				-- Then whatever was waiting on it, and on those, in order
+				-- Whatever was waiting on it, and on those, goes in now, in the order it came
 				local placedOne = true
 				while placedOne do
 					placedOne = false
@@ -721,8 +770,14 @@ local function Changed(start, route, previous)
 end
 
 --[[
-	Returns the nodes in order (node.choice set; nodes with no candidates left out) and the cost; start is
-	{ x, y }. With previous (the last Snapshot) it starts warm and shakes less: the last route was shaken already.
+	The nodes in route order, each with node.choice set to the candidate it uses, and the route's cost.
+	start is { x, y }. Nodes with no candidates are left out.
+
+	With previous, the last route's Snapshot, it starts from that route (WarmRoute), adds only what's new,
+	and shakes it at most WARM_SHAKES times rather than up to SHAKES (WARM_LONG_SHAKES past WARM_LONG
+	nodes): between two plans little changes, an objective done or a quest taken, and the last route was
+	shaken already. Played through eight zones offline, a plan took about 40% less time for 1% more walking,
+	within what cold plans vary by, and the route doesn't reshuffle between equally good answers
 ]]
 function Solver.Solve(start, nodes, yield, previous)
 	yield = yield or NoYield
@@ -770,7 +825,10 @@ function Solver.Solve(start, nodes, yield, previous)
 	return route, Solver.Cost(start, route)
 end
 
--- The flight masters a leg flies between as the last plan weighed it, or nil where it's walked
+--[[
+	Where a leg between two places flies, as the last plan weighed it (Distance): the flight master to fly
+	from and the one to fly to, or nothing where walking is shorter or the flight was ignored
+]]
 function Solver.FlightLeg(a, b)
 	if not flights then
 		return nil

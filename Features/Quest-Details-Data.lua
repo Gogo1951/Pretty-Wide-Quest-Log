@@ -5,8 +5,10 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-	For the own details pane (Forever-Quest-Details.lua). Most calls read Blizzard's quest log selection, so the
-	pane selects the quest first (ns.SelectQuest)
+	The selected quest's details as plain data, for the window's own details pane on WoW Forever and Mists
+	(Forever-Quest-Details.lua), which draws them on frames of its own rather than Blizzard's QuestInfo.
+	Most of these calls read Blizzard's quest log selection, so the pane selects the quest first
+	(ns.SelectQuest). Where the clients differ, the call is chosen once here, the one by quest ID first
 ]]
 local GetRequiredMoney = C_QuestLog.GetRequiredMoney or GetQuestLogRequiredMoney
 local GetSuggestedGroupSize = C_QuestLog.GetSuggestedGroupSize -- WoW Forever only
@@ -16,7 +18,11 @@ local GetRewardCurrencies = C_QuestInfoSystem and C_QuestInfoSystem.GetQuestRewa
 local GetRewardSpells = C_QuestInfoSystem and C_QuestInfoSystem.GetQuestRewardSpells
 local LOOT_LIST_CURRENCY = 1 -- What GetQuestLogChoiceInfoLootType returns for a currency; 0 is an item
 
--- name is nil for an item the client hasn't loaded yet
+--[[
+	A reward button's data: kind ("item", "currency" or "spell"), tooltipType ("reward" or "choice") and
+	tooltipIndex for the GameTooltip quest log call, name, texture, count, quality, isUsable, and itemID or
+	spellID. name is nil for an item the client hasn't loaded yet
+]]
 local function ItemReward(tooltipType, tooltipIndex, name, texture, count, quality, isUsable, itemID)
 	return {
 		kind = "item",
@@ -44,7 +50,7 @@ local function CurrencyReward(tooltipType, tooltipIndex, name, texture, count, q
 	}
 end
 
--- On WoW Forever a choice can be a currency, counted apart from the items for its tooltip
+-- The rewards to choose from. On WoW Forever a choice can be a currency, counted apart from the items for its tooltip
 local function ChoiceRewards(questID)
 	local choices = {}
 	local itemIndex, currencyIndex = 0, 0
@@ -71,6 +77,7 @@ local function ChoiceRewards(questID)
 	return choices
 end
 
+-- The rewards given whatever is chosen: items, then currencies
 local function FixedRewards(questID)
 	local rewards = {}
 	for index = 1, GetNumQuestLogRewards() or 0 do
@@ -100,7 +107,7 @@ local function FixedRewards(questID)
 	return rewards
 end
 
--- Only spells not yet known, as Blizzard's own details list them
+-- Spells the quest teaches that the player doesn't know yet, as Blizzard's own details list them
 local function SpellRewards(questID)
 	local spells = {}
 	if not GetRewardSpells then
@@ -120,7 +127,7 @@ local function SpellRewards(questID)
 	return spells
 end
 
--- Without spell and log objectives, as Blizzard's own details show them
+-- The leaderboard's objective lines, without spell and log objectives, as Blizzard's own details show them
 local function ObjectiveLines()
 	local lines = {}
 	for index = 1, GetNumQuestLeaderBoards() or 0 do

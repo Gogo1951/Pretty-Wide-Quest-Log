@@ -1,8 +1,10 @@
 local _, ns = ...
 
 --[[
-	The docked map's unexplored areas, from the client's own textures (ns.MAP_REVEAL_OVERLAYS), under
-	Blizzard's explored ones. Only this map's exploration layer is touched; the world map is left alone
+	The whole zone on the map, explored or not. The map art leaves out every area the character hasn't
+	explored, which can leave a quest's zone as bare parchment. This draws those areas from the client's own
+	textures, listed in the flavor's ns.MAP_REVEAL_OVERLAYS, under the ones Blizzard draws for the explored
+	areas. Only this map's exploration layer is touched; the world map is left alone
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -51,8 +53,10 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		A partial redraw landing before a zone change's textures load drops Blizzard's load wait, leaving the
-		layer hidden till the next zone change; this takes the wait up again over what's drawn now
+		A zone change hides the layer until its textures load (Blizzard's fullUpdate), and the pin's OnUpdate
+		shows it again. A partial redraw landing before then drops that wait and leaves the layer hidden for
+		good: the whole zone bare parchment until the next zone change. This takes the wait up again over
+		what's drawn now. Returns whether it did
 	]]
 	local function KeepWaitingForLoad(pin)
 		if pin.isWaitingForLoad or pin:GetAlpha() == canvas:GetGlobalAlpha() then
@@ -83,7 +87,10 @@ ns.AddWideQuestLogPart(function()
 			return
 		end
 
-		-- Blizzard notes it only for a zone with explored areas, and redraws on each zoom step while it differs
+		--[[
+			Blizzard notes the layer drawn only for a zone with explored areas, and redraws partially on each
+			zoom step while the note differs, so an unexplored zone's areas are noted as drawn here
+		]]
 		pin.layerIndex = layerIndex
 
 		local explored = {}

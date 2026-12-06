@@ -40,6 +40,10 @@ local function Toggle()
 		if routes.IsWideMap(mapID) and not routes.Settings().showWideMapMarkers then
 			routes.SetSetting("showWideMapMarkers", true)
 		end
+		-- And a zone's map its own, which the Quest Arrow menu's Show on Zone Map: None turns off
+		if not routes.IsWideMap(mapID) and not routes.Settings().showZoneMapMarkers then
+			routes.SetSetting("showZoneMapMarkers", true)
+		end
 	end
 	ns.RefreshSettings()
 end

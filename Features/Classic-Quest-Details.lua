@@ -22,7 +22,11 @@ ns.AddWideQuestLogPart(function()
 	QuestLogDetailScrollFrame:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.DETAIL_LEFT)
 	QuestLogDetailScrollChildFrame:SetWidth(LAYOUT.PARCHMENT_RIGHT - LAYOUT.DETAIL_LEFT)
 
-	-- Only the title is anchored to the pane; everything else hangs off it
+	--[[
+		Quest text as wide as two columns of reward buttons, with the same margin of parchment on the left,
+		right and top, and the title level with the first quest row of the list. Only the title is anchored
+		to the pane; everything else hangs off it
+	]]
 	QuestLogQuestTitle:SetPoint(
 		"TOPLEFT",
 		QuestLogDetailScrollChildFrame,
@@ -83,6 +87,7 @@ ns.AddWideQuestLogPart(function()
 		objective = objective + 1
 	end
 
+	-- Gold right-aligned two spaces in from the edge of the text column, like the objective counts
 	local function AlignMoney()
 		QuestLogMoneyFrame:ClearAllPoints()
 		QuestLogMoneyFrame:SetPoint(
@@ -117,7 +122,11 @@ ns.AddWideQuestLogPart(function()
 	-- The quest chain (Quest-Chain.lua), below the rewards; PlaceQuestID positions it
 	local chainSection = ns.CreateQuestChainSection(QuestLogDetailScrollChildFrame)
 
-	-- Blizzard hangs a spacer below the last thing in the pane, so the chain and ID go inside it, made tall enough
+	--[[
+		The quest chain and then the quest ID, right-aligned, under the rewards (or whatever comes last).
+		Blizzard hangs a spacer below the last thing in the pane, so they go inside that, made tall enough to
+		hold them
+	]]
 	local questIDText = QuestLogDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 	questIDText:SetFontObject(ns.AreaFont("details", "QuestFontNormalSmall"))
 	questIDText:SetJustifyH("RIGHT")
@@ -172,7 +181,11 @@ ns.AddWideQuestLogPart(function()
 		C_Timer.After(0, PlaceQuestID) -- Again once the pane's layout has settled
 	end
 
-	-- TBC dailies: the reset time under the title (Classic Era has no dailies)
+	--[[
+		On TBC, a daily quest says when dailies reset, under its title, in the description's font and color.
+		The objectives hang below it while it shows, and below the title otherwise. Classic Era has no daily
+		quests, so it never shows there
+	]]
 	local dailyResetText = QuestLogDetailScrollChildFrame:CreateFontString(nil, "ARTWORK")
 	dailyResetText:SetFontObject(ns.AreaFont("details", "QuestFontNormalSmall"))
 	dailyResetText:SetWidth(LAYOUT.CONTENT_WIDTH)
@@ -189,7 +202,10 @@ ns.AddWideQuestLogPart(function()
 		local _, _, _, _, _, _, frequency = GetQuestLogTitle(GetQuestLogSelection())
 		local daily = ns.IsDailyFrequency(frequency) and GetQuestResetTime and GetQuestResetTime()
 		if daily and daily > 0 then
-			-- Font object for the shadow, then the font, which a skin (ElvUI) may have set apart from the object
+			--[[
+				The description's font object brings its shadow, then its font on top, which a skin (ElvUI) may
+				have set apart from the object
+			]]
 			local fontObject = QuestLogQuestDescription:GetFontObject()
 			if fontObject then
 				dailyResetText:SetFontObject(fontObject)
@@ -288,8 +304,9 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		Blizzard hangs each section's first reward button 3px left and the captions 3px in; zeroed so two
-		columns of buttons fill the text column exactly.
+		Blizzard hangs the first reward button of each section 3px left of the text above it, and the
+		reward captions 3px in. Line them all up with the rest of the text, as on WoW Forever, so two
+		columns of buttons fill the text column exactly
 	]]
 	local function IsRewardButton(region)
 		local name = region and region.GetName and region:GetName()

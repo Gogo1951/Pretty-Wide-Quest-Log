@@ -5,8 +5,11 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-	The quest log by quest ID on every client. Index clients (Classic Era, TBC, Mists) act only on the selected
-	quest, so each call selects the quest it acts on and puts the player's selection back.
+	The quest log read and acted on by quest ID, as WoW Forever's quest log calls do (C_QuestLog.GetInfo
+	and the rest), on every client. Classic Era, TBC and Mists have only the older calls by quest log
+	index, and those that act on a quest act on the selected one, so here each selects the quest it acts
+	on and puts the player's selection back. The window on WoW Forever and Mists reads the log through
+	these (Forever-Quest-Log.lua, Forever-Quest-List.lua)
 ]]
 if C_QuestLog.GetInfo then
 	function ns.GetNumQuestLogEntries()
@@ -14,13 +17,15 @@ if C_QuestLog.GetInfo then
 	end
 
 	--[[
-		The window's own collapsed zones, by name, never the game's: ExpandQuestHeader and CollapseQuestHeader fire
-		QUEST_LOG_UPDATE inside the call, tainting the objective tracker from add-on code, and Blizzard's map
-		collapses zones whenever it refreshes.
+		Which zones the window shows collapsed, by zone name, for the session, kept here and never in the game's
+		quest log, whose own zones are left as they are. ExpandQuestHeader and CollapseQuestHeader fire
+		QUEST_LOG_UPDATE inside the call (Blizzard's quest log sets ignoreQuestLogUpdate around them for that
+		reason), so called from add-on code they'd taint every objective tracker module's next update (GitHub
+		#23). And Blizzard's map collapses the zones away from the map it shows whenever it refreshes
 	]]
 	local collapsedZones = {}
 
-	-- isCollapsed is the window's, not the game's
+	-- One entry (a zone header or a quest), as C_QuestLog.GetInfo describes it; isCollapsed is the window's, not the game's
 	function ns.GetQuestLogEntry(index)
 		local entry = C_QuestLog.GetInfo(index)
 		if entry and entry.isHeader then
@@ -52,7 +57,11 @@ if C_QuestLog.GetInfo then
 	ns.IsQuestDisabledForSession = C_QuestLog.IsQuestDisabledForSession
 	ns.GetSelectedQuestID = C_QuestLog.GetSelectedQuest
 
-	-- Only when the selection differs: every details repaint calls this, and selecting can taint the tracker
+	--[[
+		Selects only when the selection differs. Every details repaint selects the quest it shows, and a
+		selection made from add-on code can mark Blizzard's objective tracker dirty, leaving its next
+		update tainted (README-Technical, Taint)
+	]]
 	function ns.SelectQuest(questID)
 		if C_QuestLog.GetSelectedQuest() ~= questID then
 			ns.TrackerTaintStep("SetSelectedQuest", C_QuestLog.SetSelectedQuest, questID)
@@ -70,8 +79,9 @@ if C_QuestLog.GetInfo then
 	end
 else
 	--[[
-		A collapsed zone lists none of its quests, so Blizzard's zones stay open (ns.ShowEveryQuestLogEntry) and
-		the window keeps its own collapsed zones, by name.
+		A collapsed zone lists none of its quests here, which would leave it out of the window's list
+		altogether. So the window keeps Blizzard's zones open (ns.ShowEveryQuestLogEntry) and remembers which
+		it shows collapsed itself, by zone name, for the session
 	]]
 	local collapsedZones = {}
 
@@ -79,7 +89,10 @@ else
 		return (GetNumQuestLogEntries())
 	end
 
-	-- C_QuestLog.GetInfo's fields the window reads, plus isComplete and isFailed; isCollapsed is the window's
+	--[[
+		One entry (a zone header or a quest) with the fields of C_QuestLog.GetInfo the window reads, plus
+		isComplete and isFailed. isCollapsed is whether the window shows the zone collapsed
+	]]
 	function ns.GetQuestLogEntry(index)
 		local title, level, _, isHeader, _, isComplete, frequency, questID, _, _, _, _, isTask, isBounty, _, isHidden, isScaling =
 			GetQuestLogTitle(index)
@@ -222,7 +235,10 @@ end
 -- Quest Tags
 --------------------------------------------------------------------------------
 
--- Tag ID (Enum.QuestTag), elite, and tag name by quest ID, in the log or not
+--[[
+	A quest's tag (Enum.QuestTag), whether it's elite, and the tag's name ("Dungeon"), by quest ID, whether
+	or not it's in the quest log
+]]
 if C_QuestLog.GetQuestTagInfo then
 	function ns.GetQuestTagByID(questID)
 		local tagDetails = C_QuestLog.GetQuestTagInfo(questID)
@@ -251,7 +267,10 @@ else
 	end
 end
 
--- nil when the client can't tell; pass questLogIndex where known, so index clients needn't search the log
+--[[
+	Whether a party unit has a quest in its log, by quest ID; nil when the client can't tell. A caller that
+	knows the quest's log index passes it, so a client without C_QuestLog.IsUnitOnQuest needn't search the log
+]]
 if C_QuestLog.IsUnitOnQuest then
 	function ns.IsUnitOnQuest(unit, questID)
 		return C_QuestLog.IsUnitOnQuest(unit, questID)

@@ -7,7 +7,11 @@ ns.AddWideQuestLogPart(function()
 	-- Track All and Untrack All
 	--------------------------------------------------------------------------------
 
-	-- Blizzard's tracker takes only quests with objectives, up to MAX_WATCHABLE_QUESTS; Questie's, once in charge, any
+	--[[
+		A quest a shift-click could track: any quest that isn't tracked yet. Blizzard's own tracker takes
+		only quests with objectives, and only MAX_WATCHABLE_QUESTS of them; Questie's, once it has taken
+		over, takes every quest with no limit
+	]]
 	local function IsTrackable(index)
 		local isHeader = select(4, GetQuestLogTitle(index))
 		if isHeader or IsQuestWatched(index) then
@@ -32,7 +36,7 @@ ns.AddWideQuestLogPart(function()
 		return false
 	end
 
-	-- In the list's order, until the watch list is full
+	-- Tracks the quests in the order given, the list's, until the watch list is full
 	function ns.TrackAllQuests(indexes)
 		for _, index in ipairs(indexes) do
 			if IsTrackable(index) then
@@ -47,7 +51,7 @@ ns.AddWideQuestLogPart(function()
 		QuestLog_Update()
 	end
 
-	-- Questie's tracker replaces IsQuestWatched, so this reads either tracker
+	-- A quest that reads as tracked, by Blizzard's tracker or by Questie's, which replaces IsQuestWatched
 	local function IsUntrackable(index)
 		local isHeader = select(4, GetQuestLogTitle(index))
 		return not isHeader and IsQuestWatched(index) and true or false
@@ -62,7 +66,10 @@ ns.AddWideQuestLogPart(function()
 		return false
 	end
 
-	-- Questie hooks RemoveQuestWatch to untrack in its own tracker; the watch timers forget each one, as on a shift-click
+	--[[
+		Untracks every tracked quest in the list (log indexes), whichever tracker has it: Questie hooks
+		RemoveQuestWatch to untrack in its own. Blizzard's watch timers forget each one too, as on a shift-click
+	]]
 	function ns.UntrackAllQuests(indexes)
 		for _, index in ipairs(indexes) do
 			if IsUntrackable(index) then

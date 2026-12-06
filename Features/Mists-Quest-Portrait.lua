@@ -39,7 +39,11 @@ local function SetModelSize(width, height)
 	box:SetSize(width + 2 * inset, height + 2 * inset + NAME_HEIGHT)
 end
 
--- Blizzard's proportions, ending level with the window's art, no wider than the map; false with too little room or before layout
+--[[
+	Under the map, in the space beside the window, sized to Blizzard's proportions so that it ends level with
+	the bottom of the window's art, and no wider than the map. Returns false when there's too little room for
+	it, or while the map or the window hasn't been laid out yet
+]]
 local function FitUnderMap()
 	box:ClearAllPoints()
 	box:SetPoint("TOPLEFT", holder, "BOTTOMLEFT", 0, -GAP)
@@ -62,7 +66,10 @@ local function FitUnderMap()
 	return true
 end
 
--- At Blizzard's size while Zone Info takes the room under the map (Zone-Info.lua)
+--[[
+	Beside the map's top-right corner, at Blizzard's size, while Zone Info takes the room under the map
+	(Zone-Info.lua)
+]]
 local function PlaceBesideMap()
 	box:ClearAllPoints()
 	box:SetPoint("TOPLEFT", holder, "TOPRIGHT", -SPACE_TIGHT, 0)
@@ -81,7 +88,10 @@ end
 -- The Quest Giver
 --------------------------------------------------------------------------------
 
--- Posed as Blizzard poses its own (QuestFrame_ShowQuestPortrait): the player for -1, else the giver, on its mount if any
+--[[
+	Posed as Blizzard poses its own (QuestFrame_ShowQuestPortrait): the player for -1, otherwise the giver,
+	on its mount when it has one
+]]
 local function Pose(portrait, mount, modelSceneID)
 	scene:ClearScene()
 	scene:TransitionToModelSceneID(
@@ -116,8 +126,9 @@ end
 local posedAs -- The giver last posed, so a refresh doesn't start the model over
 
 --[[
-	The details select their quest first, so GetQuestLogPortraitGiver reads it. A quest the details didn't take
-	(the quest giver window had the quest text) changes nothing
+	For the quest the details show, which they select first, so GetQuestLogPortraitGiver reads it. Under the
+	map while the map is open (beside it with Zone Info under it), otherwise beside the window. Nothing changes for a quest the details didn't
+	take (the quest giver window had the quest text), and quests with no giver to show, or an empty window, hide it
 ]]
 local function Update()
 	if not frame:IsShown() then
@@ -155,7 +166,11 @@ frame:HookScript("OnHide", function()
 	posedAs = nil
 end)
 
--- A frame later, once the map has been laid out to match (Quest-Map.lua); hidden while the window is dragged (Window.lua)
+--[[
+	Opening or closing the map, resizing the window, or a new Map Scale moves or refits it, a frame later,
+	once the map has been laid out to match (Quest-Map.lua). While the window is being dragged taller or
+	shorter it's hidden, and drawn again once, as the drag ends (Window.lua)
+]]
 local refitPending
 local function RequestRefit()
 	if refitPending then

@@ -1,6 +1,9 @@
 local _, ns = ...
 
--- Routes: an objective's spawns gathered into blobs, and the candidates it offers the solver (Routes-Solver.lua)
+--[[
+	Routes: an objective's spawns gathered into blobs, the places the route can send the player to do it,
+	and the candidates among them that it offers the solver (Routes-Solver.lua)
+]]
 
 local routes = ns.routes
 
@@ -72,8 +75,10 @@ local function ForEachSpawn(spawns, yield, keepMap, add)
 end
 
 --[[
-	Only spawns on the player's side of a city's walls (start.city), so the route never sends the player from
-	deep in Undercity straight up to Brill. outdoors leaves out dungeon and raid maps too (routes.IsInstanceMap)
+	Adds each spawn to points, in world yards, where it's in the zone, and only on the player's side of a
+	city's walls (start.city), so the route never sends the player from deep in Undercity straight up to
+	Brill. With outdoors, a spawn on a dungeon's or raid's map is left out too (routes.IsInstanceMap), as the
+	route can't lead there
 ]]
 local function AddSpawns(points, spawns, name, start, yield, outdoors)
 	ForEachSpawn(spawns, yield, function(mapID)
@@ -115,8 +120,10 @@ function routes.IsInsideOnly(objective)
 end
 
 --[[
-	For the camps every map shows (Routes-Camps.lua), by world instance. A dungeon's spawns, which Questie
-	keeps mostly at -1, -1, go at its entrances, one point each, as Questie draws their icons there
+	Adds every spawn, whatever the zone, to points for its continent (byInstance, points by world
+	instance), for the camps every map shows (Routes-Camps.lua). A dungeon's or raid's spawns, which no
+	world map shows (Questie keeps most at -1, -1), go at its entrances instead, one point each, as Questie
+	draws their icons there; any other on a dungeon's or raid's map is left out
 ]]
 function routes.AddWorldSpawns(byInstance, spawns, name, yield)
 	if type(spawns) ~= "table" then
@@ -170,8 +177,13 @@ local function ByCountThenPosition(a, b)
 end
 
 --[[
-	A grid of CLUSTER_RADIUS squares, then densest first, each takes in the squares within CLUSTER_RADIUS of
-	its moving middle. Squares are compared pairwise, cheap as spawns crowd into far fewer squares than spawns
+	Gathers points into blobs: first into a grid of CLUSTER_RADIUS squares, then, densest square first,
+	each takes in the squares whose middles lie within CLUSTER_RADIUS of its own moving middle. The spawns
+	are passed over twice, so thousands cost little; the squares are compared pairwise, which stays cheap
+	because spawns crowd into far fewer squares than there are spawns, and a yield follows each blob.
+
+	Squares are kept as flat lists by number too, and each spawn only notes its square; one last pass over
+	the spawns finds each blob's reach and names. Each blob is { x, y, count, radius, names }
 ]]
 local function Cluster(points, yield)
 	local xs, ys, names = points.x, points.y, points.name
@@ -255,8 +267,9 @@ end
 routes.Cluster = Cluster
 
 --[[
-	The MAX_CANDIDATES densest, the nearest in place of the last. With penalize, a sparser blob counts as up
-	to SPARSE_PENALTY yards further away, since its mobs take longer to find
+	The blobs a node offers the route: the MAX_CANDIDATES densest, with the nearest to the player in
+	place of the last of them if it isn't one already. With penalize, a blob with fewer spawns than the
+	densest counts as up to SPARSE_PENALTY yards further away, since its mobs take longer to find
 ]]
 local function Candidates(blobs, start, penalize)
 	local candidates = {}

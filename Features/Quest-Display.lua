@@ -1,13 +1,21 @@
 local _, ns = ...
 local L = ns.L
 
--- Both quest logs: a quest's title tagged with its level and kind, the tag legend, and its quest ID
+--[[
+	How both quest logs name a quest: its title in the list, tagged with its level and kind, the legend for
+	those tags, and its quest ID. Its objective lines are drawn in Quest-Objectives.lua, its text's styling
+	is in Quest-Info-Style.lua, and its rewards in Quest-Rewards.lua
+]]
 
 --------------------------------------------------------------------------------
 -- Quest Text
 --------------------------------------------------------------------------------
 
--- Tag 1 is Elite on Classic Era and WoW Forever but Group on TBC, so tags live per flavor (ns.QUEST_TAG_SUFFIXES)
+--[[
+	Letters after the level in the quest list, by quest tag. Elite quests without a tag of their own get E.
+	Tag 1 is Elite on Classic Era and WoW Forever but Group on TBC, so the tags live in each flavor's folder
+	(ns.QUEST_TAG_SUFFIXES)
+]]
 local QUEST_TAG_SUFFIX = {}
 for tagID, kind in pairs(ns.QUEST_TAG_SUFFIXES) do
 	QUEST_TAG_SUFFIX[tagID] = L["QUEST_SUFFIX_" .. kind]
@@ -18,7 +26,11 @@ function ns.QuestSuffix(tagID, isElite)
 	return (tagID and QUEST_TAG_SUFFIX[tagID]) or (isElite and ELITE_SUFFIX) or ""
 end
 
--- E is always listed: an elite quest without a tag of its own gets it on any client
+--[[
+	"Letters after the level: D dungeon, R raid, E elite, P PvP.": each letter this client can show, with
+	what it stands for, for the Show Quest Levels tooltips. E is always in, as an elite quest without a tag
+	of its own gets it on any client
+]]
 local LEGEND_ORDER = { "DUNGEON", "RAID", "GROUP", "ELITE", "PVP" }
 
 local questLevelLegend
@@ -57,6 +69,32 @@ function ns.QuestListTitle(level, title, suffix)
 	return title or ""
 end
 
+--------------------------------------------------------------------------------
+-- Quest Color
+--------------------------------------------------------------------------------
+
+--[[
+	WoW Forever rates each quest itself, as its quest log colors it, and the rating can differ from the one the
+	level gives: a quest the log shows green could show gray by level. The rating is asked only for a quest in
+	the log or one whose data has loaded, since an unloaded one can rate yellow; any other quest, and every
+	quest on the other clients, goes by its level. Returns the color, and its highlight where the client gives one
+]]
+function ns.QuestColor(questID, level)
+	local rated = questID
+		and GetDifficultyColor
+		and C_PlayerInfo
+		and C_PlayerInfo.GetContentDifficultyQuestForPlayer
+		and (
+			(C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(questID))
+			or (HaveQuestData and HaveQuestData(questID))
+		)
+	local difficulty = rated and C_PlayerInfo.GetContentDifficultyQuestForPlayer(questID)
+	if difficulty then
+		return GetDifficultyColor(difficulty)
+	end
+	return GetQuestDifficultyColor(level or 0)
+end
+
 local function QuestIDText(questID)
 	return format(L["QUEST_ID"], questID)
 end
@@ -79,7 +117,12 @@ local function ColorQuestID(text, source)
 	text:SetText(label)
 end
 
--- Skins (ElvUI) recolor the description in hooks that may run after this, so the quest ID follows each recolor
+--[[
+	Shows a quest ID in a FontString, in the same font and color as source (the description) but
+	smaller. One that links to Wowhead starts with a chain link, in the same color. Skins (ElvUI) recolor
+	the description in hooks that may run after this, so the first quest shown would keep Blizzard's
+	parchment color. It follows each later recoloring of source instead
+]]
 function ns.StyleQuestID(text, questID, source)
 	local file, size, flags = source:GetFont()
 	if file and size then

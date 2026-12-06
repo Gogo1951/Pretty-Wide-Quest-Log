@@ -1,15 +1,21 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Routes: menu plates and row layout, to Style Guide → MENUS with Menu-Kit's sizes. What the rows say,
-	and opening and closing, are Routes-Arrow-Menu.lua's
+	Routes: the plates the Quest Arrow's menu is drawn on (Routes-Arrow-Menu.lua), laid out as WIM's whisper
+	list is and to Style Guide → MENUS, with Menu-Kit's sizes: a dark plate with angled corners and a row for
+	each line, the text EDGE in from the plate on every side, and the flyout a label opens overlapping the
+	menu, on a plate of its own. Each row is a kind the menu's rows name ("header", "section", "action" and
+	the rest), laid out to its text; what the rows say, and opening and closing the menu, are the menu's
 ]]
 
 local routes = ns.routes
 
 local SPACE = ns.LAYOUT.SPACE
 
--- Drawn at half size so the edges stay sharp; outside PLATE_MARGIN is shadow
+--[[
+	The plate's art, drawn at half its size so the edges stay sharp: PLATE_SIZE pixels square, the plate
+	itself PLATE_MARGIN in from each edge and the rest its shadow, each corner piece PLATE_CORNER across
+]]
 local PLATE_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Menu"
 local PLATE_SIZE = 128
 local PLATE_MARGIN = { left = 12, right = 12, top = 10, bottom = 14 }
@@ -26,10 +32,17 @@ local PANEL_INSET = EDGE - SPACE.NEAR -- Above the first row and below the last:
 local ROW_PAD = SPACE.NEAR -- Above and below every row's line: a 12-point line makes a 28-tall row (Style Guide → MENUS → Rows)
 local OPTION_INDENT = SPACE.LINE -- A switch, a choice or a task sits this far further in than a label (entry.indent)
 local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
--- A flyout overlaps its menu and rises to meet its label (Menu-Kit's Kit.FLYOUT_OVERLAP, Kit.FLYOUT_RISE)
+--[[
+	A flyout overlaps its menu, as the game's own do: its edge sits FLYOUT_OVERLAP inside the menu's, where a
+	row's highlight ends and clear of its arrow, and it rises FLYOUT_RISE so its first row meets the row that
+	opened it (Menu-Kit's Kit.FLYOUT_OVERLAP and Kit.FLYOUT_RISE)
+]]
 local FLYOUT_OVERLAP = ROW_INSET
 local FLYOUT_RISE = PANEL_INSET
--- Menu-Kit's chevron: on a plate with any, every row's right side ends where its column begins
+--[[
+	A flyout's label draws Menu-Kit's chevron in an arrow column of its own at the right, a line tall, SPACE.LINE
+	past what's set inside it. Every row's right side ends where the column begins, on a plate with any arrow
+]]
 local ARROW_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Menu-Arrow"
 local HIGHLIGHT_ALPHA = 0.16
 local PLATE_ALPHA = 0.8 -- The plate's art is black: a little of the world shows through, so it reads lighter
@@ -38,7 +51,7 @@ local PLATE_ALPHA = 0.8 -- The plate's art is black: a little of the world shows
 -- The plate
 --------------------------------------------------------------------------------
 
--- Corners at their own size keep the angle and shadow; edges and middle stretch
+-- Nine pieces: the corners at their own size, keeping the angle and shadow, the edges and middle stretched
 local function AddPlate(panel)
 	local plate = CreateFrame("Frame", nil, panel)
 	plate:SetPoint("TOPLEFT", -PLATE_MARGIN.left * PLATE_SCALE, PLATE_MARGIN.top * PLATE_SCALE)
@@ -162,6 +175,7 @@ local function Paint(fontString, text, colorKey, fontObject)
 	fontString:SetShown(text ~= nil)
 end
 
+-- How a row reads, or under the mouse its hover: the name brightened and the hover's right side
 local function Dress(row, over)
 	local look, hover = row.look, over and row.hover
 	Paint(row.left, look.left, hover and "TEXT" or look.leftColor)
@@ -172,7 +186,7 @@ local function Dress(row, over)
 	end
 end
 
-local OpenSubmenu, CloseSubmenu
+local OpenSubmenu, CloseSubmenu -- Below, once the rows are laid out
 
 local function Row(panel, index)
 	local row = panel.rows[index]
@@ -221,18 +235,6 @@ local function Row(panel, index)
 			if self.hover then
 				Dress(self, true)
 			end
-			-- An item's row shows the game's tooltip for it (Zone-Info.lua)
-			if self.itemID then
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetItemByID(self.itemID)
-				GameTooltip:Show()
-			elseif self.tooltip then
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetText(self.tooltip.title, ns.GetColorRGB("TITLE"))
-				local bodyRed, bodyGreen, bodyBlue = ns.GetColorRGB(self.tooltip.bodyColor or "TEXT")
-				GameTooltip:AddLine(self.tooltip.body, bodyRed, bodyGreen, bodyBlue, true)
-				GameTooltip:Show()
-			end
 			if self.submenu then
 				OpenSubmenu(self)
 			elseif panel.flyout then
@@ -242,14 +244,6 @@ local function Row(panel, index)
 		row:SetScript("OnLeave", function(self)
 			if self.hover then
 				Dress(self, false)
-			end
-			if GameTooltip:IsOwned(self) then
-				GameTooltip:Hide()
-			end
-		end)
-		row:SetScript("OnHide", function(self)
-			if GameTooltip:IsOwned(self) then
-				GameTooltip:Hide()
 			end
 		end)
 		row:SetScript("OnDragStart", function(self)
@@ -285,21 +279,19 @@ local function Layout(panel, entries)
 			or kind == "choice"
 			or entry.submenu ~= nil
 			or entry.action ~= nil
-		-- A gray row (entry.disabled) does nothing, but keeps the mouse for its tooltip saying why
+		-- A gray row (entry.disabled) does nothing
 		if entry.disabled then
 			clickable = false
 		end
 		row.disabled = entry.disabled
-		row.tooltip = entry.tooltip
 		row.highlight:SetShown(clickable)
-		row:EnableMouse(clickable or entry.drag or entry.itemID ~= nil or entry.tooltip ~= nil)
+		row:EnableMouse(clickable or entry.drag)
 		if entry.drag then
 			row:RegisterForDrag("LeftButton")
 		else
 			row:RegisterForDrag()
 		end
 		row.drag = entry.drag
-		row.itemID = entry.itemID
 		row.line:SetShown(kind == "separator")
 		row.arrow:Hide()
 		row.check:Hide()
@@ -353,6 +345,10 @@ local function Layout(panel, entries)
 			local checkRoom = (kind == "choice" or entry.checkRoom) and arrowSize + SPACE.LINE or 0
 			local textLeft = TEXT_INSET + indent + checkRoom
 			local insets = 2 * (TEXT_INSET + ROW_INSET) + arrowRoom + indent + checkRoom
+			--[[
+				A wrapping row: a sentence WRAP_WIDTH wide, or a name too long for MAX_WIDTH in what's left beside
+				its right side, as many lines tall as it takes, its first line at the top
+			]]
 			local wrapWidth = entry.wrap and WRAP_WIDTH or nil
 			if not wrapWidth and textWidth + rightRoom + insets > MAX_WIDTH then
 				wrapWidth = MAX_WIDTH - rightRoom - insets
@@ -419,7 +415,7 @@ local function Layout(panel, entries)
 	panel:SetSize(x + width, tallest + PANEL_INSET)
 end
 
--- Actions and tooltips rebound every time: a new plan makes new tasks and counts under unchanged text
+-- Actions rebound every time: a new plan makes new tasks and counts under unchanged text
 local function Fill(panel, entries, key)
 	if key ~= panel.shownKey then
 		panel.shownKey = key
@@ -427,7 +423,6 @@ local function Fill(panel, entries, key)
 	end
 	for index, entry in ipairs(entries) do
 		panel.rows[index].action = entry.action
-		panel.rows[index].tooltip = entry.tooltip
 		panel.rows[index].keepOpen = entry.keepOpen
 	end
 end

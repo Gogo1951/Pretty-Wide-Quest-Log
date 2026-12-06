@@ -1,6 +1,10 @@
 local _, ns = ...
 
--- Routes: plans the route a few milliseconds a frame and decides when to plan again; never on a flight path or in combat
+--[[
+	Routes, every client: planning the route a few milliseconds a frame, and when to plan it again: the
+	quest log or Questie's data changing, the player walking into a blob or far from where it was planned,
+	a new zone, a landing, the end of a fight. Nothing plans on a flight path or in combat
+]]
 
 local routes = ns.routes
 local Notify = routes.Notify
@@ -12,10 +16,19 @@ local REPLAN_DISTANCE = 400 -- Yards the player moves from where the route was p
 local REPLAN_INTERVAL = 30 -- Seconds at least between plans for moving
 local KEEP_SLACK = 1.1 -- A plan for moving keeps the waypoint ahead first unless that makes the route this many times as long
 local EMPTY_HOLD = 5 -- Seconds after the quest log changes that an empty plan is checked once more before it's drawn
--- A share of each frame, not a fixed time: a fixed 4 ms would halve a fast screen's frame rate while a plan runs
+--[[
+	Planning takes a share of each frame, not a fixed time: 4 milliseconds at 60 frames a second,
+	and less on a faster screen, which a fixed 4 would slow to half its frame rate while a plan runs
+]]
 local FRAME_SHARE = 0.25 -- Of the last frame's length
 local MIN_BUDGET = 1 -- Milliseconds of planning a frame at least
 local MAX_BUDGET = 4 -- And at most
+--[[
+	Clicks on the world map's markers (an ignore, an unignore, an add, a zone reset) don't plan at once: the
+	route is planned once the clicks have stopped for REROUTE_DELAY, so marker after marker can be clicked
+	with no plan or redraw in between. The markers stay as they are till then, and the map shows Rerouting
+	while that plan runs (Routes-Map-Reroute.lua)
+]]
 local REROUTE_DELAY = 2 -- Seconds after the last map marker click before planning, so nothing redraws between clicks
 
 --------------------------------------------------------------------------------
@@ -33,7 +46,10 @@ local onTaxi = false -- On a flight path: nothing is planned until the player la
 -- Next plan only for moving on (KeepFirst): nil none asked, true every ask since was for moving, false once any other was
 local keepFirstNext
 
--- Before 12.6.3 the log is Questie's live table, which can change across a yield, so the IDs are listed first
+--[[
+	The quest IDs in a quest log, listed first: on Questie before 12.6.3 the log is Questie's own table, which
+	can change while a plan's yield waits, and a pairs walk can't take that
+]]
 function routes.LoggedQuestIDs(log)
 	local questIDs = {}
 	for questID in pairs(log) do
@@ -63,7 +79,10 @@ local function Yield()
 	end
 end
 
--- Drops the hidden turn-ins (Plan Ahead off, Routes-Nodes.lua), which still shaped the route toward where quests are handed in
+--[[
+	The route as drawn: the solved order without the turn-ins planned but hidden (Plan Ahead
+	off, Routes-Nodes.lua), which still shaped it, so it heads back where the quests are handed in last
+]]
 local function Shown(order)
 	local shown = {}
 	for _, node in ipairs(order) do
@@ -74,12 +93,21 @@ local function Shown(order)
 	return shown
 end
 
--- The last solved order (Solver.Snapshot) with its zone and instance; the next plan there warm-starts from it
+--[[
+	The last plan's solved order, hidden turn-ins and all (Solver.Snapshot), with the zone and instance it was
+	planned in. The next plan there starts from it (Solver.Solve), so a replan after an objective or a quest
+	taken costs a fraction of a fresh one and keeps the route as it was where nothing changed. A new zone, a
+	landing or a reset starts fresh
+]]
 local lastSolve
 
 --[[
-	Each zone's last route, kept over a logout (routesWarmStarts). Used only where SAVED_MATCH of the nodes
-	match (a mostly-done saved route walks 4% more than a fresh one) and for the same Questie version
+	The last route in each zone the character planned one in, kept over a logout (routesWarmStarts), so the
+	first plan on coming back starts from it as a replan does from lastSolve. Only where most of the nodes
+	are the ones it had (SAVED_MATCH): played through offline, a plan started from the zone's own route with
+	the same quests walked under 1% more for a third to a sixth of the time, but one started from a route
+	whose quests were mostly done since walked 4% more on average, so that one starts fresh. Kept for the
+	same Questie version only, as its data sets the nodes, and for MAX_SAVED_ZONES zones, the oldest dropped
 ]]
 local SAVED_MATCH = 0.7 -- Share of this plan's nodes the saved route must have
 local MAX_SAVED_ZONES = 10
@@ -184,6 +212,35 @@ local function KeepFirst(start, engaged, solved, cost)
 	return solved
 end
 
+--[[
+	The route keeps to the player's side of a city's walls, so an empty one in Thunder Bluff says nothing of Mulgore.
+	Whether the zone's other side, out or in any of its cities, still has something to route. Leaves the player's
+	side's map-only pick-ups in place for the camps, which each side's BuildNodes replaces
+]]
+local CITY_ZONES = ns.CITY_ZONE_MAP_IDS or {}
+
+local function LeftOtherSide(start)
+	local mapOnly = routes.mapOnlyPickUps
+	local sides = {}
+	if start.city then
+		sides[1] = false
+	end
+	for city, zone in pairs(CITY_ZONES) do
+		if zone == start.zone and city ~= start.city then
+			sides[#sides + 1] = city
+		end
+	end
+	for _, side in ipairs(sides) do
+		local nodes = routes.BuildNodes(Yield, side)
+		if nodes and #nodes > 0 then
+			routes.mapOnlyPickUps = mapOnly
+			return true
+		end
+	end
+	routes.mapOnlyPickUps = mapOnly
+	return false
+end
+
 local function Plan(keepFirst)
 	local nodes, start, engaged = routes.BuildNodes(Yield)
 	if not nodes then
@@ -206,12 +263,17 @@ local function Plan(keepFirst)
 	routes.BringTurnInsForward(order, start)
 	-- No gate waypoints (routes.AddCityExitStops): spawns keep to the player's side of city walls (Routes-Blobs.lua's AddSpawns)
 	local stops = routes.AddFlightStops(routes.MakeStops(order, start), start)
-	return stops, start, nodes, engaged, routes.BuildCamps(Yield), snapshot
+	local elsewhere = #stops == 0 and LeftOtherSide(start)
+	return stops, start, nodes, engaged, routes.BuildCamps(Yield), snapshot, elsewhere
 end
 
 --[[
-	Questie's log trails the game's after a turn-in, so an empty plan then would blink the Quest Arrow off.
-	Held once while a drawn turn-in is still in the game's log, and planned again CHECK_INTERVAL later
+	An empty plan just after the quest log changed, while the route drawn still has a turn-in for a quest
+	that's in the game's log and not ignored, is held once: the route drawn stays and it's planned again
+	CHECK_INTERVAL later, which draws whatever that plan finds. Why: turning in a quest, Questie can update
+	its log a moment behind the game, and a plan read from it meanwhile finds nothing to turn in, so the
+	Quest Arrow would hide and come back a plan later. A turn-in handed in or ignored, a new zone or a
+	route with nothing left to do here still empties it at once
 ]]
 local questLogChangedAt = -math.huge
 local heldEmpty = false
@@ -266,7 +328,7 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 	end
 	budget = math.min(MAX_BUDGET, math.max(MIN_BUDGET, elapsed * 1000 * FRAME_SHARE))
 	sliceStarted = debugprofilestop()
-	local ok, stops, start, nodes, engaged, camps, snapshot = coroutine.resume(job)
+	local ok, stops, start, nodes, engaged, camps, snapshot, elsewhere = coroutine.resume(job)
 	if coroutine.status(job) ~= "dead" then
 		return
 	end
@@ -276,8 +338,9 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 		geterrorhandler()(stops)
 	elseif stops and not HoldEmpty(stops, start) then
 		local zone = start and start.zone
-		local finished = #stops == 0 and zone ~= nil and zone == routedZone
-		routedZone = #stops > 0 and zone or nil
+		-- Still routing the zone while its other side of a city's walls has work left (LeftOtherSide)
+		local finished = #stops == 0 and not elsewhere and zone ~= nil and zone == routedZone
+		routedZone = (#stops > 0 or elsewhere) and zone or nil
 		-- Together, so the watcher never compares a new plan's pins with the old plan's nodes
 		routes.stops, routes.start, routes.nodes, routes.engaged = stops, start, nodes, engaged
 		routes.camps = camps
@@ -302,6 +365,11 @@ end)
 -- The route never changes mid-fight: an ask in combat plans once it ends
 local planAfterCombat = false
 
+--[[
+	Plans the route again, now or as soon as the plan underway is done; on a flight path, once it lands; in
+	combat, once the fight ends. The route never changes mid-fight: the arrow keeps turning toward the stop it
+	has, and a skip or reset asked for in combat is planned once it's over
+]]
 -- keepFirst: asked for only because the player moved on, so the waypoint ahead stays first (KeepFirst)
 function routes.RequestPlan(keepFirst)
 	if onTaxi or not routes.IsWanted() then
@@ -346,7 +414,10 @@ function routes.ReleasePlanHold()
 	end
 end
 
--- A plan underway is dropped and made again after the wait, so it can't redraw the map between clicks
+--[[
+	A click on a map marker: what it changed is planned REROUTE_DELAY after the last such click. A plan
+	underway is dropped and made again after the wait, so it can't redraw the map between clicks either
+]]
 function routes.HoldPlanForMapClick()
 	if holdTimer then
 		holdTimer:Cancel()
@@ -358,7 +429,11 @@ function routes.HoldPlanForMapClick()
 	holdTimer = C_Timer.NewTimer(REROUTE_DELAY, routes.ReleasePlanHold)
 end
 
--- On a flight with no markers yet (logged in mid-flight): camps alone, the route left undrawn until the landing
+--[[
+	On a flight path with no markers yet, as after logging in mid-flight: each objective's markers alone,
+	so the map has them in place of Questie's icons. The route is left as it is, undrawn, until the landing
+	plans it from there
+]]
 local function PlanCamps()
 	return routes.stops, routes.start, routes.nodes, routes.engaged, routes.BuildCamps(Yield)
 end
@@ -404,7 +479,11 @@ local function OnNewArea()
 	sincePlan = REPLAN_INTERVAL
 end
 
--- Taking off drops a plan underway (it would set out from the takeoff); landing plans from the ground
+--[[
+	Taking off drops any plan underway, as it would set out from where the flight began, and none starts in
+	the air. Landing plans from where the player came down. Listeners hear either way (the arrow hides while
+	flying)
+]]
 local function SetOnTaxi(now)
 	if now == onTaxi then
 		return
@@ -420,7 +499,11 @@ local function SetOnTaxi(now)
 	Notify()
 end
 
--- A fight drops a plan underway (it would set out from where the fight began); the first frame out checks at once
+--[[
+	Combat freezes the route: a plan underway is dropped, as it would set out from where the fight began,
+	and nothing is checked or planned until it ends. Then it's checked at once, and planned if a plan was
+	dropped or asked for meanwhile. Nothing is said in chat either way
+]]
 local inCombat = false
 local function SetInCombat(now)
 	if now == inCombat then
@@ -444,8 +527,10 @@ local function SetInCombat(now)
 end
 
 --[[
-	Questie's data arrives in pieces (a joiner's log above all), so a change plans only once it held still a
-	whole check (settling); a roster change holds it GROUP_SETTLE_DELAY more
+	Questie's data comes in pieces, most of all a party's quest logs as someone joins, so a change to it
+	plans only once it has held still for a whole check: settling is the changed signature seen at the
+	last check. Someone joining or leaving holds it off GROUP_SETTLE_DELAY seconds more (groupSettleUntil),
+	while their quest log arrives
 ]]
 local settling
 local groupSettleUntil, groupSize = 0, nil
@@ -496,8 +581,15 @@ local function PlanQuestChange()
 end
 
 --[[
-	Polls UnitOnTaxi every frame: no event says it reliably (PLAYER_CONTROL_LOST comes before UnitOnTaxi
-	turns true, and for fears and stuns too)
+	Every CHECK_INTERVAL: plans again when what's in the log has changed in a way that moves the route (a
+	quest picked up, dropped or done, an objective done, Questie having placed an objective's spawns) and
+	settled, when the player has walked into or out of one of the route's blobs (routes.PinEngaged), when
+	the player's heading changes (routes.NoteHeading), and every REPLAN_INTERVAL when the player has moved
+	far from where the route was planned. Every frame, whether the player is on a flight path, which no
+	event says reliably (PLAYER_CONTROL_LOST comes before UnitOnTaxi turns true, and for fears and stuns
+	too), and, as that check runs anyway, whether they're in combat. On a flight path nothing is planned,
+	but a check with no markers yet builds them (RequestCamps). It runs only while something shows the
+	route (routes.IsWanted), from login on (UpdateWatcher)
 ]]
 local watcher = CreateFrame("Frame")
 watcher:Hide()
@@ -550,7 +642,10 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
 	end
 end)
 
--- Questie takes a few seconds to share a joiner's log; one who left takes their ignores (Routes-Ignore.lua)
+--[[
+	Someone joined or left: their quest log takes Questie a few seconds to share. One who left takes the
+	ignores that were for them (Routes-Ignore.lua)
+]]
 function routes:OnGroupRosterUpdate()
 	local size = GetNumGroupMembers()
 	if size ~= groupSize then

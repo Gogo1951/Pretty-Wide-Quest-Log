@@ -162,7 +162,10 @@ local function AddGates(withGates, fromCity, toCity, from, to, start)
 	end
 end
 
--- A fly waypoint's leg starts where it lands (stop.landing)
+--[[
+	The stops with a gate waypoint before each one across a city's walls from the place before it. A
+	fly waypoint's leg starts where it lands (stop.landing). Not a gate the player ignored
+]]
 function routes.AddCityExitStops(stops, start)
 	local cities = CitiesIn(start.zone)
 	if #cities == 0 or #stops == 0 then
@@ -202,16 +205,17 @@ function routes.ExitPlace(task, point, x, y)
 	return point
 end
 
+-- What a gate waypoint asks for, on the arrow and the map's tooltip: "Head to Durotar"
 function routes.ExitText(task)
 	return string.format(L["ROUTES_EXIT_TO"], task.destination or "")
 end
 
--- On the Quest Arrow's menu and in chat
+-- What a gate waypoint is called on the Quest Arrow's menu and in chat: "Way to Durotar"
 function routes.ExitLabel(task)
 	return string.format(L["ROUTES_MENU_EXIT"], task.destination or "")
 end
 
--- Stepping through a gate changes it, so the route plans again
+-- What the city adds to the route's signature: the one the player is in, so stepping through a gate plans again
 function routes.CitySignature()
 	return "city:" .. tostring(routes.PlayerCity() or "")
 end

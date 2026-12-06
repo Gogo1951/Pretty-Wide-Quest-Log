@@ -1,6 +1,10 @@
 local _, ns = ...
 
--- Routes: positions, zones, a ghost's corpse; world yards from Questie's HereBeDragons (routes.HereBeDragons)
+--[[
+	Routes: where the player is and what the maps say about places. The player's position and zone, a
+	ghost's corpse, and whether a map lies within a zone or a dungeon. Positions are in world yards, from
+	Questie's copy of HereBeDragons (routes.HereBeDragons)
+]]
 
 local routes = ns.routes
 
@@ -15,8 +19,9 @@ function routes.PlayerPosition()
 end
 
 --[[
-	The game files cities under the continent, so their parents don't say their zone. Only the zone named here
-	counts: Thunder Bluff is in Mulgore, though the Barrens' map reaches over it.
+	The zone each city on a map of its own is in (ns.CITY_ZONE_MAP_IDS, the flavor's Game-IDs file). The game
+	files these cities under the continent, not the zone, so their parents don't say. Only the zone named
+	there counts: Thunder Bluff is in Mulgore, not the Barrens, though the Barrens' map reaches over it
 ]]
 local CITY_ZONES = ns.CITY_ZONE_MAP_IDS
 
@@ -58,7 +63,10 @@ function routes.PlayerZone()
 	return ZoneOf(C_Map.GetBestMapForUnit("player"))
 end
 
--- False where either map is unknown (a dungeon) or secret (WoW Forever in combat)
+--[[
+	Whether a party member is in another zone than the player. Not where the client won't say where either
+	one is, as for a member in a dungeon the player isn't in, or keeps secret, as WoW Forever can in combat
+]]
 function routes.IsUnitOutOfZone(unit)
 	local myMap, theirMap = C_Map.GetBestMapForUnit("player"), C_Map.GetBestMapForUnit(unit)
 	if not ns.IsReadable(myMap, theirMap) then
@@ -77,7 +85,10 @@ function routes.UnitZone(unit)
 	return ZoneOf(mapID)
 end
 
--- From the zone map; nil in a dungeon or while secret (WoW Forever in combat)
+--[[
+	A party member's world position in yards, and continent, from where the zone map puts them: nothing
+	where the client won't say, as in a dungeon, or keeps it secret, as WoW Forever can in combat
+]]
 function routes.UnitWorldPosition(unit)
 	local hereBeDragons = GetHereBeDragons()
 	local mapID = C_Map.GetBestMapForUnit(unit)
@@ -95,7 +106,11 @@ function routes.UnitWorldPosition(unit)
 	return hereBeDragons:GetWorldCoordinatesFromZone(x, y, mapID)
 end
 
--- Asks the ghost's map, then each one above, as the graveyard can be a zone away; nil for a corpse in a dungeon
+--[[
+	While the player is a ghost, where their corpse lies: world yards, continent, zone and city. Asked of the
+	zone the ghost is in first, then each map above it, since the graveyard can be a zone away. Nothing
+	where the client won't say, as for a corpse in a dungeon
+]]
 function routes.CorpsePosition()
 	if not UnitIsGhost("player") then
 		return nil
@@ -120,7 +135,10 @@ function routes.CorpsePosition()
 	return nil
 end
 
--- The route's start: a ghost's corpse, else the player; returns x, y, instance, zone, isCorpse, city
+--[[
+	Where the route sets out from: the player, or a ghost's corpse, where they'll be once they've run back
+	to it. Returns x, y, instance, zone, isCorpse, city
+]]
 function routes.Origin()
 	local x, y, instance, zone, city = routes.CorpsePosition()
 	if x then
@@ -147,12 +165,18 @@ local function IsWithinByParents(mapID, zone)
 	return false
 end
 
--- Zones that play as one, each way round: Alterac Mountains and Hillsbrad Foothills
+--[[
+	Zones that play as one, each way round (ns.LINKED_ZONE_MAP_IDS, the flavor's Game-IDs file): Alterac
+	Mountains and Hillsbrad Foothills, whose quests run back and forth between them. None where the flavor
+	has no such zones
+]]
 local LINKED_ZONES = ns.LINKED_ZONE_MAP_IDS or {}
 
 --[[
-	The zone, a map inside it, its city (Questie draws the city's NPCs on the zone's map too) or its linked zone.
-	Cached by zone, as it's asked per spawn.
+	Whether a map from Questie's database is the zone or inside it: a micro map (a cave, a building), a
+	city that's in the zone (CITY_ZONES), or the zone linked to it and what's inside that (LINKED_ZONES).
+	Questie draws such a city's NPCs on the zone's map too, so their turn-ins are on the route. Cached by
+	zone, as it's asked per spawn
 ]]
 local inZone = {}
 local function IsInZone(mapID, zone)
@@ -174,8 +198,9 @@ end
 routes.IsInZone = IsInZone
 
 --[[
-	The game can file a dungeon's map under its entrance's zone, so routes.IsInZone alone passes it. Cached, as
-	it's asked per spawn.
+	Whether a map is a dungeon's or a raid's, or a floor of one: it or a map above it is a dungeon map. The
+	game can file a dungeon's map under the zone its entrance is in, so routes.IsInZone alone passes it.
+	Cached, as it's asked per spawn
 ]]
 local instanceMaps = {}
 local function IsInstanceMap(mapID)

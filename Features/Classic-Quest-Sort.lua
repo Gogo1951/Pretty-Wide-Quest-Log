@@ -7,7 +7,12 @@ ns.AddWideQuestLogPart(function()
 	-- Sorting
 	--------------------------------------------------------------------------------
 
-	-- A row's click, shift-click, collapse and tooltip find their entry by its ID, so a redrawn row's ID points at what it shows
+	--[[
+		Blizzard's QuestLog_Update() fills row i with quest log entry i + offset. With sorting on, each row is
+		redrawn with the entry at its place in the sorted order, and its ID points there too: a row's click,
+		shift-click, collapse and tooltip all find their entry from the ID, so they act on the quest the row
+		shows. The rows stay Blizzard's own, for the add-ons that hook them.
+	]]
 
 	local zoneOrder -- Zone ranks frozen while the window stays open (ns.SortZones)
 	local knownZoneLevels = {} -- A collapsed zone lists no quests, so it sorts by its level when last open

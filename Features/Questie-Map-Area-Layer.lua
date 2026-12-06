@@ -1,6 +1,9 @@
 local _, ns = ...
 
--- Every client: the layer Questie-Map-Areas.lua's objective areas draw on, under Questie's icons
+--[[
+	Every client: the layer the objective areas Questie-Map-Areas.lua works out are drawn on, under
+	Questie's icons on the map
+]]
 
 ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
@@ -19,7 +22,10 @@ ns.AddWideQuestLogPart(function()
 	-- Map layer
 	--------------------------------------------------------------------------------
 
-	-- One pin as large as the map; it zooms with the map, so only the outlines' width follows the zoom
+	--[[
+		One pin as large as the map, under Questie's icons, that the areas are drawn on. It zooms with the
+		map, so only the outlines' width needs keeping up with the zoom
+	]]
 	local areaPinMixin = {}
 
 	function areaPinMixin:OutlineWidth()
@@ -98,7 +104,10 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
-	-- shapes: { color, x, y, outline }, the middle and corners 0-1; color the objective's, if Questie gave it one
+	--[[
+		Draws the areas on the map, each { color, x, y, outline }: color the objective's, if Questie gave it
+		one, x and y its middle and outline its corners (0-1)
+	]]
 	function questMap.DrawObjectiveAreas(map, shapes)
 		if #shapes == 0 then
 			return

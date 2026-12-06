@@ -3,9 +3,11 @@ local _, ns = ...
 -- WoW Forever and Mists: the quest log key, bound over to the window (Forever-Quest-Log.lua).
 
 --[[
-	Bound over, on the window, to the add-on's own button, so the key never opens Blizzard's log, in combat or
-	out; routed only with enableWideQuestLog on at load (each client's ns.TakeOverQuestLog). Bindings can't
-	change in combat, so a change then waits for it to end
+	Routed to the window only when enableWideQuestLog is on at load, by each client's ns.TakeOverQuestLog
+	(Forever-Quest-Log-Key.lua, Mists-Quest-Log-Key.lua); with it off, the key opens Blizzard's own quest
+	log. A change to it applies at the next /reload, which the Options window offers on close. The key is
+	bound over, on the window, to a button of the add-on's own, so it never opens Blizzard's, in combat or
+	out. Bindings can't change in combat, so a change then waits for it to end
 ]]
 local QUEST_LOG_BINDING = "TOGGLEQUESTLOG"
 

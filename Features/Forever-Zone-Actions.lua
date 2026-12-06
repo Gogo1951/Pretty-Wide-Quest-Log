@@ -8,12 +8,13 @@ local state = ns.questLog
 -- Finding Quests
 --------------------------------------------------------------------------------
 
+-- The quest selected in Blizzard's quest log, as its quest ID and title; nothing while none is selected
 local function SelectedQuest()
 	local questID = C_QuestLog.GetSelectedQuest()
 	return questID, questID and C_QuestLog.GetTitleForQuestID(questID)
 end
 
--- QuestLogPushQuest is given a log entry, or none for the selected quest
+-- The quest a share goes out for: the log entry QuestLogPushQuest is given, or the selected quest when it's given none
 function ns.SharedQuest(questLogIndex)
 	if not questLogIndex then
 		return SelectedQuest()
@@ -24,7 +25,10 @@ function ns.SharedQuest(questLogIndex)
 	end
 end
 
--- The quest log lists a collapsed zone's quests too, so the zone stays as it is
+--[[
+	The quests in a zone the game lets you share, as quest IDs, and how many quests the zone holds. The
+	quest log lists a collapsed zone's quests too, so the zone stays as it is
+]]
 function ns.ShareableZoneQuests(zoneTitle)
 	local questIDs, total, inZone = {}, 0, false
 	for index = 1, C_QuestLog.GetNumQuestLogEntries() do
@@ -41,6 +45,10 @@ function ns.ShareableZoneQuests(zoneTitle)
 	return questIDs, total
 end
 
+--[[
+	Every quest in the log, as { questID, title, zoneTitle, isComplete, isFailed, pushable }, pushable
+	being whether the game lets you share it
+]]
 function ns.LogQuests()
 	local quests, zoneTitle = {}, nil
 	for index = 1, C_QuestLog.GetNumQuestLogEntries() do
@@ -62,7 +70,7 @@ function ns.LogQuests()
 	return quests
 end
 
--- units: every other group member when none are given
+-- Of questIDs, those someone among units (every other group member when none are given) still needs (ns.PartyNeedsQuest), in the same order
 function ns.QuestsPartyNeeds(questIDs, units)
 	local needed = {}
 	for _, questID in ipairs(questIDs) do
@@ -82,7 +90,10 @@ end
 -- Acting on Quests
 --------------------------------------------------------------------------------
 
--- The share call acts on Blizzard's selected quest, so the details' quest is selected again after
+--[[
+	The share call acts on Blizzard's selected quest, so each quest is selected in turn and
+	the quest the details show is selected again afterwards
+]]
 local function RestoreSelection()
 	if state.selectedQuestID then
 		ns.SelectQuest(state.selectedQuestID)

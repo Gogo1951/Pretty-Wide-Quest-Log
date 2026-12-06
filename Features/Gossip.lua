@@ -9,6 +9,10 @@ local _, ns = ...
 -- The gossip window's greeting
 --------------------------------------------------------------------------------
 
+--[[
+	The greeting takes the quest text's font and line spacing with the cleanup on, and Blizzard's back with
+	it off. The shown greeting row is styled as Blizzard sets it up
+]]
 local function StyleGossipGreeting(greetingText)
 	if not greetingText then
 		return
@@ -27,9 +31,14 @@ if GossipGreetingTextMixin and GossipGreetingTextMixin.Setup then
 end
 
 --[[
-	The list places rows by a hidden greeting copy whose Setup never runs, so the hook above misses it: left
-	unstyled it measures a long greeting short and the first option lands in the text. A FullUpdate leaves shown
-	rows at their old size, so a changed height rebuilds; only the first update (it makes the copy) needs it
+	The gossip list places its rows by a hidden copy of the greeting of its own (the greetingTextFrame in
+	the greeting's list entry): Blizzard only sets that copy's text and reads its height, never runs its
+	Setup, so the hook above misses it. Left in Blizzard's spacing, it measures a long greeting shorter
+	than the styled row draws, and the first option lands inside the text. So the copy takes the same
+	style after each list update, and when that changes its height the list is rebuilt. A FullUpdate isn't
+	enough: it recalculates the row heights but leaves the rows already shown at their old size and place.
+	Blizzard only creates the copy inside the first update, so that first update is the one that needs the
+	rebuild. The copy lasts for the session, so from the next update on it's measured in the right style first time
 ]]
 local function StyleGossipMeasuringGreeting()
 	local scrollBox = GossipFrame.GreetingPanel and GossipFrame.GreetingPanel.ScrollBox
@@ -64,9 +73,13 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Each line QUEST_LINE_SPACE taller, so options don't read as one block; the list measures with a copy set up
-	the same way. A top-hung icon moves down half the extra to stay level with the centered text. Every Setup
-	sizes the line afresh, so the extra is never added twice
+	Blizzard sizes each quest line and option to its text and 2px more, and stacks them with nothing
+	between, so two options read as one block. With the cleanup on each is QUEST_LINE_SPACE taller, which
+	leaves the same space between them as between the quest lines on the quest giver's greeting page. The
+	list measures each line with a hidden copy it sets up the same way, so the list makes room for the
+	extra height. The text is centered in its line, while the icon hangs from the line's top, so a top-hung
+	icon moves down half the extra to stay level with the text. Every Setup sizes the line afresh, so the
+	extra is never added twice, and with the cleanup off the icon goes back where Blizzard hung it
 ]]
 local blizzardIconPoints = {} -- Each line's icon anchor as Blizzard set it
 
@@ -107,7 +120,10 @@ for _, mixin in ipairs({ GossipSharedAvailableQuestButtonMixin, GossipSharedActi
 		hooksecurefunc(mixin, "Setup", SetUpGossipQuest)
 	end
 end
--- Options copy the mixin's methods as each is made, first when the window opens, after this hook is in place
+--[[
+	Options get their methods copied from the mixin as each is made, which is the first time the window
+	opens, after this hook is in place
+]]
 if GossipOptionButtonMixin and GossipOptionButtonMixin.Setup then
 	hooksecurefunc(GossipOptionButtonMixin, "Setup", SpaceGossipLine)
 end

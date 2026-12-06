@@ -15,8 +15,12 @@ local QUEST_ID_API = C_QuestLog.GetInfo ~= nil
 --------------------------------------------------------------------------------
 
 --[[
-	Existence and shape checks only: read-only, no side effects, no protected calls. One row per API the
-	add-on calls or replaces, and per Blizzard frame or table its files reach for at load
+	Existence and shape checks only: read-only, no side effects, no protected
+	calls. One row per API the add-on calls or replaces, and per Blizzard frame
+	or table its files reach for at load, wherever it lives. Each client checks
+	the shared rows plus its own quest log's: the window of the add-on's own
+	(WoW Forever and Mists) or the Blizzard quest log it widens (Classic Era and
+	TBC), and the quest log calls by quest ID (WoW Forever) or by quest log index.
 ]]
 
 local function Resolve(path)
@@ -182,8 +186,10 @@ local SHARED_TABLES = {
 }
 
 --[[
-	Quest Giver Window Cleanup (Quest-Giver-Pages.lua, Gossip.lua, Quest-Rewards.lua, Quest-Giver.lua,
-	Quest-Info-Style.lua); each piece is skipped where the client lacks it
+	The quest giver and gossip pages Quest Giver Window Cleanup restyles (Quest-Giver-Pages.lua, Gossip.lua,
+	Quest-Rewards.lua), and the QuestInfo pieces it spaces (Quest-Giver.lua) and restyles
+	(Quest-Info-Style.lua). Each of Gossip.lua's and Quest-Rewards.lua's, and each QuestInfo piece, is
+	skipped where the client lacks it, leaving that piece as Blizzard drew it
 ]]
 local GIVER_PAGE_TABLES = {
 	"GreetingText",
@@ -233,6 +239,29 @@ local GIVER_PAGE_FUNCTIONS = {
 	"QuestInfo_ShowSpacer",
 }
 
+--[[
+	Accept and Turn In Quests Automatically (Quest-Giver-Auto.lua): the quest's own pages, a gossip list, and
+	a quest greeting's list; a list's calls missing leave that list to the player
+]]
+local QUEST_GIVER_AUTO_FUNCTIONS = {
+	"AcceptQuest",
+	"CompleteQuest",
+	"GetQuestReward",
+	"IsQuestCompletable",
+	"GetNumQuestChoices",
+	"IsShiftKeyDown",
+	"C_GossipInfo.GetActiveQuests",
+	"C_GossipInfo.SelectActiveQuest",
+	"C_GossipInfo.GetAvailableQuests",
+	"C_GossipInfo.SelectAvailableQuest",
+	"GetNumActiveQuests",
+	"GetActiveTitle",
+	"SelectActiveQuest",
+	"GetNumAvailableQuests",
+	"GetAvailableQuestInfo",
+	"SelectAvailableQuest",
+}
+
 -- The rewards heading spaced under the quest text: the rewards block's own, or Blizzard's global one
 local REWARDS_HEADING_ROUTE = {
 	"QuestInfoRewardsFrame.Header or QuestInfoRewardsHeader",
@@ -241,7 +270,10 @@ local REWARDS_HEADING_ROUTE = {
 	end,
 }
 
--- Set Key (Key-Bindings.lua); without either, a chat line says where the list is
+--[[
+	The General panel's Set Key button (Key-Bindings.lua): the Settings panel's Key Bindings category, or
+	the older KeyBindingFrame, loaded on demand. Without either, a chat line says where the list is
+]]
 local KEY_BINDINGS_ROUTE = {
 	"Settings.OpenToCategory with a Key Bindings category, or KeyBindingFrame",
 	function()
@@ -265,7 +297,11 @@ local TURN_IN_MONEY_ROUTE = {
 	end,
 }
 
--- Routes (Features/Routes); the corpse, deepest map and short party names each go without where the client lacks them
+--[[
+	Routes (Features/Routes): the player's zone, position, facing, corpse and flight path, the map's
+	full-size setting, planning a few milliseconds a frame, and the world map the route draws on. The
+	corpse, the deepest map at it and short party names each go without where the client lacks them
+]]
 local ROUTES_FUNCTIONS = {
 	"C_Map.GetBestMapForUnit",
 	"GetPlayerFacing",
@@ -282,7 +318,10 @@ local ROUTES_FUNCTIONS = {
 	"GetNumGroupMembers",
 	-- A timed quest's time left under its title on the Quest Arrow (Routes-Arrow-List.lua)
 	"SecondsToTime",
-	-- Flight paths (Routes-Flights.lua); the map's ID and node places are read only where the client has them
+	--[[
+		The flight paths a flight map shows as known, and the flight master the player talks to; the map's
+		ID and each node's place on it are only read where the client has them (Routes-Flights.lua)
+	]]
 	"C_TaxiMap.GetAllTaxiNodes",
 	"UnitGUID",
 	"GetTaxiMapID",
@@ -318,8 +357,9 @@ local ROUTES_NUMBERS = {
 }
 
 --[[
-	The log's size for pick-ups: the call, the global, or Classic's 20 (Routes-Pick-Ups.lua); Blizzard's quest
-	layers the route hides, each only where the client has it (Routes-Map-Blizzard-Quests.lua)
+	How many quests the log takes, so pick-ups stop short of a full log: the call, the global, or Classic's 20
+	(Routes-Pick-Ups.lua); and Blizzard's quest markers and objective areas on the world map, which the route
+	hides for what it shows, each layer only where the client has it (Routes-Map-Blizzard-Quests.lua)
 ]]
 local ROUTES_ROUTES = {
 	{
@@ -337,7 +377,10 @@ local ROUTES_ROUTES = {
 	},
 }
 
--- Zone Info (Zone-Info.lua), each through whichever call the client has
+--[[
+	Zone Info (Zone-Info.lua): an item's name in its quality color, Shift-click linking it in chat, and Ask for
+	Shares on LFG opening the chat box, each through whichever call the client has
+]]
 local ZONE_INFO_ROUTES = {
 	{
 		"C_Item.GetItemQualityColor or GetItemQualityColor",
@@ -372,8 +415,11 @@ local TIMED_QUESTS_ROUTE = {
 }
 
 --[[
-	Use Item buttons (Routes-Arrow-Items.lua, Routes-Arrow-Item-Choice.lua), with no fallback.
-	GetQuestLogSpecialItemInfo is Wrath on only, so Routes Context reports it rather than a row requiring it
+	The Quest Arrow's Use Item buttons (Routes-Arrow-Items.lua, Routes-Arrow-Item-Choice.lua): the item calls
+	under C_Item and C_Container, which they make with no fallback (the count and icon calls, which Zone
+	Info makes too, are shared rows above), and the key binding's lookups. The client's own quest item
+	(GetQuestLogSpecialItemInfo) is only from Wrath on, so Routes Context reports it rather than a row
+	requiring it
 ]]
 local ITEM_BUTTON_FUNCTIONS = {
 	"CreateFrame",
@@ -386,7 +432,10 @@ local ITEM_BUTTON_FUNCTIONS = {
 	"C_Container.GetItemCooldown",
 }
 
--- Turn-ins check the game's own log (Routes-Questie.lua); without both calls Questie's log stands
+--[[
+	Whether the game's own quest log still has a quest Questie lists, for a turn-in (Routes-Questie.lua):
+	either call, and without both Questie's log stands
+]]
 local ON_QUEST_ROUTE = {
 	"C_QuestLog.IsOnQuest or GetQuestLogIndexByID",
 	function()
@@ -554,7 +603,10 @@ local OWN_WINDOW_STRINGS = {
 	"QUEST_SUGGESTED_GROUP_NUM",
 }
 
--- Each through whichever call the client has (Quest-Details-Data.lua); without one, that line is left out
+--[[
+	The quest details' required money and fixed currency rewards, each through whichever call the client
+	has (Quest-Details-Data.lua); without one, the line or the currencies are left out
+]]
 local OWN_WINDOW_ROUTES = {
 	-- The reward and required money's coin text (Forever-Quest-Details.lua)
 	{
@@ -583,7 +635,10 @@ local OWN_WINDOW_ROUTES = {
 	},
 }
 
--- WoW Forever (Quest-Log-API.lua, Share-Needs.lua, Forever-Tracking.lua, Forever-Zone-Actions.lua)
+--[[
+	WoW Forever's quest log calls by quest ID (Quest-Log-API.lua, Share-Needs.lua, Forever-Tracking.lua,
+	Forever-Zone-Actions.lua)
+]]
 local QUEST_ID_FUNCTIONS = {
 	"C_QuestLog.GetInfo",
 	"C_QuestLog.GetNumQuestLogEntries",
@@ -607,6 +662,7 @@ local QUEST_ID_FUNCTIONS = {
 	"C_QuestLog.IsQuestDisabledForSession",
 	"C_PlayerInfo.GetContentDifficultyQuestForPlayer",
 	"GetDifficultyColor",
+	"HaveQuestData",
 	"CollapseQuestHeader",
 	"QuestUtils_IsQuestWatched",
 	"QuestUtil.CanRemoveQuestWatch",
@@ -705,6 +761,7 @@ Append(ns.DIAGNOSTIC_API_CHECKS, Rows("number", { "LE_PARTY_CATEGORY_INSTANCE" }
 Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", { "issecretvalue" }))
 Append(ns.DIAGNOSTIC_API_CHECKS, Rows("table", GIVER_PAGE_TABLES))
 Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", GIVER_PAGE_FUNCTIONS))
+Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", QUEST_GIVER_AUTO_FUNCTIONS))
 Append(ns.DIAGNOSTIC_API_CHECKS, { REWARDS_HEADING_ROUTE, TURN_IN_MONEY_ROUTE, KEY_BINDINGS_ROUTE })
 Append(ns.DIAGNOSTIC_API_CHECKS, ZONE_INFO_ROUTES)
 -- Zone Info's zone menu lists each continent's zones (Zone-Info-Data.lua), and Routes matches a continent's map
@@ -749,7 +806,10 @@ if OWN_WINDOW then
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("string", { "RED_FONT_COLOR_CODE", "HIGHLIGHT_FONT_COLOR_CODE" }))
 	-- The window's failed quest title and the list's tag
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("string", { "QUEST_TITLE_FORMAT_FAILED", "PARENS_TEMPLATE" }))
-	-- The untagged elite tag (Forever-Quest-List.lua); combat refusal (Forever-Tracking.lua, Mists-Tracking.lua)
+	--[[
+		The list's tag for an elite quest with no tag name (Forever-Quest-List.lua), and a watch change's
+		refusal in combat (Forever-Tracking.lua, Mists-Tracking.lua)
+	]]
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("string", { "ELITE", "ERR_NOT_IN_COMBAT" }))
 end
 if QUEST_ID_API then
@@ -817,9 +877,15 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	One entry per data file, its label the file name's table part. IDs no client API looks up: map art IDs
-	check against the client's map art ("mapArt"), quest tags and flight master NPC IDs print their row count
-	("other"); single settings print their value ("value"); uiMapIDs check through C_Map.GetMapInfo ("map")
+	One entry per data file, and one report row per entry on the Data tab. Each entry's label is the
+	table-name part of its file name. The map reveal tables are keyed by map art ID, which no client API
+	looks up, so they're checked against the art the client's own maps are drawn on ("mapArt"). The quest
+	tags are keyed by QuestInfo ID, which nothing on the client lists, so they print their row count
+	("other"). The sample dungeon is a single area ID beside the sample quests rather than a table of its
+	own, so its source reaches it through the quest table's file and names the constant in a DATA_ column.
+	The Wowhead address and the corpse icon's coords are single settings, not tables of IDs, so each prints
+	its value itself ("value"). The Game-IDs map tables hold uiMapIDs, which C_Map.GetMapInfo looks up
+	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other").
 ]]
 local function KeyId(id)
 	return id
@@ -1011,7 +1077,12 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 -- Name Lookups
 --------------------------------------------------------------------------------
 
--- Every Blizzard label the add-on shows or matches, read as the features read it: the global itself
+--[[
+	Every Blizzard UI label the add-on shows or matches, for the Localization tab's Game Names report, read
+	exactly as the features read it: the global itself, so each one's id is its own constant name. The
+	Quality of Life panel's Example lines also name the flavor's sample quests, dungeon and zone by ID
+	(Sample-Quests data), read through the same calls the panel makes.
+]]
 local function UiLabel(constant)
 	return {
 		constant = constant,
@@ -1088,7 +1159,11 @@ local function AddLabels(constants)
 end
 
 AddLabels(SHARED_LABELS)
--- Set Key's chat line and category title: the Settings panel's label where the client has one (Key-Bindings.lua)
+--[[
+	The Key Bindings list's name in that chat line, and the title Set Key looks for among the Settings
+	panel's categories: the Settings panel's label where the client has one, else the older one
+	(Key-Bindings.lua)
+]]
 ns.DIAGNOSTIC_NAME_LOOKUPS[#ns.DIAGNOSTIC_NAME_LOOKUPS + 1] = {
 	constant = "SETTINGS_KEYBINDINGS_LABEL or KEY_BINDINGS",
 	kind = "uiLabel",
@@ -1115,7 +1190,10 @@ end
 if IS_WIDENED_BLIZZARD_LOG then
 	AddLabels({ "TIME_REMAINING" })
 end
--- A member's name before the client knows it (Routes-Party.lua); a flight path learned (Routes-Flights.lua)
+--[[
+	The name a party member has before the client knows it, which the route's party reads skip (Routes-Party.lua)
+	and the line that marks a flight path learned (Routes-Flights.lua)
+]]
 if ns.routes then
 	AddLabels({ "UNKNOWNOBJECT", "ERR_NEWTAXIPATH" })
 	-- The duration lines read off a quest item's tooltip for its time left (Routes-Timed-Items.lua)
@@ -1191,8 +1269,11 @@ local function Setting(lines, label, key)
 end
 
 --[[
-	Each area's main text font (Fonts.lua). SharedMedia ships with the add-on, so what can go missing is a font
-	another add-on registered: the area keeps the game's font until that add-on is back
+	Each text area's font settings (Fonts.lua) and what its main text draws with, so a report shows what a
+	font add-on or a SharedMedia font did: QuestFont is the details' and dialogue's quest text,
+	GameFontNormal the list's, GameFontNormalSmall the window's. SharedMedia ships with the add-on, so what
+	can go missing is a font another add-on registered with it: the area then keeps the game's font until
+	that add-on is back
 ]]
 local FONT_REPORT_BASES =
 	{ list = "GameFontNormal", details = "QuestFont", dialogue = "QuestFont", window = "GameFontNormalSmall" }
@@ -1250,7 +1331,10 @@ local function Shown(frame)
 	return frame:IsShown() and "shown" or "hidden"
 end
 
--- As the features read it; the log index only where the log is read by index
+--[[
+	The quest selected in the quest log, as the features read it: its ID and title, and its quest log index
+	where the log is read by index; or nil
+]]
 local function SelectedQuest()
 	if OWN_WINDOW then
 		local questID = ns.questLog and ns.questLog.selectedQuestID
@@ -1280,8 +1364,10 @@ local function SelectedQuestLine(lines)
 end
 
 --[[
-	On Classic Era, TBC and Mists ns.LogQuests opens every zone and selects each quest, which a probe must never
-	do, so this lists only open zones' quests and knows only the selected quest's pushable
+	Every quest in the log as ns.LogQuests lists them, read without touching the quest log, and how many
+	zones are collapsed. On Classic Era, TBC and Mists ns.LogQuests opens every zone and selects each quest in
+	turn to ask whether it can be shared, which a probe must never do, so this lists only the open zones'
+	quests and knows only the selected quest's pushable (nil for the rest)
 ]]
 local function LogQuests()
 	if QUEST_ID_API then
@@ -1316,7 +1402,10 @@ end
 
 ns.DiagnosticLogQuests = LogQuests
 
--- On index clients the feature's own ns.LogQuests, which selects every quest, is swapped out for the call
+--[[
+	ns.DungeonQuests, matching exactly as the feature does, over LogQuests above: on Classic Era, TBC and Mists
+	the feature's own list, which selects every quest, is swapped out for the length of the call
+]]
 local function DungeonQuests(dungeon)
 	if QUEST_ID_API then
 		return ns.DungeonQuests(dungeon)
@@ -1349,7 +1438,10 @@ end
 -- Quest Log Context
 --------------------------------------------------------------------------------
 
--- ElvUI's quest skin switches: Classic-ElvUI.lua does nothing while the window has no ElvUI backdrop
+--[[
+	ElvUI's own switches for skinning Blizzard's quest log. Classic-ElvUI.lua
+	does nothing while the window has no ElvUI backdrop, which these decide.
+]]
 local function ElvUIQuestSkin(lines)
 	local E = type(ElvUI) == "table" and ElvUI[1]
 	if not E then
@@ -1420,7 +1512,12 @@ local function VoiceOverContext(lines)
 	lines[#lines + 1] = string.format("Play buttons in the quest list: %s", YesNo(ns.GetVoiceOver()))
 end
 
--- Set Key's target, in Key-Bindings.lua's order; nothing is opened or loaded here
+--[[
+	Where the General panel's Set Key button goes, tried in Key-Bindings.lua's order: the category the
+	client names outright, the Settings panel's category titled Key Bindings, then the older
+	KeyBindingFrame, loaded on demand; with none, a chat line says where the list is. Nothing is opened
+	or loaded here
+]]
 local function KeyBindingsRoute()
 	local canOpen = type(Settings) == "table" and type(Settings.OpenToCategory) == "function"
 	if canOpen and Settings.KEYBINDINGS_CATEGORY_ID then
@@ -1561,6 +1658,43 @@ local function RewardChoiceLines(lines)
 	end
 end
 
+--[[
+	Accept and Turn In Quests Automatically (Quest-Giver-Auto.lua): the switches, a Shift press holding both
+	off until the quest giver's windows close, the route rules accepting reads, and what the open page would get
+]]
+local function QuestGiverAutoLines(lines)
+	Setting(lines, "Accept quests automatically", "autoAccept")
+	Setting(lines, "Turn in quests automatically", "autoTurnIn")
+	local auto = ns.questGiverAuto
+	if not auto then
+		lines[#lines + 1] = "Accept and turn in automatically: not loaded"
+		return
+	end
+	lines[#lines + 1] = string.format(
+		"Shift held this conversation (no automatic clicks until its windows close): %s",
+		YesNo(auto.IsHeldOff())
+	)
+	-- Accepting reads What to Route and Quest Difficulty through Routes, and Questie's database (below)
+	local helpers = ns.routes and ns.routes.pickUpHelpers
+	lines[#lines + 1] = string.format(
+		"Route rules for accepting (Routes): %s",
+		(helpers and type(helpers.Handling) == "function" and type(helpers.IsOutsideLevels) == "function") and "found"
+			or "missing, so nothing is accepted"
+	)
+	lines[#lines + 1] = string.format("Quest giver windows: quest %s, gossip %s", Shown(QuestFrame), Shown(GossipFrame))
+	if QuestFrame and QuestFrame:IsShown() then
+		-- A turn-in with more than one reward choice waits for the player
+		local questID = GetQuestID()
+		lines[#lines + 1] = string.format(
+			"Quest on the page: %s, would be accepted: %s, ready to hand in: %s, reward choices: %s",
+			tostring(questID),
+			YesNo(auto.WouldAccept(questID)),
+			YesNo(IsQuestCompletable()),
+			tostring(GetNumQuestChoices())
+		)
+	end
+end
+
 -- The state behind "the quest log looks wrong", "it won't open" and "the details are blank" reports. Reads only.
 function ns:BuildQuestLogContextReport()
 	local lines = { GetClientHeader(), "" }
@@ -1581,8 +1715,10 @@ function ns:BuildQuestLogContextReport()
 			YesNo(ns.questLogTakenOver == true)
 		)
 		--[[
-			The key's override can't be set in combat (Quest-Log-Key.lua); the takeover from the world map or Mists'
-			quest log waits out combat too (Forever-Quest-Log-Key.lua, Mists-Quest-Log-Key.lua)
+			While taken over, each quest log key opens the window's own button, which can't be set in combat
+			(Quest-Log-Key.lua); the micro menu button and tracker clicks open the world map (WoW Forever) or
+			Blizzard's quest log (Mists), which the window takes over from only out of combat
+			(Forever-Quest-Log-Key.lua, Mists-Quest-Log-Key.lua)
 		]]
 		local keys = { GetBindingKey("TOGGLEQUESTLOG") }
 		lines[#lines + 1] = string.format("Quest log key: %s", #keys > 0 and table.concat(keys, ", ") or "(not bound)")
@@ -1648,14 +1784,21 @@ function ns:BuildQuestLogContextReport()
 	if QuestFrame and QuestFrame:IsShown() then
 		lines[#lines + 1] = string.format("  Its quest ID: %s", tostring(GetQuestID and GetQuestID()))
 	end
-	-- Only a skin's see-through backdrop is made opaque; an unskinned window is left alone (Quest-Giver-Skins.lua)
+	--[[
+		The cleanup makes a skin's see-through backdrop opaque, on a frame of the skin's own or on the window
+		itself; a window no skin has touched is left alone (Quest-Giver-Skins.lua)
+	]]
 	local skinned = QuestFrame
 		and (QuestFrame.backdrop and "on a frame of its own" or QuestFrame.template and "on the window")
 	lines[#lines + 1] = string.format("Quest giver window skin backdrop: %s", skinned or "none, so it's left alone")
 	RewardChoiceLines(lines)
 
 	if OWN_WINDOW then
-		-- Mists' takeover waits out combat (Mists-Quest-Log-Key.lua); Quest Text Contrast (Forever-Quest-Details.lua)
+		--[[
+			Mists: Blizzard's quest log and its details window, which the window takes over from out of combat
+			and which stay open in combat (Mists-Quest-Log-Key.lua). Every client with the window: Quest Text
+			Contrast, which shades the quest details (Forever-Quest-Details.lua)
+		]]
 		if not QUEST_ID_API then
 			lines[#lines + 1] = string.format("Blizzard's quest log: %s", Shown(QuestLogFrame))
 			lines[#lines + 1] = string.format("Blizzard's quest details window: %s", Shown(QuestLogDetailFrame))
@@ -1717,9 +1860,14 @@ function ns:BuildQuestLogContextReport()
 	Setting(lines, "Quest levels at quest givers", "giverLevels")
 	Setting(lines, "Pick the best reward", "pickBestReward")
 	Setting(lines, "Mark the most valuable reward", "markBestReward")
+	QuestGiverAutoLines(lines)
 	-- Its own switch on the NPC Dialogue panel (Quest-Giver.lua)
 	lines[#lines + 1] = string.format("Quest giver window cleanup in effect: %s", YesNo(ns.IsQuestGiverCleanupOn()))
-	-- Fixed whatever the cleanup says: cleared where the client can, else carried past the end (Quest-Giver.lua)
+	--[[
+		The quest text's fade, put right whatever the cleanup says: cleared where the client can clear it
+		(WoW Forever), else carried past the end where it stops short; with neither, the text keeps Blizzard's
+		fade (Quest-Giver.lua)
+	]]
 	local fadeText = QuestInfoDescriptionText
 	lines[#lines + 1] = string.format(
 		"Quest text fade put right by: %s",
@@ -1819,8 +1967,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Questie's tracker, once enabled, hides every mark until it starts (Tracking-Mark.lua), and on WoW Forever
-	decides which quests can be tracked at all (Forever-Tracking.lua). Reads only
+	The state behind "the tracking marks are missing", "Track All does nothing"
+	and "the Track button is grayed out" reports. Questie's tracker, once enabled, hides every mark until
+	it starts (Tracking-Mark.lua), and on WoW Forever decides which quests can be tracked at all
+	(Forever-Tracking.lua). Reads only
 ]]
 function ns:BuildTrackingContextReport()
 	local lines = { GetClientHeader(), "" }
@@ -1989,7 +2139,11 @@ local function MissedDungeonLines(lines, dungeon)
 	end
 end
 
--- Dungeon quest reports (Dungeon-Quests.lua)
+--[[
+	The state behind "the dungeon quests weren't announced or shared" reports
+	(Dungeon-Quests.lua): the switches, the dungeon as Questie knows it, which
+	quests count and why, and the announcement as it would go out
+]]
 local function DungeonQuestLines(lines)
 	lines[#lines + 1] = ""
 	Setting(lines, "Announce dungeon quests", "dungeonAnnounce")
@@ -2089,8 +2243,9 @@ local function DungeonQuestLines(lines)
 end
 
 --[[
-	By log index, a quest under a collapsed zone isn't listed (on Mists every zone while the window is shut);
-	a probe must never open zones (ns.LogQuests), so such a quest gets nil
+	The zone header a quest is listed under, or nil. By quest log index, a quest under a zone collapsed in
+	Blizzard's log isn't listed at all, which on Mists can be every zone while the window is shut. Opening
+	the zones to look (ns.LogQuests) is something a probe must never do, so such a quest gets nil
 ]]
 local function QuestZone(questID)
 	if QUEST_ID_API then
@@ -2105,7 +2260,10 @@ local function QuestZone(questID)
 	end
 end
 
--- Index clients select each quest to ask if it's shareable, so only the zone's quests are counted (Zone-Share.lua)
+--[[
+	What a zone's Share Quests button would share (Zone-Share.lua). On Classic Era, TBC and Mists it selects
+	each quest to ask whether it can be shared, so only the zone's quests are counted here
+]]
 local function ZoneShareLines(lines, zoneTitle)
 	if not zoneTitle then
 		lines[#lines + 1] = QUEST_ID_API and "  Its zone: (none)"
@@ -2165,7 +2323,11 @@ local function PickUpShareLine(lines, questID)
 	lines[#lines + 1] = string.format("  Share Quests You Pick Up, had you just taken it: %s", outcome)
 end
 
--- Reads only: nothing is shared or sent, and the quest log's selection and zones are left as they are
+--[[
+	The state behind "Share Quests is grayed out or shares nothing", "no
+	whisper went out when a share failed" and dungeon quest reports. Reads only: nothing is shared or sent,
+	and the quest log's selection and zones are left as they are.
+]]
 function ns:BuildSharingContextReport()
 	local lines = { GetClientHeader(), "" }
 
@@ -2189,7 +2351,10 @@ function ns:BuildSharingContextReport()
 			"  The game lets you share it: %s",
 			pushable == nil and "not checked (Blizzard's selected quest is another)" or YesNo(pushable)
 		)
-		-- A member out of range or kept secret, whom Questie doesn't answer for, counts as needing it (Share-Needs.lua)
+		--[[
+			Every share leaves out a quest everyone it could reach already has; a member out of range or kept
+			secret, whom Questie doesn't answer for, counts as needing it (Share-Needs.lua)
+		]]
 		if IsInGroup() then
 			lines[#lines + 1] = string.format(
 				"  Anyone in the group needs it shared: %s",
@@ -2312,7 +2477,13 @@ local function SkipReason(icon)
 	end
 end
 
--- As Questie-Map.lua finds them; an icon without Questie's scale draws at the map's base size
+--[[
+	Questie's icons on the world map for a quest, as Questie-Map.lua finds
+	them: the total, per map how many the map draws and how many it leaves
+	out, how many of the quest's carry Questie's scale for their kind (the
+	map draws the rest at its base size), and why the left-out ones were,
+	by Questie's kind of icon ("complete", "monster").
+]]
 local function QuestieIcons(pins, questID)
 	local total, drawn, skipped, scaled, reasons = 0, {}, {}, 0, {}
 	for icon, placement in pairs(pins) do
@@ -2361,7 +2532,12 @@ local function ObjectiveSpawns(objective, mapID, zoneDB, phasing)
 	return inZone, placed
 end
 
--- An objective with no spawns placed (in phase, with a position) keeps Questie's icons (Questie-Map-Areas.lua)
+--[[
+	Why the selected quest gets no objective areas on the map shown: the Questie pieces
+	Questie-Map-Areas.lua places spawns with, the zone's size in yards, and for each objective with an icon
+	drawn here, how many of its spawns are in the zone and placed (in your phase, with a position). An
+	objective with none placed keeps Questie's icons.
+]]
 local function ObjectiveAreaLines(lines, pins, questID, mapID)
 	local zoneDB = ns.ImportQuestieModule("ZoneDB")
 	local phasing = ns.ImportQuestieModule("Phasing")
@@ -2438,6 +2614,11 @@ local function PlayerArrowLine(mapID)
 	)
 end
 
+--[[
+	The state behind "the map is missing", "the map shows the wrong zone" and
+	"the zone is bare parchment" reports. The map follows the selected quest through Questie's world map
+	icons. Reads only.
+]]
 function ns:BuildMapContextReport()
 	local lines = { GetClientHeader(), "" }
 	local questMap = ns.questMap
@@ -2561,8 +2742,9 @@ function ns:BuildMapContextReport()
 	)
 	if OWN_WINDOW then
 		--[[
-			Blizzard's area and marker draw only the selected quest, and only while Questie has no icons for it
-			(Forever-Quest-Map.lua); on Mists only for quests it has map data for
+			Blizzard's objective area and quest marker draw the selected quest only, and nothing while Questie's
+			icons have it, with a marker at its next waypoint when its objectives are in another zone (WoW
+			Forever only) (Forever-Quest-Map.lua). On Mists they draw only for quests it has map data for
 		]]
 		local blizzardID = questID ~= (questMap and questMap.questieQuestID) and questID or nil
 		lines[#lines + 1] =
@@ -2604,7 +2786,11 @@ function ns:BuildMapContextReport()
 	table.sort(wanted)
 	lines[#lines + 1] =
 		string.format("Zone Info pick-ups on the route: %s", #wanted > 0 and table.concat(wanted, ", ") or "(none)")
-	-- The lists need Routes, Questie started, its database and available quests (Zone-Info-Data.lua's Build)
+	--[[
+		The box builds only with the wide quest log on, and its lists need Routes, Questie started with its map
+		library, Questie's database and its set of available quests; until then it reads "Reading quests..."
+		or that it needs Questie (Zone-Info.lua, Zone-Info-Data.lua's Build)
+	]]
 	local zoneInfoData = ns.zoneInfoData
 	lines[#lines + 1] = string.format("Zone Info built: %s", YesNo(ns.zoneInfo and ns.zoneInfo.built))
 	if zoneInfoData then
@@ -2752,7 +2938,12 @@ local function PinCount(map, template)
 	return count
 end
 
--- As a plan reads Questie's log (Routes-Nodes.lua); an objective without spawns has no place on the route
+--[[
+	Questie's quest log as a plan reads it: each quest's state, and the objectives still to do, split by
+	whether Questie has placed their spawns yet. An objective without spawns has no place on the route. A
+	dungeon or raid quest's objectives are left off, its turn-in kept, and a timed or escort quest goes
+	first (Routes-Nodes.lua)
+]]
 local function RouteQuestLines(lines)
 	local toDo, done, failed, withSpawns, withoutSpawns = 0, 0, 0, 0, 0
 	local instance, timed, escort = 0, 0, 0
@@ -2988,7 +3179,10 @@ local function ArrowLines(lines)
 	)
 	local key = GetBindingKey(routes.USE_ITEM_COMMAND)
 	lines[#lines + 1] = string.format("Use Quest Item key: %s", key and tostring(key) or "(not bound)")
-	-- The buttons' items: the client's own quest item (Wrath on) and Questie's (Routes-Arrow-Item-Choice.lua)
+	--[[
+		Where the buttons' items come from (Routes-Arrow-Item-Choice.lua): the client's own quest item, from
+		Wrath on, and the items Questie's database names for the quest
+	]]
 	lines[#lines + 1] = string.format(
 		"Client's own quest items (GetQuestLogSpecialItemInfo): %s",
 		YesNo(type(_G.GetQuestLogSpecialItemInfo) == "function")
@@ -3039,7 +3233,10 @@ local function ArrowLines(lines)
 		pickUps,
 		ns.routes and #ns.routes.mapOnlyPickUps or 0
 	)
-	-- As Routes-Pick-Ups.lua counts it: the client's limit, else MAX_QUESTS, else 20, less Questie's log
+	--[[
+		Pick-ups stop once the quest log is full: the client's own limit where it says, else MAX_QUESTS,
+		else 20, less the quests in Questie's log (Routes-Pick-Ups.lua)
+	]]
 	local most = 20
 	if C_QuestLog and type(C_QuestLog.GetMaxNumQuestsCanAccept) == "function" then
 		local ok, value = pcall(C_QuestLog.GetMaxNumQuestsCanAccept)
@@ -3069,7 +3266,11 @@ local function ArrowLines(lines)
 		"Questie race masks for party members' follow-ups (LibQuestieDB): %s",
 		type(raceMasks) == "table" and "found" or "not found, so a quest for some races only is left off for them"
 	)
-	-- Flight paths to discover (Routes-Flights.lua)
+	--[[
+		Flight paths to discover (Routes-Flights.lua): whether the character's are tracked yet, how many it
+		has, how many flight masters of its faction Questie lists, how many the route goes to, and what the
+		last flight map said, its places lining up with the world's or not
+	]]
 	RouteSetting(lines, "Discover flight paths", "showFlightPaths")
 	local flights = 0
 	for _, node in ipairs(ns.routes and ns.routes.nodes or {}) do
@@ -3108,7 +3309,10 @@ local function ZoneMapLines(lines)
 			PinCount(WorldMapFrame, ROUTE_LINE_TEMPLATE),
 			PinCount(WorldMapFrame, ROUTE_STOP_TEMPLATE)
 		)
-		-- A wide map shows markers only with its own switch on (Routes-Core.lua, Routes-Map-Zones.lua)
+		--[[
+			A continent's or the world's map shows markers only with its own switch on, and there a disc for
+			each zone with quests to pick up in place of their markers (Routes-Core.lua, Routes-Map-Zones.lua)
+		]]
 		lines[#lines + 1] = string.format(
 			"A continent's or the world's map: %s; markers shown on it: %s",
 			YesNo(ns.routes.IsWideMap(mapID)),
@@ -3130,7 +3334,10 @@ local function ZoneMapLines(lines)
 				YesNo(_G.PrettyWideQuestLogRouteMapToggle)
 			)
 	)
-	-- Full Size Map sets miniWorldMap to 0, never in combat (Routes-Map-Size.lua)
+	--[[
+		Full Size Map turns the map's own miniWorldMap setting off (0), never in combat, as the map closes
+		and as settings change (Routes-Map-Size.lua)
+	]]
 	lines[#lines + 1] = string.format("miniWorldMap CVar: %s", tostring(GetCVar("miniWorldMap")))
 	RouteSetting(lines, "Full size map", "fullSizeMap")
 	RouteSetting(lines, "Hide quest icons for the route (Questie's, Blizzard's)", "hideQuestieIcons")
@@ -3149,6 +3356,10 @@ local function ZoneMapLines(lines)
 		(type(Questie) == "table" and type(Questie.usedIcons) == "table") and "found" or "not found"
 	)
 	RouteSetting(lines, "Marker size (zone map)", "markerScale")
+	-- Turned off only by the Quest Arrow menu's Show on Zone Map: None, back on by the map's marker toggle (Routes-Map-Toggle.lua)
+	RouteSetting(lines, "Markers on a zone's map", "showZoneMapMarkers")
+	-- A quest not taken yet gets no marker, though the line still bends there (Routes-Map.lua)
+	RouteSetting(lines, "Hide markers for quests not taken yet", "hidePlannedMarkers")
 	-- The zone map draws this many waypoints ahead, close ones counting as one, then a "…" marker; 0 is all (Routes-Map.lua)
 	RouteSetting(lines, "Waypoints shown (zone map)", "waypointsShown")
 	-- Maps & Objectives: the markers on continent and world maps, and on the minimap (Routes-Minimap.lua)
@@ -3188,7 +3399,10 @@ local function PartyLines(lines)
 		lines[#lines + 1] = string.format("Joining up: %s", ns.routes.GroupUpState())
 	end
 	lines[#lines + 1] = string.format("In a party, not a raid group: %s", YesNo(IsInGroup() and not IsInRaid()))
-	-- What the quest list's party count reads (Forever-Quest-List.lua); counts only, no names
+	--[[
+		What the game tells the quest list's party count (Forever-Quest-List.lua): how many members share a quest
+		with the player, and how many answers it kept secret. Counts only, no names
+	]]
 	if IsInGroup() then
 		local quests = {} -- Quest ID to log index, from the game's own log
 		for index = 1, ns.GetNumQuestLogEntries() do
@@ -3249,7 +3463,11 @@ local function PartyLines(lines)
 	)
 end
 
--- Reads only: nothing is planned, skipped or moved
+--[[
+	The state behind "there's no route", "the Quest Arrow is missing or won't point" and "the route isn't
+	on the map" reports: the switches, what a plan needs from Questie and the client, the route as
+	planned, the arrow and the world map. Reads only: nothing is planned, skipped or moved
+]]
 function ns:BuildRoutesContextReport()
 	local lines = { GetClientHeader(), "" }
 	local routes = ns.routes
@@ -3332,7 +3550,10 @@ function ns:BuildRoutesContextReport()
 		"Objectives on the ignore list: %d",
 		type(routes.skipped) == "table" and CountKeys(routes.skipped) or 0
 	)
-	-- One added from another zone's map waits until the player gets there (Routes-Ignore.lua)
+	--[[
+		Pick-ups put on the route with a right-click; one put on from another zone's map waits there until
+		the player gets to that zone (Routes-Ignore.lua)
+	]]
 	local added, addedElsewhere = 0, 0
 	for _, entry in pairs(type(routes.added) == "table" and routes.added or {}) do
 		added = added + 1

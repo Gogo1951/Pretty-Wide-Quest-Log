@@ -1,6 +1,13 @@
 local _, ns = ...
 
--- Routes: which items get a Use Item button on the Quest Arrow (Routes-Arrow-Items.lua), and where
+--[[
+	Routes: which items get a Use Item button on the Quest Arrow (Routes-Arrow-Items.lua), and where. For each
+	quest the arrow lists, up to two: the client's own quest item where it has one
+	(GetQuestLogSpecialItemInfo), then the items Questie's database names for the quest (the item it
+	starts with, the items it needs to carry, its item objectives), each only while it's in the bags and
+	can be used or worn. Once the quest is done, only a client quest item that says to stay shows. One
+	item two quests share shows once, by the first
+]]
 
 local routes = ns.routes
 
@@ -27,7 +34,10 @@ local function IsUsable(itemID)
 	return worn and equippable == true
 end
 
--- Only clients from Wrath on have it; Classic Era and TBC go by Questie's database alone
+--[[
+	The client's own item for the quest, and whether it stays once the quest is done. Only clients from
+	Wrath on have it; Classic Era and TBC go by Questie's database alone
+]]
 local function ClientItem(questID)
 	if not GetQuestLogSpecialItemInfo then
 		return nil
@@ -43,7 +53,10 @@ local function ClientItem(questID)
 	end
 end
 
--- They never change, so each quest's are kept once Questie has it
+--[[
+	The items Questie's database names for a quest: the one it starts with, the ones it needs carried, and
+	its item objectives, in that order. They never change, so each quest's are kept once Questie has it
+]]
 local databaseItems = {}
 
 local function DatabaseItems(questID)
@@ -114,7 +127,12 @@ end
 
 --[[
 	Each { itemID or target, size, x, top, dim } in the arrow frame's units. Targets come after every item, and
-	with no item { empty = true } holds slot 1, as the Use Quest Item key clicks button 1 and must only use an item
+	with no item { empty = true } holds slot 1, as the Use Quest Item key clicks button 1 and must only use an item.
+	In front of each quest's title, outside the list: the first
+	button's right edge SPACE.GROUP before the block's left edge, a second item SPACE.NEAR further left,
+	tops level with the title's. The block's left edge follows its widest line, so the buttons move with it,
+	out of combat only (Routes-Arrow-Items.lua). A party member's quest has none, as only the player's bags
+	count
 ]]
 local function Wanted()
 	local wanted = {}

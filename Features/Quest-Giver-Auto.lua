@@ -1,0 +1,171 @@
+local _, ns = ...
+
+--[[
+	Every client: Accept Quests Automatically and Turn In Quests Automatically (NPC Dialogue). Accepting takes
+	what the route's quest type and level rules would guide the player to pick up, and every quest the player
+	added to the route themselves; a turn-in with a choice of rewards waits. Shift held at any point while
+	talking to a quest giver leaves every click to the player for the rest of that conversation, until its
+	windows close
+]]
+
+local questGiverAuto = {}
+ns.questGiverAuto = questGiverAuto
+
+-- The windows close for a moment between a conversation's pages, so the end waits this long to be sure
+local CONVERSATION_END_DELAY = 0.5
+
+local heldOff = false
+
+local function Profile()
+	return ns.db and ns.db.profile or {}
+end
+
+-- Read-only, for Diagnostic Tools' Quest Log Context
+function questGiverAuto.IsHeldOff()
+	return heldOff
+end
+
+local function NoteShift()
+	if IsShiftKeyDown() then
+		heldOff = true
+	end
+end
+
+local function IsAcceptOn()
+	return Profile().autoAccept and not heldOff
+end
+
+local function IsTurnInOn()
+	return Profile().autoTurnIn and not heldOff
+end
+
+local function EndIfClosed()
+	local questShown = QuestFrame and QuestFrame:IsShown()
+	local gossipShown = GossipFrame and GossipFrame:IsShown()
+	if not (questShown or gossipShown) then
+		heldOff = false
+	end
+end
+
+local function WatchForConversationEnd()
+	if heldOff then
+		C_Timer.After(CONVERSATION_END_DELAY, EndIfClosed)
+	end
+end
+
+function questGiverAuto:OnGossipClosed()
+	WatchForConversationEnd()
+end
+
+function questGiverAuto:OnQuestFinished()
+	WatchForConversationEnd()
+end
+
+local function NoYield() end
+
+--[[
+	What to Route's quest type rules (Handling) and Quest Difficulty's levels; Plan Ahead and Search Range don't
+	apply. A quest the player added to the route (Zone Info's wanted pick-ups, a right-clicked Add to the Route)
+	skips both, as on the route (Routes-Pick-Ups.lua). Never without Routes and Questie, which those rules read
+]]
+local function WouldRoute(questID)
+	local routes = ns.routes
+	local helpers = routes and routes.pickUpHelpers
+	if helpers and type(questID) == "number" and questID > 0 then
+		local zoneInfoData = ns.zoneInfoData
+		if routes.added[questID .. ":pickUp"] or (zoneInfoData and zoneInfoData.IsWanted(questID)) then
+			return true
+		end
+	end
+	local QuestieDB = helpers and type(questID) == "number" and questID > 0 and ns.ImportQuestieModule("QuestieDB")
+	if type(QuestieDB) ~= "table" then
+		return false
+	end
+	local settings = routes.Settings()
+	local ok, handling = pcall(helpers.Handling, QuestieDB, questID, routes.PlayerZone() or 0, settings, NoYield)
+	if not (ok and handling == helpers.ROUTE) then
+		return false
+	end
+	local levelsOk, outside = pcall(helpers.IsOutsideLevels, QuestieDB, questID, settings)
+	return levelsOk and not outside
+end
+
+-- Read-only, for Diagnostic Tools' Quest Log Context
+function questGiverAuto.WouldAccept(questID)
+	return WouldRoute(questID)
+end
+
+--------------------------------------------------------------------------------
+-- The quest's own pages
+--------------------------------------------------------------------------------
+
+function questGiverAuto:OnQuestDetail()
+	NoteShift()
+	if IsAcceptOn() and WouldRoute(GetQuestID()) then
+		AcceptQuest()
+	end
+end
+
+function questGiverAuto:OnQuestProgress()
+	NoteShift()
+	if IsTurnInOn() and IsQuestCompletable() then
+		CompleteQuest()
+	end
+end
+
+function questGiverAuto:OnQuestComplete()
+	NoteShift()
+	local choices = GetNumQuestChoices() or 0
+	if IsTurnInOn() and choices <= 1 then
+		GetQuestReward(choices)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- A quest giver's list: a finished quest first, then one the route would pick up
+--------------------------------------------------------------------------------
+
+function questGiverAuto:OnGossipShow()
+	NoteShift()
+	local gossip = C_GossipInfo
+	if not gossip then
+		return
+	end
+	if IsTurnInOn() and gossip.GetActiveQuests and gossip.SelectActiveQuest then
+		for _, quest in ipairs(gossip.GetActiveQuests() or {}) do
+			if quest.isComplete and quest.questID then
+				gossip.SelectActiveQuest(quest.questID)
+				return
+			end
+		end
+	end
+	if IsAcceptOn() and gossip.GetAvailableQuests and gossip.SelectAvailableQuest then
+		for _, quest in ipairs(gossip.GetAvailableQuests() or {}) do
+			if WouldRoute(quest.questID) then
+				gossip.SelectAvailableQuest(quest.questID)
+				return
+			end
+		end
+	end
+end
+
+function questGiverAuto:OnQuestGreeting()
+	NoteShift()
+	if IsTurnInOn() and GetNumActiveQuests and GetActiveTitle and SelectActiveQuest then
+		for index = 1, GetNumActiveQuests() do
+			local _, isComplete = GetActiveTitle(index)
+			if isComplete then
+				SelectActiveQuest(index)
+				return
+			end
+		end
+	end
+	if IsAcceptOn() and GetNumAvailableQuests and GetAvailableQuestInfo and SelectAvailableQuest then
+		for index = 1, GetNumAvailableQuests() do
+			if WouldRoute(select(5, GetAvailableQuestInfo(index))) then
+				SelectAvailableQuest(index)
+				return
+			end
+		end
+	end
+end

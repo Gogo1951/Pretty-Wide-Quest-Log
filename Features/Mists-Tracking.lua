@@ -7,15 +7,21 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-	Mists watches by log index. Questie's tracker, once in charge, hooks AddQuestWatch and RemoveQuestWatch and
-	replaces IsQuestWatched, so these act on whichever tracker leads; only Blizzard's has a limit
+	Mists' watch list goes by quest log index, as Classic Era's does. Questie's tracker, once it has taken
+	over, hooks AddQuestWatch and RemoveQuestWatch and replaces IsQuestWatched, so these track and untrack in
+	whichever tracker is in charge. Questie's takes every quest with no limit; Blizzard's takes
+	MAX_WATCHABLE_QUESTS
 ]]
 
+-- Every quest can be tracked: no quest is one Questie's tracker can't show
 function ns.CanTrack()
 	return true
 end
 
--- questLogIndex saves walking the whole log; WoW Forever's tracking ignores it (Forever-Tracking.lua)
+--[[
+	questLogIndex, where the caller already has it, saves walking the whole log for it; WoW Forever's
+	tracking goes by quest ID and ignores it (Forever-Tracking.lua)
+]]
 function ns.IsTracked(questID, questLogIndex)
 	local index = questLogIndex or ns.GetLogIndexForQuestID(questID)
 	return index and IsQuestWatched(index) and true or false
@@ -55,7 +61,10 @@ local function Redraw()
 	ns.RequestUpdate()
 end
 
--- A watch change from add-on code in combat taints the objective tracker
+--[[
+	Changing the watch list from add-on code in combat taints the objective tracker, so it's refused in combat,
+	saying so in chat
+]]
 local function RefusedInCombat()
 	if InCombatLockdown() then
 		ns:PrintMessage(ERR_NOT_IN_COMBAT)
@@ -76,7 +85,7 @@ function ns.ToggleTracking(questID)
 	Redraw()
 end
 
--- In order, so Track All fills a nearly full watch list from the top of the list down
+-- Tracks or untracks every quest given, in order, so Track All fills a nearly full watch list from the top of the list down
 function ns.SetAllTracked(questIDs, track)
 	if RefusedInCombat() then
 		return

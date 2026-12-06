@@ -7,7 +7,12 @@ ns.AddWideQuestLogPart(function()
 	-- Title Padding
 	--------------------------------------------------------------------------------
 
-	-- Clears VoiceOver's play button. Spaces only: a tab draws as a missing glyph in some fonts, ElvUI's among them
+	--[[
+		VoiceOver puts its play button over the start of the title, so with it loaded each title starts with
+		enough spaces to clear the button (as VoiceOver pads it). Spaces only: a tab draws as a missing glyph
+		in some fonts, ElvUI's among them. Measured once per font and size, so a font the player picks later
+		gets its own
+	]]
 	local voiceOverPadding = {}
 	local function VoiceOverPadding(text)
 		local file, size = text:GetFont()
@@ -37,8 +42,12 @@ ns.AddWideQuestLogPart(function()
 	-- Play Buttons
 	--------------------------------------------------------------------------------
 
-	-- VoiceOver gives row i entry i + offset, Blizzard's order, so sorted rows need the buttons dealt again
-	-- Every VoiceOver part dealing calls, so an update renaming one only leaves the buttons alone
+	--[[
+		VoiceOver gives row i the play button of quest log entry i + offset, Blizzard's order. With sorting on,
+		the row shows a different entry, so the buttons are dealt out again by what each row shows, through
+		VoiceOver's own button functions
+	]]
+	-- Whether every part of VoiceOver dealing the buttons calls is there, so an update of it that renames one only leaves the buttons alone
 	local OVERLAY_FUNCTIONS = { "CreatePlayButton", "UpdatePlayButton", "UpdateQuestTitle", "UpdatePlayButtonTexture" }
 	local function CanDealButtons(voiceOver, overlay)
 		if
@@ -110,8 +119,9 @@ ns.AddWideQuestLogPart(function()
 	--------------------------------------------------------------------------------
 
 	--[[
-		VoiceOver restyles rows from its own QuestLog_Update hook, which can run after the list's, so the styling is
-		redone after it. Hooked whether or not its quest log part is on yet, as that's read from saved settings
+		VoiceOver restyles the rows from its own QuestLog_Update hook, which can run after the list's, so its play
+		buttons and the row styling are redone after it, with the order the list's update built. Hooked whether or
+		not its quest log part is on yet, as that's read from saved settings
 	]]
 	local voiceOverOverlay = type(VoiceOver) == "table" and rawget(VoiceOver, "QuestOverlayUI")
 	if voiceOverOverlay and voiceOverOverlay.Update then

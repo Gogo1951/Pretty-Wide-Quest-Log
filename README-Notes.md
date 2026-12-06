@@ -79,3 +79,43 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Idea:** Show how long the walk to the next waypoint takes, beside or instead of the yards under the Quest Arrow ("62 Yards · 9 Sec"), or minutes left on the route.
 - **Answer:** <u>**No, every time. The maintainer hates this feature. Never propose it, draw it or bring it up again, in any form.**</u>
 - **Why:** The maintainer has said no in every review it came up in.
+
+### Locked chests needing a key
+
+- **Idea:** Teach the route that a quest chest needs a key from a mob first (Benedict's Chest in Tiragarde Keep needs Lieutenant Benedict's key), so it never sends the player to the chest before the kill.
+- **Answer:** No. Not needed.
+- **Why:** The maintainer turned it down on 2026-12-05. The route already kills Benedict before the chest, because a quest giver inside another quest's camp waits for that camp.
+
+### Marks over the mobs you still need
+
+- **Idea:** Put a gold mark, with or without the count still to go, over the nameplate of every mob a quest still needs, as QuestIcons and ForeverQuest do.
+- **Answer:** Keep as is: plain nameplates.
+- **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+### Hide the Quest Arrow in combat
+
+- **Idea:** A Hide in Combat switch under the Quest Arrow's Hiding, beside the raid and instance ones.
+- **Answer:** Keep as is: the arrow stays up through every fight.
+- **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+### Reasons on the quest menu's gray rows
+
+- **Idea:** A tooltip on every gray row of the quest log's right-click menu saying why: Track Quest when Questie can't track it, Abandon Quest when the game won't allow it.
+- **Answer:** Keep as is: gray rows with no reason outside combat.
+- **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+### The docked map's zone picker without its header
+
+- **Idea:** Drop the zone picker's "Map … PWQL" header, and set the continents apart with a space instead of a line.
+- **Answer:** Keep as is: the header, and the line above the continents.
+- **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+### A sound when a quest is done
+
+- **Idea:** A chime, with or without a chat line, when a quest's last objective is done, as Questie, QuestIcons and Social Quest do.
+- **Answer:** Keep as is: the Quest Arrow's line turns to the turn-in, nothing else.
+- **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+## Tabled
+
+- **Chains that pass through a capital:** plan a zone chain past a step that only means talking to someone in a capital (Samophlange via Rilli Greasygob in Orgrimmar, Leaders of the Fang via Thunder Bluff), so the route doesn't send the player to a camp before the quest that comes back there (Boulder Lode Mine for Cats Eye Emerald, then again for the Samophlange Manual). [#117](https://github.com/Gogo1951/Pretty-Wide-Quest-Log/issues/117)

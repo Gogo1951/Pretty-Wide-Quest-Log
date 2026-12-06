@@ -2,7 +2,11 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
--- The Quest Arrow panel, registered only where Routes loaded; each control hides while the arrow's switch is off
+--[[
+	The Quest Arrow panel of the Options Interface, which Options.lua registers after Quest Route, in
+	the Features section's order, where Routes (Features/Routes) is loaded. The settings are Routes' own, on
+	the profile (routes.Settings); each control hides while the switch at the top of the panel is off
+]]
 
 local function Settings()
 	return ns.routes.Settings()
@@ -35,6 +39,7 @@ local function ShowNextToggle()
 	return toggle
 end
 
+-- A switch that's a sub-option of the switch above it, on its own indented row in silver
 local function SubToggle(key, nameKey, order, hidden)
 	local toggle = ns.OptionsRoutesToggle(key, nameKey, nameKey .. "_DESCRIPTION")
 	toggle.hidden = nil
@@ -98,7 +103,7 @@ function ns.BuildQuestArrowOptions()
 				return ns.routes.ArrowPoint() == nil
 			end, function()
 				ns.routes.ResetArrowPosition()
-			end, L["RESET_ARROW_CONFIRM"]),
+			end),
 
 			showDistance = ShowDistanceToggle(),
 			spaceShowQuests = Kit.Spacer(23.5, ArrowHidden),

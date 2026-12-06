@@ -12,7 +12,10 @@ local _, ns = ...
 -- Zone ranks frozen while the window stays open (ns.SortZones)
 local zoneOrder
 
--- The entry's own field where it has one (Mists): asking by quest ID on Mists walks the whole log per quest
+--[[
+	Whether a quest entry is complete or failed: the entry's own field where it carries one, as Mists'
+	does, else asked by quest ID, which on Mists would walk the whole log for every quest
+]]
 local function EntryIsComplete(entry)
 	if entry.isComplete ~= nil then
 		return entry.isComplete

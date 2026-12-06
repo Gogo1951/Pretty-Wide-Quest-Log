@@ -12,6 +12,8 @@ ns.DATABASE_DEFAULTS = {
 		questTooltips = true, -- Questie's quest lines in the Quest Arrow's layout (Questie-Tooltips.lua)
 		giverCleanup = true,
 		giverLevels = true,
+		autoAccept = false, -- Accepts what the route's quest type and level rules would pick up (Quest-Giver-Auto.lua)
+		autoTurnIn = false, -- Hands in finished quests; one with a choice of rewards waits (Quest-Giver-Auto.lua)
 		pickBestReward = true, -- Quest-Reward-Pick.lua
 		markBestReward = true, -- The gold coin (Quest-Reward-Coin.lua)
 		shareInterval = 3,
@@ -47,10 +49,12 @@ ns.DATABASE_DEFAULTS = {
 		routes = {
 			showArrow = true, -- The Quest Arrow feature
 			showMap = true, -- The Waypoint Markers feature: the route's markers on the world map, and anything else Routes draws there
+			hidePlannedMarkers = true, -- On the world map, no marker for a quest not taken yet ("After You…"); the line still bends there
 			hideQuestieIcons = true, -- On the world map, Questie's icons and Blizzard's quest markers and objective areas for what's on the route, and Questie's party objective icons
 			-- Waypoint Markers
 			fullSizeMap = true, -- The map opens maximized while the markers are on it
 			markerScale = 1, -- The stop markers' size on the zone map, times their 32 pixels
+			showZoneMapMarkers = true, -- The markers on a zone's map; only the Quest Arrow menu's Show on Zone Map: None turns it off
 			waypointsShown = 10, -- Waypoints drawn ahead on the zone map, close ones counting as one, then a "…" marker; 0 draws the whole route
 			-- Maps & Objectives: where else the markers show, each with its own size (Routes-Map.lua, Routes-Minimap.lua)
 			showWideMapMarkers = true, -- Markers on a continent's or the world's map too
@@ -71,7 +75,10 @@ ns.DATABASE_DEFAULTS = {
 			showTargetButtons = false, -- A button targeting the mob each listed quest still needs; not ready, so off
 			showNextObjective = false, -- In an objective area, the waypoint after it, dimmed under the list
 			showFlightPaths = true, -- Flight masters in the zone whose flight path the character doesn't have, as waypoints
-			-- What to Route: guides pick-ups only; quests in the log are always routed (Routes-Pick-Ups.lua)
+			--[[
+				What to Route: which quests the route guides the player to pick up. Quests in the log are always on
+				the route, whatever these say (Routes-Pick-Ups.lua)
+			]]
 			-- Plan Ahead: "yours" (Your Quests Only), "nearby" (and pick-ups near you) or "zone" (the zone planned with follow-ups)
 			planAhead = "nearby",
 			localQuestRange = 400, -- Yards a quest giver can be from the player, for Nearby Pick-Ups

@@ -1,10 +1,22 @@
 local _, ns = ...
 
 --[[
-	Routes: Join Up with Group (groupUp, needs partyQuests; party only, as a raid has no one place to meet).
-	Ends within TOGETHER, so drifting a little apart doesn't restart it; no skip, as nothing could undo it.
-	While a member is dead the rest meet at the body: the game places only the player's own corpse, so a
-	member's is where they were last seen alive
+	Routes: joining up with the group, for the groupUp setting. In a party, once anyone in the player's zone is
+	off the player's minimap, farther than it shows at its widest (APART), the Quest Arrow says "Group Up"
+	and points to the middle of everyone and the group's first waypoint (Routes-Arrow.lua), so the group
+	meets on the way to what it does together first; the world map marks the spot (Routes-Map.lua). Every
+	client works the same out alone, so the members head toward each other and gather near it. It needs Party
+	Objectives (partyQuests) on too: with the party's quests off the route, the player is questing alone.
+
+	It lasts until everyone here is within TOGETHER yards, so drifting a little apart doesn't start it again,
+	or until the player changes zone. There's no skipping it, which nothing could undo: the setting turns it
+	off. Only in a party: in a raid group the arrow hides by default and there's no one place to meet
+
+	Dead, the player has no joining up: the arrow runs them back to their corpse. While a member is dead,
+	the rest join up at where their body lies instead, the middle of the bodies if more than one, by the same
+	APART and TOGETHER yards; a member's ghost is at the graveyard, so it's never where to head. The game says
+	where only the player's own corpse is, so a member's is where they were when they died, or last seen alive
+	if they'd released before it could be seen, and nothing if they were a ghost all along
 ]]
 
 local routes = ns.routes
@@ -24,7 +36,10 @@ local lastSeen = {} -- Each member's last known place, by unit name, kept while 
 local corpses = {} -- Where each dead member's body lies, by unit name, kept until they're alive again
 local meetingCorpse = false -- Whether the last spot to head for was a dead member's body
 
--- In world yards, one table moved in place each check
+--[[
+	Where the arrow and the map's marker lead while joining up: { x, y, instance } in world yards, one table
+	moved in place each check
+]]
 local place = {}
 routes.groupUpTarget = nil
 
@@ -33,7 +48,10 @@ local function IsWanted()
 	return settings.groupUp and settings.partyQuests and routes.IsInParty() and (IsInInstance()) ~= true
 end
 
--- A ghost is at the graveyard, not the body; nil where WoW Forever keeps it secret
+--[[
+	Whether an online member is dead, and whether as a ghost: their body lies where they died, a ghost is at
+	the graveyard. Nothing where WoW Forever keeps it secret
+]]
 local function DeathOf(unit)
 	local dead, ghost = UnitIsDeadOrGhost(unit), UnitIsGhost(unit)
 	if not ns.IsReadable(dead, ghost) then
@@ -42,7 +60,11 @@ local function DeathOf(unit)
 	return dead and true or false, ghost and true or false
 end
 
--- One who released within a check lies where last seen alive; an unreleased body is set with its place (Others)
+--[[
+	Alive, a member has no body. Once a ghost, theirs is kept as it was; one not seen dead first, as one who
+	released within a check, lies where they were last seen alive. Dead and not released, where they stand is
+	their body, set with their place (Others)
+]]
 local function NoteCorpse(name, dead, ghost)
 	if not dead then
 		corpses[name] = nil
@@ -52,7 +74,11 @@ local function NoteCorpse(name, dead, ghost)
 	end
 end
 
--- Where WoW Forever keeps a member's map, position or connection secret, their last known place stands in
+--[[
+	The places of the online members in the player's zone, on the player's continent, alive: each one's last
+	known place where WoW Forever keeps their map, position or connection secret. Then the bodies of the dead
+	ones that lie here, and whether any was secret
+]]
 local function Others(zone, instance)
 	local others, bodies, seen, anySecret = {}, {}, {}, false
 	for _, member in ipairs(routes.PartyMembers(true)) do
@@ -106,6 +132,10 @@ local function Others(zone, instance)
 	return others, bodies, anySecret
 end
 
+--[[
+	The route's first waypoint the group works on together: a party member's quest, or one of the player's a
+	member has too. The first waypoint of all where there's none. Only on the player's continent
+]]
 local function GroupWaypoint(instance)
 	local first
 	for _, stop in ipairs(routes.stops) do
@@ -121,7 +151,10 @@ local function GroupWaypoint(instance)
 	return first
 end
 
--- The middle of everyone and the group's first waypoint, so the meeting is on the way to it
+--[[
+	The place to head for: the middle of everyone, the player too, and the group's first waypoint, so the
+	meeting is on the way to it. Nothing while the group is together
+]]
 local function Target()
 	if not IsWanted() or UnitIsDeadOrGhost("player") then
 		joining, meetingCorpse = false, false -- Dead, the arrow runs the player back to their corpse
@@ -139,6 +172,7 @@ local function Target()
 	local others, bodies, anySecret = Others(zone, instance)
 	meetingCorpse = #bodies > 0
 	if meetingCorpse then
+		-- A member is dead: join up at where the body lies, the middle of the bodies if more than one
 		local sumX, sumY = 0, 0
 		for _, body in ipairs(bodies) do
 			sumX, sumY = sumX + body.x, sumY + body.y
@@ -181,6 +215,7 @@ local function Target()
 	return place
 end
 
+-- Sets what the arrow and map show; both are refreshed when whether there's somewhere to head changes
 local function Publish(target)
 	local changed = (target ~= nil) ~= (routes.groupUpTarget ~= nil)
 	routes.groupUpTarget = target
@@ -211,6 +246,7 @@ checker:SetScript("OnUpdate", function(_, elapsed)
 	end
 end)
 
+-- A login, reload or new area: checked on the next frame
 function routesGroupUp:OnPlayerEnteringWorld()
 	sinceCheck = CHECK_INTERVAL
 end
