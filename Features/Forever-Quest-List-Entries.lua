@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: the window's quest list as entries, the zones and quests that show in the
+	Every client: the window's quest list as entries, the zones and quests that show in the
 	order the Quest Log settings ask for. Forever-Quest-List.lua draws them
 ]]
 
@@ -13,8 +13,8 @@ local _, ns = ...
 local zoneOrder
 
 --[[
-	Whether a quest entry is complete or failed: the entry's own field where it carries one, as Mists'
-	does, else asked by quest ID, which on Mists would walk the whole log for every quest
+	Whether a quest entry is complete or failed: the entry's own field where it carries one, as Classic Era,
+	TBC and Mists' do, else asked by quest ID, which there would walk the whole log for every quest
 ]]
 local function EntryIsComplete(entry)
 	if entry.isComplete ~= nil then
@@ -86,7 +86,8 @@ end
 --[[
 	Visibility as the map's quest list: no hidden quests, world quests or bonus objectives. Returns the entries,
 	every quest showing with its zone open, whether every zone is collapsed, the log's total and every ready
-	quest (the last two whatever the search)
+	quest (the last two whatever the search). Each zone also carries readyCount and questCount, whatever
+	the search
 ]]
 function ns.BuildQuestListEntries()
 	local entries, zones = {}, {}
@@ -116,10 +117,17 @@ function ns.BuildQuestListEntries()
 		end
 	end
 
-	-- Every quest the log holds, matched or not
+	-- Every quest the log holds, matched or not, and each zone's ready and all quests for its count
 	local total = #entries
 	for _, zone in ipairs(zones) do
 		total = total + #zone.quests
+		local readyCount = 0
+		for _, quest in ipairs(zone.quests) do
+			if quest.isComplete then
+				readyCount = readyCount + 1
+			end
+		end
+		zone.readyCount, zone.questCount = readyCount, #zone.quests
 	end
 
 	-- Quests ready to turn in that the search hides, still counted on the Ready to Turn In line

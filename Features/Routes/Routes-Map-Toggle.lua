@@ -72,7 +72,21 @@ local function MenuEntries()
 		action = Toggle,
 		keepOpen = true,
 	})
-	rows:AddLine(L["ROUTES_MAP_TOGGLE_NOTE"], ns.GetColorRGB("MUTED"))
+	local red, green, blue = ns.GetColorRGB("MUTED")
+	rows:AddLine(L["ROUTES_MAP_TOGGLE_NOTE"], red, green, blue, true) -- Wrapped, as a long note runs off the menu
+	-- Only while the zone shown has quests hidden from a giver's menu on the docked map (routes.HideQuest)
+	local mapID = MapID()
+	if mapID and routes.HiddenQuestCount(mapID) > 0 then
+		rows:Add({ kind = "spacer" })
+		rows:Add({
+			kind = "action",
+			left = L["RESTORE_HIDDEN_QUESTS"],
+			leftColor = "INFO",
+			action = function()
+				routes.RestoreHiddenQuests(mapID)
+			end,
+		})
+	end
 	return rows.entries
 end
 

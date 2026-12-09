@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
--- WoW Forever and Mists: the two-pane quest log as a window of its own (ns.LAYOUT).
+-- Every client: the two-pane quest log as a window of its own (ns.LAYOUT).
 
 --[[
 	Built at once rather than on the Quest Log switch, which only decides whether the window takes over the
@@ -10,6 +10,7 @@ local L = ns.L
 ns.questLogIsOwnWindow, ns.hasWideQuestLog = true, true
 
 local LAYOUT = ns.LAYOUT
+local SPACE = LAYOUT.SPACE
 local BASE_WIDTH, BASE_HEIGHT, PANE_TOP, ROW_HEIGHT =
 	LAYOUT.BASE_WIDTH, LAYOUT.BASE_HEIGHT, LAYOUT.PANE_TOP, LAYOUT.QUEST_ROW_HEIGHT
 local DEFAULT_POINT = { "TOPLEFT", "UIParent", "TOPLEFT", 0, -104 }
@@ -27,7 +28,23 @@ local currentHeight
 -- Window
 --------------------------------------------------------------------------------
 
-local frame = CreateFrame("Frame", "PrettyWideQuestLogFrame", UIParent)
+local BOOK_ICON = "Interface\\QuestFrame\\UI-QuestLog-BookIcon"
+local PORTRAIT_TITLE_Y = -5 -- Where Blizzard's portrait frames set their title text, on the title bar
+
+--[[
+	Blizzard's portrait window, the frame Good to Go's Restock List uses: its dark frame with the book icon in
+	the portrait ring, its title bar and its close button. ButtonFrameTemplate builds on the same frame and
+	adds a single inset and a button bar, which this window lays out its own way, so it isn't used. A client
+	without the template (the Diagnostics API checks list it) gets a dark dialog frame with the book icon in
+	its corner instead
+]]
+local hasPortraitFrame = ns.HasTemplate("PortraitFrameTemplate") ~= false
+local frame = CreateFrame(
+	"Frame",
+	"PrettyWideQuestLogFrame",
+	UIParent,
+	hasPortraitFrame and "PortraitFrameTemplate" or "BackdropTemplate"
+)
 ns.questLogFrame = frame
 frame:Hide()
 frame:SetSize(BASE_WIDTH, BASE_HEIGHT)
@@ -40,29 +57,76 @@ frame:SetClampedToScreen(true)
 frame:RegisterForDrag("LeftButton")
 tinsert(UISpecialFrames, frame:GetName())
 
--- Book icon behind the portrait ring of the art
-local bookIcon = frame:CreateTexture(nil, "BACKGROUND")
-bookIcon:SetTexture("Interface\\QuestFrame\\UI-QuestLog-BookIcon")
-bookIcon:SetSize(64, 64)
-bookIcon:SetPoint("TOPLEFT", 4, -4)
+if hasPortraitFrame then
+	-- The template's call where the client has it, else its portrait texture by the older key
+	if frame.SetPortraitToAsset then
+		frame:SetPortraitToAsset(BOOK_ICON)
+	else
+		local portrait = (frame.PortraitContainer and frame.PortraitContainer.portrait) or frame.portrait
+		if portrait and SetPortraitToTexture then
+			SetPortraitToTexture(portrait, BOOK_ICON)
+		elseif portrait then
+			portrait:SetTexture(BOOK_ICON)
+		end
+	end
+else
+	frame:SetBackdrop({
+		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+		tile = true,
+		tileSize = 32,
+		edgeSize = 32,
+		insets = { left = 11, right = 12, top = 12, bottom = 11 },
+	})
+	local bookIcon = frame:CreateTexture(nil, "ARTWORK")
+	bookIcon:SetTexture(BOOK_ICON)
+	bookIcon:SetSize(PANE_TOP - 2 * SPACE.NEAR, PANE_TOP - 2 * SPACE.NEAR)
+	bookIcon:SetPoint("TOPLEFT", SPACE.NEAR, -SPACE.NEAR)
+end
 
-local LayoutArt = ns.CreateWindowArt(frame)
-
--- The window's own lines are in the window's copies of the fonts (Fonts.lua)
-local windowTitle = frame:CreateFontString(nil, "OVERLAY")
+--[[
+	The title, centered on the title bar, on the template's own title text where it has one. The window's
+	own lines are in the window's copies of the fonts (Fonts.lua)
+]]
+local windowTitle = (frame.TitleContainer and frame.TitleContainer.TitleText)
+	or frame.TitleText
+	or frame:CreateFontString(nil, "OVERLAY")
 windowTitle:SetFontObject(ns.AreaFont("window", "GameFontHighlight"))
-windowTitle:SetPoint("TOP", 0, -17)
+windowTitle:ClearAllPoints()
+windowTitle:SetPoint("TOP", frame, "TOP", 0, hasPortraitFrame and PORTRAIT_TITLE_Y or -SPACE.GROUP)
 windowTitle:SetText(ns.BuildWindowTitle())
 
-local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButtonNoScripts")
-closeButton:SetPoint("CENTER", frame, "TOPRIGHT", -46, -24)
+-- The template's close button, closing only this window; a client without it gets one under the same key (Quest-Log-Skins.lua)
+local closeButton = frame.CloseButton
+if not closeButton then
+	closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButtonNoScripts")
+	closeButton:SetPoint("TOPRIGHT", -SPACE.LINE, -SPACE.LINE)
+	frame.CloseButton = closeButton
+end
 closeButton:SetScript("OnClick", function()
 	frame:Hide()
 end)
 
+--[[
+	The two dark inset panes under the toolbar line: the quest list's on the left and the quest details' on
+	the right (Forever-Quest-List.lua and Forever-Quest-Details.lua put what they show on them). Their
+	height follows the window's
+]]
+local PANE_TEMPLATE = (ns.HasTemplate("InsetFrameTemplate3") ~= false) and "InsetFrameTemplate3" or "InsetFrameTemplate"
+local function CreatePane(left, width)
+	local pane = CreateFrame("Frame", nil, frame, PANE_TEMPLATE)
+	pane:SetPoint("TOPLEFT", left, -PANE_TOP)
+	pane:SetPoint("BOTTOMLEFT", left, LAYOUT.PANE_BOTTOM)
+	pane:SetWidth(width)
+	return pane
+end
+frame.listPane = CreatePane(LAYOUT.LIST_LEFT, LAYOUT.LIST_WIDTH)
+frame.detailsPane = CreatePane(LAYOUT.DETAIL_LEFT, LAYOUT.DETAIL_WIDTH)
+
+-- On the toolbar line, at its right end
 local questCountText = frame:CreateFontString(nil, "OVERLAY")
 questCountText:SetFontObject(ns.AreaFont("window", "GameFontNormalSmall"))
-questCountText:SetPoint("RIGHT", frame, "TOPRIGHT", -52, -53)
+questCountText:SetPoint("RIGHT", frame, "TOPRIGHT", -SPACE.GROUP, LAYOUT.TOOLBAR_Y)
 
 -- Moved by dragging its title bar
 frame:SetScript("OnDragStart", function(self)
@@ -94,10 +158,9 @@ end)
 -- Buttons along the bottom
 --------------------------------------------------------------------------------
 
+-- The window's own button look, as the toolbar line's (ns.CreateWindowButton)
 local function CreateBottomButton(text, width, onClick)
-	local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-	button:SetSize(width or LAYOUT.BUTTON_WIDTH, LAYOUT.BUTTON_HEIGHT)
-	button:SetText(text)
+	local button = ns.CreateWindowButton(frame, text, width)
 	button:SetScript("OnClick", onClick)
 	return button
 end
@@ -110,27 +173,33 @@ local function ForSelectedQuest(action)
 	end
 end
 
+-- Says on hover why a Share Quest button is grayed out when the player isn't in a party
+local function ExplainShareButton(button)
+	button:SetMotionScriptsWhileDisabled(true)
+	button:HookScript("OnEnter", function(self)
+		if not self:IsEnabled() and not IsInGroup() then
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip_SetTitle(GameTooltip, ERR_NOT_IN_GROUP)
+			GameTooltip:Show()
+		end
+	end)
+	button:HookScript("OnLeave", GameTooltip_Hide)
+end
+
 --[[
-	Two at each end, mirrored: Track and Abandon on the left, the quest's own actions, in the art's left
-	slot and beside it; Share Quest and Exit on the right, Exit in the art's right slot
+	The quest's own actions at the right end of the line under the panes, left to right Track, Share Quest
+	and Abandon Quest, built from the right; the Turn-In total has the left end (Turn-In-Line.lua). The
+	close button and Escape close the window
 ]]
-local trackButton = CreateBottomButton(TRACK_QUEST_ABBREV, 125, ForSelectedQuest(ns.ToggleTracking))
-trackButton:SetPoint("BOTTOMLEFT", LAYOUT.BUTTON_LEFT, LAYOUT.BUTTON_BOTTOM)
-
 local abandonButton = CreateBottomButton(ABANDON_QUEST, nil, ForSelectedQuest(ns.AskToAbandonQuest))
-abandonButton:SetPoint("LEFT", trackButton, "RIGHT")
-
-local exitButton = CreateBottomButton(EXIT, 77, function()
-	frame:Hide()
-end)
-exitButton:SetPoint("BOTTOMRIGHT", -LAYOUT.BUTTON_RIGHT, LAYOUT.BUTTON_BOTTOM)
+abandonButton:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -LAYOUT.BOTTOM_LINE_INSET, LAYOUT.BUTTON_Y)
 
 local shareButton = CreateBottomButton(SHARE_QUEST, nil, ForSelectedQuest(ns.ShareQuest))
-shareButton:SetPoint("RIGHT", exitButton, "LEFT")
+shareButton:SetPoint("RIGHT", abandonButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
+ExplainShareButton(shareButton)
 
--- The Ready to Turn In line sits centered between these two (Turn-In-Line.lua)
-ns.abandonButton, ns.shareButton = abandonButton, shareButton
-ns.ExplainShareButton(shareButton)
+local trackButton = CreateBottomButton(TRACK_QUEST_ABBREV, 125, ForSelectedQuest(ns.ToggleTracking))
+trackButton:SetPoint("RIGHT", shareButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
 
 -- Say why the button is grayed out for quests Questie can't track
 trackButton:SetMotionScriptsWhileDisabled(true)
@@ -184,10 +253,37 @@ end
 -- Refreshing
 --------------------------------------------------------------------------------
 
+-- The most quests the log holds: the client's own count where it has the call, else Blizzard's constant, else Classic Era's 20
+local function MaximumQuests()
+	if C_QuestLog.GetMaxNumQuestsCanAccept then
+		return C_QuestLog.GetMaxNumQuestsCanAccept()
+	end
+	return tonumber(MAX_QUESTLOG_QUESTS) or 20
+end
+
+--[[
+	Blizzard's "Quests: N/M" in the palette: its label in gold, and the count in light yellow, its own
+	color codes (white for the maximum) swapped for it, the quest count red over the limit
+]]
+local COUNT_TEMPLATE = ns.GetColor("TITLE")
+	.. (QUEST_LOG_COUNT_TEMPLATE:gsub("|c%x%x%x%x%x%x%x%x", ns.GetColor("VALUE")))
+
 local function UpdateCount(questCount)
-	local maximumQuests = C_QuestLog.GetMaxNumQuestsCanAccept()
-	local color = (questCount > maximumQuests) and RED_FONT_COLOR_CODE or HIGHLIGHT_FONT_COLOR_CODE
-	questCountText:SetFormattedText(QUEST_LOG_COUNT_TEMPLATE, color, questCount, maximumQuests)
+	local maximumQuests = MaximumQuests()
+	local color = (questCount > maximumQuests) and RED_FONT_COLOR_CODE or ns.GetColor("VALUE")
+	questCountText:SetFormattedText(COUNT_TEMPLATE, color, questCount, maximumQuests)
+end
+
+--[[
+	How wide the count is at its widest, a full log ("Quests: 25/25"), so the toolbar line keeps clear of it
+	whatever it says (Quest-Map.lua). Measured with the count's own font, once that's loaded
+]]
+function frame.WidestQuestCountWidth()
+	local current, maximumQuests = questCountText:GetText(), MaximumQuests()
+	questCountText:SetFormattedText(COUNT_TEMPLATE, ns.GetColor("VALUE"), maximumQuests, maximumQuests)
+	local width = questCountText:GetStringWidth()
+	questCountText:SetText(current or "")
+	return width
 end
 
 local function UpdateAll(resetScroll)
@@ -298,10 +394,10 @@ local function ApplyHeight(height)
 	currentHeight = height
 
 	frame:SetHeight(height)
+	-- The panes follow the window's height by their anchors; what's inside them is sized to fit
 	local paneHeight = height - LAYOUT.PANE_INSET
 	ns.SetQuestListHeight(paneHeight)
-	ns.SetQuestDetailsHeight(paneHeight + 4)
-	LayoutArt(height)
+	ns.SetQuestDetailsHeight(paneHeight)
 end
 
 ns.CreateResizeGrip(frame, ApplyHeight, function()
@@ -317,8 +413,8 @@ end)
 	the character pane and so on) open on top of this one. So the two make way for each other, as
 	Blizzard's own windows do: this one closes when one of those opens, and closes any that are open when it opens
 	(out of combat, when Blizzard allows it). Bags aren't such windows, so they're left alone, as is Blizzard's
-	own quest log on Mists while this window takes over from it (Mists-Quest-Log-Key.lua). The panel this
-	one last closed for is remembered until the next frame (ns.WasClosedForPanel)
+	own quest log on Classic Era, TBC and Mists while this window takes over from it (Classic-Quest-Log-Key.lua).
+	The panel this one last closed for is remembered until the next frame (ns.WasClosedForPanel)
 ]]
 local LEFT_PANEL_AREAS = { "left", "doublewide" }
 local closedForPanel
@@ -421,7 +517,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The saved position, the quest log takeover (Forever-Quest-Log-Key.lua, Mists-Quest-Log-Key.lua), and a refresh whenever Questie's tracker updates
+	The saved position, the quest log takeover (Forever-Quest-Log-Key.lua, Classic-Quest-Log-Key.lua), and a refresh whenever Questie's tracker updates
 	(untracking from its own menu doesn't always touch Blizzard's watch list). Core calls this once saved
 	variables have loaded
 ]]

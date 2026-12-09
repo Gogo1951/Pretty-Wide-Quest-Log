@@ -1,6 +1,10 @@
 local ADDON_NAME, ns = ...
 
--- Routes: Waypoints Shown; past it the "…" marker brings in the rest of the route (Routes-Map.lua draws it)
+--[[
+	Routes: Waypoints Shown on the world map. The zone map draws only the next few waypoints, then the "…"
+	marker where it stops, on the first hidden waypoint and over every marker; hovering it brings in the rest
+	of the route faintly, and clicking it draws the whole route till the map closes (Routes-Map.lua draws the rest)
+]]
 
 local routes = ns.routes
 local L = ns.L
@@ -63,14 +67,13 @@ end
 -- Opens its menu and draws the rest of the route faintly while it's open
 local function OnMoreEnter(pin)
 	local hidden = pin.hidden
-	local opened = routes.OpenMapMenu(pin, hidden, function()
+	routes.OpenMapMenu(pin, hidden, function()
 		return MoreMenuEntries(pin, hidden)
 	end, function()
 		ShowTail(0)
-	end)
-	if opened then
+	end, function()
 		ShowTail(TAIL_ALPHA)
-	end
+	end)
 end
 
 -- Clicking it shows the whole route, as its menu's row does
@@ -122,7 +125,12 @@ local function BuildMorePin(pin)
 	pin:SetScript("OnMouseUp", OnMoreMouseUp)
 end
 
--- At the first hidden waypoint, pushed along the leg to MORE_GAP from the last one shown; returns where it sits, for the line's stub
+--[[
+	The "…" marker where the first hidden waypoint is, so the route runs on to where it really goes next. One
+	that close to the last waypoint shown would cover it, so it's pushed out along that leg to MORE_GAP on
+	screen. With the next waypoint off this map, just right of the last one shown; with that off it too,
+	nothing. Returns where it sits, for the line's stub
+]]
 local function AddMorePin(map, from, to, hidden)
 	if not IsOnMap(to) then
 		to = nil

@@ -7,7 +7,7 @@ local _, ns = ...
 ]]
 
 local routes = ns.routes
-local helpers = routes.pickUpHelpers -- Routes-Pick-Ups.lua
+local helpers = routes.pickUpHelpers -- Routes-Pick-Up-Rules.lua
 
 local AddSpawns = routes.AddSpawns
 local NewPoints = routes.NewPoints

@@ -125,20 +125,27 @@ local SPACE = { TIGHT = 2, LINE = 4, NEAR = 8, GROUP = 16, SECTION = 32, BLOCK =
 LAYOUT.SPACE = SPACE
 
 --[[
-	Quest details are as wide as two columns of reward buttons (147px each, 1px apart), which can't
-	shrink, with TEXT_MARGIN of parchment on the left, right and top
+	The quest details' text column is as wide as two columns of reward buttons (147px each, 1px apart),
+	which can't shrink, TEXT_MARGIN in from the details pane's left edge and under its top
 ]]
 LAYOUT.REWARD_COLUMNS_WIDTH = 147 + 1 + 147
 LAYOUT.TEXT_MARGIN = SPACE.GROUP
 
--- The classic art's parchment spans x 348-658; the window is widened by however much more it needs
-local ART_PARCHMENT_LEFT, ART_PARCHMENT_RIGHT = 348, 658
-LAYOUT.EXTRA_WIDTH = (LAYOUT.REWARD_COLUMNS_WIDTH + 2 * LAYOUT.TEXT_MARGIN) - (ART_PARCHMENT_RIGHT - ART_PARCHMENT_LEFT)
-
-LAYOUT.BASE_WIDTH = 724 + LAYOUT.EXTRA_WIDTH
+--[[
+	The window is Blizzard's portrait frame (Forever-Quest-Log.lua): its title bar across the top, a
+	TOOLBAR_HEIGHT line under it, then two inset panes from PANE_TOP down to PANE_BOTTOM above the bottom
+	edge, which leaves a line along the bottom for the Turn-In total and the buttons. The resize grip only
+	makes it taller
+]]
+LAYOUT.BASE_WIDTH = 720
 LAYOUT.BASE_HEIGHT = 513
-LAYOUT.PANE_TOP = 75 -- Top of the quest list and the quest details
-LAYOUT.PANE_INSET = 151 -- Vertical space the panes never occupy
+LAYOUT.TOOLBAR_HEIGHT = SPACE.SECTION
+LAYOUT.PANE_TOP = SPACE.BLOCK -- Top of the quest list's and the quest details' panes
+LAYOUT.PANE_BOTTOM = SPACE.SECTION + SPACE.GROUP
+LAYOUT.PANE_INSET = LAYOUT.PANE_TOP + LAYOUT.PANE_BOTTOM -- Vertical space the panes never occupy
+LAYOUT.PANE_PADDING = SPACE.LINE -- Inside a pane's border, around what it holds
+LAYOUT.TOOLBAR_Y = -(LAYOUT.PANE_TOP - LAYOUT.TOOLBAR_HEIGHT / 2) -- Middle of the toolbar line
+LAYOUT.TOOLBAR_CONTROL_HEIGHT = SPACE.GROUP + SPACE.NEAR -- The search box's and the buttons' on the toolbar line
 LAYOUT.ROW_HEIGHT = 16 -- A quest list row's own frame: one line of text
 
 -- A quest row is the house row (Style Guide → MENUS → Rows); a zone header matches it
@@ -147,16 +154,29 @@ LAYOUT.ZONE_SHARE_BUTTON_HEIGHT = 16
 LAYOUT.QUEST_ROW_HEIGHT = 28
 LAYOUT.HEADER_ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT
 
-LAYOUT.LIST_LEFT = 19
-LAYOUT.LIST_WIDTH = 300
-LAYOUT.DETAIL_LEFT = LAYOUT.LIST_LEFT + LAYOUT.LIST_WIDTH + 41
+--[[
+	Room along a pane's right side for its slim scroll bar (Blizzard's MinimalScrollBar), which sits
+	SCROLL_BAR_GAP clear of what it scrolls. Its arrow buttons are wider than the bar, so the room leaves
+	them clear of the pane's border too
+]]
+LAYOUT.SCROLL_BAR_ROOM = SPACE.GROUP + SPACE.NEAR
+LAYOUT.SCROLL_BAR_GAP = SPACE.NEAR
 
-LAYOUT.PARCHMENT_LEFT = ART_PARCHMENT_LEFT
-LAYOUT.PARCHMENT_RIGHT = ART_PARCHMENT_RIGHT + LAYOUT.EXTRA_WIDTH
-LAYOUT.PARCHMENT_TOP = 74
+--[[
+	The quest list's pane on the left and the quest details' on the right, each NEAR in from its side of
+	the window and NEAR apart. The details' pane is as wide as its text column with TEXT_MARGIN on each
+	side and its scroll bar's room; the list takes the rest: 345 and 351 wide in a 720 window
+]]
+LAYOUT.DETAIL_WIDTH = LAYOUT.TEXT_MARGIN + LAYOUT.REWARD_COLUMNS_WIDTH + LAYOUT.TEXT_MARGIN + LAYOUT.SCROLL_BAR_ROOM
+LAYOUT.LIST_LEFT = SPACE.NEAR
+LAYOUT.LIST_WIDTH = LAYOUT.BASE_WIDTH - LAYOUT.DETAIL_WIDTH - 3 * SPACE.NEAR
+LAYOUT.DETAIL_LEFT = LAYOUT.LIST_LEFT + LAYOUT.LIST_WIDTH + SPACE.NEAR
 
--- Level with Classic's first quest row; the own window's list starts a row lower, under its search box (Forever-Quest-List.lua)
-LAYOUT.CONTENT_LEFT = LAYOUT.PARCHMENT_LEFT + LAYOUT.TEXT_MARGIN
+-- The quest list's rows, inside its pane and clear of its scroll bar
+LAYOUT.LIST_ROWS_WIDTH = LAYOUT.LIST_WIDTH - 2 * LAYOUT.PANE_PADDING - LAYOUT.SCROLL_BAR_ROOM
+
+-- The quest details' first line: a zone header's height and a row's padding under the top of its pane
+LAYOUT.CONTENT_LEFT = LAYOUT.DETAIL_LEFT + LAYOUT.TEXT_MARGIN
 LAYOUT.CONTENT_WIDTH = LAYOUT.REWARD_COLUMNS_WIDTH
 LAYOUT.CONTENT_TOP = LAYOUT.PANE_TOP + LAYOUT.HEADER_ROW_HEIGHT + LAYOUT.ROW_PADDING
 
@@ -229,7 +249,7 @@ LAYOUT.QUEST_ID_FONT_SHRINK = 2
 	The chain link before a linked quest ID is drawn inline, a line tall, which sets it level with the top
 	of the line and so above the letters beside it. It drops this far to sit centered on their capitals
 ]]
-LAYOUT.LINK_ICON_DROP = SPACE.LINE
+LAYOUT.LINK_ICON_DROP = SPACE.TIGHT
 
 --[[
 	Quest list rows: zone headers have their +/- at the left and their name after it; quest titles have
@@ -259,41 +279,39 @@ ns.TRACKING_MARKS = {
 -- After the name of the zone the player is in, in every zone order: the green check of a completed objective, as tall as the text
 ns.CURRENT_ZONE_MARK = "|TInterface/RaidFrame/ReadyCheck-Ready:0|t"
 
--- Above every zone header but the first
+-- Above every zone header but the first, so zones read as separate groups without a full blank line
 LAYOUT.HEADER_GAP = SPACE.NEAR
 
 --[[
-	Buttons along the bottom: the outer ones' offsets from the window's corners, and the size of the
-	ones in between
+	The line under the panes, centered on it (BUTTON_Y up from the bottom edge): the Turn-In total at the
+	left and the buttons at the right, each BOTTOM_LINE_INSET in from its side of the window and the
+	buttons BUTTON_GAP apart. The resize grip's square reaches a few points into the rightmost button's
+	bottom-right corner; the grip sits above the buttons, so it still takes the mouse there
 ]]
-LAYOUT.BUTTON_BOTTOM = 54
-LAYOUT.BUTTON_LEFT = 17
-LAYOUT.BUTTON_RIGHT = 43
+LAYOUT.BUTTON_Y = LAYOUT.PANE_BOTTOM / 2
+LAYOUT.BOTTOM_LINE_INSET = SPACE.GROUP
+LAYOUT.BUTTON_GAP = SPACE.NEAR
 LAYOUT.BUTTON_WIDTH = 123
-LAYOUT.BUTTON_HEIGHT = 21
+LAYOUT.BUTTON_HEIGHT = SPACE.GROUP + SPACE.NEAR
 
 -- Room either side of the Share Quests button's label (its height is with the row heights above)
 LAYOUT.ZONE_SHARE_BUTTON_PADDING = SPACE.GROUP
 
 --[[
-	Expand All and Track All above the quest list, left to right from the quest log's own "All" spot.
-	Each is at least as wide as a bottom button, and wider where a label needs it, with a gap between each
-	and the next (Show Map's too)
+	The toolbar line, left to right: the quest list's search box from clear of the portrait ring, then Expand
+	All, Track All and Show Map, LIST_BUTTONS_GAP apart. Each button is as wide as its longer label and
+	LABEL_PADDING. The buttons sit against the quest count at its right end, and the search box takes the
+	room left (Quest-Map.lua); SEARCH_BOX_WIDTH is its width until then
 ]]
-LAYOUT.LIST_BUTTONS_X = 74
-LAYOUT.LIST_BUTTONS_Y = -53
+LAYOUT.SEARCH_BOX_X = SPACE.BLOCK
+LAYOUT.SEARCH_BOX_WIDTH = 208
 LAYOUT.LIST_BUTTONS_GAP = SPACE.NEAR
 LAYOUT.LABEL_PADDING = SPACE.SECTION
 
--- Center of the scroll bar slot to the right of the parchment
-LAYOUT.DETAIL_SCROLL_SLOT_X = 673 + LAYOUT.EXTRA_WIDTH
+-- Every button in the quest log window (ns.CreateWindowButton): a dark fill inside a border this thick
+LAYOUT.WINDOW_BUTTON_BORDER = 1
 
---[[
-	The drawn border stops short of the frame's own edges: the opaque part of Includes/Images/PWQL_BotRight stops
-	176px into the piece and 211px down it. The resize grip sits GRIP_INSET inside that corner
-]]
-LAYOUT.ART_INSET_RIGHT = LAYOUT.BASE_WIDTH - (515 + LAYOUT.EXTRA_WIDTH + 176)
-LAYOUT.ART_INSET_BOTTOM = 256 - 211 + 1
+-- The resize grip sits GRIP_INSET inside the window's bottom-right corner
 LAYOUT.GRIP_INSET = SPACE.LINE
 
 -- A window dragged taller still leaves this much of the screen below it

@@ -24,9 +24,9 @@ ns.Version = GetVersion()
 	where several features handle the same event, each after the first names the key of the ns table that
 	holds its handler (its owner; without one, the handler is on ns). An event listed more than once runs
 	every handler, in this order.
-	Feature files define the handlers; an event is registered only once a loaded file, or a quest log part
-	run at ADDON_LOADED, defines one of its handlers, so a client never registers an event only another
-	client's files use. ns.EVENT_NAMES lists what was actually registered.
+	Feature files define the handlers; an event is registered only once a loaded file defines one of its
+	handlers, so a client never registers an event only another client's files use, and an event the client
+	doesn't have is skipped. ns.EVENT_NAMES lists what was actually registered.
 ]]
 local EVENTS = {
 	{ "ADDON_LOADED", "OnAddonLoaded" },
@@ -74,10 +74,12 @@ local EVENTS = {
 	{ "PLAYER_ENTERING_WORLD", "OnPlayerEnteringWorld", "routesArrow" },
 	{ "ZONE_CHANGED_NEW_AREA", "OnZoneChangedNewArea", "routesArrow" },
 	{ "PLAYER_ENTERING_WORLD", "OnPlayerEnteringWorld", "routesGroupUp" },
+	{ "PLAYER_REGEN_DISABLED", "OnPlayerRegenDisabled", "routesMenus" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "questMap" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "questLogWindow" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "routesItems" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "routesMinimap" },
+	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "shareCombatWait" },
 	{ "BAG_UPDATE_DELAYED", "OnBagUpdateDelayed", "routesItems" },
 	{ "BAG_UPDATE_COOLDOWN", "OnBagUpdateCooldown", "routesItems" },
 	{ "PLAYER_TARGET_CHANGED", "OnPlayerTargetChanged", "routesItems" },
@@ -142,12 +144,19 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
 	end
 end)
 
+--[[
+	Each event once. One this client doesn't have errors as it's registered, so it's skipped, as Questie
+	does for QUEST_WATCH_LIST_CHANGED
+]]
+local triedEvents = {}
 local function RegisterEvent(event)
-	if eventFrame:IsEventRegistered(event) then
+	if triedEvents[event] then
 		return
 	end
-	eventFrame:RegisterEvent(event)
-	ns.EVENT_NAMES[#ns.EVENT_NAMES + 1] = event
+	triedEvents[event] = true
+	if pcall(eventFrame.RegisterEvent, eventFrame, event) then
+		ns.EVENT_NAMES[#ns.EVENT_NAMES + 1] = event
+	end
 end
 
 RegisterEvent("ADDON_LOADED")
@@ -167,32 +176,19 @@ end
 
 --[[
 	The Quest Log switch decides, as the saved settings load, whether the wide quest log runs this
-	session; a change takes effect at the next /reload. On Classic Era and TBC its files widen and hook
-	Blizzard's own quest log, which can't be undone, so each hands its work here and it runs only with the
-	switch on. On WoW Forever and Mists the quest log is a window of its own that stays closed with the
-	switch off (Forever-Quest-Log.lua), so its pieces build at once and only the takeover of the quest log
-	key waits (Quest-Log-Key.lua). A client whose TOC lists no quest log files has nothing to run,
-	so the switch does nothing there
+	session; a change takes effect at the next /reload. On every client the quest log is a window of its
+	own that stays closed with the switch off (Forever-Quest-Log.lua), so its pieces, and the parts the map
+	files hand here, build at once as their files load; only the takeover of the quest log key waits
+	(Quest-Log-Key.lua). A client whose TOC lists no quest log files has nothing to run, so the switch does
+	nothing there
 ]]
-local wideQuestLogParts = {}
-
 function ns.AddWideQuestLogPart(build)
 	ns.hasWideQuestLog = true
-	if ns.questLogIsOwnWindow then
-		build()
-	else
-		wideQuestLogParts[#wideQuestLogParts + 1] = build
-	end
+	build()
 end
 
 local function StartWideQuestLog()
 	ns.wideQuestLogActive = (ns.hasWideQuestLog and ns.db.profile.enableWideQuestLog) and true or false
-	if ns.wideQuestLogActive then
-		for _, build in ipairs(wideQuestLogParts) do
-			securecall(build)
-		end
-	end
-	wideQuestLogParts = nil
 end
 
 --------------------------------------------------------------------------------
@@ -220,6 +216,9 @@ function ns:ApplyProfile()
 	ns.SyncFonts()
 	ns.ApplyQuestGiverCleanup()
 	if ns.wideQuestLogActive then
+		if ns.ApplyQuestLogLook then
+			ns.ApplyQuestLogLook()
+		end
 		ns.RefreshQuestLog()
 		if ns.hasQuestMap then
 			ns.questMap.RequestRefresh()
@@ -320,16 +319,13 @@ function ns:OnAddonLoaded(name)
 
 	--[[
 		The options panels and the events come first, so a feature that errors as it sets up below takes
-		only itself down; each setup step runs through securecall, which reports its error and carries on.
-		On Classic Era and TBC the quest log parts define their handlers as they run, so a second pass
-		registers those events once the parts have run
+		only itself down; each setup step runs through securecall, which reports its error and carries on
 	]]
 	ns.RegisterOptionsPanels()
 	RegisterLoadedEvents()
 
 	StartWideQuestLog()
-	RegisterLoadedEvents()
-	-- Zone Info under the map, built before the saved settings on WoW Forever and Mists (Zone-Info.lua)
+	-- Zone Info under the map, built before the saved settings (Zone-Info.lua)
 	if ns.zoneInfo and ns.zoneInfo.Apply then
 		securecall(ns.zoneInfo.Apply)
 	end

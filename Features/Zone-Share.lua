@@ -21,7 +21,7 @@ button:SetHighlightFontObject(ns.AreaFont("list", "GameFontHighlightSmall"))
 button:SetDisabledFontObject(ns.AreaFont("list", "GameFontDisableSmall"))
 button:SetText(L["SHARE_QUESTS"])
 button:Hide()
-ns.zoneShareButton = button -- Skinned by Classic-ElvUI.lua
+ns.zoneShareButton = button -- Styled with the window's look (Quest-Log-Skins.lua)
 
 local function Hovered(frame)
 	return frame:IsVisible() and frame:IsMouseOver()

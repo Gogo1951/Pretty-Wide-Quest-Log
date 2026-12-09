@@ -183,27 +183,41 @@ menu:HookScript("OnHide", function()
 	end
 end)
 
---[[
-	Opens the menu beside a marker: build returns its rows, or nothing once the marker shows something else;
-	onClose runs as it closes. The same marker for the same thing, hovered again, keeps the menu as it is.
-	Returns whether it opened
-]]
-function routes.OpenMapMenu(pin, what, build, onClose)
-	if menu:IsShown() and owner == pin and subject == what then
-		lastOver = GetTime()
-		return false
-	end
+local function Open(pin, what, build, onClose, onOpen)
 	menu:Hide() -- Another marker's: it closes first, its onClose with it
 	owner, subject, Build, OnClose = pin, what, build, onClose
 	menu.shownKey = nil
 	if not Refresh() then
 		owner, subject, Build, OnClose = nil, nil, nil, nil -- Never shown, so no OnHide to forget them
-		return false
+		return
 	end
 	Place()
 	lastOver, sinceRefresh = GetTime(), 0
 	menu:Show()
-	return true
+	if onOpen then
+		onOpen()
+	end
+end
+
+--[[
+	Opens the menu beside a marker: build returns its rows, or nothing once the marker shows something else;
+	onOpen runs once it shows and onClose as it closes. The same marker for the same thing, hovered again,
+	keeps the menu as it is. While no map menu is open it waits for the cursor to rest on the marker, or a
+	Left-Click on it (routes.OpenOnRest, Routes-Arrow-Menu-Panel.lua); once one is open, hovering another
+	marker swaps to its menu at once
+]]
+function routes.OpenMapMenu(pin, what, build, onClose, onOpen)
+	if menu:IsShown() and owner == pin and subject == what then
+		lastOver = GetTime()
+		return
+	end
+	if menu:IsShown() then
+		Open(pin, what, build, onClose, onOpen)
+		return
+	end
+	routes.OpenOnRest(pin, function()
+		Open(pin, what, build, onClose, onOpen)
+	end)
 end
 
 function routes.CloseMapMenu()

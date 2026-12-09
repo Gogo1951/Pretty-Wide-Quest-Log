@@ -37,7 +37,10 @@ local function IsSameArea(a, b)
 	return dx * dx + dy * dy <= reach * reach
 end
 
--- Quests deep: 1 for a pick-up available now, else one more than the quest whose turn-in unlocks it
+--[[
+	How many quests deep a pick-up is: 1 for a quest available now, and one more than the quest whose
+	turn-in unlocks it for a follow-up, a quest in the log counting 1
+]]
 local function Depth(pickUp, depths)
 	if depths[pickUp] then
 		return depths[pickUp]

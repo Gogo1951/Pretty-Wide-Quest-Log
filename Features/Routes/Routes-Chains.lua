@@ -25,7 +25,7 @@ local _, ns = ...
 ]]
 
 local routes = ns.routes
-local helpers = routes.pickUpHelpers -- Routes-Pick-Ups.lua
+local helpers = routes.pickUpHelpers -- Routes-Pick-Up-Rules.lua
 
 --[[
 	The popup each time Plan Ahead turns on (routes.SetSetting, Routes-Core.lua), from Options or the Quest
@@ -132,7 +132,7 @@ end
 
 --[[
 	Whether the zone can finish a quest: nothing it needs, objective or turn-in, only in another zone
-	(Routes-Pick-Ups.lua's IsElsewhere, where a thing with nowhere to go, like cloth, counts as here), and not a
+	(Routes-Pick-Up-Rules.lua's IsElsewhere, where a thing with nowhere to go, like cloth, counts as here), and not a
 	breadcrumb that only walks the player to a quest they can pick up anyway. Its giver being in the zone
 	is the caller's to check. Questie's data doesn't move, so it's worked out once a quest and zone
 ]]

@@ -102,19 +102,10 @@ local function ItemBlobs(itemID, start, yield)
 	return blobs
 end
 
--- What the item is called: the game's name, in the player's language, else Questie's
-local function ItemName(itemID)
-	local name = C_Item.GetItemInfo(itemID)
-	if type(name) == "string" and name ~= "" then
-		return name
-	end
-	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
-	return QuestieDB and Query(QuestieDB.QueryItemSingle, itemID, "name") or tostring(itemID)
-end
-
 --[[
-	Keyed questID:item<itemID>, its objective shaped as Questie's own (its name, 0 / 1) for the arrow, the map
-	and their tooltips; each of the quest's objective nodes waits on it
+	Keyed questID:item<itemID>, its objective shaped as Questie's own (0 / 1) for the arrow, the map and their
+	tooltips, carrying the item's ID for its name (routes.ObjectiveName); each of the quest's objective nodes
+	waits on it
 ]]
 function routes.AddMissingItemNodes(nodes, start, yield)
 	local missing = MissingItems()
@@ -145,7 +136,7 @@ function routes.AddMissingItemNodes(nodes, start, yield)
 					questName = quest and quest.name or tostring(questID),
 					quest = quest,
 					objective = {
-						Description = ItemName(itemID),
+						itemID = itemID,
 						Icon = Questie and Questie.ICON_TYPE_LOOT,
 						Color = example.objective and example.objective.Color,
 						Collected = 0,

@@ -1,6 +1,13 @@
 local _, ns = ...
 
--- Routes: progress, an objective's area, what the route pins first, and turn-ins brought forward
+--[[
+	Routes: what the player has started and what goes first. Each objective's progress and the camps worked
+	and left (routes.NoteProgress, routes.NoteLeftCamps), whether the player is in an objective's area
+	(routes.InArea), and the node the route pins first: the one being worked on, or a timed or escort quest
+	(routes.PinEngaged), with the signatures that say when that changes. Then, once the route is solved, a
+	done quest's turn-in close by brought forward where it doesn't pull the player out of work they'd come
+	back to (routes.BringTurnInsForward)
+]]
 
 local routes = ns.routes
 
@@ -209,7 +216,11 @@ local function IsPinnable(node, wasPinned, destination, planned, blob)
 	return IsWorkingOn(node) or (blob ~= nil and planned[node.key] == BlobKey(blob))
 end
 
--- Skips a member already waiting on that node (a pick-up's dropper kill): neither could go first
+--[[
+	Every node not in the set waits on every node in it, except a member that already waits on that node
+	(a pick-up's dropper kill, a party member's objective on the player's pick-up), which would leave neither
+	able to go first
+]]
 local function WaitOn(nodes, set, members)
 	if #members == 0 then
 		return
@@ -262,7 +273,11 @@ local function UrgentQuests(nodes)
 	return quests
 end
 
--- Never a node that waits on another, as a pick-up on its dropper's kill: it can't go first
+--[[
+	The node the player is heading for (routes.heading, Routes-Heading.lua), pinned to the blob they're
+	heading to, or nothing. Not one that waits on another, as a pick-up waiting on its dropper's kill: it
+	can't go first however the player heads
+]]
 local function PinHeading(nodes, start)
 	local heading = routes.heading
 	if not heading then
@@ -359,7 +374,12 @@ function routes.PinEngaged(nodes, start)
 	return engaged
 end
 
--- For a plan made only because the player moved on (Routes-Planner.lua): walking toward a waypoint mustn't swap it
+--[[
+	The nodes at the waypoint the last plan sent the player to, for a plan made only because the player
+	moved on (Routes-Planner.lua), so it can keep them first: walking toward the waypoint mustn't swap it
+	for another. Nothing where something else goes first already (the player's pick, a camp being worked, a
+	timed or escort quest) or a node there now waits on another
+]]
 function routes.KeepFirstNodes(nodes, start, engaged)
 	if start.heading or next(engaged or {}) or IsHurrying(nodes) then
 		return nil

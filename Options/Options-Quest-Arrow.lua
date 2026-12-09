@@ -32,7 +32,7 @@ local function ShowDistanceToggle()
 	return toggle
 end
 
--- The same setting as the Quest Arrow menu's Show Next Objective
+-- The same setting as the Quest Arrow menu's Next Objectives
 local function ShowNextToggle()
 	local toggle = Toggle("showNextObjective", "SHOW_NEXT_OBJECTIVE", 27, ArrowHidden)
 	toggle.desc = SHOW_NEXT_TEXT

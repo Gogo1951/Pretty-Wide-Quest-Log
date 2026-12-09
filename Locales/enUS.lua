@@ -102,23 +102,23 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 	"Tracked quests lose their checkmark %s, and untracked quests get an eye %s instead. Handy if you track almost everything."
 L["CLOSE_IN_COMBAT"] = "Close When Combat Starts"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] = "Closes the quest log when a fight starts, so it never covers the action."
+L["SLEEK_BORDERS"] = "Sleek Black Borders"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"Gives the quest log thin black borders and a flat dark fill, to match a UI styled with Leatrix or similar."
 L["SHOW_OBJECTIVE_AREAS"] = "Show Objective Areas"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"Shades where each objective's mobs and objects are found on the map beside the quest log, with one icon in each area instead of one on every spawn."
 L["NEEDS_QUESTIE_HINT"] = "Turn on Questie to use this."
 L["SHOW_ZONE_INFO"] = "Show Zone Info"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"Lists, under the map, the quests from other zones you can pick up for the zone it shows, and the items that zone's quests ask you to bring. The map shrinks to half the window's height to make room."
+	"Lists, under the map, the quests from other zones you can pick up for the zone it shows, and the items that zone's quests ask you to bring."
 L["WINDOW_SCALE"] = "Quest Log Scale"
 L["WINDOW_SCALE_DESCRIPTION"] = "Makes the quest log bigger or smaller. The map beside it grows and shrinks with it."
 L["MAP_SCALE"] = "Map Scale"
 L["MAP_SCALE_DESCRIPTION"] = "Makes the map beside the quest log bigger or smaller, on top of the Quest Log Scale."
 L["RESET_WINDOW"] = "Reset Window"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] =
-	"Puts the quest log's height and scale, and the map's scale, back to their defaults."
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"Puts the quest log's height and scale, and the map's scale, back to their defaults, and moves the window back to its starting spot."
-L["RESET_WINDOW_SCALE_CONFIRM"] = "Reset the quest log's height and scale, and the map's scale?"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Reset the quest log's height and scale, the map's scale, and the window's spot on screen?"
 L["HANDY_CLICKS_HEADER"] = "Handy Clicks"
@@ -129,7 +129,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "Track it, share it, or abandon it."
 L["HANDY_CLICK_ID"] = "Left-Click a Quest ID"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Get its Wowhead link."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"Its settings are on the pages under this one: Quest List, Quest Details, Window & Map, and NPC Dialogue."
+	"Its settings are on the pages under this one. Look for Quest List, Quest Details, Window & Map, and NPC Dialogue."
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"Wide Quest Log is off, so these settings aren't being used. Its switch is on the Wide Quest Log page."
 L["TAB_QUEST_LIST"] = "Quest List"
@@ -162,7 +162,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accepts the quests your Quest Route settings would send you to pick up. Escort, dungeon, and other quests those settings leave off still wait for you. Hold Shift while talking to a quest giver to do it yourself."
 L["AUTO_TURN_IN"] = "Turn in Quests Automatically"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Hands in your finished quests. A turn-in with a choice of rewards waits for you to pick one. Hold Shift while talking to a quest giver to do it yourself."
+	"Hands in your finished quests. A turn-in with a choice of rewards waits for you to pick one. A turn-in that costs gold waits for you too. Hold Shift while talking to a quest giver to do it yourself."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "The font is part of Quest Giver Window Cleanup, so it needs that turned on."
 
 --------------------------------------------------------------------------------
@@ -261,7 +261,7 @@ L["TAB_MAPS_OBJECTIVES"] = "Maps & Objectives"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"One marker on the zone map for each objective and turn-in, in place of a cluster of quest icons."
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"Each map's settings are on the pages under this one: Mini-map, Zone Map, and Continent & World Map."
+	"Each map's settings are on the pages under this one. Look for Mini-map, Zone Map, and Continent & World Map."
 L["ROUTES_NEED_QUESTIE"] = "Questie is off, so there's no route to show. Turn on Questie in the AddOns list."
 L["MAPS_NEED_MARKERS"] =
 	"Maps & Objectives is off, so these settings aren't being used. Its switch is on the Maps & Objectives page."
@@ -327,7 +327,7 @@ L["LINE_OPACITY"] = "Line Opacity"
 L["LINE_OPACITY_DESCRIPTION"] = "How solid the dots are; lower lets more of the map show through."
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	"Heads up: Plan Ahead maps out the whole zone, so your map might look a little crazy. But there's a method to the madness! Follow the Quest Arrow to spend less time running and more time earning XP. (="
+	"Heads up! Plan Ahead maps out the whole zone, so your map might look a little crazy. But there's a method to the madness! Follow the Quest Arrow to spend less time running and more time earning XP. (="
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "Show Undiscovered Flight Paths as Objectives"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -491,7 +491,7 @@ L["QUEST_TYPE_GROUP"] = "group"
 L["QUEST_TYPE_ELITE"] = "elite"
 L["QUEST_TYPE_PVP"] = "PvP"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "Letters after the level: %s."
+L["QUEST_LEVEL_LEGEND"] = "Letters after the level show the quest type. %s."
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "Quest ID %d"
@@ -512,12 +512,20 @@ L["COLLAPSE_ALL"] = "Collapse All"
 L["TRACK_ALL"] = "Track All"
 L["UNTRACK_ALL"] = "Untrack All"
 L["HIDE_MAP"] = "Hide Map"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "Hide Quest"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "Hide %s"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "Restore Hidden Quests"
 L["ZONE_INFO_QUESTS"] = "Quests to Pick Up"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "Quests to Pick up Outside of %s"
 L["ZONE_INFO_ITEMS"] = "Things to Bring"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "Things to Bring to %s"
 L["ZONE_INFO_BACK"] = "Back to Quest"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "Map"
 L["ZONE_INFO_ASK"] = "Ask for Shares"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -553,6 +561,8 @@ L["TURN_IN_SUMMARY"] = "Turn-In: %s"
 L["TURN_IN_TOOLTIP"] = "Ready to Turn In"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "Resize Quest Log"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -648,7 +658,7 @@ L["ROUTES_LOOK_FOR"] = "Look For"
 L["ROUTES_MORE_WAYPOINT"] = "1 More Waypoint"
 L["ROUTES_MORE_WAYPOINTS"] = "%d More Waypoints"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	"The rest of the route, shown while you hover. Waypoints Shown, under Zone Map in the Options Interface, sets how many the map draws."
+	"The rest of the route, shown while you hover. Show on Zone Map, under Zone Map in the Options Interface, sets how many the map draws."
 L["ROUTES_CLICK_DRAG"] = "Drag"
 L["ROUTES_CLICK_RIGHT"] = "Right-Click"
 L["ROUTES_CLICK_LEFT"] = "Left-Click"
@@ -687,7 +697,7 @@ L["ROUTES_ZONE_MORE"] = "+%d More"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "Ignoring %s until you reset the zone."
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "Ignoring these until you reset the zone:"
+L["ROUTES_SKIPPED_LIST"] = "Ignoring these until you reset the zone."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Rerouting..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -784,9 +794,9 @@ L["ROUTES_GROUP_UP_DESC"] = "Where your party meets up. The Quest Arrow leads he
 L["WHISPER_SHARE_FAILED"] =
 	"I tried to share %s with you, but it didn't go through. If you'd like the quest, just give me a shout when you're ready and I'll share it again"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "Same goes for %s"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "I have %d quests to do here: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "I have 1 quest to do here: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "More quests to do here: %s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "I have %d quests to do here. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "I have 1 quest to do here. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "I have more quests to do here. %s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

@@ -101,7 +101,14 @@ local function RestoreSelection()
 	ns.RequestUpdate()
 end
 
--- Each quest is asked about again at its turn, so one picked up from someone meanwhile isn't offered again
+--[[
+	Shares each quest, ns.GetShareInterval() apart as it was when the run began; the game reports each
+	result in chat. A quest is asked about again at its turn, and one everyone among units (every other
+	group member when none are given) has by then is passed over without waiting, so a quest picked up
+	from someone else meanwhile isn't offered again. ns.sharingQuests is set until the last one goes, so a
+	second run can't start alongside; each share runs through securecall, so one that errors is reported
+	and the run still reaches its end. Leaving the group ends the run
+]]
 local function ShareOne(questID, units)
 	if
 		questID
@@ -123,6 +130,13 @@ function ns.ShareQuests(questIDs, units)
 	local function Share(position)
 		if not IsInGroup() then
 			ns.sharingQuests = nil
+			return
+		end
+		-- In combat the rest of the run, this share included, waits for combat to end (ns.ShareAfterCombat)
+		if InCombatLockdown() then
+			ns.ShareAfterCombat(function()
+				Share(position)
+			end)
 			return
 		end
 		-- An error inside returns nothing, which counts as shared, so the pace holds

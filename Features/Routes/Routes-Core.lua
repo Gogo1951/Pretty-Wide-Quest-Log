@@ -47,38 +47,6 @@ function routes.SetArrowPoint(point)
 end
 
 --[[
-	MIGRATION (remove after 2026-12-06): Routes settings move from ns.db.global.routes to the profile, and
-	the arrow's spot to ns.db.global.routesArrowPoint. Keys Routes no longer has (planTurnIns) are dropped
-]]
-local function MigrateSettings()
-	local old = ns.db.global.routes
-	if type(old) ~= "table" then
-		return
-	end
-	local settings, defaults = ns.db.profile.routes, ns.DATABASE_DEFAULTS.profile.routes
-	for key, value in pairs(old) do
-		if key == "arrowPoint" then
-			if ns.db.global.routesArrowPoint == nil then
-				ns.db.global.routesArrowPoint = value
-			end
-		elseif defaults[key] ~= nil then
-			settings[key] = value
-		end
-	end
-	ns.db.global.routes = nil
-end
-
---[[
-	MIGRATION (remove after 2026-12-07): settings Routes no longer has are dropped from the profile: the
-	Quest Arrow's cycleSeconds, and enabled, which no control could change
-]]
-local function DropRetiredSettings()
-	local settings = ns.db.profile.routes
-	settings.cycleSeconds = nil
-	settings.enabled = nil
-end
-
---[[
 	MIGRATION (remove after 2026-12-11): Show Future Turn-Ins (showUpcomingTurnIns) is part of Predictive
 	Questing Routes (predictiveRoutes) now, so it's dropped from the profile, and
 	planQuestChains, from test builds
@@ -351,8 +319,6 @@ end
 -- Events arrive through Core's dispatcher (Core.lua's EVENTS, owner "routes"); the planner's are in Routes-Planner.lua
 
 function routes:OnPlayerLogin()
-	MigrateSettings() -- MIGRATION (remove after 2026-12-06)
-	DropRetiredSettings() -- MIGRATION (remove after 2026-12-07)
 	DropPredictiveSettings() -- MIGRATION (remove after 2026-12-11)
 	DropQuestColorSetting() -- MIGRATION (remove after 2026-12-17)
 	MoveWhatToRouteSettings() -- MIGRATION (remove after 2026-12-17)

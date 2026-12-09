@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-	How both quest logs name a quest: its title in the list, tagged with its level and kind, the legend for
+	How the quest log window names a quest: its title in the list, tagged with its level and kind, the legend for
 	those tags, and its quest ID. Its objective lines are drawn in Quest-Objectives.lua, its text's styling
 	is in Quest-Info-Style.lua, and its rewards in Quest-Rewards.lua
 ]]
@@ -27,7 +27,7 @@ function ns.QuestSuffix(tagID, isElite)
 end
 
 --[[
-	"Letters after the level: D dungeon, R raid, E elite, P PvP.": each letter this client can show, with
+	"Letters after the level show the quest type. D dungeon, R raid, E elite, P PvP." Each letter this client can show, with
 	what it stands for, for the Show Quest Levels tooltips. E is always in, as an elite quest without a tag
 	of its own gets it on any client
 ]]
@@ -56,6 +56,11 @@ end
 -- "[13]", or "[13D]" for a dungeon quest, and so on
 function ns.LevelTag(level, suffix)
 	return format("[%d%s]", level or 0, suffix or "")
+end
+
+-- "13", or "13D" for a dungeon quest: the level badge before a title in the quest log window's list
+function ns.LevelBadgeText(level, suffix)
+	return format("%d%s", level or 0, suffix or "")
 end
 
 function ns.LevelTitle(level, title, suffix)

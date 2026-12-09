@@ -4,8 +4,8 @@ local _, ns = ...
 	Routes: which items get a Use Item button on the Quest Arrow (Routes-Arrow-Items.lua), and where. For each
 	quest the arrow lists, up to two: the client's own quest item where it has one
 	(GetQuestLogSpecialItemInfo), then the items Questie's database names for the quest (the item it
-	starts with, the items it needs to carry, its item objectives), each only while it's in the bags and
-	can be used or worn. Once the quest is done, only a client quest item that says to stay shows. One
+	starts with, the items it needs to carry, its item objectives), each only while it's in the bags, can
+	be used or worn, and is a quest item (never a potion the quest asks you to bring). Once the quest is done, only a client quest item that says to stay shows. One
 	item two quests share shows once, by the first
 ]]
 
@@ -32,6 +32,26 @@ local function IsUsable(itemID)
 	end
 	local worn, equippable = pcall(C_Item.IsEquippableItem, itemID)
 	return worn and equippable == true
+end
+
+--[[
+	A quest item by its item class, as Questie's tracker requires of a database item. A potion or food the
+	quest asks you to bring is a consumable, so it gets no button and isn't drunk by mistake. The client's
+	answer first, then Questie's database for an item the client hasn't loaded yet
+]]
+local QUEST_ITEM_CLASS = Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12
+
+local function IsQuestClass(itemID)
+	local ok, _, _, _, _, _, classID = pcall(C_Item.GetItemInfoInstant, itemID)
+	if ok and type(classID) == "number" then
+		return classID == QUEST_ITEM_CLASS
+	end
+	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
+	if QuestieDB and type(QuestieDB.QueryItemSingle) == "function" then
+		local found, class = pcall(QuestieDB.QueryItemSingle, itemID, "class")
+		return found and class == QUEST_ITEM_CLASS
+	end
+	return false
 end
 
 --[[
@@ -117,7 +137,7 @@ local function QuestItems(questID, quest)
 	end
 	if not complete then
 		for _, itemID in ipairs(DatabaseItems(questID)) do
-			if not tContains(items, itemID) and Owned(itemID) and IsUsable(itemID) then
+			if not tContains(items, itemID) and Owned(itemID) and IsUsable(itemID) and IsQuestClass(itemID) then
 				items[#items + 1] = itemID
 			end
 		end

@@ -3,12 +3,6 @@ local L = ns.L
 local GetColor = ns.GetColor
 local Kit = ns.OptionsKit
 
---[[
-	Only a quest log that's a window of its own (WoW Forever and Mists) is dragged and saves its spot, which
-	its reset puts back; Blizzard's on Classic Era and TBC has no spot to reset (ns.ResetWindow)
-]]
-local RESET_WINDOW_KIND = ns.questLogIsOwnWindow and "MOVE" or "SCALE"
-
 -- The Handy Clicks column fits the longest click across the locales (Spanish), with the rest for its description
 local HANDY_CLICK_LABEL_WIDTH = 1.5
 local HANDY_CLICK_DESCRIPTION_WIDTH = ns.OPTIONS_ROW_WIDTH - HANDY_CLICK_LABEL_WIDTH
@@ -53,8 +47,8 @@ local function ReloadPending()
 end
 
 --[[
-	A setting changed while the quest log isn't running is only saved: on Classic Era and TBC what applies
-	it (ns.RefreshQuestLog and the rest) exists only once the quest log has run
+	A setting changed while the quest log isn't running is only saved; it applies once the quest log runs,
+	after the reload its switch asks for
 ]]
 local function Running()
 	return ns.wideQuestLogActive
@@ -166,6 +160,25 @@ local function ZoneInfoToggle(order)
 	return toggle
 end
 
+-- While ElvUI skins the window, Sleek Black Borders has nothing to change, so it hides (Quest-Log-Skins.lua)
+local function ElvUISkinsWindow()
+	return ns.QuestLogLook ~= nil and ns.QuestLogLook() == "ElvUI"
+end
+
+-- Sleek Black Borders restyles the window at once, open or closed, without a reload
+local function SleekBordersToggle(order)
+	local toggle = QuestLogToggle("sleekBorders", "SLEEK_BORDERS", nil, order)
+	toggle.hidden = ElvUISkinsWindow
+	toggle.set = function(_, value)
+		ns.db.profile.sleekBorders = value
+		if ns.ApplyQuestLogLook then
+			ns.ApplyQuestLogLook()
+		end
+		ns.RefreshSettings()
+	end
+	return toggle
+end
+
 --[[
 	A sub-option of the order dropdown above it, on its own indented row. Its silver caption would stay
 	bright on a grayed-out checkbox, so it drops the silver while grayed out
@@ -181,15 +194,10 @@ end
 
 --[[
 	The clicks that are easy to miss, one to a row with a spacer between, the click in a column wide enough
-	for its longest locale so the descriptions all start in the same place. Only a quest log that's a window
-	of its own has the add-on's quest menu; on Classic Era and TBC a right-click on a quest stays Blizzard's
+	for its longest locale so the descriptions all start in the same place
 ]]
 local function AddHandyClicks(args, order)
-	local keys = { "HANDY_CLICK_TRACK" }
-	if ns.questLogIsOwnWindow then
-		keys[#keys + 1] = "HANDY_CLICK_MENU"
-	end
-	keys[#keys + 1] = "HANDY_CLICK_ID"
+	local keys = { "HANDY_CLICK_TRACK", "HANDY_CLICK_MENU", "HANDY_CLICK_ID" }
 
 	for index, key in ipairs(keys) do
 		if index > 1 then
@@ -331,6 +339,8 @@ function ns.BuildWindowMapOptions()
 		spaceWindowMap = Kit.Spacer(34),
 
 		closeInCombat = QuestLogToggle("closeInCombat", "CLOSE_IN_COMBAT", nil, 35),
+		spaceSleekBorders = Kit.Spacer(35.1, ElvUISkinsWindow),
+		sleekBorders = SleekBordersToggle(35.2),
 		spaceObjectiveAreas = Kit.Spacer(36, MapHidden),
 		showObjectiveAreas = ObjectiveAreasToggle(37),
 		spaceZoneInfo = Kit.Spacer(37.1, MapHidden),
@@ -345,7 +355,7 @@ function ns.BuildWindowMapOptions()
 			45,
 			nil,
 			L["RESET_WINDOW"],
-			L["RESET_WINDOW_" .. RESET_WINDOW_KIND .. "_DESCRIPTION"],
+			L["RESET_WINDOW_MOVE_DESCRIPTION"],
 			-- Gray while a reload is pending, and while the window's size, place and scales are as a reset leaves them
 			function()
 				if ReloadPending() then
@@ -367,7 +377,7 @@ function ns.BuildWindowMapOptions()
 					saved.scale, saved.mapScale = defaults.scale, defaults.mapScale
 				end
 			end,
-			L["RESET_WINDOW_" .. RESET_WINDOW_KIND .. "_CONFIRM"]
+			L["RESET_WINDOW_MOVE_CONFIRM"]
 		),
 	}
 	SubPanelIntro(args, "QUEST_LOG_WINDOW_MAP_DESCRIPTION")

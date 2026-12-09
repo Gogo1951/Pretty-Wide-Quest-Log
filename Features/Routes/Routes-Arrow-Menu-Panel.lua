@@ -99,8 +99,12 @@ local function AddPlate(panel)
 	middle:SetPoint("BOTTOMRIGHT", bottomRight, "TOPLEFT")
 end
 
+-- Every menu and flyout made here, for combat to close (routesMenus:OnPlayerRegenDisabled)
+local allPanels = {}
+
 local function NewPanel(name, level, strata)
 	local panel = CreateFrame("Frame", name, UIParent)
+	allPanels[#allPanels + 1] = panel
 	panel:SetFrameStrata(strata or "DIALOG")
 	if level then
 		panel:SetFrameLevel(level)
@@ -128,8 +132,8 @@ local menu = NewPanel("PrettyWideQuestLogRouteMenu")
 local submenu = AddFlyout(menu, "PrettyWideQuestLogRouteSubmenu")
 
 --[[
-	Also builds the world map's menu (Routes-Map-Menu.lua), the docked map's zone menu (Questie-Map.lua)
-	and the Rerouting bar's plate (Routes-Map-Reroute.lua)
+	Also builds the world map's menu (Routes-Map-Menu.lua), the docked map's zone menu (Questie-Map.lua),
+	the Rerouting bar's plate (Routes-Map-Reroute.lua) and the docked map's panel's plate (Quest-Map.lua)
 ]]
 local panels = {
 	menu = menu,
@@ -360,7 +364,13 @@ local function Layout(panel, entries)
 			if wrapWidth then
 				row.left:SetWordWrap(true)
 				row.left:SetWidth(wrapWidth)
-				row.left:SetText(row.left:GetText()) -- Laid out again at that width
+				--[[
+					Laid out again at that width. The same text set again is skipped and keeps its one-line layout,
+					cut off with "…", so it's cleared first
+				]]
+				local text = row.left:GetText()
+				row.left:SetText("")
+				row.left:SetText(text)
 				row.left:SetPoint("TOPLEFT", textLeft, -above)
 				row.right:SetPoint("TOPRIGHT", -(TEXT_INSET + arrowRoom), -above)
 				row.arrow:SetPoint("TOPRIGHT", -TEXT_INSET, -above)
@@ -480,3 +490,139 @@ function CloseSubmenu(owner)
 end
 
 panels.Fill, panels.OpenSubmenu, panels.CloseSubmenu = Fill, OpenSubmenu, CloseSubmenu
+
+--[[
+	A line that opens a menu beside it as a label opens its flyout, overlapping it the same way: the Quest
+	Arrow's Options line opens its menu so (Routes-Arrow-Menu.lua)
+]]
+panels.PlaceFlyout = function(row, flyout)
+	PlaceSubmenu(row, row, flyout)
+end
+
+--[[
+	A window's Options line, as Good to Go's Buff Duty window draws its own: a row as tall as a menu's, its
+	label in blue TEXT_INSET in from the row's edge, Menu-Kit's chevron at its right, and a menu row's
+	highlight under the cursor. The owner places it and sets what hover and a click do
+]]
+panels.LINE_TEXT_INSET = TEXT_INSET
+
+function panels.AddOptionsLine(parent, label)
+	local line = CreateFrame("Button", nil, parent)
+	line:RegisterForClicks("LeftButtonUp")
+	line.highlight = line:CreateTexture(nil, "HIGHLIGHT")
+	line.highlight:SetAllPoints()
+	local red, green, blue = ns.GetColorRGB("TITLE")
+	line.highlight:SetColorTexture(red, green, blue, HIGHLIGHT_ALPHA)
+	line.left = line:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	line.left:SetJustifyH("LEFT")
+	line.left:SetWordWrap(false)
+	line.left:SetPoint("LEFT", TEXT_INSET, 0)
+	line.left:SetText(label)
+	line.left:SetTextColor(ns.GetColorRGB("INFO"))
+	local _, size = line.left:GetFont()
+	size = size or 12
+	line.arrow = line:CreateTexture(nil, "OVERLAY")
+	line.arrow:SetTexture(ARROW_TEXTURE)
+	line.arrow:SetSize(size, size)
+	line.arrow:SetPoint("RIGHT", -TEXT_INSET, 0)
+	line:SetHeight(size + 2 * ROW_PAD)
+	-- Its label, the gap a label leaves before its arrow, and the arrow, inside the text insets
+	line.minWidth = math.ceil((line.left:GetStringWidth() or 0) + SPACE.GROUP + size + 2 * TEXT_INSET)
+	line:Hide()
+	return line
+end
+
+--------------------------------------------------------------------------------
+-- Opening on a Rest or a Click
+--------------------------------------------------------------------------------
+
+--[[
+	Nothing opens on a passing cursor (Style Guide → MENUS → Opening and Closing): a menu off the Quest Arrow,
+	a map marker, a button or a line opens once the cursor rests on it, REST_OPEN seconds with under
+	REST_TRAVEL points of travel in each REST_SAMPLE, or at once on a Left-Click. Read from GetCursorPosition,
+	so a controller's cursor rests too. One wait at a time; leaving the thing cancels it
+]]
+local REST_OPEN = 0.3
+local REST_SAMPLE = 0.1
+local REST_TRAVEL = 7
+
+local restWatcher = CreateFrame("Frame")
+restWatcher:Hide()
+local restTarget, RestOpen, RestIsOver, restOnPress
+local restStill, restSample, restX, restY, restPressed = 0, 0, 0, 0, false
+
+local function CursorPoints()
+	local x, y = GetCursorPosition()
+	local scale = UIParent:GetEffectiveScale()
+	return x / scale, y / scale
+end
+
+local function StopRest()
+	restWatcher:Hide()
+	restTarget, RestOpen, RestIsOver = nil, nil, nil
+end
+
+restWatcher:SetScript("OnUpdate", function(_, elapsed)
+	if not (restTarget and restTarget:IsVisible() and RestIsOver(restTarget)) then
+		StopRest()
+		return
+	end
+	local pressed = IsMouseButtonDown("LeftButton")
+	if restOnPress and pressed and not restPressed then
+		local Open = RestOpen
+		StopRest()
+		Open()
+		return
+	end
+	restPressed = pressed
+	restStill, restSample = restStill + elapsed, restSample + elapsed
+	if restSample >= REST_SAMPLE then
+		local x, y = CursorPoints()
+		if math.abs(x - restX) + math.abs(y - restY) >= REST_TRAVEL then
+			restStill = 0
+		end
+		restX, restY, restSample = x, y, 0
+	end
+	if restStill >= REST_OPEN then
+		local Open = RestOpen
+		StopRest()
+		Open()
+	end
+end)
+
+--[[
+	Waits for the cursor to rest on target, then runs open. isOver reads whether the cursor is still on it
+	(routes.IsCursorOver by default); onPress false leaves a Left-Click to the thing's own OnClick, as the Quest
+	Arrow's, whose Left-drag moves it
+]]
+function routes.OpenOnRest(target, open, isOver, onPress)
+	restTarget, RestOpen, RestIsOver = target, open, isOver or routes.IsCursorOver
+	restOnPress = onPress ~= false
+	restStill, restSample, restPressed = 0, 0, IsMouseButtonDown("LeftButton")
+	restX, restY = CursorPoints()
+	restWatcher:Show()
+end
+
+function routes.CancelRest(target)
+	if target == nil or target == restTarget then
+		StopRest()
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Combat
+--------------------------------------------------------------------------------
+
+-- The owner of the handler below (Core.lua's EVENTS)
+ns.routesMenus = {}
+
+-- As combat starts every menu closes and the Quest Arrow goes inactive, once; a rest or a click opens it again mid-fight
+function ns.routesMenus:OnPlayerRegenDisabled()
+	StopRest()
+	for _, panel in ipairs(allPanels) do
+		panel:Hide()
+	end
+	if routes.BlurArrow then
+		routes.BlurArrow()
+	end
+end

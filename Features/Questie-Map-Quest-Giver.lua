@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Every client: the zone a quest was given in, from Questie's database, for each client's map file to open
+	Every client: the zone a quest was given in, from Questie's database, for Forever-Quest-Map.lua to open
 	when it picks the map for a quest (questMap.QuestGiverMapID)
 ]]
 

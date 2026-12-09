@@ -113,13 +113,16 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 L["CLOSE_IN_COMBAT"] = "Закрывать при начале боя"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] =
 	"Закрывает журнал заданий, когда начинается бой, чтобы он никогда не загораживал происходящее."
+L["SLEEK_BORDERS"] = "Тонкие чёрные рамки"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"Делает рамки журнала заданий тонкими и чёрными, а фон ровным и тёмным, под интерфейс, оформленный с помощью Leatrix или похожих аддонов."
 L["SHOW_OBJECTIVE_AREAS"] = "Показывать области целей"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"Выделяет цветом на карте рядом с журналом заданий места, где находятся противники и объекты каждой цели, с одним значком на область вместо значка на каждой точке появления."
 L["NEEDS_QUESTIE_HINT"] = "Включите Questie, чтобы пользоваться этим."
 L["SHOW_ZONE_INFO"] = "Показывать сведения о зоне"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"Перечисляет под картой задания из других зон, которые можно взять для показанной зоны, и предметы, которые просят задания этой зоны. Карта уменьшается до половины высоты окна, чтобы освободить место."
+	"Перечисляет под картой задания из других зон, которые можно взять для показанной зоны, и предметы, которые просят задания этой зоны."
 L["WINDOW_SCALE"] = "Масштаб журнала заданий"
 L["WINDOW_SCALE_DESCRIPTION"] =
 	"Увеличивает или уменьшает журнал заданий. Карта рядом с ним меняет размер вместе с ним."
@@ -127,12 +130,8 @@ L["MAP_SCALE"] = "Масштаб карты"
 L["MAP_SCALE_DESCRIPTION"] =
 	"Увеличивает или уменьшает карту рядом с журналом заданий, в дополнение к масштабу журнала заданий."
 L["RESET_WINDOW"] = "Сбросить окно"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] =
-	"Возвращает высоту и масштаб журнала заданий, а также масштаб карты к значениям по умолчанию."
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"Возвращает высоту и масштаб журнала заданий, а также масштаб карты к значениям по умолчанию и перемещает окно на начальное место."
-L["RESET_WINDOW_SCALE_CONFIRM"] =
-	"Сбросить высоту и масштаб журнала заданий, а также масштаб карты?"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Сбросить высоту и масштаб журнала заданий, масштаб карты и положение окна на экране?"
 L["HANDY_CLICKS_HEADER"] = "Полезные щелчки"
@@ -143,7 +142,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "Отслеживать, поделитьс�
 L["HANDY_CLICK_ID"] = "Левый щелчок по ID задания"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Получить ссылку на Wowhead."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"Его параметры находятся на страницах под этой: Список заданий, Подробности задания, Окно и карта, Диалог с НИП."
+	'Его параметры находятся на страницах под этой. Ищите страницы "Список заданий", "Подробности задания", "Окно и карта" и "Диалог с НИП".'
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"Широкий журнал заданий выключен, поэтому эти параметры не используются. Его переключатель находится на странице Широкий журнал заданий."
 L["TAB_QUEST_LIST"] = "Список заданий"
@@ -180,7 +179,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Принимает задания, за которыми вас отправили бы параметры маршрута заданий. Задания сопровождения, подземелий и другие, не входящие в эти параметры, по-прежнему ждут вас. Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
 L["AUTO_TURN_IN"] = "Сдавать задания автоматически"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Сдаёт выполненные задания. Сдача с выбором награды ждёт, пока вы её выберете. Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
+	"Сдаёт выполненные задания. Сдача с выбором награды ждёт, пока вы её выберете. Сдача, за которую нужно заплатить золотом, тоже ждёт вас. Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	'Шрифт входит в параметр "Улучшенное окно заданий НИП", поэтому тот должен быть включён.'
 
@@ -287,7 +286,7 @@ L["TAB_MAPS_OBJECTIVES"] = "Карты и цели"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"Одна метка на карте зоны для каждой цели и места сдачи вместо россыпи значков заданий."
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"Параметры каждой карты находятся на страницах под этой: Миникарта, Карта зоны, Карта континента и мира."
+	'Параметры каждой карты находятся на страницах под этой. Ищите страницы "Миникарта", "Карта зоны" и "Карта континента и мира".'
 L["ROUTES_NEED_QUESTIE"] =
 	"Questie выключен, поэтому маршрута нет. Включите Questie в списке модификаций."
 L["MAPS_NEED_MARKERS"] =
@@ -359,7 +358,7 @@ L["LINE_OPACITY_DESCRIPTION"] =
 	"Насколько плотные точки; чем ниже, тем больше карты просвечивает сквозь них."
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	'Внимание: "Планировать заранее" планирует всю зону наперёд, поэтому карта может выглядеть немного безумно. Но в этом безумии есть система! Следуйте за стрелкой заданий, чтобы меньше бегать и больше получать опыта. (='
+	'Внимание! "Планировать заранее" планирует всю зону наперёд, поэтому карта может выглядеть немного безумно. Но в этом безумии есть система! Следуйте за стрелкой заданий, чтобы меньше бегать и больше получать опыта. (='
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "Показывать неоткрытые пути полёта как цели"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -542,7 +541,7 @@ L["QUEST_TYPE_GROUP"] = "группа"
 L["QUEST_TYPE_ELITE"] = "элитное"
 L["QUEST_TYPE_PVP"] = "ПвП"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "Буквы после уровня: %s."
+L["QUEST_LEVEL_LEGEND"] = "Буквы после уровня обозначают тип задания. %s."
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "ID задания %d"
@@ -564,12 +563,20 @@ L["COLLAPSE_ALL"] = "Свернуть все"
 L["TRACK_ALL"] = "Отслеживать все"
 L["UNTRACK_ALL"] = "Снять отслеживание"
 L["HIDE_MAP"] = "Скрыть карту"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "Скрыть задание"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "Скрыть: %s"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "Вернуть скрытые задания"
 L["ZONE_INFO_QUESTS"] = "Задания, которые можно взять"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "Задания за пределами зоны %s"
 L["ZONE_INFO_ITEMS"] = "Что принести"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "Что принести в зону %s"
 L["ZONE_INFO_BACK"] = "Назад к заданию"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "Карта"
 L["ZONE_INFO_ASK"] = "Попросить поделиться"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -605,6 +612,8 @@ L["TURN_IN_SUMMARY"] = "Сдача: %s"
 L["TURN_IN_TOOLTIP"] = "Можно сдать"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "Изменить размер журнала заданий"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -705,7 +714,7 @@ L["ROUTES_LOOK_FOR"] = "Ищите"
 L["ROUTES_MORE_WAYPOINT"] = "Ещё 1 путевая точка"
 L["ROUTES_MORE_WAYPOINTS"] = "Ещё путевых точек: %d"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	'Остальной маршрут, виден, пока вы наводите курсор. Сколько точек рисует карта, задаёт "Показывать путевых точек" в разделе "Карта зоны" окна настроек.'
+	'Остальной маршрут, виден, пока вы наводите курсор. Сколько точек рисует карта, задаёт "Показывать на карте зоны" в разделе "Карта зоны" окна настроек.'
 L["ROUTES_CLICK_DRAG"] = "Перетаскивание"
 L["ROUTES_CLICK_RIGHT"] = "Правый щелчок"
 L["ROUTES_CLICK_LEFT"] = "Левый щелчок"
@@ -745,7 +754,7 @@ L["ROUTES_ZONE_MORE"] = "Ещё +%d"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "Маршрут игнорирует %s до сброса зоны."
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "Маршрут игнорирует следующее до сброса зоны:"
+L["ROUTES_SKIPPED_LIST"] = "Маршрут игнорирует следующее до сброса зоны."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Пересчёт маршрута..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -849,9 +858,9 @@ L["ROUTES_GROUP_UP_DESC"] =
 L["WHISPER_SHARE_FAILED"] =
 	"Не вышло передать %s. Нужно задание? Напиши, как сможешь, передам снова"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "И %s тоже"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "Мои задания здесь (%d): %s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "Моё задание здесь: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "Ещё мои задания здесь: %s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "У меня здесь есть задания (%d). %s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "У меня здесь есть задание. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "У меня здесь есть ещё задания. %s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

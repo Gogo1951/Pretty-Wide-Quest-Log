@@ -228,11 +228,21 @@ function routes.QuestObjectives(entry)
 end
 
 --[[
-	What an objective is called. An event or escort objective often has no text in the quest log, nor a
+	What an objective is called. A missing quest item's (Routes-Missing-Items.lua) is the game's name for it,
+	in the player's language, or a loading line until the item's data arrives; the arrow list reads this every
+	second, so the name fills in. An event or escort objective often has no text in the quest log, nor a
 	mob, object or item to name it by (a party member's, Routes-Party.lua), so the text Questie's data
 	gives it, else the quest's own name, rather than a blank line
 ]]
 function routes.ObjectiveName(objective)
+	if objective.itemID then
+		local name = C_Item.GetItemInfo(objective.itemID)
+		if type(name) == "string" and name ~= "" then
+			return name
+		end
+		C_Item.RequestLoadItemDataByID(objective.itemID)
+		return L["ZONE_INFO_ITEM_LOADING"]:format(objective.itemID)
+	end
 	local text = objective.Description
 	if type(text) == "string" and text ~= "" then
 		return text

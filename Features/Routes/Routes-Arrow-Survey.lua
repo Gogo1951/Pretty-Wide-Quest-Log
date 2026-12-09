@@ -275,7 +275,10 @@ local function Survey(x, y)
 	end
 	local listed = ListPassing(onTheWay, yards, wasListed)
 	local passing = #listed > 0 and { tasks = listed, instance = instance } or nil
-	-- What "While You're Here" lists is never the Next Objective too: that skips it, to the waypoint after
+	--[[
+		What "While You're Here" lists is never the Next Objective too: that skips it, to the waypoint after.
+		Working an area the Next Objective is the destination, else the waypoint after it
+	]]
 	local skip = workKeys
 	if passing then
 		skip = {}
@@ -291,7 +294,10 @@ local function Survey(x, y)
 			afterDestination = AfterStop(stops, destinationIndex, skip)
 		end
 	end
-	-- Through a city's gate going out: the destination is the waypoint past it, by way of the gate's hidden point
+	--[[
+		At or through a city's gate going out: the destination is the waypoint past it, in the zone, by way of
+		the gate's hidden point (via), so the arrow lists that waypoint and counts the yards through the point
+	]]
 	local gate = not here and afterDestination and ThroughGate(destination, x, y)
 	if gate then
 		local beyond, beyondIndex = FirstStopLeft(stops, destinationIndex + 1, skip)
@@ -303,8 +309,10 @@ local function Survey(x, y)
 	return here, passing, areaNote, destination, afterDestination
 end
 
--- Where in a stop the arrow points: its nearest place still to go to, or the nearest edge of an area, and whose it is
--- A city's gate points at its hidden point past the city map's edge once through it (Routes-Cities.lua)
+--[[
+	Where in a stop the arrow points: its nearest place still to go to, or the nearest edge of an area, and
+	whose it is. A city's gate, its hidden point past the city map's edge once through it (Routes-Cities.lua)
+]]
 local function NearestPlace(stop, x, y)
 	local nearest, nearestYards, nearestTask
 	for _, task in ipairs(stop.tasks) do

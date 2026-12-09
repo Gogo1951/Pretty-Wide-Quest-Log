@@ -109,7 +109,11 @@ local function LegCost(a, b)
 	return yards + TRIP_COST * (yards - TRIP_NEAR) / (TRIP_FAR - TRIP_NEAR)
 end
 
--- Leg costs by their two places, kept for every Solve of one plan (Route Focus solves twice); a new start resets it
+--[[
+	Each leg's cost, by its two places, for the plan underway: the searches weigh the same legs over and
+	over, and with flight paths a leg is more than a square root. Kept for every Solve of one plan (Route
+	Focus solves twice), as its legs cost the same; a new plan starts it again
+]]
 local legs, legsFor
 
 local function Distance(a, b)
@@ -287,7 +291,11 @@ local function TwoOptIndex(i, first, last)
 	return (i >= first and i <= last) and first + last - i or i
 end
 
--- Whether every node still follows all it requires with each index i moved to NewIndex(i, ...), without building it
+--[[
+	Whether every node would still come after all it requires, were each node at index i moved to
+	NewIndex(i, ...). positions is each node's index now. Checks a move without building the moved
+	route, as the searches below weigh thousands of moves a pass and building each makes a lot of garbage
+]]
 local function IsValidMove(route, positions, NewIndex, first, last, gap, reverse)
 	for i, node in ipairs(route) do
 		local requires = node.requires
@@ -462,7 +470,12 @@ local function TryNode(start, route, positions, p)
 	return route, nil
 end
 
--- Moves until none helps, from the nodes in active (all without it), then those a move touched
+--[[
+	Every move, over and over, until none helps. Only the nodes in active (all of them without it) are looked
+	at first, and then each whose legs a move changed: a move far from any change was weighed already and
+	still doesn't help. A shake throws a couple of nodes elsewhere, so it weighs the moves round those and not
+	every move of the whole route again
+]]
 local function LocalSearch(start, route, yield, active)
 	local queue, queued, head, tail = {}, {}, 1, 0
 	local function Activate(node)
@@ -741,13 +754,18 @@ local function WarmRoute(nodes, previous)
 	return route, placed
 end
 
--- Warm route nodes whose legs differ from the last route's, plus the first (the player moved): the search starts there
+--[[
+	The nodes of a route started from the last one (WarmRoute) whose legs aren't the last route's: next to a
+	node new since, or done since, or moved to wait on another, and the first, as the player has moved. The
+	rest of the route was searched already, so the local search starts from these
+]]
 local function Changed(start, route, previous)
 	local order = {}
 	for index, key in pairs(previous.keys) do
 		order[key] = index
 	end
 	local changed = {}
+	-- Nothing left to route (the last waypoint done since): nothing changed
 	if not route[1] then
 		return changed
 	end

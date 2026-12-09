@@ -11,25 +11,25 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 * **Icon Soup, Sorted** // Each objective's pile of quest icons becomes one marker, joined into a single route on your zone map, nearest first, turn-ins included.
 * **Plan Ahead** // Switch it on and the route lines up the quests you'll pick up next and their follow-ups, so you clear each part of the zone in one trip with 18-38% less running.
 * **Cleaner World and Continent Maps** // One disc per zone in the color of its quests, instead of a sea of icons. Hover it to see what's there to pick up and do.
-* **Your Route, Your Rules** // Skip any objective, pick which quests it guides you to pick up, or switch off the parts you don't need.
+* **Your Route, Your Rules** // Skip any objective, hide a quest you'll never take, pick which quests it guides you to pick up, or switch off the parts you don't need.
 
 ### Quest Arrow
 
 <img width="1568" height="1003" alt="fea02be3-b311-4eb7-966c-892d1789ab91" src="https://github.com/user-attachments/assets/9a40b2b5-05fd-4c7f-ad6b-49789af4b359" />
 
 * **Always Know Where to Go** // An arrow on screen points to the next waypoint, with the distance in yards and what to do when you get there.
-* **Quest Items One Click Away** // A quest with an item to use gets a button beside it, or set one key for Use Quest Item.
+* **Quest Items and Targets One Click Away** // Buttons beside a quest use its item or target the mob you need, or set one key for Use Quest Item.
 * **Out of the Way When It Should Be** // It hides in raids and instances, and you choose what it shows, how big it is, and where it sits.
 
 ### Wide Quest Log
 
 <img width="800" src="https://github.com/user-attachments/assets/4068cf0c-4d0e-4ddf-989b-0bf2682226ef" />
 
-* **Everything at a Glance** // Your quests by zone, the selected quest's details, and its map side by side, with one shaded area per objective instead of icon soup.
+* **Everything at a Glance** // Your quests by zone with a search box, the selected quest's details, and its map side by side, with one shaded area per objective instead of icon soup.
 * **Spot the Tough Ones** // Level and type tags like [40D] flag dungeon, raid, elite, group, and PvP quests before you read a word.
 * **Zone Info** // Under the map, see the quests from other towns you can pick up for that zone and the items its quests ask you to bring, so you never run back to town mid-trip.
 * **Never Lose Your Place in a Chain** // With Questie, a quest's details list every step of its chain, checking off the ones you've done.
-* **Read It Your Way** // Pick the font, size, and sort order, or switch back to Blizzard's quest log anytime.
+* **Read It Your Way** // Pick the font, size, sort order, and sleek black borders, or switch back to Blizzard's quest log anytime.
 
 ### NPC Dialogue
 
@@ -54,7 +54,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 > Sample Messages
 
-> **Enter a Dungeon, Party:** I have 2 quests to do here: [The Defias Brotherhood], [Red Silk Bandanas] // PWQL
+> **Enter a Dungeon, Party:** I have 2 quests to do here. [The Defias Brotherhood], [Red Silk Bandanas] // PWQL
 
 ## Setup
 

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: which party members have a quest, for the quest list's rows (Forever-Quest-List.lua):
+	Every client: which party members have a quest, for the quest list's rows (Forever-Quest-List.lua):
 	the count beside a quest's title, and the names on hovering it
 ]]
 

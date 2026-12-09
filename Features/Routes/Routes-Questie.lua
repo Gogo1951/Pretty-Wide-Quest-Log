@@ -210,7 +210,7 @@ routes.IsInstanceQuest = IsInstanceQuest
 --[[
 	A quest's tag as its kind on this game (ns.QUEST_TAG_SUFFIXES): "ELITE" on Era and Forever, "GROUP" from
 	TBC on, "PVP", "DUNGEON" (Heroic too) or "RAID", nil for none, for What to Route's Quest Types to Pick Up
-	Along the Route (Routes-Pick-Ups.lua). Remembered once it has one, as IsInstanceQuest is
+	Along the Route (Routes-Pick-Up-Rules.lua). Remembered once it has one, as IsInstanceQuest is
 ]]
 function routes.QuestTagKind(questID)
 	local known = questTagKinds[questID]

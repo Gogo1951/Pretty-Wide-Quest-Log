@@ -108,13 +108,16 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 L["CLOSE_IN_COMBAT"] = "Chiudi all'inizio del combattimento"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] =
 	"Chiude il registro delle missioni quando inizia un combattimento, così non copre mai l'azione."
+L["SLEEK_BORDERS"] = "Bordi neri sottili"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"Dà al registro delle missioni bordi neri sottili e uno sfondo scuro uniforme, in armonia con un'interfaccia personalizzata con Leatrix o simili."
 L["SHOW_OBJECTIVE_AREAS"] = "Mostra le aree degli obiettivi"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"Ombreggia sulla mappa accanto al registro delle missioni i punti in cui si trovano i nemici e gli oggetti di ogni obiettivo, con un'icona per area invece di una su ogni punto di comparsa."
 L["NEEDS_QUESTIE_HINT"] = "Attiva Questie per usare questa opzione."
 L["SHOW_ZONE_INFO"] = "Mostra info zona"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"Elenca sotto la mappa le missioni di altre zone che puoi prendere per la zona mostrata, e gli oggetti che chiedono le missioni di quella zona. La mappa si riduce a metà dell'altezza della finestra per fare spazio."
+	"Elenca sotto la mappa le missioni di altre zone che puoi prendere per la zona mostrata, e gli oggetti che chiedono le missioni di quella zona."
 L["WINDOW_SCALE"] = "Scala del registro delle missioni"
 L["WINDOW_SCALE_DESCRIPTION"] =
 	"Ingrandisce o rimpicciolisce il registro delle missioni. La mappa accanto cresce e si riduce insieme a lui."
@@ -122,12 +125,8 @@ L["MAP_SCALE"] = "Scala della mappa"
 L["MAP_SCALE_DESCRIPTION"] =
 	"Ingrandisce o rimpicciolisce la mappa accanto al registro delle missioni, in aggiunta alla scala del registro delle missioni."
 L["RESET_WINDOW"] = "Ripristina finestra"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] =
-	"Riporta l'altezza e la scala del registro delle missioni, e la scala della mappa, ai valori predefiniti."
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"Riporta l'altezza e la scala del registro delle missioni, e la scala della mappa, ai valori predefiniti, e riporta la finestra nella sua posizione iniziale."
-L["RESET_WINDOW_SCALE_CONFIRM"] =
-	"Ripristinare l'altezza e la scala del registro delle missioni, e la scala della mappa?"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Ripristinare l'altezza e la scala del registro delle missioni, la scala della mappa e la posizione della finestra sullo schermo?"
 L["HANDY_CLICKS_HEADER"] = "Clic utili"
@@ -138,7 +137,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "Seguila, condividila o abbandonala."
 L["HANDY_CLICK_ID"] = "Clic sinistro su un ID missione"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Ottieni il suo link a Wowhead."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"Le sue impostazioni sono nelle pagine sotto questa: Elenco delle missioni, Dettagli della missione, Finestra e mappa e Dialogo con i PNG."
+	"Le sue impostazioni sono nelle pagine sotto questa. Cerca Elenco delle missioni, Dettagli della missione, Finestra e mappa e Dialogo con i PNG."
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"Registro delle missioni largo è disattivato, quindi queste impostazioni non vengono usate. Il suo interruttore è nella pagina Registro delle missioni largo."
 L["TAB_QUEST_LIST"] = "Elenco delle missioni"
@@ -173,7 +172,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accetta le missioni che le impostazioni del Percorso delle missioni ti manderebbero a prendere. Le missioni di scorta, delle spedizioni e le altre che quelle impostazioni lasciano fuori ti aspettano comunque. Tieni premuto Maiusc mentre parli con un datore di missioni per farlo da te."
 L["AUTO_TURN_IN"] = "Consegna le missioni automaticamente"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Consegna le tue missioni completate. Una consegna con più ricompense a scelta aspetta che tu ne scelga una. Tieni premuto Maiusc mentre parli con un datore di missioni per farlo da te."
+	"Consegna le tue missioni completate. Una consegna con più ricompense a scelta aspetta che tu ne scelga una. Anche una consegna che costa oro ti aspetta. Tieni premuto Maiusc mentre parli con un datore di missioni per farlo da te."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"Il carattere fa parte di Finestra del datore di missioni ordinata, quindi richiede che questa opzione sia attiva."
 
@@ -276,7 +275,7 @@ L["TAB_MAPS_OBJECTIVES"] = "Mappe e obiettivi"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"Un indicatore sulla mappa della zona per ogni obiettivo e consegna, al posto di un mucchio di icone delle missioni."
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"Le impostazioni di ogni mappa sono nelle pagine sotto questa: Minimappa, Mappa della zona e Mappa del continente e del mondo."
+	"Le impostazioni di ogni mappa sono nelle pagine sotto questa. Cerca Minimappa, Mappa della zona e Mappa del continente e del mondo."
 L["ROUTES_NEED_QUESTIE"] =
 	"Questie è disattivato, quindi non c'è nessun percorso da mostrare. Attiva Questie nell'elenco degli AddOn."
 L["MAPS_NEED_MARKERS"] =
@@ -345,7 +344,7 @@ L["LINE_OPACITY"] = "Opacità della linea"
 L["LINE_OPACITY_DESCRIPTION"] = "Quanto sono pieni i puntini; più è bassa, più la mappa traspare."
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	"Attenzione: Pianifica in anticipo organizza l'intera zona in anticipo, quindi la mappa può sembrare un po' folle. Ma c'è del metodo in questa follia! Segui la freccia delle missioni per correre di meno e guadagnare più esperienza. (="
+	"Attenzione! Pianifica in anticipo organizza l'intera zona in anticipo, quindi la mappa può sembrare un po' folle. Ma c'è del metodo in questa follia! Segui la freccia delle missioni per correre di meno e guadagnare più esperienza. (="
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "Mostra i percorsi di volo non scoperti come obiettivi"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -514,7 +513,7 @@ L["QUEST_TYPE_GROUP"] = "gruppo"
 L["QUEST_TYPE_ELITE"] = "élite"
 L["QUEST_TYPE_PVP"] = "PvP"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "Lettere dopo il livello: %s."
+L["QUEST_LEVEL_LEGEND"] = "Le lettere dopo il livello indicano il tipo di missione. %s."
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "ID missione %d"
@@ -535,12 +534,20 @@ L["COLLAPSE_ALL"] = "Comprimi tutto"
 L["TRACK_ALL"] = "Segui tutte"
 L["UNTRACK_ALL"] = "Non seguire nessuna"
 L["HIDE_MAP"] = "Nascondi mappa"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "Nascondi missione"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "Nascondi %s"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "Ripristina missioni nascoste"
 L["ZONE_INFO_QUESTS"] = "Missioni da prendere"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "Missioni da prendere fuori da %s"
 L["ZONE_INFO_ITEMS"] = "Cose da portare"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "Cose da portare per %s"
 L["ZONE_INFO_BACK"] = "Torna alla missione"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "Mappa"
 L["ZONE_INFO_ASK"] = "Chiedi condivisioni"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -576,6 +583,8 @@ L["TURN_IN_SUMMARY"] = "Consegna: %s"
 L["TURN_IN_TOOLTIP"] = "Pronta da consegnare"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "Ridimensiona registro missioni"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -671,7 +680,7 @@ L["ROUTES_LOOK_FOR"] = "Cerca"
 L["ROUTES_MORE_WAYPOINT"] = "1 punto di passaggio in più"
 L["ROUTES_MORE_WAYPOINTS"] = "%d punti di passaggio in più"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	"Il resto del percorso, mostrato finché ci passi sopra. Punti di passaggio mostrati, in Mappa della zona nell'interfaccia delle opzioni, decide quanti ne disegna la mappa."
+	"Il resto del percorso, mostrato finché ci passi sopra. L'opzione Mostra sulla mappa della zona, in Mappa della zona nell'interfaccia delle opzioni, decide quanti ne disegna la mappa."
 L["ROUTES_CLICK_DRAG"] = "Trascina"
 L["ROUTES_CLICK_RIGHT"] = "Clic destro"
 L["ROUTES_CLICK_LEFT"] = "Clic sinistro"
@@ -710,7 +719,7 @@ L["ROUTES_ZONE_MORE"] = "+%d in più"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "Il percorso ignora %s finché non reimposti la zona."
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "Il percorso ignora quanto segue finché non reimposti la zona:"
+L["ROUTES_SKIPPED_LIST"] = "Il percorso ignora quanto segue finché non reimposti la zona."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Ricalcolo del percorso..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -811,9 +820,9 @@ L["ROUTES_GROUP_UP_DESC"] =
 L["WHISPER_SHARE_FAILED"] =
 	"Ho provato a condividere %s con te, ma non è andata. Se ti interessa la missione, fammi un fischio quando puoi e te la ricondivido"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "Lo stesso vale per %s"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "Ho %d missioni da fare qui: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "Ho 1 missione da fare qui: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "Altre missioni da fare qui: %s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "Ho %d missioni da fare qui. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "Ho 1 missione da fare qui. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "Ho altre missioni da fare qui. %s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

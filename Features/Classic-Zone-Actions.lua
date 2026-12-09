@@ -184,6 +184,13 @@ function ns.ShareQuests(questIDs, units)
 			ns.sharingQuests = nil
 			return
 		end
+		-- In combat the rest of the run, this share included, waits for combat to end (ns.ShareAfterCombat)
+		if InCombatLockdown() then
+			ns.ShareAfterCombat(function()
+				Share(position)
+			end)
+			return
+		end
 		-- An error inside returns nothing, which counts as shared, so the pace holds
 		local shared = securecall(ShareOne, questIDs[position], units) ~= false
 		if position >= #questIDs then

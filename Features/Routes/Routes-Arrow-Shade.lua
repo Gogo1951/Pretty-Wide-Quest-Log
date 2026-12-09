@@ -68,6 +68,13 @@ local function PlaceShade()
 		left = math.min(left, itemLeft)
 		bottom = math.max(bottom, itemBottom)
 	end
+	-- The Options line while the arrow is active (Routes-Arrow-Menu.lua)
+	local optionsBottom, optionsInset = routes.ArrowOptionsBottom()
+	if optionsBottom then
+		left = math.min(left, optionsInset)
+		right = math.max(right, WIDTH - optionsInset)
+		bottom = math.max(bottom, optionsBottom)
+	end
 	if left == shadeLeft and right == shadeRight and bottom == shadeBottom then
 		return
 	end
@@ -91,7 +98,7 @@ local function SetShadeAlpha(alpha)
 end
 
 frame:HookScript("OnUpdate", function(_, elapsed)
-	local over = routes.IsMouseOverArrow() or (routes.IsArrowMenuShown and routes.IsArrowMenuShown())
+	local over = routes.IsMouseOverArrow() or (routes.IsArrowActive and routes.IsArrowActive())
 	local target = over and 1 or 0
 	if shadeAlpha == 0 and target == 0 then
 		return

@@ -38,7 +38,11 @@ local function AddRequires(node, more)
 	node.requires = requires
 end
 
--- Its nodes take the parent's clock, ahead of every other timed quest's (turnInDistance -1)
+--[[
+	For each quest to do first (routes.SubQuests): a pick-up where its giver is in the zone when it's not in
+	the log and not on the route already, its nodes urgent with its parent's clock and ahead of every other
+	timed quest's (turnInDistance -1), and every node of the parent waiting on all of them
+]]
 function routes.AddSubQuestNodes(nodes, start, log, yield)
 	local active = routes.SubQuests(log)
 	if not next(active) then

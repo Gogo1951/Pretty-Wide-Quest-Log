@@ -96,6 +96,7 @@ Features/Quest-Log-Key.lua
 Features/Forever-Quest-Log-Key.lua
 Features/Forever-Quest-List-Entries.lua
 Features/Forever-Quest-List-Party.lua
+Features/Forever-Quest-List-Menu.lua
 Features/Forever-Quest-List.lua
 Features/Forever-Quest-Details-Rewards.lua
 Features/Forever-Quest-Details.lua
@@ -124,8 +125,12 @@ Features/Quest-Map-Reveal.lua
 Features/Routes/Routes.xml
 Features/Timer-Warnings.lua
 Features/Questie-Tooltips.lua
+Features/Questie-Tooltips-Minimap.lua
+Features/Questie-Tooltips-Map-Icons.lua
 Features/Zone-Info-Data.lua
 Features/Zone-Info.lua
+Features/Zone-Info-Zone-Menu.lua
+Features/Quest-Log-Skins.lua
 
 # Diagnostics
 Diagnostics/Diagnostics-Core.lua

@@ -27,7 +27,11 @@ local ResetZone = MapClick(function()
 	routes.ResetZone()
 end)
 
--- A right-clicked waypoint not replanned yet: its keys as routes.SkipStop ignored them, once all are
+--[[
+	A waypoint right-clicked while the map is open, its route not planned again yet: the keys it ignored, as
+	routes.SkipStop ignores them (a quest not taken yet by its pick-up), once every one of them is ignored.
+	Nothing while any is still on the route, or for the corpse
+]]
 local function WaypointIgnoredKeys(stop)
 	local keys, seen = {}, {}
 	for _, task in ipairs(stop.tasks) do
@@ -66,6 +70,14 @@ local function ClickZone(stop, task)
 	return routes.ZoneAt(stop.x, stop.y, stop.instance)
 end
 
+--[[
+	What right-clicking a marker does, and its hint: a waypoint is ignored (routes.SkipStop), or put back on
+	the route once it is (gray, its route not planned again yet); a camp's objective is ignored, or put back
+	on the route once it is; a map-only pick-up (a dungeon quest's, an escort's, one leading to another zone)
+	is put on the route (routes.AddPickUp), and one in a zone the route isn't planned in taken back off it
+	once it is (routes.RemovePickUp). Nothing for the corpse, or for a dungeon or raid quest's objective,
+	which the route never takes anyway
+]]
 local function RightClick(stop)
 	if stop.corpse then
 		return nil
@@ -118,6 +130,33 @@ local function RightClick(stop)
 	end)
 end
 
+--[[
+	A row for each of the player's own quests to pick up at the stop, which hides it (routes.HideQuest,
+	Routes-Ignore.lua), as a giver's menu on the docked map does: Hide Quest for one, each named for several.
+	A click on the row only, never on the marker, so a stray click hides nothing
+]]
+local function HideHints(stop, hints)
+	local quests, seen = {}, {}
+	for _, task in ipairs(stop.tasks) do
+		local questID = task.kind == "pickUp" and task.questID
+		if questID and task.key == questID .. ":pickUp" and not seen[questID] then
+			seen[questID] = true
+			quests[#quests + 1] = task
+		end
+	end
+	local zone = #quests > 0 and (routes.ZoneAt(stop.x, stop.y, stop.instance) or routes.PlayerZone())
+	for _, task in ipairs(quests) do
+		local label = #quests == 1 and L["HIDE_QUEST"] or string.format(L["HIDE_QUEST_NAMED"], task.questName or "")
+		hints[#hints + 1] = {
+			nil,
+			label,
+			function()
+				routes.HideQuest(task.questID, zone)
+			end,
+		}
+	end
+end
+
 -- nil once the pin shows another stop, which closes the menu (Routes-Map-Menu.lua)
 local function StopMenuEntries(pin, stop)
 	if pin.stop ~= stop then
@@ -139,6 +178,7 @@ local function StopMenuEntries(pin, stop)
 		hints[#hints + 1] = { L["ROUTES_CLICK_RIGHT"], rightClick, action }
 	end
 	hints[#hints + 1] = { L["ROUTES_CLICK_MIDDLE"], L["ROUTES_MIDDLE_CLICK_RESET_ZONE"], ResetZone }
+	HideHints(stop, hints) -- At the bottom, under every click
 	rows:AddHints(hints)
 	return rows.entries
 end
@@ -157,13 +197,18 @@ end
 
 function routes.OnStopEnter(pin)
 	local stop = pin.stop
-	local opened = routes.OpenMapMenu(pin, stop, function()
-		return StopMenuEntries(pin, stop)
-	end, OnStopMenuClose)
-	if opened then
-		routes.hoveredStop = stop
-		ApplyQuestieIcons()
-	end
+	routes.OpenMapMenu(
+		pin,
+		stop,
+		function()
+			return StopMenuEntries(pin, stop)
+		end,
+		OnStopMenuClose,
+		function()
+			routes.hoveredStop = stop
+			ApplyQuestieIcons()
+		end
+	)
 end
 
 -- A minimap marker's menu (Routes-Minimap.lua): the same rows and clicks, without the world map's Questie icons

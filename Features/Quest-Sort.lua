@@ -5,7 +5,7 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-	Both quest logs sort the same records: quests carry sortLevel, sortKey and sortIndex (their quest log
+	The quest log window sorts these records: quests carry sortLevel, sortKey and sortIndex (their quest log
 	index), zones carry title, sortIndex, sortKey and averageLevel
 ]]
 
@@ -50,7 +50,7 @@ function ns.SortQuests(quests, questSort, completedFirst)
 end
 
 --[[
-	Whether a zone header is the zone the player is in. Both quest logs name their zones only by text, so
+	Whether a zone header is the zone the player is in. The quest log names its zones only by text, so
 	this matches names (GAME NAMES). A class or profession header never matches. A header is an area's
 	name, and inside a dungeon the zone text is the instance's, which can be spelled differently, so there
 	a header also matches any name the dungeon's quests can be filed under (ns.CurrentDungeonNames)

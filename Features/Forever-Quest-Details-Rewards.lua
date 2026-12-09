@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: the quest details' reward buttons (Forever-Quest-Details.lua), of the window's
+	Every client: the quest details' reward buttons (Forever-Quest-Details.lua), of the window's
 	own: icon, name in the item's quality color, and count. Blizzard's plain LargeItemButtonTemplate gives
 	the look; it has no scripts of its own. Hovering shows the reward through the tooltip's own quest log
 	calls, and a modified click links an item in chat
@@ -15,8 +15,16 @@ local function ShowRewardTooltip(button)
 		return
 	end
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-	if reward.kind == "spell" then
+	if reward.kind == "spell" and reward.spellID then
 		GameTooltip:SetSpellByID(reward.spellID)
+	elseif reward.kind == "spell" then
+		-- Classic Era and TBC's reward spell comes without its ID: the tooltip's quest log call, where it has one
+		if not GameTooltip.SetQuestLogRewardSpell then
+			GameTooltip:Hide()
+			return
+		end
+		ns.SelectQuest(state.selectedQuestID)
+		GameTooltip:SetQuestLogRewardSpell()
 	else
 		-- These read the quest log's selection, which something else may have moved since
 		ns.SelectQuest(state.selectedQuestID)
@@ -52,7 +60,7 @@ local function FillRewardButton(button, reward)
 	if quality and reward.quality > 1 then
 		button.Name:SetTextColor(quality.r, quality.g, quality.b)
 	else
-		button.Name:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+		button.Name:SetTextColor(ns.GetColorRGB("BODY")) -- The details' text color, as a common item's name
 	end
 	local count = reward.count or 0
 	local showCount = (reward.kind == "currency" and count > 0) or count > 1
