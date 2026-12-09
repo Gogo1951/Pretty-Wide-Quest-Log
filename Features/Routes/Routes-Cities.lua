@@ -110,6 +110,11 @@ local function BestGate(city, from, to, instance)
 	return best
 end
 
+--[[
+	A waypoint at the gate, its one task "Head to Durotar": out of the city to its zone, or into the city
+	from it. The marker's arrow points the way through, out of the city or into it. Going out, the
+	hidden point past the city map's edge too (ExitAim)
+]]
 local function GateStop(city, gate, out, start)
 	local place = out and MapName(CITY_ZONES[city]) or MapName(city)
 	local point = { x = gate.x, y = gate.y, radius = routes.MIN_STOP_RADIUS, count = 1, names = { place } }

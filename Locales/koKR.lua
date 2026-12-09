@@ -109,13 +109,16 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 L["CLOSE_IN_COMBAT"] = "전투 시작 시 닫기"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] =
 	"전투가 시작되면 퀘스트 목록을 닫아 화면을 가리지 않게 합니다."
+L["SLEEK_BORDERS"] = "깔끔한 검은 테두리"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"퀘스트 목록에 얇은 검은 테두리와 단색의 어두운 배경을 적용하여 Leatrix 등으로 꾸민 UI와 어울리게 합니다."
 L["SHOW_OBJECTIVE_AREAS"] = "목표 구역 표시"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"퀘스트 목록 옆 지도에 각 목표의 몬스터와 사물이 있는 곳을 음영으로 표시하고, 생성 지점마다 아이콘을 두는 대신 구역마다 아이콘을 하나만 표시합니다."
 L["NEEDS_QUESTIE_HINT"] = "이 기능을 사용하려면 Questie를 켜세요."
 L["SHOW_ZONE_INFO"] = "지역 정보 표시"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"지도 아래에 지도가 보여 주는 지역을 위해 다른 지역에서 받을 수 있는 퀘스트와, 그 지역 퀘스트가 요구하는 아이템을 나열합니다. 자리를 만들기 위해 지도가 창 높이의 절반으로 줄어듭니다."
+	"지도 아래에 지도가 보여 주는 지역을 위해 다른 지역에서 받을 수 있는 퀘스트와, 그 지역 퀘스트가 요구하는 아이템을 나열합니다."
 L["WINDOW_SCALE"] = "퀘스트 목록 크기 비율"
 L["WINDOW_SCALE_DESCRIPTION"] =
 	"퀘스트 목록을 크게 또는 작게 만듭니다. 옆의 지도도 함께 커지고 작아집니다."
@@ -123,12 +126,8 @@ L["MAP_SCALE"] = "지도 크기 비율"
 L["MAP_SCALE_DESCRIPTION"] =
 	"퀘스트 목록 옆의 지도를 크게 또는 작게 만듭니다. 퀘스트 목록 크기 비율에 더해 적용됩니다."
 L["RESET_WINDOW"] = "창 초기화"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] =
-	"퀘스트 목록의 높이와 크기 비율, 지도 크기 비율을 기본값으로 되돌립니다."
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"퀘스트 목록의 높이와 크기 비율, 지도 크기 비율을 기본값으로 되돌리고, 창을 처음 위치로 옮깁니다."
-L["RESET_WINDOW_SCALE_CONFIRM"] =
-	"퀘스트 목록의 높이와 크기 비율, 지도 크기 비율을 초기화할까요?"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"퀘스트 목록의 높이와 크기 비율, 지도 크기 비율, 창의 화면 위치를 초기화할까요?"
 L["HANDY_CLICKS_HEADER"] = "유용한 클릭"
@@ -139,7 +138,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "추적, 공유 또는 포기합니다."
 L["HANDY_CLICK_ID"] = "퀘스트 ID 왼쪽 클릭"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Wowhead 링크를 받습니다."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"세부 설정은 이 페이지 아래에 있는 퀘스트 리스트, 퀘스트 세부 정보, 창 및 지도, NPC 대화 페이지에 있습니다."
+	"세부 설정은 이 페이지 아래의 페이지에 있습니다. 퀘스트 리스트, 퀘스트 세부 정보, 창 및 지도, NPC 대화를 찾아보세요."
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"넓은 퀘스트 목록이 꺼져 있어 이 설정은 사용되지 않습니다. 켜는 스위치는 넓은 퀘스트 목록 페이지에 있습니다."
 L["TAB_QUEST_LIST"] = "퀘스트 리스트"
@@ -175,7 +174,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"퀘스트 경로 설정이 받으러 보낼 퀘스트를 수락합니다. 호위, 던전 퀘스트 등 그 설정에서 빠진 퀘스트는 그대로 남아 있습니다. 직접 하려면 퀘스트 NPC와 대화할 때 Shift 키를 누르고 있으세요."
 L["AUTO_TURN_IN"] = "퀘스트 자동 완료"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"완료한 퀘스트를 보고합니다. 보상을 골라야 하는 퀘스트는 직접 고를 때까지 기다립니다. 직접 하려면 퀘스트 NPC와 대화할 때 Shift 키를 누르고 있으세요."
+	"완료한 퀘스트를 보고합니다. 보상을 골라야 하는 퀘스트는 직접 고를 때까지 기다립니다. 골드가 드는 퀘스트도 기다립니다. 직접 하려면 퀘스트 NPC와 대화할 때 Shift 키를 누르고 있으세요."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"글꼴은 퀘스트 NPC 창 정리의 일부이므로, 그 설정을 켜야 합니다."
 
@@ -277,7 +276,7 @@ L["TAB_MAPS_OBJECTIVES"] = "지도 및 목표"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"여러 퀘스트 아이콘 대신, 지역 지도에 목표와 완료 보고 장소마다 표식을 하나씩 표시합니다."
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"각 지도의 설정은 이 페이지 아래에 있는 미니맵, 지역 지도, 대륙 및 세계 지도 페이지에 있습니다."
+	"각 지도의 설정은 이 페이지 아래의 페이지에 있습니다. 미니맵, 지역 지도, 대륙 및 세계 지도를 찾아보세요."
 L["ROUTES_NEED_QUESTIE"] =
 	"Questie가 꺼져 있어 표시할 경로가 없습니다. 애드온 목록에서 Questie를 켜세요."
 L["MAPS_NEED_MARKERS"] =
@@ -346,7 +345,7 @@ L["LINE_OPACITY_DESCRIPTION"] =
 	"점이 얼마나 진하게 보이는지 정합니다. 낮을수록 지도가 더 많이 비쳐 보입니다."
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	"알림: 미리 계획은 지역 전체를 미리 계획하므로 지도가 좀 복잡해 보일 수 있습니다. 하지만 다 이유가 있습니다! 퀘스트 화살표를 따라가면 달리는 시간은 줄고 경험치를 얻는 시간은 늘어납니다. (="
+	"알림! 미리 계획은 지역 전체를 미리 계획하므로 지도가 좀 복잡해 보일 수 있습니다. 하지만 다 이유가 있습니다! 퀘스트 화살표를 따라가면 달리는 시간은 줄고 경험치를 얻는 시간은 늘어납니다. (="
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "발견하지 않은 비행 경로를 목표로 표시"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -513,7 +512,7 @@ L["QUEST_TYPE_GROUP"] = "파티"
 L["QUEST_TYPE_ELITE"] = "정예"
 L["QUEST_TYPE_PVP"] = "PvP"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "레벨 뒤 글자: %s."
+L["QUEST_LEVEL_LEGEND"] = "레벨 뒤 글자는 퀘스트 종류를 나타냅니다. %s."
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s(%s)"
 L["QUEST_ID"] = "퀘스트 ID %d"
@@ -534,12 +533,20 @@ L["COLLAPSE_ALL"] = "모두 접기"
 L["TRACK_ALL"] = "모두 추적"
 L["UNTRACK_ALL"] = "모두 추적 해제"
 L["HIDE_MAP"] = "지도 숨기기"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "퀘스트 숨기기"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "%s 숨기기"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "숨긴 퀘스트 복원"
 L["ZONE_INFO_QUESTS"] = "받을 수 있는 퀘스트"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "%s 밖에서 받을 퀘스트"
 L["ZONE_INFO_ITEMS"] = "챙겨 갈 것"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "%s에 챙겨 갈 것"
 L["ZONE_INFO_BACK"] = "퀘스트로 돌아가기"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "지도"
 L["ZONE_INFO_ASK"] = "공유 요청"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -575,6 +582,8 @@ L["TURN_IN_SUMMARY"] = "완료 보상: %s"
 L["TURN_IN_TOOLTIP"] = "완료 보고 가능"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "퀘스트 목록 크기 조절"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -671,7 +680,7 @@ L["ROUTES_LOOK_FOR"] = "찾을 대상"
 L["ROUTES_MORE_WAYPOINT"] = "경유지 1개 더"
 L["ROUTES_MORE_WAYPOINTS"] = "경유지 %d개 더"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	"마우스를 올린 동안 보이는 나머지 경로입니다. 설정 창의 지역 지도에 있는 표시할 경유지에서 지도에 그릴 수를 정합니다."
+	'마우스를 올린 동안 보이는 나머지 경로입니다. 설정 창의 지역 지도에 있는 "지역 지도에 표시"에서 지도에 그릴 수를 정합니다.'
 L["ROUTES_CLICK_DRAG"] = "끌기"
 L["ROUTES_CLICK_RIGHT"] = "오른쪽 클릭"
 L["ROUTES_CLICK_LEFT"] = "왼쪽 클릭"
@@ -710,7 +719,7 @@ L["ROUTES_ZONE_MORE"] = "+%d개 더"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "지역을 초기화할 때까지 %s 항목을 무시합니다."
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "지역을 초기화할 때까지 다음 항목을 무시합니다:"
+L["ROUTES_SKIPPED_LIST"] = "지역을 초기화할 때까지 다음 항목을 무시합니다."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "경로 재계산 중..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -812,9 +821,9 @@ L["ROUTES_GROUP_UP_DESC"] =
 L["WHISPER_SHARE_FAILED"] =
 	"%s 퀘스트를 공유하려고 했는데 전달되지 않았어요. 필요하면 준비됐을 때 말해 주세요. 다시 공유해 드릴게요"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "%s 퀘스트도 마찬가지예요"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "여기서 할 퀘스트가 %d개 있어요: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "여기서 할 퀘스트가 1개 있어요: %s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "여기서 할 퀘스트가 더 있어요: %s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "여기서 할 퀘스트가 %d개 있어요. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "여기서 할 퀘스트가 1개 있어요. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "여기서 할 퀘스트가 더 있어요. %s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

@@ -17,6 +17,7 @@
 	<Script file="Routes-Blobs.lua"/>
 	<Script file="Routes-Missing-Items.lua"/>
 	<Script file="Routes-Nodes.lua"/>
+	<Script file="Routes-Pick-Up-Rules.lua"/>
 	<Script file="Routes-Pick-Ups.lua"/>
 	<Script file="Routes-Quest-Plans.lua"/>
 	<Script file="Routes-Chains.lua"/>

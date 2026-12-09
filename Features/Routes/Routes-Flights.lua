@@ -139,12 +139,17 @@ end
 
 --[[
 	The flight masters of the player's faction, each { npcID, name, spawns }, from Questie's townsfolk list,
-	which it builds before it starts. Worked out once, as a faction doesn't change; nothing is kept while
-	Questie has no list yet, so the next plan asks again
+	which it builds before it starts. Worked out once for the player's faction and again when it changes, as a
+	Pandaren's does on Mists; nothing is kept while Questie has no list yet, so the next plan asks again
 ]]
 local flightMasters
+local flightMastersFaction
 
 local function FlightMasters()
+	local faction = UnitFactionGroup("player")
+	if flightMasters and faction ~= flightMastersFaction then
+		flightMasters = nil
+	end
 	if flightMasters then
 		return flightMasters
 	end
@@ -165,7 +170,7 @@ local function FlightMasters()
 			end
 		end
 	end
-	flightMasters = list
+	flightMasters, flightMastersFaction = list, faction
 	return list
 end
 routes.FlightMasters = FlightMasters -- For Routes Context
@@ -409,7 +414,13 @@ local function NamePlaces(flights, start)
 	end
 end
 
--- For Routes-Solver.lua. An unknown master can still be flown from, as talking to it discovers it
+--[[
+	The flight masters of the player's faction in the zone, each { x, y, npcID, name, place, known }, for the
+	route to fly from (Routes-Solver.lua), or nil where there aren't two or none is known. known: the
+	character has its flight path, so the route can fly to it too. One not known can still be flown from, as
+	talking to it discovers it, but not one whose flight path the player ignored. place is what the flight
+	map calls the flight path, or the flight master's name where it can't be found
+]]
 function routes.KnownFlights(start, yield)
 	if start.corpse then
 		return nil -- A ghost runs back to the corpse; the plan after it lives again flies

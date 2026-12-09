@@ -149,7 +149,7 @@ local QUEST_TYPES = {
 	{ key = "pickUpOtherZone", nameKey = "LOCAL_OTHER_ZONE_QUESTS" },
 }
 
--- "Durotar is done: nothing left on the route.", for the client's sample zone
+-- "Durotar is done. Pick up more quests to keep the route going.", for the client's sample zone
 local function ZoneDoneExample()
 	local zone = C_Map.GetAreaInfo(ns.SAMPLE_ZONE_AREA_ID) or tostring(ns.SAMPLE_ZONE_AREA_ID)
 	return ns.PrintedExample(L["ROUTES_ZONE_DONE"]:format(zone))

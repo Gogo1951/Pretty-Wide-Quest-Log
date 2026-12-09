@@ -1,14 +1,21 @@
 local _, ns = ...
 
 --[[
-	WoW Forever and Mists: the map's layers and the quest it follows (Quest-Map.lua builds the map itself).
-	The selected quest comes from Questie's icons when it has any (Questie-Map.lua), otherwise from
-	Blizzard's own quest objective area and a marker of the window's own
+	Every client: the map's layers and the quest it follows (Quest-Map.lua builds the map itself). The
+	selected quest comes from Questie's icons when it has any (Questie-Map.lua), otherwise on WoW Forever and
+	Mists from Blizzard's own quest objective area and a marker of the window's own
 ]]
 
 local questMap = ns.questMap
 local canvas = questMap.canvas
 local state = ns.questLog
+
+--[[
+	Classic Era and TBC have no quest objective areas or quest markers of Blizzard's, so their map shows the
+	explored areas only, under Questie's icons, and without them the zone the quest was given in, or the
+	player's zone where Questie doesn't know it
+]]
+local EXPLORATION_ONLY = ns.FLAVOR == "Vanilla" or ns.FLAVOR == "TBC"
 
 local shownQuestID
 
@@ -24,10 +31,11 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Blizzard's explored areas, fog, quest objective area, dungeon entrances and flight points. The
-	entrances and flight points are Blizzard's own pins, their names on hover; clicks on them do nothing
-	(below). The explored areas and fog take no mouse, and the objective area shows only a tooltip on hover.
-	The objective area draws the shown quest when Questie has no icons for it (below)
+	Blizzard's explored areas, fog, quest objective area, dungeon entrances and flight points, the explored
+	areas alone on Classic Era and TBC. The entrances and flight points are Blizzard's own pins, their names on
+	hover; clicks on them do nothing (below). The explored areas and fog take no mouse, and the objective area
+	shows only a tooltip on hover. The objective area draws the shown quest when Questie has no icons for it
+	(below)
 ]]
 local providers = {}
 
@@ -42,11 +50,14 @@ local function AddProvider(mixin)
 end
 
 AddProvider(MapExplorationDataProviderMixin)
--- Mists has the fog layer but not the frame it draws with
-AddProvider(FogOfWarFrameMixin and FogOfWarDataProviderMixin)
-local blobProvider = AddProvider(QuestBlobDataProviderMixin)
-AddProvider(DungeonEntranceDataProviderMixin)
-AddProvider(FlightPointDataProviderMixin)
+local blobProvider
+if not EXPLORATION_ONLY then
+	-- Mists has the fog layer but not the frame it draws with
+	AddProvider(FogOfWarFrameMixin and FogOfWarDataProviderMixin)
+	blobProvider = AddProvider(QuestBlobDataProviderMixin)
+	AddProvider(DungeonEntranceDataProviderMixin)
+	AddProvider(FlightPointDataProviderMixin)
+end
 
 --[[
 	A left-click on an entrance or flight point super-tracks it (C_SuperTrack), and a right-click on an
@@ -111,7 +122,7 @@ end
 	The shown quest's marker, a pin of the window's own that takes no mouse (Quest-Map.xml): at the quest's
 	place on the shown map, or on WoW Forever where to head next when its objectives are in another zone. A
 	question mark once the quest is ready to turn in, an exclamation mark before. Its pins use the window's
-	own pin mixin, so it draws in combat too
+	own pin mixin, so it draws in combat too. Not on Classic Era and TBC (EXPLORATION_ONLY)
 ]]
 local MARKER_TEMPLATE = "PrettyWideQuestLogQuestMarkerPinTemplate"
 local MARKER_TEXTURE = "Interface\\GossipFrame\\AvailableQuestIcon"
@@ -119,7 +130,7 @@ local MARKER_TEXTURE_COMPLETE = "Interface\\GossipFrame\\ActiveQuestIcon"
 local GetNextWaypointForMap = C_QuestLog.GetNextWaypointForMap -- WoW Forever only
 
 local function MarkerPosition(questID, mapID)
-	for _, info in ipairs(C_QuestLog.GetQuestsOnMap(mapID) or {}) do
+	for _, info in ipairs(C_QuestLog.GetQuestsOnMap and C_QuestLog.GetQuestsOnMap(mapID) or {}) do
 		if info.questID == questID then
 			return info.x, info.y
 		end
@@ -156,7 +167,12 @@ function markerProvider:RefreshAllData()
 	pin:ApplyCurrentScale()
 end
 
-canvas:AddDataProvider(markerProvider)
+-- Left off the map on Classic Era and TBC, and nil there, so following a quest skips it
+if EXPLORATION_ONLY then
+	markerProvider = nil
+else
+	canvas:AddDataProvider(markerProvider)
+end
 
 -- Bottom to top, in the world map's order, the marker over Questie's icons and the player over everything
 local levels = canvas:GetPinFrameLevelsManager()
@@ -175,11 +191,12 @@ ns.AddPlayerPinLevel(canvas) -- The player (Player-Map-Pin.lua)
 
 --[[
 	Questie's icons for the quest when it has any, otherwise the quest's zone (the zone it was given in
-	when it has none, then the player's) with Blizzard's objective area and the marker on it
+	when it has none, then the player's) with Blizzard's objective area and the marker on it. Classic Era and
+	TBC go straight to the zone it was given in, then the player's
 ]]
 local function ShowQuest(questID)
 	shownQuestID = questID
-	local mapID = questID and GetQuestUiMapID(questID)
+	local mapID = questID and not EXPLORATION_ONLY and GetQuestUiMapID and GetQuestUiMapID(questID)
 	if not mapID or mapID == 0 then
 		mapID = questMap.QuestGiverMapID(questID) or MapUtil.GetDisplayableMapForPlayer()
 	end
@@ -192,7 +209,9 @@ local function ShowQuest(questID)
 	if blobProvider and blobProvider.pin then
 		blobProvider.pin:Refresh()
 	end
-	markerProvider:RefreshAllData()
+	if markerProvider then
+		markerProvider:RefreshAllData()
+	end
 end
 
 function questMap.FollowQuest()

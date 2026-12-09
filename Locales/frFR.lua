@@ -106,13 +106,16 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 L["CLOSE_IN_COMBAT"] = "Fermer en début de combat"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] =
 	"Ferme le journal de quêtes quand un combat commence, pour qu'il ne cache jamais l'action."
+L["SLEEK_BORDERS"] = "Bordures noires épurées"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"Donne au journal de quêtes de fines bordures noires et un fond sombre uni, assorti à une interface stylisée avec Leatrix ou similaire."
 L["SHOW_OBJECTIVE_AREAS"] = "Afficher les zones d'objectifs"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"Colore sur la carte à côté du journal de quêtes les endroits où se trouvent les monstres et les objets de chaque objectif, avec une seule icône par zone au lieu d'une sur chaque point d'apparition."
 L["NEEDS_QUESTIE_HINT"] = "Activez Questie pour utiliser cette option."
 L["SHOW_ZONE_INFO"] = "Afficher les infos de zone"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"Liste sous la carte les quêtes d'autres zones que vous pouvez prendre pour la zone affichée, et les objets que demandent les quêtes de cette zone. La carte rétrécit à la moitié de la hauteur de la fenêtre pour faire de la place."
+	"Liste sous la carte les quêtes d'autres zones que vous pouvez prendre pour la zone affichée, et les objets que demandent les quêtes de cette zone."
 L["WINDOW_SCALE"] = "Échelle du journal de quêtes"
 L["WINDOW_SCALE_DESCRIPTION"] =
 	"Agrandit ou réduit le journal de quêtes. La carte à côté grandit et rétrécit avec lui."
@@ -120,12 +123,8 @@ L["MAP_SCALE"] = "Échelle de la carte"
 L["MAP_SCALE_DESCRIPTION"] =
 	"Agrandit ou réduit la carte à côté du journal de quêtes, en plus de l'échelle du journal de quêtes."
 L["RESET_WINDOW"] = "Réinitialiser la fenêtre"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] =
-	"Remet la hauteur et l'échelle du journal de quêtes, ainsi que l'échelle de la carte, à leurs valeurs par défaut."
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"Remet la hauteur et l'échelle du journal de quêtes, ainsi que l'échelle de la carte, à leurs valeurs par défaut, et ramène la fenêtre à son emplacement de départ."
-L["RESET_WINDOW_SCALE_CONFIRM"] =
-	"Réinitialiser la hauteur et l'échelle du journal de quêtes, ainsi que l'échelle de la carte ?"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"Réinitialiser la hauteur et l'échelle du journal de quêtes, l'échelle de la carte et l'emplacement de la fenêtre à l'écran ?"
 L["HANDY_CLICKS_HEADER"] = "Clics pratiques"
@@ -136,7 +135,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "Suivez-la, partagez-la ou abandonnez-la."
 L["HANDY_CLICK_ID"] = "Clic gauche sur un ID de quête"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "Obtenez son lien Wowhead."
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"Ses paramètres se trouvent sur les pages sous celle-ci : Liste des quêtes, Détails de la quête, Fenêtre et carte, et Dialogue des PNJ."
+	"Ses paramètres se trouvent sur les pages sous celle-ci. Cherchez Liste des quêtes, Détails de la quête, Fenêtre et carte, et Dialogue des PNJ."
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"Journal de quêtes large est désactivé, ces paramètres ne servent donc pas. Son interrupteur se trouve sur la page Journal de quêtes large."
 L["TAB_QUEST_LIST"] = "Liste des quêtes"
@@ -171,7 +170,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accepte les quêtes que vos paramètres d'Itinéraire de quête vous enverraient prendre. Les quêtes d'escorte, de donjon et les autres que ces paramètres laissent de côté vous attendent toujours. Maintenez Maj en parlant à un donneur de quêtes pour le faire vous-même."
 L["AUTO_TURN_IN"] = "Rendre les quêtes automatiquement"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Rend vos quêtes terminées. Un rendu avec un choix de récompenses attend que vous en choisissiez une. Maintenez Maj en parlant à un donneur de quêtes pour le faire vous-même."
+	"Rend vos quêtes terminées. Un rendu avec un choix de récompenses attend que vous en choisissiez une. Un rendu qui coûte de l'or vous attend aussi. Maintenez Maj en parlant à un donneur de quêtes pour le faire vous-même."
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
 	"La police fait partie de Fenêtre de donneur de quêtes épurée, qui doit donc être activée."
 
@@ -274,7 +273,7 @@ L["TAB_MAPS_OBJECTIVES"] = "Cartes et objectifs"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"Un marqueur sur la carte de zone pour chaque objectif et chaque remise de quête, à la place d'un amas d'icônes de quête."
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"Les paramètres de chaque carte se trouvent sur les pages sous celle-ci : Mini-carte, Carte de zone, et Carte du continent et du monde."
+	"Les paramètres de chaque carte se trouvent sur les pages sous celle-ci. Cherchez Mini-carte, Carte de zone, et Carte du continent et du monde."
 L["ROUTES_NEED_QUESTIE"] =
 	"Questie est désactivé, il n'y a donc aucun itinéraire à afficher. Activez Questie dans la liste des AddOns."
 L["MAPS_NEED_MARKERS"] =
@@ -342,7 +341,7 @@ L["LINE_OPACITY"] = "Opacité de la ligne"
 L["LINE_OPACITY_DESCRIPTION"] = "L'opacité des points ; plus elle est basse, plus la carte transparaît."
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	"Attention : Anticiper planifie toute la zone à l'avance, donc votre carte peut sembler un peu folle. Mais il y a de la méthode dans cette folie ! Suivez la flèche de quête pour passer moins de temps à courir et plus de temps à gagner de l'expérience. (="
+	"Attention ! Anticiper planifie toute la zone à l'avance, donc votre carte peut sembler un peu folle. Mais il y a de la méthode dans cette folie ! Suivez la flèche de quête pour passer moins de temps à courir et plus de temps à gagner de l'expérience. (="
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "Afficher les trajets aériens non découverts comme objectifs"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -509,7 +508,7 @@ L["QUEST_TYPE_GROUP"] = "groupe"
 L["QUEST_TYPE_ELITE"] = "élite"
 L["QUEST_TYPE_PVP"] = "JcJ"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "Lettres après le niveau : %s."
+L["QUEST_LEVEL_LEGEND"] = "Les lettres après le niveau indiquent le type de quête. %s."
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "ID de quête %d"
@@ -530,12 +529,20 @@ L["COLLAPSE_ALL"] = "Tout réduire"
 L["TRACK_ALL"] = "Tout suivre"
 L["UNTRACK_ALL"] = "Ne rien suivre"
 L["HIDE_MAP"] = "Masquer la carte"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "Masquer la quête"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "Masquer %s"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "Restaurer les quêtes masquées"
 L["ZONE_INFO_QUESTS"] = "Quêtes à prendre"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "Quêtes à prendre hors de %s"
 L["ZONE_INFO_ITEMS"] = "À apporter"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "À apporter pour %s"
 L["ZONE_INFO_BACK"] = "Retour à la quête"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "Carte"
 L["ZONE_INFO_ASK"] = "Demander un partage"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -571,6 +578,8 @@ L["TURN_IN_SUMMARY"] = "À rendre : %s"
 L["TURN_IN_TOOLTIP"] = "Prête à être rendue"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "Redimensionner le journal de quêtes"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -666,7 +675,7 @@ L["ROUTES_LOOK_FOR"] = "Cherchez"
 L["ROUTES_MORE_WAYPOINT"] = "1 point de passage de plus"
 L["ROUTES_MORE_WAYPOINTS"] = "%d points de passage de plus"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	"Le reste de l'itinéraire, affiché tant que vous survolez. Points de passage affichés, sous Carte de zone dans l'interface des options, règle combien la carte en dessine."
+	"Le reste de l'itinéraire, affiché tant que vous survolez. Le réglage Afficher sur la carte de zone, sous Carte de zone dans l'interface des options, règle combien la carte en dessine."
 L["ROUTES_CLICK_DRAG"] = "Glisser"
 L["ROUTES_CLICK_RIGHT"] = "Clic droit"
 L["ROUTES_CLICK_LEFT"] = "Clic gauche"
@@ -705,7 +714,7 @@ L["ROUTES_ZONE_MORE"] = "+%d de plus"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "L'itinéraire ignore %s jusqu'à ce que vous réinitialisiez la zone."
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "L'itinéraire ignore ceci jusqu'à ce que vous réinitialisiez la zone :"
+L["ROUTES_SKIPPED_LIST"] = "L'itinéraire ignore les éléments suivants jusqu'à ce que vous réinitialisiez la zone."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalcul de l'itinéraire..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -806,9 +815,9 @@ L["ROUTES_GROUP_UP_DESC"] =
 L["WHISPER_SHARE_FAILED"] =
 	"J'ai essayé de partager %s avec toi, mais ça n'a pas marché. Si la quête t'intéresse, fais-moi signe quand tu peux et je te la repartage"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "Pareil pour %s"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "J'ai %d quêtes à faire ici : %s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "J'ai 1 quête à faire ici : %s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "Autres quêtes à faire ici : %s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "J'ai %d quêtes à faire ici. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "J'ai 1 quête à faire ici. %s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "J'ai d'autres quêtes à faire ici. %s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

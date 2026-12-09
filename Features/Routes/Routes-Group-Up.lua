@@ -26,7 +26,10 @@ local routesGroupUp = {}
 ns.routesGroupUp = routesGroupUp
 
 local CHECK_INTERVAL = 1 -- Seconds between checks of where everyone is
--- Off the minimap at its widest outdoor zoom, about 466 yards across
+--[[
+	Yards from a member past which the group is joined up again: off the minimap at its widest outdoor zoom,
+	about 466 yards across
+]]
 local APART = 233
 local TOGETHER = 40 -- Yards from every member within which the group counts as together again
 

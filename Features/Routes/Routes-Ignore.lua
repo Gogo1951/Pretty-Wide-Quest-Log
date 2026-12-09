@@ -458,3 +458,86 @@ function routes.SetPartyQuests(on)
 	routes.SetSetting("partyQuests", on)
 	routes.RequestPlan()
 end
+
+--------------------------------------------------------------------------------
+-- Hidden quests
+--------------------------------------------------------------------------------
+
+--[[
+	Quests to pick up hidden from a quest giver's menu on the docked map (Questie-Map.lua), saved for the
+	character, quest ID to the zone it was hidden in (a city's its zone's, routes.ZoneOf). A hidden quest's
+	giver marker, Questie's ! for it on the world map and its pick-up on the route all go, until Restore
+	Hidden Quests on either map brings back the zone's
+]]
+local function SavedHidden()
+	return ns.db and ns.db.char.hiddenQuests
+end
+
+function routes.IsQuestHidden(questID)
+	local hidden = SavedHidden()
+	return hidden ~= nil and questID ~= nil and hidden[questID] ~= nil
+end
+
+-- How many quests are hidden in the zone a map is of, a city's counting as its zone's
+function routes.HiddenQuestCount(mapID)
+	local zone = mapID and routes.ZoneOf(mapID)
+	local count = 0
+	for _, hiddenZone in pairs(zone and SavedHidden() or {}) do
+		if hiddenZone == zone then
+			count = count + 1
+		end
+	end
+	return count
+end
+
+-- Each map, Zone Info's lists (Zone-Info.lua) and the route drawn again with the change
+local function OnHiddenChanged()
+	if ns.questMap and ns.questMap.RequestRefresh then
+		ns.questMap.RequestRefresh()
+	end
+	if ns.zoneInfo and ns.zoneInfo.built then
+		ns.zoneInfo.RequestRefresh()
+	end
+	if WorldMapFrame and WorldMapFrame:IsShown() then
+		routes.RedrawRouteMap()
+	end
+	routes.RequestPlan()
+end
+
+-- Hides a quest to pick up, its giver standing on the map mapID
+function routes.HideQuest(questID, mapID)
+	local hidden, zone = SavedHidden(), mapID and routes.ZoneOf(mapID)
+	if not (hidden and questID and zone) then
+		return
+	end
+	hidden[questID] = zone
+	OnHiddenChanged()
+end
+
+--[[
+	A hidden quest picked up after all is hidden no more (routes:OnQuestAccepted, Routes-Planner.lua). Taking
+	it already replans the route and redraws Zone Info, so only the docked map's Restore row is looked at again
+]]
+function routes.UnhideQuest(questID)
+	local hidden = SavedHidden()
+	if hidden and questID and hidden[questID] ~= nil then
+		hidden[questID] = nil
+		if ns.questMap and ns.questMap.RequestRefresh then
+			ns.questMap.RequestRefresh()
+		end
+	end
+end
+
+-- Brings back every quest hidden in the zone a map is of
+function routes.RestoreHiddenQuests(mapID)
+	local hidden, zone = SavedHidden(), mapID and routes.ZoneOf(mapID)
+	if not (hidden and zone) then
+		return
+	end
+	for questID, hiddenZone in pairs(hidden) do
+		if hiddenZone == zone then
+			hidden[questID] = nil
+		end
+	end
+	OnHiddenChanged()
+end

@@ -1,6 +1,9 @@
 local ADDON_NAME, ns = ...
 
--- Routes: waypoints on the minimap. Off by default; Questie's icons are never hidden here, as they show each spawn exactly
+--[[
+	Routes: the route's waypoints on the minimap. Off by default, and Questie's icons are never hidden here:
+	they show each spawn and drop exactly, where a waypoint stands for a whole camp
+]]
 
 local routes = ns.routes
 

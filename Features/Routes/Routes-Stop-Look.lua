@@ -2,7 +2,7 @@ local ADDON_NAME, ns = ...
 
 --[[
 	Routes: how a marker looks, its disc, ring and icon, for the zone map's waypoints and camps
-	(Routes-Map.lua) and the minimap's markers (Routes-Minimap.lua) alike
+	(Routes-Map.lua), the minimap's markers (Routes-Minimap.lua) and the docked map's (Questie-Map.lua) alike
 ]]
 
 local routes = ns.routes
@@ -150,4 +150,55 @@ function routes.ApplyStopLook(marker, stop, textures)
 		marker.Icon:SetTexCoord(0, 1, 0, 1)
 	end
 	marker.Icon:SetShown(texture ~= nil)
+end
+
+--[[
+	The task one of Questie's icons stands for, shaped as the route's tasks are, from the icon's data: a
+	turn-in, a quest to pick up, or an objective, ringed as the route rings it, a dungeon or raid quest's,
+	one ignored or a party member's
+]]
+local function QuestieIconTask(data)
+	local questID = data.Id
+	if data.Type == "complete" then
+		return { kind = "turnIn", questID = questID, key = questID .. ":turnIn", ready = true }
+	elseif data.Type == "available" then
+		return { kind = "pickUp", questID = questID, key = questID .. ":pickUp" }
+	end
+	local objective = data.ObjectiveData
+	local task = { kind = "objective", questID = questID, objective = objective }
+	if type(objective) ~= "table" then
+		return task
+	end
+	if objective.IsPartyObjective then
+		task.party = true
+		task.key = questID .. ":p" .. tostring(objective.Index)
+		return task
+	end
+	-- As the camps mark it (Routes-Camps.lua): inside an instance, by its quest's tag or its spawns
+	task.untracked = routes.IsInstanceQuest(questID) or routes.IsInsideOnly(objective) or nil
+	if type(data.QuestData) == "table" then
+		routes.ForEachObjective(data.QuestData, function(objectiveKey, other)
+			if other == objective then
+				task.key = questID .. ":" .. objectiveKey
+			end
+		end)
+	end
+	return task
+end
+
+--[[
+	A marker on the docked map (Questie-Map.lua) for one of Questie's icons there, in the look the route's
+	marker for it would have (routes.ApplyStopLook): data is the icon's, texture Questie's icon on it
+]]
+function routes.ApplyQuestieIconLook(marker, data, texture)
+	local task = QuestieIconTask(data)
+	local textures = { objectives = {}, turnIns = {}, pickUps = {} }
+	if task.kind == "turnIn" then
+		textures.turnIns[task.questID] = texture
+	elseif task.kind == "pickUp" then
+		textures.pickUps[task.questID] = texture
+	elseif task.objective then
+		textures.objectives[task.objective] = texture
+	end
+	routes.ApplyStopLook(marker, { tasks = { task } }, textures)
 end

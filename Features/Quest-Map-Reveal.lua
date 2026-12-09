@@ -106,7 +106,7 @@ ns.AddWideQuestLogPart(function()
 		end
 	end
 
-	-- The layer's one pin, made when each client's map file added the layer
+	-- The layer's one pin, made when Forever-Quest-Map.lua added the layer
 	for pin in canvas:EnumeratePinsByTemplate("MapExplorationPinTemplate") do
 		hooksecurefunc(pin, "RefreshOverlays", RevealUnexplored)
 	end

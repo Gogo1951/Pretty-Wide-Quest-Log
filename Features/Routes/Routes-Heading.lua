@@ -15,7 +15,10 @@ local HEADING_JITTER = 5 -- Yards the distance may grow between two checks and s
 local HEADING_REACH = 500 -- Yards off an objective can be and still be picked by heading for it
 local HEADING_LEAVE = 80 -- Yards past the nearest the player came to the pick that let go of it
 
--- Oldest first, each { at, x, y, yards, blobs }, yards and blobs by node key
+--[[
+	Where the player was at each check, oldest first, each { at, x, y, yards, blobs }: yards is each
+	objective's distance then, by node key, and blobs the blob nearest the spot that distance was measured to
+]]
 local samples = {}
 
 -- The player's pick: { key, blobKey, nearest }, nearest the fewest yards they've come to it since picking it
@@ -120,6 +123,7 @@ function routes.NoteHeading()
 		table.remove(samples, 1)
 	end
 
+	-- The pick: let go of once reached, finished or turned away from
 	local heading = routes.heading
 	if heading then
 		local node = byKey[heading.key]
@@ -146,6 +150,7 @@ function routes.NoteHeading()
 		return false
 	end
 
+	-- The nearest objective closed in on, one the player isn't already in
 	local pickKey, pickYards
 	for key, node in pairs(byKey) do
 		local yards = sample.yards[key]

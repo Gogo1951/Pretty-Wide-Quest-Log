@@ -66,3 +66,34 @@ if C_QuestLog.GetInfo then
 		ns.TrackerTaintStep("QuestMapQuestOptions_ShareQuest", QuestMapQuestOptions_ShareQuest, questID)
 	end
 end
+
+--------------------------------------------------------------------------------
+-- Sharing After Combat
+--------------------------------------------------------------------------------
+
+--[[
+	The game blocks a share no click asked for in combat, so automatic and bulk shares hand their next step
+	here and it runs once combat ends, in the order handed over. A Share Quest button's single share goes
+	out at once (ns.ShareQuest)
+]]
+local afterCombat = {}
+
+function ns.ShareAfterCombat(work)
+	afterCombat[#afterCombat + 1] = work
+end
+
+-- How many share steps are waiting for combat to end (Manifests.lua)
+function ns.SharesWaitingForCombat()
+	return #afterCombat
+end
+
+-- Core's EVENTS (owner "shareCombatWait")
+ns.shareCombatWait = {}
+
+function ns.shareCombatWait:OnPlayerRegenEnabled()
+	local waiting = afterCombat
+	afterCombat = {}
+	for _, work in ipairs(waiting) do
+		securecall(work)
+	end
+end

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Objective lines, on both quest logs: a check for a finished objective and its count in a column of its
+	Objective lines in the quest log window's details: a check for a finished objective and its count in a column of its
 	own (ns.StyleObjective), and the inline icons and two-space inset other numbers share with them
 ]]
 
@@ -98,13 +98,22 @@ end
 
 local objectiveCounts = {} -- Count column for each objective line, by line
 
--- Skins (ElvUI) recolor the lines in hooks that may run after styling, so the counts match them again a frame later
+-- A count in the color it was given (count.color, { r, g, b }), or else its line's
+local function ColorCount(count, line)
+	if count.color then
+		count:SetTextColor(count.color[1], count.color[2], count.color[3])
+	else
+		count:SetTextColor(line:GetTextColor())
+	end
+end
+
+-- Skins (ElvUI) recolor the lines in hooks that may run after styling, so the counts are colored again a frame later
 local recolorPending
 local function RecolorCounts()
 	recolorPending = nil
 	for line, count in pairs(objectiveCounts) do
 		if count:IsShown() then
-			count:SetTextColor(line:GetTextColor())
+			ColorCount(count, line)
 		end
 	end
 end
@@ -130,12 +139,13 @@ local function MatchFont(region, source)
 end
 
 --[[
-	Styles an objective line (a FontString: Blizzard's in the Classic quest log, the window's own on WoW
-	Forever and Mists), whose left edge is the left edge of a text column width wide. text and finished
+	Styles an objective line (a FontString of the quest log window's details pane, Forever-Quest-Details.lua),
+	whose left edge is the left edge of a text column width wide. text and finished
 	are the objective's, from GetQuestLogLeaderBoard(). Blizzard draws objectives a size smaller than the
-	rest of the quest text; they take fontSource's font (the description's) instead
+	rest of the quest text; they take fontSource's font (the description's) instead. The count takes
+	countColor ({ r, g, b }) where given, or else the line's color
 ]]
-function ns.StyleObjective(line, text, finished, width, fontSource)
+function ns.StyleObjective(line, text, finished, width, fontSource, countColor)
 	local name, countText = SplitObjective(text or "")
 	MatchFont(line, fontSource)
 	line:SetText(ns.CheckIcon(line, finished) .. " " .. name)
@@ -152,7 +162,8 @@ function ns.StyleObjective(line, text, finished, width, fontSource)
 	end
 
 	MatchFont(count, line)
-	count:SetTextColor(line:GetTextColor())
+	count.color = countColor
+	ColorCount(count, line)
 	if not recolorPending then
 		recolorPending = true
 		C_Timer.After(0, RecolorCounts)

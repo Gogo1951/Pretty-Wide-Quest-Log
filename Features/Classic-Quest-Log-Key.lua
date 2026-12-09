@@ -8,15 +8,16 @@ local state = ns.questLog
 --------------------------------------------------------------------------------
 
 --[[
-	Mists' quest log is Blizzard's own window. The quest log key goes to this window (Quest-Log-Key.lua).
-	Everything else opens Blizzard's through the panel manager: the micro menu button (ToggleQuestLog),
-	Questie's tracker, and the objective tracker, which opens just the quest's details in a window of their
-	own (QuestLog_OpenToQuest). Out of combat this window takes over from it in the same frame, showing the
-	quest it opened to. In combat Blizzard's stays, as hiding it then goes through the panel manager. No
-	Blizzard function is replaced (README-Technical: Taint)
+	Classic Era, TBC and Mists: Blizzard's quest log is a window of its own, QuestLogFrame. The quest log key
+	goes to this window (Quest-Log-Key.lua). Everything else opens Blizzard's through the panel manager: the
+	micro menu button (ToggleQuestLog), Questie's tracker, and on Mists the objective tracker, which opens just
+	the quest's details in a window of their own (QuestLog_OpenToQuest into QuestLogDetailFrame, which Classic
+	Era and TBC don't have). Out of combat this window takes over from it in the same frame, showing the quest
+	it opened to. In combat Blizzard's stays, as hiding it then goes through the panel manager, so it's
+	usable there. No Blizzard function is replaced (README-Technical: Taint)
 ]]
 local function IsBlizzardQuestLog(panel)
-	return panel == QuestLogFrame or panel == QuestLogDetailFrame
+	return panel == QuestLogFrame or (QuestLogDetailFrame ~= nil and panel == QuestLogDetailFrame)
 end
 
 -- Blizzard's quest log, opening while it's taken over, doesn't close this window as other windows do (Forever-Quest-Log.lua)
@@ -32,7 +33,7 @@ local function TakeOver(panel)
 	local shownQuestID = wasOpen and state.selectedQuestID
 	HideUIPanel(panel)
 	local questID = ns.GetSelectedQuestID()
-	if panel == QuestLogDetailFrame and questID and questID == shownQuestID then
+	if QuestLogDetailFrame and panel == QuestLogDetailFrame and questID and questID == shownQuestID then
 		frame:Hide() -- A second click on the same quest in the objective tracker closes it, as Blizzard's does
 	elseif questID then
 		ns.ShowQuest(questID)
@@ -54,12 +55,15 @@ function ns.TakeOverQuestLog()
 		end
 	end)
 
-	hooksecurefunc("ToggleQuestLog", function()
-		if openBeforeToggle then
-			frame:Hide()
-		end
-		openBeforeToggle = nil
-	end)
+	-- Hooked only where the client has it; without it the micro menu button opens the window and never closes it
+	if ToggleQuestLog then
+		hooksecurefunc("ToggleQuestLog", function()
+			if openBeforeToggle then
+				frame:Hide()
+			end
+			openBeforeToggle = nil
+		end)
+	end
 
 	ns.questLogTakenOver = true
 end

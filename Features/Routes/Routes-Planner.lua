@@ -96,8 +96,9 @@ end
 --[[
 	The last plan's solved order, hidden turn-ins and all (Solver.Snapshot), with the zone and instance it was
 	planned in. The next plan there starts from it (Solver.Solve), so a replan after an objective or a quest
-	taken costs a fraction of a fresh one and keeps the route as it was where nothing changed. A new zone, a
-	landing or a reset starts fresh
+	taken costs a fraction of a fresh one and keeps the route as it was where nothing changed. A new zone or a
+	landing starts from that zone's saved route (SavedStart) where it still matches; only a zone reset starts
+	fresh
 ]]
 local lastSolve
 
@@ -311,7 +312,11 @@ local function HoldEmpty(stops, start)
 	return hold
 end
 
--- Emptying the last routed zone says so once in chat, so an arrow that goes away reads as finished, not broken
+--[[
+	The zone of the last plan with somewhere to go. A plan of that same zone with nowhere left says once in chat
+	that the zone is done, so an arrow that goes away reads as finished, not broken. Arriving in a zone with
+	nothing to do says nothing
+]]
 local routedZone
 
 local function SayZoneDone(zone)
@@ -554,7 +559,9 @@ function routes.PlanForQuestChange(questID, inLog)
 end
 
 function routes:OnQuestAccepted(...)
-	routes.PlanForQuestChange(LastArgument(...), true)
+	local questID = LastArgument(...)
+	routes.UnhideQuest(questID) -- One hidden from a giver's menu, picked up after all (Routes-Ignore.lua)
+	routes.PlanForQuestChange(questID, true)
 end
 
 local function QuestieCaughtUp()

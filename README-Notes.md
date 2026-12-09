@@ -28,12 +28,6 @@
 - **Instead:** The quest log window centers its title on the title bar, and Reset Position puts it back where Blizzard's quest log opens, at the top left.
 - **Why:** The window stands in for Blizzard's quest log, so it keeps that window's title placement and opening spot.
 
-### Classic quest log reshaped in place
-
-- **Departs from:** COMPATIBILITY, never calling `SetUIPanelAttribute` and writing nothing to a Blizzard panel; FILE STRUCTURE, named frames carrying the add-on's prefix.
-- **Instead:** On Classic Era and TBC the wide quest log widens Blizzard's own quest log window: it gives the panel manager the window's new size through `SetUIPanelAttribute`, raises `QUESTS_DISPLAYED` and adds list rows named like Blizzard's for a taller window, and docks the map inside it.
-- **Why:** Those clients' quest log is Blizzard's unprotected window, which the game and other add-ons keep using, so reshaping it in place reaches nothing protected and keeps them working.
-
 ### Quest giver windows restyled in place
 
 - **Departs from:** COMPATIBILITY, writing nothing to a Blizzard panel.
@@ -115,6 +109,24 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Idea:** A chime, with or without a chat line, when a quest's last objective is done, as Questie, QuestIcons and Social Quest do.
 - **Answer:** Keep as is: the Quest Arrow's line turns to the turn-in, nothing else.
 - **Why:** The maintainer picked Keep as is in the 2026-12-06 UX Review.
+
+### The quest giver's model on Mists
+
+- **Idea:** Show the quest giver's 3D model beside the quest log on Mists, under the map or beside the window, as Blizzard's own Mists quest log does.
+- **Answer:** No. It was built and taken out on 2026-12-08.
+- **Why:** The quest log redesign (one window on every version, with the map and Zone Info on the angled panel) leaves no place for it, and the maintainer chose to drop it rather than fit it in.
+
+### Counts on Zone Info's headings
+
+- **Idea:** A count at the right of Zone Info's Quests to Pick Up and Things to Bring headings.
+- **Answer:** No. The headings carry only their names; taken out on 2026-12-08.
+- **Why:** The maintainer never asked for them and doesn't want a summary on those lines.
+
+### A marker click that hides its quest
+
+- **Idea:** Bind a mouse click on a world map or minimap marker to Hide Quest, named on its menu row like Right-Click and Middle-Click.
+- **Answer:** No. Hide Quest is a menu row only, with no click named on its right.
+- **Why:** The maintainer chose menu row only on 2026-12-08, so a stray click on a marker never hides a quest.
 
 ## Tabled
 

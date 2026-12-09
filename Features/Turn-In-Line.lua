@@ -1,13 +1,15 @@
 local _, ns = ...
 local L = ns.L
+local LAYOUT = ns.LAYOUT
+local GetColor = ns.GetColor
 
 --------------------------------------------------------------------------------
 -- Ready to Turn In
 --------------------------------------------------------------------------------
 
 --[[
-	A line centered in the bottom row, between Abandon Quest and Share Quest, totaling the XP and gold
-	waiting in quests ready to turn in (just the gold at the level cap, where quest XP stops). Both come
+	A line at the left end of the bottom line, under the quest list, totaling the XP and gold waiting in
+	quests ready to turn in (just the gold at the level cap, where quest XP stops). Both come
 	from Questie's quest data (its QuestXP module), so the line is hidden while Questie isn't loaded.
 	Hovering it lists each quest under its zone
 ]]
@@ -25,7 +27,7 @@ end
 
 local CoinText = ns.GetCoinTextureString
 
--- "12,345 XP / 5g 12s", leaving out either side that's zero
+-- A tooltip row's rewards, "12,345 XP / 5g 12s", leaving out either side that's zero
 local function RewardText(xp, money)
 	local parts = {}
 	if xp > 0 then
@@ -35,6 +37,45 @@ local function RewardText(xp, money)
 		parts[#parts + 1] = CoinText(money)
 	end
 	return table.concat(parts, L["TURN_IN_SEPARATOR"])
+end
+
+local COPPER_PER_SILVER, COPPER_PER_GOLD = 100, 10000
+local COIN_ICON = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
+local GOLD_ICON, SILVER_ICON, COPPER_ICON =
+	COIN_ICON:format("Gold"), COIN_ICON:format("Silver"), COIN_ICON:format("Copper")
+
+--[[
+	Money in full with coin icons, from its largest coin down to copper, the smaller coins in two digits
+	("37s 00c", "1g 05s 00c"); under a silver, just the copper ("5c")
+]]
+local function FullCoinText(money)
+	local gold = math.floor(money / COPPER_PER_GOLD)
+	local silver = math.floor((money % COPPER_PER_GOLD) / COPPER_PER_SILVER)
+	local copper = money % COPPER_PER_SILVER
+	if gold > 0 then
+		return ("%s%s %02d%s %02d%s"):format(ns.FormatNumber(gold), GOLD_ICON, silver, SILVER_ICON, copper, COPPER_ICON)
+	elseif silver > 0 then
+		return ("%d%s %02d%s"):format(silver, SILVER_ICON, copper, COPPER_ICON)
+	end
+	return ("%d%s"):format(copper, COPPER_ICON)
+end
+
+--[[
+	The line's own text: "Turn-In:" in gold, the experience and the money in light yellow, and the
+	separator between them in gray
+]]
+local function SummaryText(xp, money)
+	local value = GetColor("VALUE")
+	local parts = {}
+	if xp > 0 then
+		parts[#parts + 1] = value .. L["TURN_IN_XP"]:format(ns.FormatNumber(xp)) .. "|r"
+	end
+	if money > 0 then
+		parts[#parts + 1] = value .. FullCoinText(money) .. "|r"
+	end
+	local rewards = table.concat(parts, GetColor("SEPARATOR") .. L["TURN_IN_SEPARATOR"] .. "|r")
+	local title = GetColor("TITLE")
+	return title .. L["TURN_IN_SUMMARY"]:format("|r" .. rewards .. title) .. "|r"
 end
 
 --[[
@@ -84,33 +125,17 @@ local function HideTurnInTooltip()
 	turnInTooltip:Hide()
 end
 
--- Returns the line; fill it with ns.UpdateTurnInLine
+-- Returns the line, at the left end of the bottom line; fill it with ns.UpdateTurnInLine
 function ns.CreateTurnInLine(parent)
 	local line = CreateFrame("Frame", nil, parent)
 	line.Text = line:CreateFontString(nil, "OVERLAY")
 	line.Text:SetFontObject(ns.AreaFont("window", "GameFontNormalSmall"))
-	line.Text:SetPoint("RIGHT")
+	line.Text:SetPoint("LEFT")
+	line:SetPoint("LEFT", parent, "BOTTOMLEFT", LAYOUT.BOTTOM_LINE_INSET, LAYOUT.BUTTON_Y)
 	line:SetScript("OnEnter", ShowTurnInTooltip)
 	line:SetScript("OnLeave", HideTurnInTooltip)
 	line:Hide()
 	return line
-end
-
---[[
-	Centered in the bottom row, in the gap between Abandon Quest and Share Quest. Placed when it first
-	shows: on Classic Era and TBC those buttons are Blizzard's, and Classic-Quest-Log.lua records them as
-	ns.abandonButton and ns.shareButton only after Classic-Quest-List.lua has made the line (on WoW
-	Forever and Mists, Forever-Quest-Log.lua makes them first)
-]]
-local function PlaceTurnInLine(line)
-	if line.placed then
-		return
-	end
-	line.placed = true
-	local gap = CreateFrame("Frame", nil, line:GetParent())
-	gap:SetPoint("TOPLEFT", ns.abandonButton, "TOPRIGHT")
-	gap:SetPoint("BOTTOMRIGHT", ns.shareButton, "BOTTOMLEFT")
-	line:SetPoint("CENTER", gap)
 end
 
 --[[
@@ -151,8 +176,7 @@ function ns.UpdateTurnInLine(line, readyQuests)
 		return
 	end
 	line.zones = zones
-	line.Text:SetText(L["TURN_IN_SUMMARY"]:format(RewardText(totalXP, totalMoney)))
+	line.Text:SetText(SummaryText(totalXP, totalMoney))
 	line:SetSize(line.Text:GetStringWidth(), line.Text:GetStringHeight())
-	PlaceTurnInLine(line)
 	line:Show()
 end

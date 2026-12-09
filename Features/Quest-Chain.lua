@@ -4,15 +4,14 @@ local LAYOUT = ns.LAYOUT
 
 -- Every client: where the selected quest sits in its chain (Quest-Chain-Data.lua), in the quest details.
 
--- Behind this quest's line, so it reads as the one you're on: the text's own color, faint, so it shows on any skin
-local CURRENT_PART_BAND_ALPHA = 0.12
+-- Behind this quest's line, so it reads as the one you're on: gold, as faint as the Quest Arrow menu's row highlight
+local CURRENT_PART_BAND_ALPHA = 0.16
 local CURRENT_PART_BAND_MARGIN = LAYOUT.SPACE.LINE -- Above and below the row, so the band leaves room around the badge
-local TURNED_IN_ALPHA = 0.6 -- A turned-in part's name, so the parts still ahead stand out
 local ROW_GAP = LAYOUT.HEADER_GAP -- Between parts: the quest list's space above a zone
 
 --[[
 	The level badge: the part's quest log color on a dark shade of the same color. Those colors are made for
-	dark backgrounds, so on its own box the level reads on the parchment and on any skin alike
+	dark backgrounds, so on its own box the level reads on the dark page and on any skin alike
 ]]
 local BADGE_SHADE = 0.3 -- Of the quest log color, for the box
 local BADGE_PAD_X = LAYOUT.SPACE.NEAR -- Clear of the round ends
@@ -84,8 +83,8 @@ end
 --[[
 	A Quest Chain heading, counting this quest's place ("Quest Chain (3 of 5)"), over one row per part, marked in the objectives' check column: a check for
 	each part turned in. Then the part's level in its quest log color on a badge, and its name in the
-	Description text's color, faded once turned in. This quest's row sits on a faint band instead of a
-	mark. Hovering a row shows Questie's tooltip for that quest. Each client's details place it below
+	Description text's color, dark gray once turned in. This quest's row sits on a faint gold band instead
+	of a mark. Hovering a row shows Questie's tooltip for that quest. Each client's details place it below
 	the rewards
 ]]
 function ns.CreateQuestChainSection(parent)
@@ -137,6 +136,11 @@ local function ColorBadge(badge, red, green, blue)
 	end
 end
 
+-- The quest list's rows wear the same badge, as wide and on the same shade (Forever-Quest-List.lua)
+ns.CreateLevelBadge, ns.SizeLevelBadge, ns.ColorLevelBadge = CreateBadge, SizeBadge, ColorBadge
+ns.LevelBadgeTextWidth = BadgeTextWidth
+ns.LEVEL_BADGE_SHADE, ns.LEVEL_BADGE_PAD_X, ns.LEVEL_BADGE_PAD_Y = BADGE_SHADE, BADGE_PAD_X, BADGE_PAD_Y
+
 local function Row(section, index)
 	local row = section.rows[index]
 	if row then
@@ -147,6 +151,8 @@ local function Row(section, index)
 	row.Band = row:CreateTexture(nil, "BACKGROUND")
 	row.Band:SetPoint("TOPLEFT", 0, CURRENT_PART_BAND_MARGIN)
 	row.Band:SetPoint("BOTTOMRIGHT", 0, -CURRENT_PART_BAND_MARGIN)
+	local red, green, blue = ns.GetColorRGB("TITLE")
+	row.Band:SetColorTexture(red, green, blue, CURRENT_PART_BAND_ALPHA)
 	-- The mark and badge have a column of their own, so a name too long for one line wraps under the name
 	row.Check = row:CreateFontString(nil, "ARTWORK")
 	row.Check:SetPoint("TOPLEFT", 0, -1)
@@ -178,16 +184,20 @@ local function CopyFont(region, source)
 	region:SetShadowOffset(source:GetShadowOffset())
 end
 
+-- A part's name: the Description text's color, or dark gray once turned in (row.turnedIn)
 local function ColorRow(row, textSource)
-	local red, green, blue = textSource:GetTextColor()
-	row.Text:SetTextColor(red, green, blue)
+	if row.turnedIn then
+		row.Text:SetTextColor(ns.GetColorRGB("MUTED"))
+	else
+		local red, green, blue = textSource:GetTextColor()
+		row.Text:SetTextColor(red, green, blue)
+	end
 	row.Text:SetShadowColor(textSource:GetShadowColor())
-	row.Band:SetColorTexture(red, green, blue, CURRENT_PART_BAND_ALPHA)
 end
 
 --[[
 	Skins (ElvUI) recolor the Description heading and text only after the details are filled, so the
-	section would keep Blizzard's parchment colors. It follows each later recoloring of its sources instead
+	section would keep the colors it was filled in. It follows each later recoloring of its sources instead
 ]]
 local function FollowSourceColors(section, headingSource, textSource)
 	if section.headingSource then
@@ -265,7 +275,7 @@ function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 		row.Text:SetPoint("TOPLEFT", leadWidth, -1)
 		row.Text:SetWidth(LAYOUT.CONTENT_WIDTH - leadWidth)
 		row.Text:SetText(title)
-		row.Text:SetAlpha(turnedIn and TURNED_IN_ALPHA or 1)
+		row.turnedIn = turnedIn
 		ColorRow(row, textSource)
 		row.questID = partID
 		row.Band:SetShown(index == position)

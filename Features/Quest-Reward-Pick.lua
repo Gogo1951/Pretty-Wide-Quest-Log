@@ -50,7 +50,10 @@ local function HideElvUICoin()
 	end
 end
 
--- As Pawn decides its green arrow; nil while Pawn can't read the item yet
+--[[
+	Whether Pawn calls a choice an upgrade, as it decides for its green arrow: usable, and better by its
+	scales, or by item level when Pawn shows item level upgrades. Nothing while Pawn can't read the item yet
+]]
 local function IsPawnUpgrade(link, usable)
 	if not (usable and PawnReady()) then
 		return false
@@ -130,6 +133,7 @@ end
 -- Lights the chosen reward through Blizzard's own click, so Complete Quest takes it and skins follow
 local function Pick()
 	waitingForItems = false
+	-- Pick the Best Reward (NPC Dialogue panel) off: nothing is chosen until the player clicks
 	if not ns.db.profile.pickBestReward then
 		return
 	end

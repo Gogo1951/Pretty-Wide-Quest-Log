@@ -1,6 +1,9 @@
 local _, ns = ...
 
--- Every client, with Questie: Missed Dungeon Quests once per visit; a login or reload inside says nothing
+--[[
+	Every client, with Questie: Missed Dungeon Quests, one chat line on the way in. Once per visit: a login
+	or reload inside says nothing, nor does a loading screen inside the same dungeon
+]]
 
 local L = ns.L
 

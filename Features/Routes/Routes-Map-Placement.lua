@@ -11,7 +11,12 @@ local spreadPins = {}
 -- A map change zooms the canvas out before its pins redraw, so a zoom can come while spreadPins hold the last map's
 local spreadMapID
 
--- By map and marker: { x, y, offsetX, offsetY }, offsets in marker widths; any redraw while the map is open puts each back
+--[[
+	Where each marker was put since the map opened, by map and marker: { x, y, offsetX, offsetY }, the place
+	it was drawn for and how many marker widths across and down SpreadPins moved it. A redraw while the map
+	is open (an ignore, a replan) puts every marker it has here back where it was, so nothing moves under the
+	mouse; closing the map forgets them all
+]]
 local lockedPlaces = {}
 
 local function LockedPlaces(mapID)
@@ -44,9 +49,15 @@ local function IsTravel(pin)
 end
 
 --[[
-	Overlaps move apart so each keeps its own hover and right-click: a new marker takes the first clear honeycomb
-	cell round its place, so a pile packs tight. Only new markers are placed; the rest go back (lockedPlaces).
-	Runs on every frame of a zoom, so its working lists are wiped rather than made anew
+	Markers that overlap are moved apart, so each keeps its own hover and right-click: in the order drawn
+	(the route's waypoints, then the camps), one whose middle comes within SPREAD_OVERLAP of a marker already
+	placed takes the first clear cell of a honeycomb around its own place (HONEYCOMB), so a pile packs into
+	a tight blob round the spot rather than a row off to one side. Flight paths, flights and changes of zone
+	stay where they are, stacked, placed first so the rest move off them. Worked out in the canvas's pixels
+	at this zoom. Only a marker new since the map opened is placed: every other goes back where it was
+	(lockedPlaces), the same number of marker widths off at any zoom, so a click, a replan or a zoom never
+	moves one. The line still runs to where each was drawn for. It runs on every frame of a zoom, so its
+	working lists are kept and wiped rather than made anew
 ]]
 local newPins, placedX, placedY, placedSize = {}, {}, {}, {}
 

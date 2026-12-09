@@ -2,7 +2,8 @@ local _, ns = ...
 
 --[[
 	Every client: Share Quests You Pick Up. Never during another run of shares (ns.sharingQuests), and never
-	once someone in the party has the quest, so a quest shared to you isn't passed back
+	once someone in the party has the quest, so a quest shared to you isn't passed back. A quest taken in
+	combat is shared once combat ends
 ]]
 
 local L = ns.L
@@ -66,6 +67,48 @@ local function ShareTaken(questID)
 	ns:PrintMessage(L["SHARE_ON_PICK_UP_PRINT"]:format(link, table.concat(names, L["LIST_SEPARATOR"])))
 end
 
+--[[
+	Quests taken in combat, shared once combat ends (ns.ShareAfterCombat), one every ns.GetShareInterval()
+	seconds and each asked about again at its turn
+]]
+local waiting = {}
+
+local function ShareWaiting()
+	if InCombatLockdown() then
+		ns.ShareAfterCombat(ShareWaiting)
+		return
+	end
+	if ns.sharingQuests then
+		C_Timer.After(ns.GetShareInterval(), ShareWaiting)
+		return
+	end
+	local questID = table.remove(waiting, 1)
+	if not questID then
+		return
+	end
+	ShareTaken(questID)
+	if #waiting > 0 then
+		C_Timer.After(ns.GetShareInterval(), ShareWaiting)
+	end
+end
+
+local function Wait(questID)
+	for _, waitingID in ipairs(waiting) do
+		if waitingID == questID then
+			return
+		end
+	end
+	waiting[#waiting + 1] = questID
+	if #waiting == 1 then
+		ns.ShareAfterCombat(ShareWaiting)
+	end
+end
+
+-- How many quests taken in combat are waiting to be shared (Manifests.lua)
+function ns.PickUpsWaitingForCombat()
+	return #waiting
+end
+
 ns.shareOnPickUp = {}
 
 -- Core's EVENTS (owner "shareOnPickUp"). QUEST_ACCEPTED has the quest ID last: after the quest log index on clients that send one
@@ -75,6 +118,10 @@ function ns.shareOnPickUp:OnQuestAccepted(...)
 		return
 	end
 	C_Timer.After(SHARE_DELAY, function()
-		ShareTaken(questID)
+		if InCombatLockdown() or #waiting > 0 then
+			Wait(questID)
+		else
+			ShareTaken(questID)
+		end
 	end)
 end

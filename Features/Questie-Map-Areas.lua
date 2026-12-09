@@ -15,7 +15,7 @@ ns.AddWideQuestLogPart(function()
 
 	local CLUSTER_RADIUS = 180 -- Yards from an area's center its spawns lie within, as Questie's own areas
 	local EDGE_PADDING = 35 -- Yards an area reaches past its outermost spawns
-	local SPOT_GAP = ns.LAYOUT.SPACE.LINE -- On screen, between an icon's edge and the least area drawn around it
+	local SPOT_GAP = ns.LAYOUT.SPACE.LINE -- On screen, between a marker's edge and the least area drawn around it
 	local FALLBACK_MIN_RADIUS = 80 -- Yards, for the least area where the map's size on screen isn't known
 	local PADDING_POINTS = ns.LAYOUT.SPACE.SECTION -- Around each spawn, which round off the area's corners
 	local TOUCH_GAP = 15 -- Yards between two areas' edges within which they count as touching, and merge
@@ -296,7 +296,7 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		The least an area reaches from its middle, in yards: SPOT_GAP past the edge of an icon iconSize
+		The least an area reaches from its middle, in yards: SPOT_GAP past the edge of a marker iconSize
 		across, measured with the map zoomed all the way out, so the gap is the same on every zone's map
 	]]
 	local function MinRadius(map, zoneWidth, iconSize)
@@ -351,19 +351,5 @@ ns.AddWideQuestLogPart(function()
 
 		built[objective] = { mapID = mapID, minRadius = minRadius, spawnList = objective.spawnList, areas = areas }
 		return areas
-	end
-
-	-- The corners (0-1) of a circle around x, y (0-1) on the map, SPOT_GAP clear of an icon iconSize across
-	function questMap.SpotOutline(map, x, y, iconSize)
-		local width, height = ZoneSize(map:GetMapID())
-		if not width then
-			return nil
-		end
-		local radius = MinRadius(map, width, iconSize)
-		local outline = {}
-		for i, direction in ipairs(PADDING_DIRECTIONS) do
-			outline[i] = { x = x + direction[1] * radius / width, y = y + direction[2] * radius / height }
-		end
-		return outline
 	end
 end)

@@ -107,7 +107,12 @@ local function KeepsQuestieIcon(questID)
 	return kept
 end
 
--- While the route draws pick-ups every Questie ! hides, whatever its kind, but a many-source drop's
+--[[
+	Questie's ! for a quest to pick up, hidden whatever its kind while the route draws pick-ups (My Quests +
+	Nearby Quest Pickups or All Quests in Zone): dungeon, raid, elite and group quests, ones below Lowest Quest Level and ones
+	whose giver has no place, as much as those with a marker. Only a many-source drop's stays
+	(KeepsQuestieIcon). With Only My Quests the route draws none, so Questie's stay but for those on the route
+]]
 local function IsHiddenPickUp(data, current)
 	return data.Type == "available" and current.allPickUps and not KeepsQuestieIcon(data.Id)
 end
@@ -175,7 +180,9 @@ local function ApplyToPin(pin, current)
 		local hovered = IsRouteIcon(data, current.hoveredObjectives, current.hoveredTurnIns, current.hoveredPickUps)
 		covered = (onRoute or IsPartyIcon(data) or IsHiddenPickUp(data, current)) and not hovered
 	end
-	local hidden = current.hide and isQuestIcon and (covered or IsOtherZonePin(pin, current.zoneMapID))
+	-- A quest hidden from a giver's menu on the docked map (Routes-Ignore.lua) loses its ! whatever the route shows
+	local hiddenQuest = isQuestIcon and data.Type == "available" and routes.IsQuestHidden(data.Id)
+	local hidden = hiddenQuest or (current.hide and isQuestIcon and (covered or IsOtherZonePin(pin, current.zoneMapID)))
 	if hidden then
 		pin:Hide()
 		pin.hiddenByRoute = true

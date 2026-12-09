@@ -23,7 +23,7 @@ local onGiverPage -- Whether the last page QuestInfo drew was the Complete Quest
 -- The coin
 --------------------------------------------------------------------------------
 
--- A reward button's icon: Blizzard's newer buttons and WoW Forever's name it, the Classic quest log's are globals
+-- A reward button's icon: Blizzard's newer buttons and the quest log window's own name it, Blizzard's Classic quest log's are globals
 local function ButtonIcon(button)
 	local name = button.GetName and button:GetName()
 	return button.Icon or (name and _G[name .. "IconTexture"])
@@ -177,7 +177,7 @@ end
 -- Items loading
 --------------------------------------------------------------------------------
 
--- An item a page was waiting on has loaded: mark it again. WoW Forever's quest log redraws itself
+-- An item a page was waiting on has loaded: mark it again. The quest log window redraws itself (Forever-Quest-Details-Rewards.lua)
 function rewardCoin:OnGetItemInfoReceived()
 	if waiting.giver then
 		MarkGiverPage()

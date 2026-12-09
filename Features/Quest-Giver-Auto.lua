@@ -3,7 +3,7 @@ local _, ns = ...
 --[[
 	Every client: Accept Quests Automatically and Turn In Quests Automatically (NPC Dialogue). Accepting takes
 	what the route's quest type and level rules would guide the player to pick up, and every quest the player
-	added to the route themselves; a turn-in with a choice of rewards waits. Shift held at any point while
+	added to the route themselves; a turn-in with a choice of rewards, or one that costs gold, waits. Shift held at any point while
 	talking to a quest giver leaves every click to the player for the rest of that conversation, until its
 	windows close
 ]]
@@ -66,12 +66,16 @@ local function NoYield() end
 --[[
 	What to Route's quest type rules (Handling) and Quest Difficulty's levels; Plan Ahead and Search Range don't
 	apply. A quest the player added to the route (Zone Info's wanted pick-ups, a right-clicked Add to the Route)
-	skips both, as on the route (Routes-Pick-Ups.lua). Never without Routes and Questie, which those rules read
+	skips both, as on the route (Routes-Pick-Up-Rules.lua). A quest hidden from a giver's menu, or whose pick-up was
+	ignored, is never taken, as the route leaves both out. Never without Routes and Questie, which those rules read
 ]]
 local function WouldRoute(questID)
 	local routes = ns.routes
 	local helpers = routes and routes.pickUpHelpers
 	if helpers and type(questID) == "number" and questID > 0 then
+		if routes.IsQuestHidden(questID) or routes.skipped[questID .. ":pickUp"] then
+			return false
+		end
 		local zoneInfoData = ns.zoneInfoData
 		if routes.added[questID .. ":pickUp"] or (zoneInfoData and zoneInfoData.IsWanted(questID)) then
 			return true
@@ -108,6 +112,10 @@ end
 
 function questGiverAuto:OnQuestProgress()
 	NoteShift()
+	-- A turn-in that costs gold stays open for the player
+	if (GetQuestMoneyToGet() or 0) > 0 then
+		return
+	end
 	if IsTurnInOn() and IsQuestCompletable() then
 		CompleteQuest()
 	end

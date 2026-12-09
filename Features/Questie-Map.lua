@@ -1,10 +1,11 @@
 local _, ns = ...
 
 --[[
-	Every client: the selected quest's Questie icons drawn again on the docked map (Quest-Map.lua), with a
-	dropdown for a quest whose icons span several zones. An objective's icons give way to its areas where it
-	has them (Questie-Map-Areas.lua), and hovering one shows its tooltip (Questie-Map-Tooltip.lua). Each
-	client's own map file decides what the map shows when Questie has no icons for the quest
+	Every client: the selected quest's Questie icons drawn again on the docked map (Quest-Map.lua), each as
+	the route's marker for it on the world map, with a zone picker for a quest whose icons span several
+	zones. An objective's icons give way to its areas where it has them (Questie-Map-Areas.lua), and hovering
+	a marker shows its tooltip (Questie-Map-Tooltip.lua). Forever-Quest-Map.lua decides what the map shows
+	when Questie has no icons for the quest
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -17,9 +18,7 @@ ns.AddWideQuestLogPart(function()
 
 	local PIN_TEMPLATE = "PrettyWideQuestLogQuestiePinTemplate"
 	questMap.QUESTIE_PIN_TEMPLATE = PIN_TEMPLATE -- For the pins' tooltip (Questie-Map-Tooltip.lua)
-	local ICON_SIZE = 16 -- Sized for a UI scale of 1, on the doubling scale; before Questie's scale for the icon's kind
 	local REFRESH_DELAY = 0.2 -- Questie draws in batches over several frames
-	local ZONE_DROPDOWN_WIDTH = 176
 
 	local shownQuestID
 
@@ -89,84 +88,95 @@ ns.AddWideQuestLogPart(function()
 	-- Map layer
 	--------------------------------------------------------------------------------
 
-	local GLOW_SCALE = 1.13 -- Of the icon, as Questie sizes its glow
+	-- A stand-in for the world map's width until it has been laid out: the width of Blizzard's map art
+	local WORLD_MAP_FALLBACK_WIDTH = 1002
 
 	--[[
-		The colored glow Questie draws behind an objective's icons, in the color it gave that objective. Taken
-		from the icon's data rather than its glow texture, which Questie only shows once the world map has
-		been opened
+		How large a marker is drawn on this map, with the map zoomed all the way out: the route's marker on
+		the world map (Routes-Map.lua's MarkerSize, times its STOP_SIZE), times this map's width over the world
+		map's, so a disc covers as much of the zone on both. The world map's marker size is in the world map's
+		own scale, as its width is. Never smaller on screen than that marker on the world map, so a small map
+		keeps its icons as big as the world map's
 	]]
-	local function SetGlow(pin, icon, size)
-		local data = icon.data
-		local color = data.ObjectiveData and data.ObjectiveData.Color
-		local profile = Questie and Questie.db and Questie.db.profile
-		local glowTexture = icon.glowTexture
-		if
-			not (color and glowTexture and profile and profile.alwaysGlowMap)
-			or data.Type == "available"
-			or data.Type == "complete"
-		then
-			pin.Glow:Hide()
-			return
+	local function MarkerSize(map)
+		local routes = ns.routes
+		local settings = routes.Settings()
+		local scale = settings.markerScale
+		if routes.IsWideMap(map:GetMapID()) then
+			scale = settings.wideMarkerScale * routes.WIDE_MAP_SCALE
 		end
-		local _, _, _, alpha = icon.texture:GetVertexColor()
-		pin.Glow:SetTexture(glowTexture:GetTexture())
-		pin.Glow:SetVertexColor(color[1], color[2], color[3], alpha or 1)
-		pin.Glow:SetSize(size * GLOW_SCALE, size * GLOW_SCALE)
-		pin.Glow:Show()
+		local worldMap = WorldMapFrame
+		local worldWidth = worldMap and worldMap.ScrollContainer and worldMap.ScrollContainer:GetWidth() or 0
+		if worldWidth <= 0 then
+			worldWidth = WORLD_MAP_FALLBACK_WIDTH
+		end
+		local worldScale = worldMap and worldMap:GetEffectiveScale() or UIParent:GetEffectiveScale()
+		local worldSize = routes.STOP_SIZE * scale * UIParent:GetEffectiveScale() / worldScale
+		local fitted = worldSize * map.ScrollContainer:GetWidth() / worldWidth
+		local smallest = routes.STOP_SIZE * scale * UIParent:GetEffectiveScale() / map:GetEffectiveScale()
+		return math.max(fitted, smallest)
 	end
 
 	--[[
-		How large one of Questie's icons is drawn on this map, with the map zoomed all the way out. Questie's
-		scale for the icon's kind keeps givers, objectives and turn-ins in proportion; its Global Scale,
-		which sizes its own world map icons, is left out
+		A giver's menu (Routes-Map-Menu.lua): the giver's name, then their quests to pick up as the quest list
+		names them, "[45] A Strange Request" in its level's color, one space in as the add-on's tooltip rows
+		are. A click on a quest hides it (routes.HideQuest), which the hint row under them says. Nothing once
+		the pin shows another giver, which closes the menu
 	]]
-	local function IconSize(icon)
-		local data = icon.data
-		return ICON_SIZE * (data.GetIconScale and data:GetIconScale() or 1)
-	end
-
-	--[[
-		A giver's quests to pick up as the quest list names them, "[45] A Strange Request" in its level's
-		color, under the giver's name, one space in as the add-on's tooltip rows are
-	]]
-	local function ShowGiverTooltip(pin)
-		local giver = pin.giver
-		GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-		if giver.name then
-			GameTooltip:AddLine(giver.name, ns.GetColorRGB("TITLE"))
+	local function GiverMenuEntries(pin, giver)
+		if pin.giver ~= giver then
+			return nil
 		end
+		local routes = ns.routes
+		local rows = routes.MapMenuRows()
+		rows:AddLine(giver.name or " ")
+		rows:MakeHeader()
+		local mapID = pin:GetMap() and pin:GetMap():GetMapID()
+		local hide
 		for _, quest in ipairs(giver.quests) do
 			local tagID, isElite = ns.GetQuestTagByID(quest.Id)
 			local title = ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite))
 			local color = ns.QuestColor(quest.Id, quest.level)
-			GameTooltip:AddLine(" " .. title, color.r, color.g, color.b)
+			local questID = quest.Id
+			hide = function()
+				routes.HideQuest(questID, mapID)
+			end
+			rows:Add({ kind = "action", left = " " .. title, leftColor = { color.r, color.g, color.b }, action = hide })
 		end
-		GameTooltip:Show()
+		-- The hint hides the quest itself when there's only one
+		rows:AddHints({ { ns.L["ROUTES_CLICK_LEFT"], ns.L["HIDE_QUEST"], #giver.quests == 1 and hide or nil } })
+		return rows.entries
+	end
+
+	local function OpenGiverMenu(pin)
+		local giver = pin.giver
+		ns.routes.OpenMapMenu(pin, giver, function()
+			return GiverMenuEntries(pin, giver)
+		end)
 	end
 
 	--[[
-		One of Questie's icons drawn again at x, y (0-1), a marker for an area in that icon's look, or with
-		giver a quest giver's marker in a zone looked at from Zone Info (Givers, below)
+		One of Questie's icons drawn again at x, y (0-1) as the route's marker for it (routes.ApplyQuestieIconLook,
+		Routes-Stop-Look.lua), with Questie's icon on it at half its size: a marker for an area with that icon,
+		or with giver a quest giver's marker in a zone looked at from Zone Info (Givers, below)
 	]]
 	local function AddPin(map, icon, x, y, area, giver)
 		local pin = map:AcquirePin(PIN_TEMPLATE)
 		pin.data = icon.data
 		pin.area = area
 		pin.giver = giver
-		local size = IconSize(icon)
+		local size = MarkerSize(map)
 		pin:SetSize(size, size)
-		pin.Texture:SetTexture(icon.texture:GetTexture())
-		pin.Texture:SetTexCoord(icon.texture:GetTexCoord())
-		pin.Texture:SetVertexColor(icon.texture:GetVertexColor())
-		SetGlow(pin, icon, size)
-		pin:SetScript("OnEnter", giver and ShowGiverTooltip or questMap.ShowPinTooltip)
-		pin:SetScript("OnLeave", GameTooltip_Hide)
+		pin.Icon:SetSize(size / 2, size / 2)
+		ns.routes.ApplyQuestieIconLook(pin, icon.data, icon.texture:GetTexture())
+		-- A giver's menu closes itself once the cursor has left it and the pin (Routes-Map-Menu.lua)
+		pin:SetScript("OnEnter", giver and OpenGiverMenu or questMap.ShowPinTooltip)
+		pin:SetScript("OnLeave", not giver and GameTooltip_Hide or nil)
 		pin:UseFrameLevelType("PIN_FRAME_LEVEL_ACTIVE_QUEST")
 		pin:ApplyFrameLevel()
 		--[[
 			The map draws its pins at its own zoom, which shrinks them with the map; these keep them the size
-			set above, growing a little as the map zooms in, as Questie's world map pins do
+			set above, growing a little as the map zooms in, as the route's markers on the world map do
 		]]
 		pin:SetScalingLimits(1, 1.0, 1.2)
 		pin:SetPosition(x, y)
@@ -180,8 +190,6 @@ ns.AddWideQuestLogPart(function()
 			return objective
 		end
 	end
-
-	local TURN_IN_COLOR = { ns.GetColorRGB("TITLE") } -- The gold of the turn-in's question mark, and a giver's exclamation mark
 
 	--------------------------------------------------------------------------------
 	-- Quest givers in a zone looked at from Zone Info
@@ -217,6 +225,7 @@ ns.AddWideQuestLogPart(function()
 				and data
 				and data.Type == "available"
 				and data.QuestData
+				and not (ns.routes and ns.routes.IsQuestHidden(data.Id)) -- Hidden from a giver's menu
 				and IsShownIcon(icon)
 			then
 				local questID = data.Id
@@ -256,11 +265,10 @@ ns.AddWideQuestLogPart(function()
 
 	--[[
 		With Show Objective Areas on, each objective Questie has spawns for on the map is drawn as its areas
-		(Questie-Map-Areas.lua), one marker in each in the look of one of its icons there, in place of its
-		icons. The rest of the quest's icons, the turn-in among them, are drawn as Questie draws them, each
-		in a small circle of its own so it stands out as well. In a zone looked at from Zone Info, every
-		giver of a quest to pick up there gets a marker, in a gold circle as the turn-in has, under the quest's
-		own icons. questMap.areaCount is how many areas and circles are shaded, for the Quest Map Context report
+		(Questie-Map-Areas.lua), shaded under one marker in each with one of its icons there, in place of its
+		icons. The rest of the quest's icons, the turn-in among them, each get a marker of their own. In a zone
+		looked at from Zone Info, every giver of a quest to pick up there gets a marker, under the quest's own.
+		questMap.areaCount is how many areas are shaded, for the Quest Map Context report
 	]]
 	local questieProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 
@@ -283,10 +291,6 @@ ns.AddWideQuestLogPart(function()
 		if self.showsGivers then
 			for _, giver in ipairs(Givers(mapID)) do
 				AddPin(map, giver.icon, giver.x, giver.y, nil, giver)
-				local outline = showAreas and questMap.SpotOutline(map, giver.x, giver.y, IconSize(giver.icon))
-				if outline then
-					shapes[#shapes + 1] = { color = TURN_IN_COLOR, x = giver.x, y = giver.y, outline = outline }
-				end
 			end
 		end
 
@@ -306,7 +310,7 @@ ns.AddWideQuestLogPart(function()
 		local areasByObjective = {}
 		for _, objective in ipairs(objectives) do
 			local objectiveIconList = objectiveIcons[objective]
-			local areas = questMap.ObjectiveAreas(objective, map, IconSize(objectiveIconList[1]))
+			local areas = questMap.ObjectiveAreas(objective, map, MarkerSize(map))
 			if #areas > 0 then
 				areasByObjective[objective] = areas
 				for _, area in ipairs(areas) do
@@ -324,16 +328,9 @@ ns.AddWideQuestLogPart(function()
 		end
 
 		for _, entry in ipairs(icons) do
-			local data = entry.icon.data
-			local objective = SpawnObjective(data)
+			local objective = SpawnObjective(entry.icon.data)
 			if not (objective and areasByObjective[objective]) then
 				AddPin(map, entry.icon, entry.x, entry.y)
-				local outline = showAreas and questMap.SpotOutline(map, entry.x, entry.y, IconSize(entry.icon))
-				if outline then
-					local color = data.Type == "complete" and TURN_IN_COLOR
-						or (data.ObjectiveData and data.ObjectiveData.Color)
-					shapes[#shapes + 1] = { color = color, x = entry.x, y = entry.y, outline = outline }
-				end
 			end
 		end
 
@@ -352,15 +349,10 @@ ns.AddWideQuestLogPart(function()
 	local zoneChanged -- Whether ShowZone moved the map, which already redrew Questie's icons with every layer
 
 	--[[
-		A quest with icons in more than one zone gets a dropdown on the map to pick between them. With Zone
-		Info on (Zone-Info.lua) it's always there, as Zone Info's zone menu too
+		The zone's name over the map (Quest-Map.lua) opens a picker for a quest with icons in more than one
+		zone. With Zone Info on (Zone-Info.lua) it always does, as Zone Info's zone menu too
 	]]
-	local zoneDropdown = CreateFrame("DropdownButton", nil, questMap.holder, "WowStyle2DropdownTemplate")
-	zoneDropdown:SetPoint("TOPLEFT", canvas, "TOPLEFT", ns.LAYOUT.SPACE.NEAR, -ns.LAYOUT.SPACE.NEAR)
-	zoneDropdown:SetWidth(ZONE_DROPDOWN_WIDTH)
-	zoneDropdown:SetFrameLevel(canvas:GetFrameLevel() + 10)
-	zoneDropdown:Hide()
-	questMap.zoneDropdown = zoneDropdown
+	local zoneButton = questMap.zoneButton
 
 	local function ZoneName(mapID)
 		local mapInfo = C_Map.GetMapInfo(mapID)
@@ -370,7 +362,7 @@ ns.AddWideQuestLogPart(function()
 	--[[
 		While Zone Info's menu has another zone picked (questMap.browseMapID), the map stays on it, and the
 		selected quest's icons there still draw. questMap.onZoneShown, where set, hears each zone the map is put on.
-		The dropdown names the zone shown, which one zone can be under several of Zone Info's groups at once
+		The header names the zone shown, which one zone can be under several of Zone Info's groups at once
 	]]
 	local function ShowZone(mapID)
 		mapID = questMap.browseMapID or mapID
@@ -382,8 +374,8 @@ ns.AddWideQuestLogPart(function()
 			questieProvider:RefreshAllData()
 			zoneChanged = true
 		end
-		if zoneDropdown.OverrideText and mapID then
-			zoneDropdown:OverrideText(ZoneName(mapID))
+		if mapID then
+			questMap.SetZoneName(ZoneName(mapID))
 		end
 		if questMap.onZoneShown then
 			questMap.onZoneShown(mapID)
@@ -396,8 +388,8 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		One of the selected quest's zones, from the dropdown or from Zone Info's menu: the map goes there and
-		stays while the quest stays selected, ending any look at another zone. Returns whether it was one
+		One of the selected quest's zones, from the zone picker, whose rows Zone Info's add to: the map goes there
+		and stays while the quest stays selected, ending any look at another zone. Returns whether it was one
 	]]
 	function questMap.PickQuestZone(mapID)
 		if not tContains(zones, mapID) then
@@ -412,7 +404,7 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	-- On the menu plate (Routes-Arrow-Menu-Panel.lua), made on first use as Routes loads after this file
-	local PICKER_CLOSE_DELAY = 0.5 -- Seconds it stays once the cursor leaves it, its flyout and the dropdown
+	local PICKER_CLOSE_DELAY = 0.5 -- Seconds it stays once the cursor leaves it, its flyout and the zone's name
 	local FLYOUT_MAX_HEIGHT = 512
 	local picker, pickerOver = nil, 0
 
@@ -433,9 +425,9 @@ ns.AddWideQuestLogPart(function()
 		picker.OnAction, flyout.OnAction = ClosePicker, ClosePicker
 		picker:SetScript("OnUpdate", function(self)
 			local routes = ns.routes
-			if not zoneDropdown:IsVisible() then
+			if not (zoneButton:IsVisible() and zoneButton:IsMouseEnabled()) then
 				self:Hide()
-			elseif routes.IsCursorOver(self) or routes.IsCursorOver(zoneDropdown) or routes.IsCursorOver(flyout) then
+			elseif routes.IsCursorOver(self) or routes.IsCursorOver(zoneButton) or routes.IsCursorOver(flyout) then
 				pickerOver = GetTime()
 			elseif GetTime() - pickerOver > PICKER_CLOSE_DELAY then
 				self:Hide()
@@ -493,10 +485,28 @@ ns.AddWideQuestLogPart(function()
 		if zoneInfo then
 			questMap.ZoneInfoMenuEntries(entries, flyouts, ZoneChoice)
 		end
+		-- Only while the zone shown has quests hidden from a giver's menu (routes.HideQuest)
+		local mapID = shownMapID
+		if mapID and ns.routes.HiddenQuestCount(mapID) > 0 then
+			if entries[#entries].kind ~= "spacer" then
+				entries[#entries + 1] = { kind = "spacer" }
+			end
+			entries[#entries + 1] = {
+				kind = "action",
+				left = ns.L["RESTORE_HIDDEN_QUESTS"],
+				leftColor = "INFO",
+				action = function()
+					ns.routes.RestoreHiddenQuests(mapID)
+				end,
+			}
+		end
 		return entries, flyouts
 	end
 
-	-- Rebuilt only while it shows: with Zone Info on it reads every available quest's zone
+	--[[
+		The menu is worked out when it opens, or at once while it's open, rather than on every refresh: with
+		Zone Info on it reads every available quest's zone, and the map refreshes each time Questie moves an icon
+	]]
 	local function FillPicker()
 		local panel = Picker()
 		local panels = ns.routes.arrowMenuPanels
@@ -520,15 +530,12 @@ ns.AddWideQuestLogPart(function()
 		panel.shownKey = nil
 		FillPicker()
 		panel:ClearAllPoints()
-		panel:SetPoint("TOPLEFT", zoneDropdown, "BOTTOMLEFT", 0, -ns.LAYOUT.SPACE.TIGHT)
+		panel:SetPoint("TOPLEFT", zoneButton, "BOTTOMLEFT", 0, -ns.LAYOUT.SPACE.TIGHT)
 		pickerOver = GetTime()
 		panel:Show()
 	end
 
-	zoneDropdown:HookScript("OnMouseDown", function()
-		if IsShiftKeyDown() then
-			return -- As Blizzard's dropdown ignores a Shift-click
-		end
+	zoneButton:SetScript("OnClick", function()
 		if picker and picker:IsShown() then
 			ClosePicker()
 		else
@@ -536,17 +543,21 @@ ns.AddWideQuestLogPart(function()
 		end
 	end)
 
-	-- Shown for a quest across zones, and always while Zone Info shows; an open menu shows the change
-	local function UpdateZoneDropdown()
-		zoneDropdown:SetShown(#zones > 1 or questMap.zoneInfoShown or false)
+	--[[
+		Opens for a quest across zones, always while Zone Info shows, and while the zone shown has hidden quests
+		to restore; an open menu shows the change
+	]]
+	local function UpdateZonePicker()
+		local hidden = shownMapID and ns.routes and ns.routes.HiddenQuestCount(shownMapID) > 0
+		questMap.SetZonePickable(#zones > 1 or questMap.zoneInfoShown or hidden or false)
 		if picker and picker:IsShown() then
 			FillPicker()
 		end
 	end
-	hooksecurefunc(questMap, "SetZoneInfoShown", UpdateZoneDropdown)
+	hooksecurefunc(questMap, "SetZoneInfoShown", UpdateZonePicker)
 
 	--[[
-		Puts the map on a quest from Questie's icons: the zone picked from the dropdown while the quest stays
+		Puts the map on a quest from Questie's icons: the zone picked from the zone picker while the quest stays
 		selected, otherwise the player's zone when the quest has icons there, otherwise the zone holding most
 		of them, otherwise fallbackMapID: a map ID, or a function returning one, asked only then.
 		questMap.questieQuestID is the quest while Questie has icons for it. Returns whether it has any
@@ -573,7 +584,7 @@ ns.AddWideQuestLogPart(function()
 			mapID = playerMapID
 		end
 		ShowZone(mapID)
-		UpdateZoneDropdown()
+		UpdateZonePicker()
 
 		local hasIcons = #zones > 0
 		questMap.questieQuestID = hasIcons and questID or nil
@@ -602,8 +613,14 @@ ns.AddWideQuestLogPart(function()
 		end)
 	end
 
-	-- The circles around icons are sized for the map's size on screen, so a resized map draws them again
+	--[[
+		The markers are sized by this map's width over the world map's, and the areas reach clear of them, so
+		either map resized draws them again
+	]]
 	canvas.ScrollContainer:HookScript("OnSizeChanged", questMap.RequestRefresh)
+	if WorldMapFrame and WorldMapFrame.ScrollContainer then
+		WorldMapFrame.ScrollContainer:HookScript("OnSizeChanged", questMap.RequestRefresh)
+	end
 
 	if hereBeDragonsPins then
 		for _, name in ipairs({

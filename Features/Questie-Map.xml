@@ -1,26 +1,31 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!--
-		One of Questie's quest icons, drawn again on the map. The canvas makes its pins from a named
-		template, which only XML can declare
+		One of Questie's quest icons, drawn again on the map as the route's marker on the world map: the disc,
+		its ring and Questie's icon on it, as Routes.xml's stop template has them, sized and styled in
+		Questie-Map.lua. The canvas makes its pins from a named template, which only XML can declare
 	-->
 	<Frame name="PrettyWideQuestLogQuestiePinTemplate" mixin="PrettyWideQuestLogPinMixin" enableMouse="true" virtual="true">
-		<Size x="12" y="12"/>
+		<Size x="32" y="32"/>
 		<Layers>
-			<Layer level="ARTWORK" textureSubLevel="-1">
-				<Texture parentKey="Glow" hidden="true">
+			<Layer level="ARTWORK">
+				<Texture parentKey="Disc" file="Interface\AddOns\Pretty-Wide-Quest-Log\Includes\Images\Route-Stop" setAllPoints="true"/>
+			</Layer>
+			<Layer level="ARTWORK" textureSubLevel="1">
+				<Texture parentKey="Ring" file="Interface\AddOns\Pretty-Wide-Quest-Log\Includes\Images\Route-Stop-Ring" setAllPoints="true" hidden="true"/>
+			</Layer>
+			<Layer level="ARTWORK" textureSubLevel="2">
+				<Texture parentKey="Icon">
+					<Size x="16" y="16"/>
 					<Anchors>
 						<Anchor point="CENTER"/>
 					</Anchors>
 				</Texture>
 			</Layer>
-			<Layer level="ARTWORK">
-				<Texture parentKey="Texture" setAllPoints="true"/>
-			</Layer>
 		</Layers>
 	</Frame>
 	<!--
 		The layer the selected quest's objective areas are drawn on, as large as the map
-		(Questie-Map-Area-Layer.lua). It takes no mouse, so dragging the map and hovering the icons above it pass
+		(Questie-Map-Area-Layer.lua). It takes no mouse, so dragging the map and hovering the markers above it pass
 		straight through
 	-->
 	<Frame name="PrettyWideQuestLogAreaPinTemplate" mixin="PrettyWideQuestLogPinMixin" virtual="true"/>

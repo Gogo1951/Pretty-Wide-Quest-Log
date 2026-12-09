@@ -2,9 +2,9 @@ local _, ns = ...
 
 --[[
 	Routes: the Quest Arrow's menu, laid out as WIM's whisper list is: a dark plate with angled corners and a
-	row for each thing to do. The mouse over the arrow opens it SPACE.TIGHT under the arrow's list, or above
-	the arrow in the lower half of the screen. It stays open while the cursor is on the arrow or the menu and
-	closes CLOSE_DELAY after the cursor leaves both; Escape closes it.
+	row for each thing to do. It opens off the Options line the arrow shows while it's active, beside the
+	line as a flyout opens beside its label (Active, and the Options line, below). Escape closes it; the arrow
+	going inactive and the start of combat close it too.
 ]]
 
 local routes = ns.routes
@@ -71,7 +71,10 @@ local function ArrowObjective()
 	return MenuTasks(routes.arrowTarget)[1]
 end
 
--- Nothing while it says Join Up with Group, which the setting turns off, not a click
+--[[
+	Right-click on the arrow (Routes-Arrow.lua): leaves the objective it shows first off the route. Nothing
+	while it says Join Up with Group, which the setting turns off, not a click
+]]
 function routes.IgnoreArrowObjective()
 	if routes.groupUpTarget then
 		return
@@ -88,7 +91,10 @@ end
 
 local EntriesKey = panels.EntriesKey
 
--- One choice of several, as Menu-Kit's are
+--[[
+	One choice of several, as Menu-Kit's are: the chosen one light yellow with a check on its left, matching
+	the value on the row that opened it, the others white, each keeping the check's room
+]]
 local function ChoiceEntry(left, chosen, action)
 	return {
 		kind = "choice",
@@ -218,9 +224,7 @@ local function Entries()
 		})
 	end
 
-	Add({ kind = "header", left = L["TAB_QUEST_ARROW"], right = L["ADDON_SHORT_NAME"], rightColor = "MUTED" })
-	Add({ kind = "spacer" })
-
+	-- No title: it opens off the arrow's Options line, as Buff Duty's Options menu has none
 	-- Plan, Arrow, Show on Zone Map and Ignore, each a flyout (RouteEntries, ShowEntries, MapEntries, IgnoredEntries)
 	Submenu(L["ROUTES_MENU_SECTION_ROUTE"], "route", PlanAheadName())
 	Submenu(L["ROUTES_MENU_SECTION_SHOW"], "show", ShowCounts(), "TEXT")
@@ -401,53 +405,133 @@ function routes.RefreshArrowMenu()
 end
 
 --------------------------------------------------------------------------------
--- Opening and closing
+-- Active, and the Options line
 --------------------------------------------------------------------------------
 
--- Under the arrow's list, or above the arrow in the lower half of the screen, so it opens toward the middle
-local function Place()
-	local arrow = routes.arrowFrame
-	menu:ClearAllPoints()
-	local _, centerY = arrow:GetCenter()
-	local scale = arrow:GetEffectiveScale() / UIParent:GetEffectiveScale()
-	if not centerY or centerY * scale > UIParent:GetHeight() / 2 then
-		menu:SetPoint("TOP", arrow, "BOTTOM", 0, -SPACE.TIGHT)
-	else
-		menu:SetPoint("BOTTOM", arrow, "TOP", 0, SPACE.TIGHT)
+--[[
+	The arrow takes focus as Good to Go's Buff Duty window does. Inactive, hovering it opens nothing. A rest on
+	it (routes.OpenOnRest) or a Left-Click that wasn't a drag (Routes-Arrow.lua) makes it active, and an
+	Options line shows under its list; the line opens the menu beside it on a rest, or at once on a click. It
+	goes inactive CLOSE_DELAY after the cursor leaves the arrow, the line and the menu, as it hides, and as
+	combat starts (Routes-Arrow-Menu-Panel.lua), taking the line and the menu with it
+]]
+local arrow = routes.arrowFrame
+local optionsLine = panels.AddOptionsLine(arrow, OPTIONS)
+local active, lastOver, sinceRefresh = false, 0, 0
+
+-- Under the list, its label lined up with the list's left edge and its arrow with the counts' right
+local function PlaceOptionsLine()
+	local inset = (arrow.hitInset or 0) - panels.LINE_TEXT_INSET
+	local spare = routes.ARROW_LAYOUT.WIDTH - 2 * inset - optionsLine.minWidth
+	if spare < 0 then
+		inset = inset + spare / 2
 	end
+	if inset == optionsLine.inset then
+		return
+	end
+	optionsLine.inset = inset
+	optionsLine:ClearAllPoints()
+	optionsLine:SetPoint("TOPLEFT", arrow, "BOTTOMLEFT", inset, -SPACE.NEAR)
+	optionsLine:SetPoint("TOPRIGHT", arrow, "BOTTOMRIGHT", -inset, -SPACE.NEAR)
 end
 
-local lastOver, sinceRefresh = 0, 0
+local function Place()
+	menu:ClearAllPoints()
+	panels.PlaceFlyout(optionsLine, menu)
+end
 
-menu:SetScript("OnUpdate", function(self, elapsed)
-	if not routes.arrowFrame:IsVisible() then
-		self:Hide()
+-- The line stays lit while its menu is open, as a label's does
+local function ShowMenu()
+	if not active then
 		return
 	end
-	local now = GetTime()
-	-- Read from the cursor's position, so a controller's on-screen cursor keeps it open too
-	if routes.IsCursorOver(self) or routes.IsMouseOverArrow() or routes.IsCursorOver(submenu) then
-		lastOver = now
-	elseif now - lastOver > CLOSE_DELAY then
-		self:Hide()
-		return
-	end
-	sinceRefresh = sinceRefresh + elapsed
-	if sinceRefresh >= REFRESH_INTERVAL then
-		sinceRefresh = 0
-		routes.RefreshArrowMenu()
-	end
-end)
-
-function routes.ShowArrowMenu()
-	lastOver, sinceRefresh = GetTime(), 0
 	if not menu:IsShown() then
-		menu.shownKey = nil
+		menu.shownKey, sinceRefresh = nil, 0
 		Place()
 		menu:Show()
+		optionsLine:LockHighlight()
 	end
 	routes.RefreshArrowMenu()
 end
+
+menu:HookScript("OnHide", function()
+	optionsLine:UnlockHighlight()
+end)
+
+function routes.ActivateArrow()
+	lastOver = GetTime()
+	if active or not arrow:IsVisible() then
+		return
+	end
+	active = true
+	optionsLine.inset = nil
+	PlaceOptionsLine()
+	optionsLine:Show()
+end
+
+function routes.BlurArrow()
+	if not active then
+		return
+	end
+	active = false
+	routes.CancelRest(optionsLine)
+	menu:Hide()
+	optionsLine:Hide()
+end
+
+function routes.IsArrowActive()
+	return active
+end
+
+-- The Options line's bottom in the arrow's units from its top, for the shade to reach round, or nil while hidden
+function routes.ArrowOptionsBottom()
+	if not optionsLine:IsShown() then
+		return nil
+	end
+	return arrow:GetHeight() + SPACE.NEAR + optionsLine:GetHeight(), optionsLine.inset
+end
+
+optionsLine:SetScript("OnEnter", function(self)
+	if not menu:IsShown() then
+		routes.OpenOnRest(self, ShowMenu)
+	end
+end)
+optionsLine:SetScript("OnClick", function(self)
+	routes.CancelRest(self)
+	ShowMenu()
+end)
+
+arrow:HookScript("OnHide", routes.BlurArrow)
+
+-- The watch on the arrow while it's active, and the menu's rows kept current while it's open
+local watcher = CreateFrame("Frame", nil, arrow)
+watcher:SetScript("OnUpdate", function(_, elapsed)
+	if not active then
+		return
+	end
+	PlaceOptionsLine() -- The list grows and shrinks as the player works
+	local now = GetTime()
+	-- Read from the cursor's position, so a controller's on-screen cursor keeps it active too
+	if
+		routes.IsMouseOverArrow()
+		or routes.IsCursorOver(optionsLine)
+		or routes.IsCursorOver(menu)
+		or routes.IsCursorOver(submenu)
+		or arrow.moving
+	then
+		lastOver = now
+	elseif now - lastOver > CLOSE_DELAY then
+		routes.BlurArrow()
+		return
+	end
+	if menu:IsShown() then
+		sinceRefresh = sinceRefresh + elapsed
+		if sinceRefresh >= REFRESH_INTERVAL then
+			sinceRefresh = 0
+			routes.RefreshArrowMenu()
+		end
+	end
+end)
 
 function routes.HideArrowMenu()
 	menu:Hide()

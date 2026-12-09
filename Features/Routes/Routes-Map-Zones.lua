@@ -306,7 +306,7 @@ function routes.ZoneGroups(mapID, camps)
 	if available and QuestieDB then
 		local log, settings, plans = routes.QuestLog(), routes.Settings(), routes.PlansPickUps()
 		for questID, shown in pairs(available) do
-			if shown and not helpers.IsTakenOrDone(questID, log) then
+			if shown and not routes.IsQuestHidden(questID) and not helpers.IsTakenOrDone(questID, log) then
 				local zones = QuestZones(QuestieDB, questID)
 				-- As a zone's map draws them (routes.ZonePickUps), less the group, dungeon and raid quests
 				if
@@ -395,7 +395,12 @@ function routes.ZonePickUps(mapID, have, routeZone)
 	local log, settings = routes.QuestLog(), routes.Settings()
 	for questID, shown in pairs(available) do
 		local key = questID .. ":pickUp"
-		if shown and not have[key] and not helpers.IsTakenOrDone(questID, log) then
+		if
+			shown
+			and not have[key]
+			and not routes.IsQuestHidden(questID)
+			and not helpers.IsTakenOrDone(questID, log)
+		then
 			local inZone = false
 			for _, starterZone in ipairs(QuestZones(QuestieDB, questID)) do
 				inZone = inZone or routes.IsInZone(starterZone, zone)
@@ -461,6 +466,7 @@ function routes.ZoneMenuEntries(group)
 	rows:Add({ kind = "header", left = group.name, right = L["ADDON_SHORT_NAME"], rightColor = "MUTED" })
 	rows:Add({ kind = "spacer" })
 	local textRed, textGreen, textBlue = ns.GetColorRGB("TEXT")
+	-- Every count on the right is light yellow, as a menu's values are
 	local valueRed, valueGreen, valueBlue = ns.GetColorRGB("VALUE")
 	-- Group, dungeon and raid quests first, in the dungeon ring blue, as Questie's ! for them is hidden
 	local groupCount = group.groupCount or 0

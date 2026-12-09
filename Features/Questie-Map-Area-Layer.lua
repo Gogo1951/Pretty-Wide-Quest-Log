@@ -2,15 +2,15 @@ local _, ns = ...
 
 --[[
 	Every client: the layer the objective areas Questie-Map-Areas.lua works out are drawn on, under
-	Questie's icons on the map
+	the markers on the map (Questie-Map.lua), faint so the markers stand out
 ]]
 
 ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
 
 	local AREA_PIN_TEMPLATE = "PrettyWideQuestLogAreaPinTemplate"
-	local FILL_ALPHA = 0.3
-	local OUTLINE_ALPHA = 0.75
+	local FILL_ALPHA = 0.15
+	local OUTLINE_ALPHA = 0.45
 	local OUTLINE_WIDTH = 2 -- On screen, whatever the zoom
 	local FALLBACK_COLOR = { ns.GetColorRGB("TITLE") }
 	local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
@@ -23,7 +23,7 @@ ns.AddWideQuestLogPart(function()
 	--------------------------------------------------------------------------------
 
 	--[[
-		One pin as large as the map, under Questie's icons, that the areas are drawn on. It zooms with the
+		One pin as large as the map, under the markers, that the areas are drawn on. It zooms with the
 		map, so only the outlines' width needs keeping up with the zoom
 	]]
 	local areaPinMixin = {}

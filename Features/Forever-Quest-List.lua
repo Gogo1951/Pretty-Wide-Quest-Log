@@ -2,22 +2,22 @@ local ADDON_NAME, ns = ...
 local L = ns.L
 
 local LAYOUT = ns.LAYOUT
-local PANE_TOP = LAYOUT.PANE_TOP
-local SPACE_LINE, SPACE_NEAR = LAYOUT.SPACE.LINE, LAYOUT.SPACE.NEAR
+local PANE_PADDING = LAYOUT.PANE_PADDING
+local SPACE_LINE = LAYOUT.SPACE.LINE
 local frame = ns.questLogFrame
+local pane = frame.listPane -- The window's left inset pane (Forever-Quest-Log.lua)
 local state = ns.questLog
 
 --------------------------------------------------------------------------------
 -- Quest list (left pane)
 --------------------------------------------------------------------------------
 
--- The list starts a row lower to make room
-local SEARCH_ROW = LAYOUT.QUEST_ROW_HEIGHT
-
+-- On the toolbar line, first from the left, clear of the portrait ring; Expand All follows it
 local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
-searchBox:SetPoint("TOPLEFT", LAYOUT.LIST_LEFT + SPACE_NEAR, -(PANE_TOP + SPACE_LINE))
-searchBox:SetSize(LAYOUT.LIST_WIDTH - SPACE_NEAR, SEARCH_ROW - 2 * SPACE_LINE)
+searchBox:SetPoint("LEFT", frame, "TOPLEFT", LAYOUT.SEARCH_BOX_X, LAYOUT.TOOLBAR_Y)
+searchBox:SetSize(LAYOUT.SEARCH_BOX_WIDTH, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
 searchBox:SetAutoFocus(false)
+frame.searchBox = searchBox -- For the window's look (Quest-Log-Skins.lua)
 searchBox:HookScript("OnTextChanged", function(self)
 	local search = ns.FoldSearchText((self:GetText() or ""):match("^%s*(.-)%s*$"))
 	if search ~= ns.questListSearch then
@@ -34,21 +34,22 @@ frame:HookScript("OnHide", function()
 	searchBox:ClearFocus()
 end)
 
-local listBox = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-listBox:SetPoint("TOPLEFT", LAYOUT.LIST_LEFT, -(PANE_TOP + SEARCH_ROW))
-listBox:SetWidth(LAYOUT.LIST_WIDTH)
+local listBox = CreateFrame("Frame", nil, pane, "WowScrollBoxList")
+listBox:SetPoint("TOPLEFT", PANE_PADDING, -PANE_PADDING) -- At the top of the pane, under the toolbar line
+listBox:SetWidth(LAYOUT.LIST_ROWS_WIDTH)
 
-local listBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
-listBar:SetPoint("TOPLEFT", listBox, "TOPRIGHT", 8, -4)
-listBar:SetPoint("BOTTOMLEFT", listBox, "BOTTOMRIGHT", 8, 4)
+local listBar = CreateFrame("EventFrame", nil, pane, "MinimalScrollBar")
+listBar:SetPoint("TOPLEFT", listBox, "TOPRIGHT", LAYOUT.SCROLL_BAR_GAP, -SPACE_LINE)
+listBar:SetPoint("BOTTOMLEFT", listBox, "BOTTOMRIGHT", LAYOUT.SCROLL_BAR_GAP, SPACE_LINE)
+pane.scrollBar = listBar -- For the window's look (Quest-Log-Skins.lua)
 
-local noQuestsText = frame:CreateFontString(nil, "OVERLAY")
+local noQuestsText = pane:CreateFontString(nil, "OVERLAY")
 noQuestsText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 noQuestsText:SetPoint("TOP", listBox, "TOP", 0, -LAYOUT.SPACE.BLOCK)
 noQuestsText:SetText(QUESTLOG_NO_QUESTS_TEXT)
 noQuestsText:Hide()
 
-local noMatchText = frame:CreateFontString(nil, "OVERLAY")
+local noMatchText = pane:CreateFontString(nil, "OVERLAY")
 noMatchText:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 noMatchText:SetPoint("TOP", listBox, "TOP", 0, -LAYOUT.SPACE.BLOCK)
 noMatchText:SetText(L["QUEST_LOG_SEARCH_NONE"])
@@ -56,7 +57,9 @@ noMatchText:Hide()
 
 local PLUS_TEXTURE = "Interface\\Buttons\\UI-PlusButton-Up"
 local MINUS_TEXTURE = "Interface\\Buttons\\UI-MinusButton-Up"
-local TITLE_HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
+-- The selected row's gold, as faint as the Quest Arrow menu's row highlight; hovering a row lights it half as much
+local SELECTED_ALPHA = 0.16
+local HOVER_ALPHA = SELECTED_ALPHA / 2
 local PARTY_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Party-On-Quest"
 local SPACE = LAYOUT.SPACE
 local CountPartyOnQuest, ShowPartyOnQuest = ns.CountPartyOnQuest, ns.ShowPartyOnQuest -- Forever-Quest-List-Party.lua
@@ -81,14 +84,21 @@ function ns.ExpandAllZones()
 	end
 end
 
--- A level tag with a letter ("[16D]") already says the type, so it isn't repeated
+--[[
+	The words at the row's right, and whether they say the quest is done. A level badge with a letter ("16D")
+	already says the type, so it isn't repeated
+]]
 local function GetQuestTag(data)
 	if data.isFailed then
 		return FAILED
 	elseif data.isComplete then
-		return COMPLETE
+		return COMPLETE, true
 	end
 	local tagID, isElite, tagName = ns.GetQuestTagByID(data.questID)
+	-- TBC: a daily quest's tag says so, whatever the level badge shows (ns.MARKS_DAILY_QUESTS)
+	if ns.MARKS_DAILY_QUESTS and ns.IsDailyFrequency(data.frequency) then
+		return tagName and DAILY_QUEST_TAG_TEMPLATE:format(tagName) or DAILY
+	end
 	if ns.db.profile.showQuestLevels and ns.QuestSuffix(tagID, isElite) ~= "" then
 		return nil
 	elseif tagName then
@@ -98,7 +108,6 @@ local function GetQuestTag(data)
 	end
 end
 
--- The server's rating can differ from the level; the level fallback also grays a quest disabled for the session
 --[[
 	The color the game's own quest log gives a quest: how hard the server rates it for the player, which
 	can differ from what the quest's level alone suggests. Falls back to the level, which also grays out a
@@ -119,140 +128,48 @@ local function ColorRow(row, highlighted)
 	if (not data) or data.isSpacer then
 		return
 	end
-	local color, highlight
+	-- A zone name in gold, its ready count in light yellow
 	if data.isHeader then
-		color, highlight = QuestDifficultyColors.header, QuestDifficultyHighlightColors.header
-	else
-		color, highlight = GetQuestColor(data)
+		row.Text:SetTextColor(ns.GetColorRGB("TITLE"))
+		row.Tag:SetTextColor(ns.GetColorRGB("VALUE"))
+		return
 	end
-	local text = (highlighted or (data.questID and data.questID == state.selectedQuestID)) and highlight or color
+	local color, highlight = GetQuestColor(data)
+	highlight = highlight or color
+	local text = (highlighted or data.questID == state.selectedQuestID) and highlight or color
 	row.Text:SetTextColor(text.r, text.g, text.b)
-	row.Tag:SetTextColor(text.r, text.g, text.b)
-	row.Highlight:SetVertexColor(color.r, color.g, color.b)
-	row.Selected:SetVertexColor(color.r, color.g, color.b)
+	-- Complete in green, any other words in the title's color
+	if row.tagDone then
+		row.Tag:SetTextColor(ns.GetColorRGB("ON"))
+	else
+		row.Tag:SetTextColor(text.r, text.g, text.b)
+	end
+	-- The level badge on a dark shade of the quest's color, whatever the hover
+	local shade = ns.LEVEL_BADGE_SHADE
+	ns.ColorLevelBadge(row.Badge, color.r * shade, color.g * shade, color.b * shade)
 end
 
--- The right-click menu, on the Quest Arrow menu's plate: made on first use, as Routes loads after this file
-local QUEST_MENU_CLOSE_DELAY = 0.5
-local questMenu, questMenuOver = nil, 0
-
-local function QuestMenu()
-	if questMenu then
-		return questMenu
+--[[
+	With a chat box open, a shift-click puts the quest in it. Classic Era and TBC have no call for it by quest
+	ID, so there it's Questie's "[Title (ID)]" link where Questie is loaded, as its own quest log hook puts in,
+	else the game's quest link where the client has one, else the title. Returns whether it put one in
+]]
+local function InsertQuestLink(data)
+	if ChatFrameUtil.TryInsertQuestLinkForQuestID then
+		return ChatFrameUtil.TryInsertQuestLinkForQuestID(data.questID)
 	end
-	questMenu = ns.routes.arrowMenuPanels.NewPanel("PrettyWideQuestLogQuestMenu", nil, "FULLSCREEN_DIALOG")
-	questMenu.OnAction = function()
-		questMenu:Hide()
+	local GetActiveWindow = ChatFrameUtil.GetActiveWindow or ChatEdit_GetActiveWindow
+	if not (IsModifiedClick("CHATLINK") and GetActiveWindow and GetActiveWindow()) then
+		return false
 	end
-	questMenu:SetScript("OnUpdate", function(self)
-		if not frame:IsVisible() then
-			self:Hide()
-		elseif ns.routes.IsCursorOver(self) then
-			questMenuOver = GetTime()
-		elseif GetTime() - questMenuOver > QUEST_MENU_CLOSE_DELAY then
-			self:Hide()
-		end
-	end)
-	return questMenu
-end
-
--- Abandon Quest comes last, in red, under a spacer and a line, away from Share where a slip would land on it
-local function OpenQuestMenu(row)
-	local data = row.data
-	local questID = data.questID
-	-- The same rules as the Track, Share and Abandon buttons (ns.QuestActions)
-	local actions = ns.QuestActions(questID)
-	local tagID, elite = ns.GetQuestTagByID(questID)
-	local color = GetQuestColor(data)
-	local trackLabel = actions.tracked and UNTRACK_QUEST or TRACK_QUEST
-	local entries = {
-		{
-			kind = "header",
-			left = ns.QuestListTitle(data.difficultyLevel or data.level, data.title, ns.QuestSuffix(tagID, elite)),
-			leftColor = { color.r, color.g, color.b },
-			right = L["ADDON_SHORT_NAME"],
-			rightColor = "MUTED",
-		},
-		{ kind = "spacer" },
-		{
-			kind = "action",
-			left = trackLabel,
-			leftColor = "INFO",
-			disabled = not actions.canTrack,
-			action = function()
-				ns.ToggleTracking(questID)
-			end,
-		},
-		{
-			kind = "action",
-			left = SHARE_QUEST,
-			leftColor = "INFO",
-			disabled = not actions.canShare,
-			action = function()
-				ns.ShareQuest(questID)
-			end,
-		},
-	}
-	-- Leave Off the Route while the route has the quest, Put Back on the Route once it's off
-	local routes = ns.routes
-	if routes and routes.IsWanted() then
-		local ignoredKeys = routes.IgnoredQuestKeys(questID)
-		if #ignoredKeys > 0 then
-			entries[#entries + 1] = {
-				kind = "action",
-				left = L["ROUTES_RIGHT_CLICK_UNIGNORE"],
-				leftColor = "INFO",
-				action = function()
-					for _, key in ipairs(ignoredKeys) do
-						routes.UnignoreTask(key)
-					end
-				end,
-			}
-		elseif #routes.QuestTasksOnRoute(questID) > 0 then
-			entries[#entries + 1] = {
-				kind = "action",
-				left = L["QUEST_MENU_LEAVE_OFF_ROUTE"],
-				leftColor = "INFO",
-				action = function()
-					routes.IgnoreQuest(questID, data.title)
-				end,
-			}
-		end
+	local link
+	if C_AddOns.IsAddOnLoaded(ns.QUESTIE_ADDON_NAME) then
+		link = "[" .. (data.title or "") .. " (" .. data.questID .. ")]"
+	elseif GetQuestLink and data.questLogIndex then
+		link = GetQuestLink(data.questLogIndex)
 	end
-	if ns.WOWHEAD_QUEST_URL then
-		entries[#entries + 1] = {
-			kind = "action",
-			left = L["WOWHEAD_LINK_ACTION"],
-			leftColor = "INFO",
-			action = function()
-				StaticPopup_Show("PRETTYWIDEQUESTLOG_WOWHEAD", nil, nil, ns.WOWHEAD_QUEST_URL .. questID)
-			end,
-		}
-	end
-	if ns.CanAbandonQuest(questID) then
-		entries[#entries + 1] = { kind = "spacer" }
-		entries[#entries + 1] = { kind = "separator" }
-		entries[#entries + 1] = {
-			kind = "action",
-			left = ABANDON_QUEST,
-			leftColor = "OFF",
-			disabled = not actions.canAbandon,
-			action = function()
-				ns.AskToAbandonQuest(questID)
-			end,
-		}
-	end
-	local menu = QuestMenu()
-	local panels = ns.routes.arrowMenuPanels
-	menu.shownKey = nil
-	panels.Fill(menu, entries, panels.EntriesKey(entries))
-	-- The cursor just inside its top left corner, so it opens over the menu
-	local scale = UIParent:GetEffectiveScale()
-	local x, y = GetCursorPosition()
-	menu:ClearAllPoints()
-	menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - SPACE.TIGHT, y / scale + SPACE.TIGHT)
-	questMenuOver = GetTime()
-	menu:Show()
+	ChatEdit_InsertLink(link or data.title or "")
+	return true
 end
 
 local function Row_OnClick(self, button)
@@ -264,15 +181,24 @@ local function Row_OnClick(self, button)
 	if data.isHeader then
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		ToggleHeader(data.questLogIndex)
-	elseif ChatFrameUtil.TryInsertQuestLinkForQuestID(data.questID) then
+	elseif InsertQuestLink(data) then
 		return -- Shift-click with a chat box open links the quest
 	elseif IsShiftKeyDown() then
 		ns.ToggleTracking(data.questID) -- Otherwise it toggles tracking, as in Classic
 	elseif button == "RightButton" then
-		OpenQuestMenu(self)
+		ns.OpenQuestMenu(self, GetQuestColor(self.data))
 	else
 		PlaySound(SOUNDKIT.IG_QUEST_LOG_OPEN)
 		ns.ShowQuest(data.questID)
+	end
+end
+
+-- On a zone name with a ready count, the Share Quests button sits to the count's left, leaving the count in place
+local function PlaceZoneShareButton(row)
+	local button = ns.zoneShareButton
+	if button.row == row and button:IsShown() and row.Tag:GetText() then
+		button:ClearAllPoints()
+		button:SetPoint("RIGHT", row.Tag, "LEFT", -SPACE.LINE, 0)
 	end
 end
 
@@ -285,6 +211,7 @@ local function Row_OnEnter(self)
 	local data = self.data
 	if data and data.isHeader then
 		ns.ShowZoneShareButton(self, data.title)
+		PlaceZoneShareButton(self)
 	elseif data and data.questID then
 		ShowPartyOnQuest(self, data.questID, data.questLogIndex)
 	end
@@ -310,11 +237,21 @@ local function SetupRow(row)
 	row.Text:SetJustifyH("LEFT")
 	row.Text:SetWordWrap(false)
 
+	-- The level badge before a quest's title, the Quest Chain's (Quest-Chain.lua): white on its shade of the quest's color
+	row.Badge = ns.CreateLevelBadge(row)
+	row.BadgeText = row.Badge:CreateFontString(nil, "OVERLAY")
+	row.BadgeText:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
+	row.BadgeText:SetAllPoints()
+	row.BadgeText:SetJustifyH("CENTER")
+	row.BadgeText:SetShadowOffset(0, 0)
+	row.BadgeText:SetTextColor(ns.GetColorRGB("TEXT"))
+
 	row.Tag = row:CreateFontString(nil, "ARTWORK")
 	row.Tag:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
 	row.Tag:SetPoint("RIGHT", -2, 0)
 	row.Tag:SetJustifyH("RIGHT")
 
+	-- How many party members have the quest: a group icon and the count, just left of the tag
 	row.PartyCount = row:CreateFontString(nil, "ARTWORK")
 	row.PartyCount:SetFontObject(ns.AreaFont("list", "GameFontHighlight"))
 	row.PartyCount:SetJustifyH("RIGHT")
@@ -329,14 +266,13 @@ local function SetupRow(row)
 	row.Check:SetSize(16, 16)
 	row.Check:SetPoint("LEFT", LAYOUT.CHECK_X, 0)
 
+	local red, green, blue = ns.GetColorRGB("TITLE")
 	row.Selected = row:CreateTexture(nil, "BACKGROUND")
-	row.Selected:SetTexture(TITLE_HIGHLIGHT)
-	row.Selected:SetBlendMode("ADD")
+	row.Selected:SetColorTexture(red, green, blue, SELECTED_ALPHA)
 	row.Selected:SetAllPoints()
 
 	row.Highlight = row:CreateTexture(nil, "HIGHLIGHT")
-	row.Highlight:SetTexture(TITLE_HIGHLIGHT)
-	row.Highlight:SetBlendMode("ADD")
+	row.Highlight:SetColorTexture(red, green, blue, HOVER_ALPHA)
 	row.Highlight:SetAllPoints()
 
 	row:SetScript("OnClick", Row_OnClick)
@@ -357,6 +293,8 @@ local function InitRow(row, data)
 
 	row.Text:SetWidth(0)
 	row.Tag:SetText(nil)
+	row.tagDone = nil
+	row.Badge:Hide()
 	row.PartyCount:SetText(nil)
 	row.PartyIcon:Hide()
 	row.Check:Hide()
@@ -375,19 +313,53 @@ local function InitRow(row, data)
 		row.Icon:SetTexture(data.isCollapsed and PLUS_TEXTURE or MINUS_TEXTURE)
 		row.Icon:Show()
 		row.Text:SetText(ns.ZoneHeaderText(data.title))
+		-- How many of the zone's quests are ready to turn in out of all of them, once any is ready
+		if (data.readyCount or 0) > 0 then
+			row.Tag:SetText(L["ZONE_READY_COUNT"]:format(data.readyCount, data.questCount))
+			-- Shorten the zone name if it would run into the count
+			local room = LAYOUT.LIST_ROWS_WIDTH - LAYOUT.HEADER_TEXT_X - row.Tag:GetStringWidth() - 6
+			if row.Text:GetStringWidth() > room then
+				row.Text:SetWidth(room)
+			end
+		end
+		PlaceZoneShareButton(row)
 		row.Selected:Hide()
+		row.Highlight:SetAlpha(1)
 	else
 		local questID = data.questID
 		local tagID, elite = ns.GetQuestTagByID(questID)
 		local textX = LAYOUT.QUEST_TEXT_X + ns.ShowVoiceOverButton(row, questID)
-		row.Text:SetPoint("LEFT", textX, 0)
 		row.Icon:Hide()
-		row.Text:SetText(
-			ns.QuestListTitle(data.difficultyLevel or data.level, data.title, ns.QuestSuffix(tagID, elite))
-		)
 
-		local tag = GetQuestTag(data)
-		if tag then
+		--[[
+			With Show Quest Levels on, the level badge comes first and the title after it. Every badge is as
+			wide as the widest could be, so the titles line up
+		]]
+		local titleX = textX
+		if ns.db.profile.showQuestLevels then
+			local file, size, flags = row.Text:GetFont()
+			local badgeSize = size and size - LAYOUT.QUEST_ID_FONT_SHRINK -- A size down, as the Quest Chain's
+			if file then
+				row.BadgeText:SetFont(file, badgeSize, flags)
+			end
+			row.BadgeText:SetText(ns.LevelBadgeText(data.difficultyLevel or data.level, ns.QuestSuffix(tagID, elite)))
+			local textWidth = file and ns.LevelBadgeTextWidth(file, badgeSize, flags) or row.BadgeText:GetStringWidth()
+			local badgeWidth = textWidth + 2 * ns.LEVEL_BADGE_PAD_X
+			ns.SizeLevelBadge(row.Badge, badgeWidth, row.BadgeText:GetStringHeight() + 2 * ns.LEVEL_BADGE_PAD_Y)
+			row.Badge:ClearAllPoints()
+			row.Badge:SetPoint("LEFT", textX, 0)
+			row.Badge:Show()
+			titleX = textX + badgeWidth + ns.TwoSpacesWide(row.Text) / 2
+		end
+		row.Text:SetPoint("LEFT", titleX, 0)
+		row.Text:SetText(data.title or "")
+
+		-- Complete with no brackets, any other words in them
+		local tag, done = GetQuestTag(data)
+		row.tagDone = done
+		if done then
+			row.Tag:SetText(tag)
+		elseif tag then
 			row.Tag:SetText(PARENS_TEMPLATE:format(tag))
 		end
 
@@ -406,12 +378,15 @@ local function InitRow(row, data)
 		end
 
 		-- Shorten the title if it would run into the party count or the tag
-		local room = LAYOUT.LIST_WIDTH - textX - used
+		local room = LAYOUT.LIST_ROWS_WIDTH - titleX - used
 		if row.Text:GetStringWidth() > room then
 			row.Text:SetWidth(room)
 		end
 		ns.ShowTrackingMark(row.Check, ns.IsTracked(questID, data.questLogIndex))
-		row.Selected:SetShown(questID == state.selectedQuestID)
+		-- The selected row keeps its own gold under the cursor, not the hover's on top of it
+		local selected = questID == state.selectedQuestID
+		row.Selected:SetShown(selected)
+		row.Highlight:SetAlpha(selected and 0 or 1)
 	end
 
 	ColorRow(row, row:IsMouseOver())
@@ -432,7 +407,7 @@ ScrollUtil.InitScrollBoxListWithScrollBar(listBox, listBar, listView)
 --------------------------------------------------------------------------------
 
 local expandButton, trackButton = ns.CreateListButtons(frame)
-expandButton:SetPoint("LEFT", frame, "TOPLEFT", LAYOUT.LIST_BUTTONS_X, LAYOUT.LIST_BUTTONS_Y)
+expandButton:SetPoint("LEFT", searchBox, "RIGHT", LAYOUT.LIST_BUTTONS_GAP, 0) -- On the toolbar line
 ns.listButtons = { expandButton, trackButton } -- The map's Show Map button follows them (Quest-Map.lua)
 
 expandButton:SetScript("OnClick", function(self)
@@ -525,8 +500,9 @@ end
 -- Refreshing
 --------------------------------------------------------------------------------
 
+-- The pane's height: the rows fill it, inside its border
 function ns.SetQuestListHeight(height)
-	listBox:SetHeight(height - SEARCH_ROW)
+	listBox:SetHeight(height - 2 * PANE_PADDING)
 end
 
 local turnInLine = ns.CreateTurnInLine(frame)

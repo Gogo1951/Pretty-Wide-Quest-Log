@@ -72,7 +72,7 @@ frame:SetMovable(true)
 frame:SetClampedToScreen(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
-frame:RegisterForClicks("RightButtonUp", "MiddleButtonUp")
+frame:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
 frame:Hide()
 
 local arrow = frame:CreateTexture(nil, "ARTWORK")
@@ -157,7 +157,7 @@ end
 
 --[[
 	The spot is saved in the screen's units, and a frame's offsets are in its own scale, so they're divided
-	by it. A spot saved by another anchor point is saved again by its top
+	by it
 ]]
 local function PlaceFrame()
 	frame:ClearAllPoints()
@@ -165,16 +165,17 @@ local function PlaceFrame()
 	local point = routes.ArrowPoint()
 	if type(point) == "table" and point[1] then
 		frame:SetPoint(point[1], UIParent, point[2], point[3] / scale, point[4] / scale)
-		if point[1] ~= "TOP" then -- MIGRATION (remove after 2026-12-07): spots released builds saved by other points
-			HoldByTop()
-		end
 	else
 		frame:SetPoint("TOP", UIParent, "CENTER", 0, UIParent:GetHeight() / 4 / scale)
 	end
 end
 routes.ResetArrow = PlaceFrame
 
--- The arrow's menu (Routes-Arrow-Menu.lua) opens with the mouse over it and stays open while the mouse is on the arrow or the menu
+--[[
+	The arrow turns active once the cursor rests on it, or on a Left-Click that wasn't a drag
+	(routes.OpenOnRest, Routes-Arrow-Menu-Panel.lua), and only then shows the Options line that opens its menu
+	(Routes-Arrow-Menu.lua)
+]]
 routes.arrowFrame = frame
 
 -- Whether the cursor is over the arrow and its list, not the empty width either side (frame.hitInset)
@@ -182,8 +183,17 @@ function routes.IsMouseOverArrow()
 	return routes.IsCursorOver(frame, frame.hitInset)
 end
 
-frame:SetScript("OnClick", function(_, button)
-	if button == "RightButton" then
+-- A Left-Click this soon after a drag ends is the drag's own button coming up, not a click
+local DRAG_CLICK_GRACE = 0.2
+local dragStoppedAt = 0
+
+frame:SetScript("OnClick", function(self, button)
+	if button == "LeftButton" then
+		if not self.moving and GetTime() - dragStoppedAt > DRAG_CLICK_GRACE then
+			routes.CancelRest(self)
+			routes.ActivateArrow()
+		end
+	elseif button == "RightButton" then
 		routes.IgnoreArrowObjective()
 	elseif button == "MiddleButton" then
 		routes.ResetZone()
@@ -191,12 +201,14 @@ frame:SetScript("OnClick", function(_, button)
 end)
 
 frame:SetScript("OnEnter", function(self)
-	if not self.moving then
-		routes.ShowArrowMenu()
+	if self.moving then
+		return
 	end
-end)
-frame:SetScript("OnHide", function()
-	routes.HideArrowMenu()
+	if routes.IsArrowActive() then
+		routes.ActivateArrow()
+	else
+		routes.OpenOnRest(self, routes.ActivateArrow, routes.IsMouseOverArrow, false)
+	end
 end)
 
 local function StartDrag()
@@ -204,6 +216,7 @@ local function StartDrag()
 		return
 	end
 	routes.HideArrowMenu()
+	routes.CancelRest(frame)
 	frame.moving = true
 	frame:StartMoving()
 end
@@ -213,6 +226,7 @@ local function StopDrag()
 		return
 	end
 	frame.moving = nil
+	dragStoppedAt = GetTime()
 	frame:StopMovingOrSizing()
 	HoldByTop()
 end
@@ -382,7 +396,12 @@ local function HideLittleArrows()
 	end
 end
 
--- Joining up: nothing is at the arrow for the menu's Ignore rows, and right-click does nothing (routes.IgnoreArrowObjective)
+--[[
+	Joining up: the arrow points to the party member, or the middle of everyone, as it moves, with "Join Up
+	with Group" under it, and with showNextObjective the route's next waypoint dimmed below as the Next
+	Objective, where the group goes once together. Nothing is at the arrow for the menu's Ignore rows, and
+	right-click does nothing (routes.IgnoreArrowObjective)
+]]
 local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing)
 	local nextStop = routes.Settings().showNextObjective and (here or destination) or nil
 	routes.arrowTarget, routes.arrowNext = nil, nextStop
@@ -672,8 +691,10 @@ frame:SetScript("OnUpdate", Point)
 -- Showing it
 --------------------------------------------------------------------------------
 
--- In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer
--- A dungeon or raid with quests left in it isn't away: the eye lists them (PointInDungeon)
+--[[
+	In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer.
+	A dungeon or raid with quests left in it isn't away: the eye lists them (PointInDungeon)
+]]
 local function IsAway(settings)
 	return routes.IsOnTaxi()
 		or (settings.hideInRaids and IsInRaid())

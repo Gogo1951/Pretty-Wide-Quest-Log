@@ -104,22 +104,23 @@ L["MARK_UNTRACKED_DESCRIPTION"] =
 	"已追蹤的任務不再顯示勾號 %s，改為在未追蹤的任務前顯示眼睛 %s。如果你幾乎追蹤所有任務，會很方便。"
 L["CLOSE_IN_COMBAT"] = "戰鬥開始時關閉"
 L["CLOSE_IN_COMBAT_DESCRIPTION"] = "戰鬥開始時關閉任務日誌，避免遮住戰鬥畫面。"
+L["SLEEK_BORDERS"] = "簡潔黑色邊框"
+L["SLEEK_BORDERS_DESCRIPTION"] =
+	"為任務日誌使用細黑色邊框和純深色背景，以搭配使用 Leatrix 或類似插件美化的介面。"
 L["SHOW_OBJECTIVE_AREAS"] = "顯示目標範圍"
 L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
 	"在任務日誌旁的地圖上，以陰影標出每個目標的怪物和物件所在的範圍，每個範圍只顯示一個圖示，而不是每個重生點各顯示一個。"
 L["NEEDS_QUESTIE_HINT"] = "啟用 Questie 後才能使用此功能。"
 L["SHOW_ZONE_INFO"] = "顯示區域資訊"
 L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"在地圖下方列出可在其他區域為地圖所示區域接取的任務，以及該區域任務要求帶去的物品。地圖會縮小到視窗高度的一半來騰出空間。"
+	"在地圖下方列出可在其他區域為地圖所示區域接取的任務，以及該區域任務要求帶去的物品。"
 L["WINDOW_SCALE"] = "任務日誌縮放"
 L["WINDOW_SCALE_DESCRIPTION"] = "放大或縮小任務日誌。旁邊的地圖會隨之一起縮放。"
 L["MAP_SCALE"] = "地圖縮放"
 L["MAP_SCALE_DESCRIPTION"] = "在任務日誌縮放的基礎上，放大或縮小任務日誌旁的地圖。"
 L["RESET_WINDOW"] = "重置視窗"
-L["RESET_WINDOW_SCALE_DESCRIPTION"] = "將任務日誌的高度和縮放以及地圖縮放恢復為預設值。"
 L["RESET_WINDOW_MOVE_DESCRIPTION"] =
 	"將任務日誌的高度和縮放以及地圖縮放恢復為預設值，並將視窗移回初始位置。"
-L["RESET_WINDOW_SCALE_CONFIRM"] = "要重設任務日誌的高度和縮放以及地圖縮放嗎？"
 L["RESET_WINDOW_MOVE_CONFIRM"] =
 	"要重設任務日誌的高度和縮放、地圖縮放以及視窗在螢幕上的位置嗎？"
 L["HANDY_CLICKS_HEADER"] = "實用點擊"
@@ -130,7 +131,7 @@ L["HANDY_CLICK_MENU_DESCRIPTION"] = "追蹤、分享或放棄該任務。"
 L["HANDY_CLICK_ID"] = "左鍵點擊任務ID"
 L["HANDY_CLICK_ID_DESCRIPTION"] = "取得其 Wowhead 連結。"
 L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	"其設定位於此頁面下方的各個頁面中：任務清單、任務詳細資訊、視窗與地圖，以及NPC對話。"
+	"其設定位於此頁面下方的各個頁面中。請查看任務清單、任務詳細資訊、視窗與地圖，以及NPC對話。"
 L["NEEDS_WIDE_QUEST_LOG"] =
 	"寬版任務日誌已關閉，因此這些設定不會生效。它的開關在寬版任務日誌頁面上。"
 L["TAB_QUEST_LIST"] = "任務清單"
@@ -163,7 +164,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"接受你的任務路線設定會讓你去接取的任務。護送、地城及這些設定未包含的其他任務仍會等你處理。與任務NPC交談時按住Shift即可自己操作。"
 L["AUTO_TURN_IN"] = "自動回報任務"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"回報你已完成的任務。有獎勵可選的任務會等你選好一個。與任務NPC交談時按住Shift即可自己操作。"
+	"回報你已完成的任務。有獎勵可選的任務會等你選好一個。需要花費金幣的任務也會等你。與任務NPC交談時按住Shift即可自己操作。"
 L["FONT_DIALOGUE_NEEDS_CLEANUP"] = "此字型是任務NPC視窗整理的一部分，因此需要開啟該功能。"
 
 --------------------------------------------------------------------------------
@@ -260,7 +261,7 @@ L["TAB_MAPS_OBJECTIVES"] = "地圖與目標"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"區域地圖上每個任務目標和回報地點各一個標記，取代成堆的任務圖示。"
 L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	"每張地圖的設定位於此頁面下方的各個頁面中：小地圖、區域地圖，以及大陸與世界地圖。"
+	"每張地圖的設定位於此頁面下方的各個頁面中。請查看小地圖、區域地圖，以及大陸與世界地圖。"
 L["ROUTES_NEED_QUESTIE"] = "Questie 已關閉，因此沒有可顯示的路線。請在插件列表中啟用 Questie。"
 L["MAPS_NEED_MARKERS"] =
 	"地圖與目標已關閉，因此這些設定不會生效。它的開關在地圖與目標頁面上。"
@@ -326,7 +327,7 @@ L["LINE_OPACITY"] = "線條不透明度"
 L["LINE_OPACITY_DESCRIPTION"] = "圓點的不透明程度；越低，透出的地圖越多。"
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	"提示：提前規劃會預先安排整個區域，所以你的地圖看起來可能有點亂。但亂中有序！跟著任務箭頭走，少跑路，多拿經驗。(="
+	"提示！提前規劃會預先安排整個區域，所以你的地圖看起來可能有點亂。但亂中有序！跟著任務箭頭走，少跑路，多拿經驗。(="
 -- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
 L["SHOW_FLIGHT_PATHS"] = "將未發現的飛行點顯示為目標"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
@@ -489,7 +490,7 @@ L["QUEST_TYPE_GROUP"] = "組隊"
 L["QUEST_TYPE_ELITE"] = "精英"
 L["QUEST_TYPE_PVP"] = "PvP"
 -- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "等級後的字：%s。"
+L["QUEST_LEVEL_LEGEND"] = "等級後的字表示任務類型。%s。"
 -- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
 L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s（%s）"
 L["QUEST_ID"] = "任務ID %d"
@@ -510,12 +511,20 @@ L["COLLAPSE_ALL"] = "全部收合"
 L["TRACK_ALL"] = "全部追蹤"
 L["UNTRACK_ALL"] = "全部取消追蹤"
 L["HIDE_MAP"] = "隱藏地圖"
+-- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+L["HIDE_QUEST"] = "隱藏任務"
+-- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+L["HIDE_QUEST_NAMED"] = "隱藏%s"
+-- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
+L["RESTORE_HIDDEN_QUESTS"] = "恢復隱藏的任務"
 L["ZONE_INFO_QUESTS"] = "可接任務"
+-- TRANSLATORS: Zone Info's Quests to Pick Up heading; %s is the zone the box shows, from the client
+L["ZONE_INFO_QUESTS_OUTSIDE"] = "%s以外的可接任務"
 L["ZONE_INFO_ITEMS"] = "需要帶的東西"
 -- TRANSLATORS: Zone Info's Things to Bring heading; %s is the zone the box shows, from the client
 L["ZONE_INFO_ITEMS_TO"] = "帶到%s的東西"
 L["ZONE_INFO_BACK"] = "返回任務"
--- TRANSLATORS: the header of the menu that opens from the zone dropdown on the quest log's map
+-- TRANSLATORS: the header of the menu that opens from the zone's name over the quest log's map
 L["ZONE_INFO_MENU_TITLE"] = "地圖"
 L["ZONE_INFO_ASK"] = "請求分享"
 L["ZONE_INFO_ASK_DESCRIPTION"] =
@@ -551,6 +560,8 @@ L["TURN_IN_SUMMARY"] = "回報：%s"
 L["TURN_IN_TOOLTIP"] = "可以回報"
 -- TRANSLATORS: a row in the menu that opens on hovering the quest log's resize grip, beside ROUTES_CLICK_DRAG
 L["RESIZE_ACTION"] = "調整任務日誌大小"
+-- TRANSLATORS: on a zone name in the quest log; the first %d is how many of the zone's quests are ready to turn in, the second all its quests
+L["ZONE_READY_COUNT"] = "%d / %d"
 
 --------------------------------------------------------------------------------
 -- Zone Sharing
@@ -646,7 +657,7 @@ L["ROUTES_LOOK_FOR"] = "尋找"
 L["ROUTES_MORE_WAYPOINT"] = "還有 1 個路徑點"
 L["ROUTES_MORE_WAYPOINTS"] = "還有 %d 個路徑點"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	'懸停時顯示的其餘路線。在設定介面的區域地圖中，用"顯示的路徑點"設定地圖繪製多少個。'
+	'懸停時顯示的其餘路線。在設定介面的區域地圖中，用"在區域地圖上顯示"設定地圖繪製多少個。'
 L["ROUTES_CLICK_DRAG"] = "拖曳"
 L["ROUTES_CLICK_RIGHT"] = "右鍵點擊"
 L["ROUTES_CLICK_LEFT"] = "左鍵點擊"
@@ -685,7 +696,7 @@ L["ROUTES_ZONE_MORE"] = "還有 +%d 個"
 -- TRANSLATORS: %s is one or more quest links or waypoint names, joined by LIST_SEPARATOR
 L["ROUTES_SKIPPED"] = "忽略 %s，直到重設區域。"
 -- TRANSLATORS: the heading line when several are ignored at once; each follows on its own line
-L["ROUTES_SKIPPED_LIST"] = "忽略以下內容，直到重設區域："
+L["ROUTES_SKIPPED_LIST"] = "在重設區域之前忽略以下內容。"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "正在重新規劃路線..."
 -- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
@@ -782,9 +793,9 @@ L["ROUTES_GROUP_UP_DESC"] = "你的隊伍集合的地方。在你們會合之前
 L["WHISPER_SHARE_FAILED"] =
 	"我剛才想把 %s 分享給你，但沒成功。如果需要，等你準備好時叫我一聲，我再分享一次"
 L["WHISPER_SHARE_FAILED_AGAIN"] = "%s 也一樣"
-L["DUNGEON_QUESTS_ANNOUNCE"] = "我在這裡還有 %d 個任務要做：%s"
-L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "我在這裡還有 1 個任務要做：%s"
-L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "我在這裡還有更多任務要做：%s"
+L["DUNGEON_QUESTS_ANNOUNCE"] = "我在這裡還有 %d 個任務要做。%s"
+L["DUNGEON_QUESTS_ANNOUNCE_ONE"] = "我在這裡還有 1 個任務要做。%s"
+L["DUNGEON_QUESTS_ANNOUNCE_CONTINUED"] = "我在這裡還有更多任務要做。%s"
 
 --------------------------------------------------------------------------------
 -- Questie Tracking

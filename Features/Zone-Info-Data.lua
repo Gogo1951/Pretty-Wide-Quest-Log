@@ -67,6 +67,11 @@ local function QueryQuest(QuestieDB, questID, field)
 	return Query(QuestieDB.QueryQuestSingle, questID, field)
 end
 
+-- A quest hidden from a giver's menu on the docked map (Routes-Ignore.lua), left out of every list and count here
+local function IsHidden(questID)
+	return ns.routes ~= nil and ns.routes.IsQuestHidden ~= nil and ns.routes.IsQuestHidden(questID)
+end
+
 -- Questie's set of available quests, quest ID to true, or nil before Questie has one
 local function AvailableQuestIDs()
 	local AvailableQuests = ns.ImportQuestieModule("AvailableQuests")
@@ -146,99 +151,12 @@ local function IsDungeonArea(areaID)
 	return ok and dungeon == true
 end
 
--- The zones the quests in the log are filed under, A to Z
-function data.LogZones()
-	local QuestieDB = QuestieDatabase()
-	local found, zones = {}, {}
-	if not (QuestieDB and ns.routes) then
-		return zones
-	end
-	for questID in pairs(ns.routes.QuestLog()) do
-		local sort = QueryQuest(QuestieDB, questID, "zoneOrSort")
-		local zone = type(sort) == "number" and sort > 0 and data.ZoneOf(UiMapOfArea(sort))
-		if zone and not found[zone] then
-			found[zone] = true
-			zones[#zones + 1] = zone
-		end
-	end
-	table.sort(zones, function(a, b)
-		return (data.ZoneName(a) or "") < (data.ZoneName(b) or "")
-	end)
-	return zones
-end
-
---[[
-	The zones with the most quests the character could pick up now, filed there, most first: Questie's own
-	level, faction and class filters already chose them, so this is where there's work for the character
-]]
-function data.AvailableZones(most)
-	local QuestieDB, available = QuestieDatabase(), AvailableQuestIDs()
-	local zones = {}
-	if not (QuestieDB and available) then
-		return zones
-	end
-	local helpers = ns.routes and ns.routes.pickUpHelpers
-	local counts = {}
-	for questID in pairs(available) do
-		local sort = QueryQuest(QuestieDB, questID, "zoneOrSort")
-		local gray = helpers and helpers.IsGray(QuestieDB, questID)
-		local zone = not gray and type(sort) == "number" and sort > 0 and data.ZoneOf(UiMapOfArea(sort))
-		if zone then
-			counts[zone] = (counts[zone] or 0) + 1
-		end
-	end
-	for zone in pairs(counts) do
-		zones[#zones + 1] = zone
-	end
-	table.sort(zones, function(a, b)
-		if counts[a] ~= counts[b] then
-			return counts[a] > counts[b]
-		end
-		return (data.ZoneName(a) or "") < (data.ZoneName(b) or "")
-	end)
-	for index = #zones, (most or #zones) + 1, -1 do
-		zones[index] = nil
-	end
-	return zones, counts
-end
-
---[[
-	Every continent the client has, each { mapID, name, zones }, its zones A to Z, the continents too.
-	Worked out once: the maps don't change in a session
-]]
-local continents
-
-function data.Continents()
-	if continents then
-		return continents
-	end
-	continents = {}
-	local seen, zoneSeen = {}, {}
-	for _, root in ipairs(ns.WORLD_ROOT_MAP_IDS) do -- The Cosmic map, holding Outland, and Azeroth
-		for _, info in ipairs(C_Map.GetMapChildrenInfo(root, Enum.UIMapType.Continent, true) or EMPTY) do
-			if not seen[info.mapID] then
-				seen[info.mapID] = true
-				local entry = { mapID = info.mapID, name = info.name, zones = {} }
-				for _, child in ipairs(C_Map.GetMapChildrenInfo(info.mapID, Enum.UIMapType.Zone, false) or EMPTY) do
-					if not zoneSeen[child.mapID] and child.name and child.name ~= "" then
-						zoneSeen[child.mapID] = true
-						entry.zones[#entry.zones + 1] = { mapID = child.mapID, name = child.name }
-					end
-				end
-				table.sort(entry.zones, function(a, b)
-					return a.name < b.name
-				end)
-				if #entry.zones > 0 then
-					continents[#continents + 1] = entry
-				end
-			end
-		end
-	end
-	table.sort(continents, function(a, b)
-		return a.name < b.name
-	end)
-	return continents
-end
+-- For the zone menu's lists (Zone-Info-Zone-Menu.lua)
+data.QuestieDatabase = QuestieDatabase
+data.QueryQuest = QueryQuest
+data.AvailableQuestIDs = AvailableQuestIDs
+data.IsHidden = IsHidden
+data.UiMapOfArea = UiMapOfArea
 
 --------------------------------------------------------------------------------
 -- What's in a zone
@@ -326,7 +244,10 @@ local function AnyObjectHere(zone, QuestieDB, ids)
 	return false
 end
 
--- Treasure chests (in WORLD_CHEST_ZONES zones or more, as Battered Chest), kept for the session
+--[[
+	Whether an object is a treasure chest: it spawns in WORLD_CHEST_ZONES zones or more, as Battered Chest.
+	Kept for the session, as it's the same for every zone
+]]
 local worldChests = {}
 
 local function IsWorldChest(QuestieDB, objectID)
@@ -344,8 +265,10 @@ local function IsWorldChest(QuestieDB, objectID)
 	return chest
 end
 
--- Whether an item drops in the zone, from enough of what drops it that it's the zone's (ZONE_DROP_SHARE)
--- Treasure chests aren't counted, and an item a vendor sells is never the zone's
+--[[
+	Whether an item drops in the zone, from enough of what drops it that it's the zone's (ZONE_DROP_SHARE).
+	Treasure chests aren't counted, and an item a vendor sells is never the zone's
+]]
 local function ItemHere(zone, QuestieDB, itemID, yield)
 	if type(itemID) ~= "number" then
 		return false
@@ -562,7 +485,6 @@ function data.WantedPickUps()
 	if not char then
 		return EMPTY
 	end
-	char.zoneInfoWanted = char.zoneInfoWanted or {}
 	return char.zoneInfoWanted
 end
 
@@ -801,6 +723,7 @@ local function QuestLevel(QuestieDB, questID)
 	end
 	return level
 end
+data.QuestLevel = QuestLevel -- And the zone menu's colors (Zone-Info-Zone-Menu.lua)
 
 --[[
 	The lists for a zone, { mapID, quests, items, shareable }, or { mapID, unavailable = true } while
@@ -836,7 +759,8 @@ local function Build(mapID, yield)
 	table.sort(availableIDs)
 	for _, questID in ipairs(availableIDs) do
 		if
-			not helpers.IsTakenOrDone(questID, log)
+			not IsHidden(questID)
+			and not helpers.IsTakenOrDone(questID, log)
 			and not IsDungeonQuest(QuestieDB, questID)
 			and QuestHere(zone, QuestieDB, questID, yield)
 		then
@@ -963,6 +887,8 @@ local function Build(mapID, yield)
 		end
 		return a.itemID < b.itemID
 	end)
+	-- Some items are still loading, so whether they can be traded isn't known: the list may yet lose some
+	result.itemsPending = next(data.pendingItems) ~= nil
 	return result
 end
 

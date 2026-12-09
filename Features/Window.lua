@@ -1,11 +1,17 @@
-local ADDON_NAME, ns = ...
+local _, ns = ...
 local L = ns.L
 local LAYOUT = ns.LAYOUT
 local GetColor = ns.GetColor
 
-local ART_PATH_PREFIX = "Interface/AddOns/" .. ADDON_NAME .. "/Includes/Images/PWQL_"
-local TOP_SPLIT = 0.5
-local STRIP_SOURCE = 8 -- Pixels of the middle piece the widening strip is cut from
+--[[
+	Whether the client has an XML template (the window's frame and panes, Forever-Quest-Log.lua): true or
+	false, or nil on a client with no call to ask
+]]
+function ns.HasTemplate(template)
+	if C_XMLUtil and C_XMLUtil.GetTemplateInfo then
+		return C_XMLUtil.GetTemplateInfo(template) ~= nil
+	end
+end
 
 -- The quest log window's title: the print line's colors (ns.BuildPrintLine), the other way round ("Quest Log // PWQL")
 function ns.BuildWindowTitle()
@@ -18,69 +24,6 @@ function ns.BuildWindowTitle()
 		.. GetColor("INFO")
 		.. L["ADDON_SHORT_NAME"]
 		.. "|r"
-end
-
---[[
-	Draws the window art on a frame and returns a function that lays it out for a given window height, and
-	one that hides it for good.
-	Three columns of pieces, plus a strip widening the parchment where the middle and right pieces meet.
-	The strip is cut from the last few pixels of the middle piece and stretched, so both of its seams
-	continue the art on either side. The top half of each upper piece carries the window's top border
-	and keeps its proportions; only the plain lower half is stretched when the window is dragged taller
-]]
-function ns.CreateWindowArt(frame, sublevel)
-	local pieces = {}
-	for _, column in ipairs({
-		{ "Left", 3, 0, 256 },
-		{ "Mid", 259, 0, 256 },
-		{ "Mid", 515, 1 - STRIP_SOURCE / 256, LAYOUT.EXTRA_WIDTH },
-		{ "Right", 515 + LAYOUT.EXTRA_WIDTH, 0, 256 },
-	}) do
-		local name, x, left, width = unpack(column)
-		for _, row in ipairs({ "Top", "Bot" }) do
-			local count = (row == "Top") and 2 or 1
-			for piece = 1, count do
-				local region = frame:CreateTexture(nil, "ARTWORK", nil, sublevel)
-				region:SetTexture(ART_PATH_PREFIX .. row .. name)
-				region:SetWidth(width)
-				if count == 1 then
-					region:SetTexCoord(left, 1, 0, 1)
-				elseif piece == 1 then
-					region:SetTexCoord(left, 1, 0, TOP_SPLIT)
-				else
-					region:SetTexCoord(left, 1, TOP_SPLIT, 1)
-				end
-				pieces[#pieces + 1] = { region = region, x = x, row = row, piece = piece }
-			end
-		end
-	end
-
-	local function Hide()
-		for _, art in ipairs(pieces) do
-			art.region:Hide()
-		end
-	end
-
-	local function Layout(height)
-		local extra = height - LAYOUT.BASE_HEIGHT
-		for _, art in ipairs(pieces) do
-			art.region:ClearAllPoints()
-			if art.row == "Top" then
-				if art.piece == 1 then
-					art.region:SetHeight(256 * TOP_SPLIT)
-					art.region:SetPoint("TOPLEFT", frame, "TOPLEFT", art.x, 0)
-				else
-					art.region:SetHeight(256 * (1 - TOP_SPLIT) + extra)
-					art.region:SetPoint("TOPLEFT", frame, "TOPLEFT", art.x, -256 * TOP_SPLIT)
-				end
-			else
-				art.region:SetHeight(256)
-				art.region:SetPoint("TOPLEFT", frame, "TOPLEFT", art.x, -(height - 257))
-			end
-		end
-	end
-
-	return Layout, Hide
 end
 
 --[[
@@ -101,9 +44,6 @@ function ns.ClampHeight(frame, height, rowHeight)
 	return math.max(height, base)
 end
 
--- Called as a drag of the grip below ends, for whatever waits on the window's final size (Mists-Quest-Portrait.lua)
-function ns.OnWindowResizeStopped() end
-
 --[[
 	A grip in the window's bottom-right corner for dragging it taller. applyHeight(height) resizes the
 	window and getHeight() returns its height now; the height it's dragged to is saved when the drag ends.
@@ -113,11 +53,7 @@ function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 	local grip = CreateFrame("Button", nil, frame)
 	grip:SetSize(16, 16)
 	grip:SetFrameLevel(frame:GetFrameLevel() + 10)
-	grip:SetPoint(
-		"BOTTOMRIGHT",
-		-(LAYOUT.ART_INSET_RIGHT + LAYOUT.GRIP_INSET),
-		LAYOUT.ART_INSET_BOTTOM + LAYOUT.GRIP_INSET
-	)
+	grip:SetPoint("BOTTOMRIGHT", -LAYOUT.GRIP_INSET, LAYOUT.GRIP_INSET)
 	grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
 	grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
 	grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
@@ -142,7 +78,6 @@ function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 		frame.isResizing = nil
 		self:SetScript("OnUpdate", nil)
 		ns.db.global.height = getHeight()
-		ns.OnWindowResizeStopped()
 	end
 
 	grip:SetScript("OnMouseDown", function(self)
@@ -166,19 +101,62 @@ function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 end
 
 --------------------------------------------------------------------------------
+-- Window Buttons
+--------------------------------------------------------------------------------
+
+local SOLID_TEXTURE = "Interface\\Buttons\\WHITE8X8"
+local BUTTON_FILL_ALPHA = 0.8 -- Black, as Zone Info's box, a little see-through over the window's art
+local BUTTON_BORDER_ALPHA = 0.5 -- The separator gray, softened so the gold label leads
+local BUTTON_HOVER_ALPHA = 0.15 -- The label's gold, washed over the fill under the mouse
+
+--[[
+	Every button in the quest log window, the toolbar line's and the bottom line's: a dark fill inside a
+	thin gray border, its label in gold (gray while disabled), the fill lit gold under the mouse. Blizzard's
+	BackdropTemplate draws the fill and border; the caller sets the click. Each is listed in ns.windowButtons
+	for the window's look (Quest-Log-Skins.lua)
+]]
+ns.windowButtons = {}
+function ns.CreateWindowButton(parent, text, width, height)
+	local border = LAYOUT.WINDOW_BUTTON_BORDER
+	local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	ns.windowButtons[#ns.windowButtons + 1] = button
+	button:SetSize(width or LAYOUT.BUTTON_WIDTH, height or LAYOUT.BUTTON_HEIGHT)
+	button:SetBackdrop({
+		bgFile = SOLID_TEXTURE,
+		edgeFile = SOLID_TEXTURE,
+		edgeSize = border,
+		insets = { left = border, right = border, top = border, bottom = border },
+	})
+	button:SetBackdropColor(0, 0, 0, BUTTON_FILL_ALPHA)
+	local r, g, b = ns.GetColorRGB("SEPARATOR")
+	button:SetBackdropBorderColor(r, g, b, BUTTON_BORDER_ALPHA)
+
+	local hover = button:CreateTexture(nil, "HIGHLIGHT")
+	hover:SetPoint("TOPLEFT", border, -border)
+	hover:SetPoint("BOTTOMRIGHT", -border, border)
+	r, g, b = ns.GetColorRGB("TITLE")
+	hover:SetColorTexture(r, g, b, BUTTON_HOVER_ALPHA)
+
+	-- GameFontNormal's gold is the palette's TITLE gold (FFD100)
+	button:SetNormalFontObject(ns.AreaFont("window", "GameFontNormal"))
+	button:SetDisabledFontObject(ns.AreaFont("window", "GameFontDisable"))
+	button:SetText(text)
+	button:SetPushedTextOffset(1, -1) -- Blizzard's own buttons' press
+	return button
+end
+
+--------------------------------------------------------------------------------
 -- List Buttons
 --------------------------------------------------------------------------------
 
 local function CreateListButton(parent, labels)
-	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	button:SetSize(LAYOUT.BUTTON_WIDTH, LAYOUT.BUTTON_HEIGHT)
-	button:SetText(labels[1])
+	local button = ns.CreateWindowButton(parent, labels[1], nil, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
 	button.labels = labels
 	return button
 end
 
 --[[
-	Expand All / Collapse All and Track All / Untrack All, side by side above the quest list. The caller
+	Expand All / Collapse All and Track All / Untrack All, side by side on the toolbar line. The caller
 	anchors the first and sets their clicks and labels. Both take one width, fitting the longest label
 	in this locale, so neither changes size as its label switches. That's measured the first time they
 	show, once the font is sure to be loaded
@@ -195,7 +173,7 @@ function ns.CreateListButtons(parent)
 			return
 		end
 		fitted = true
-		local width = LAYOUT.BUTTON_WIDTH
+		local width = 0
 		for _, button in ipairs(buttons) do
 			local current = button:GetText()
 			for _, label in ipairs(button.labels) do

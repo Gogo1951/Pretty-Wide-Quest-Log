@@ -8,8 +8,8 @@ local _, ns = ...
 	The quest log read and acted on by quest ID, as WoW Forever's quest log calls do (C_QuestLog.GetInfo
 	and the rest), on every client. Classic Era, TBC and Mists have only the older calls by quest log
 	index, and those that act on a quest act on the selected one, so here each selects the quest it acts
-	on and puts the player's selection back. The window on WoW Forever and Mists reads the log through
-	these (Forever-Quest-Log.lua, Forever-Quest-List.lua)
+	on and puts the player's selection back. The window reads the log through these on every client
+	(Forever-Quest-Log.lua, Forever-Quest-List.lua)
 ]]
 if C_QuestLog.GetInfo then
 	function ns.GetNumQuestLogEntries()
@@ -287,3 +287,9 @@ local DAILY_FREQUENCY = LE_QUEST_FREQUENCY_DAILY
 function ns.IsDailyFrequency(frequency)
 	return DAILY_FREQUENCY ~= nil and frequency == DAILY_FREQUENCY
 end
+
+--[[
+	Whether the window tags a daily quest in the list and says under its title when dailies reset, as TBC's
+	own quest log does. Classic Era has no daily quests; WoW Forever and Mists show neither
+]]
+ns.MARKS_DAILY_QUESTS = ns.FLAVOR == "TBC"
