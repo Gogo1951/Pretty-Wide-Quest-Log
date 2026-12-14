@@ -152,7 +152,6 @@ LAYOUT.TOOLBAR_CONTROL_HEIGHT = SPACE.GROUP + SPACE.NEAR -- The search box's and
 LAYOUT.ROW_HEIGHT = 16 -- A quest list row's own frame: one line of text
 
 -- A quest row is the house row (Style Guide → MENUS → Rows); a zone header matches it
-LAYOUT.ROW_PADDING = SPACE.TIGHT
 LAYOUT.ZONE_SHARE_BUTTON_HEIGHT = 16
 LAYOUT.QUEST_ROW_HEIGHT = 28
 LAYOUT.HEADER_ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT

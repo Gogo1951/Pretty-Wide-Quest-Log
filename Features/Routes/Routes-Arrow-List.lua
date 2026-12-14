@@ -106,7 +106,8 @@ end
 
 --[[
 	The game names the bind town (GetBindLocation) but not where it is, so the spot is learned each time the
-	character stands in it (char.hearthSpot), and nothing shows until it has
+	character stands in it (char.hearthSpot), and nothing shows until it has. Only a subzone match moves a
+	saved spot: a capital's bind name is the whole city's, and its zone match would follow the player around it
 ]]
 local function HearthTown()
 	local town = GetBindLocation and GetBindLocation()
@@ -118,7 +119,8 @@ local function HearthTown()
 	if not x then
 		return nil
 	end
-	if GetSubZoneText() == town or GetZoneText() == town then
+	local saved = char.hearthSpot and char.hearthSpot.name == town
+	if GetSubZoneText() == town or (not saved and GetZoneText() == town) then
 		char.hearthSpot = { name = town, x = x, y = y, instance = instance }
 	end
 	local spot = char.hearthSpot

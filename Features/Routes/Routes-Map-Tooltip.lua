@@ -128,47 +128,88 @@ local function GroupOf(entry)
 	return nil
 end
 
+-- The kinds' order where a stop holds more than one: what can be done now first, turn-ins before pick-ups
+local GROUP_ORDER = {
+	"ROUTES_GROUP_TURN_IN",
+	"ROUTES_GROUP_PICK_UP",
+	"ROUTES_GROUP_FUTURE_TURN_IN",
+	"ROUTES_GROUP_FUTURE_PICK_UP",
+}
+
+-- A quest's title a space in, then why a pick-up is off the route and the turn-in that unlocks it
+local function AddGroupedQuest(rows, entry)
+	local title, red, green, blue = routes.QuestTitle(entry.task)
+	rows:AddLine(ROW_INDENT .. title, red, green, blue)
+	local reason = entry.pickUp and OFF_ROUTE_REASONS[entry.task.offRoute or ""]
+	if reason then
+		rows:AddLine(ROW_INDENT .. ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("MUTED"))
+	end
+	local after = entry.pickUp and entry.task.after
+	if after then
+		local text = L[after.party and "ROUTES_AFTER_PARTY_TURN_IN" or "ROUTES_AFTER_TURN_IN"]
+		rows:AddLine(
+			ROW_INDENT .. ROW_INDENT .. string.format(text, (routes.QuestTitle(after))),
+			ns.GetColorRGB("HELP")
+		)
+	end
+end
+
 --[[
-	A stop's menu where every quest at it is one kind (all pick-ups, all turn-ins): the kind as the title,
-	beside PWQL, then "Look for Captain Grayson", then each quest a space in. Returns false, adding nothing,
-	for any other stop, which keeps the tooltip's own lines
+	A stop's menu where every quest at it is a pick-up or a turn-in. All one kind: the kind as the title,
+	beside PWQL, then "Look for Captain Grayson", then each quest a space in. More than one kind: "Look for
+	Captain Grayson" as the title, then each kind's heading over its quests (GROUP_ORDER). Returns false,
+	adding nothing, for a stop with objectives still to do there, which keeps the tooltip's own lines
 ]]
 function routes.AddStopGroupedMenu(rows, stop)
 	if stop.corpse then
 		return false
 	end
 	local entries = routes.QuestsAt(stop, routes.PositionAt(stop))
-	local group = entries[1] and GroupOf(entries[1])
-	if not group then
+	if #entries == 0 then
 		return false
 	end
+	local byGroup, kinds = {}, 0
 	for _, entry in ipairs(entries) do
-		if GroupOf(entry) ~= group then
+		local group = GroupOf(entry)
+		if not group then
 			return false
 		end
-	end
-	rows:AddLine(L[group], ns.GetColorRGB("TITLE"))
-	rows:MakeHeader()
-	if stop.names and #stop.names > 0 then
-		rows:AddLine(
-			string.format(L["ROUTES_LOOK_FOR_NAMED"], table.concat(stop.names, L["LIST_SEPARATOR"])),
-			ns.GetColorRGB("TEXT")
-		)
-	end
-	for _, entry in ipairs(entries) do
-		local title, red, green, blue = routes.QuestTitle(entry.task)
-		rows:AddLine(ROW_INDENT .. title, red, green, blue)
-		local reason = entry.pickUp and OFF_ROUTE_REASONS[entry.task.offRoute or ""]
-		if reason then
-			rows:AddLine(ROW_INDENT .. ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("MUTED"))
+		if not byGroup[group] then
+			byGroup[group] = {}
+			kinds = kinds + 1
 		end
-		local after = entry.pickUp and entry.task.after
-		if after then
-			local text = L[after.party and "ROUTES_AFTER_PARTY_TURN_IN" or "ROUTES_AFTER_TURN_IN"]
-			rows:AddLine(
-				ROW_INDENT .. ROW_INDENT .. string.format(text, (routes.QuestTitle(after))),
-				ns.GetColorRGB("HELP")
-			)
+		table.insert(byGroup[group], entry)
+	end
+	local lookFor = stop.names
+		and #stop.names > 0
+		and string.format(L["ROUTES_LOOK_FOR_NAMED"], table.concat(stop.names, L["LIST_SEPARATOR"]))
+	if kinds == 1 then
+		rows:AddLine(L[GroupOf(entries[1])], ns.GetColorRGB("TITLE"))
+		rows:MakeHeader()
+		if lookFor then
+			rows:AddLine(lookFor, ns.GetColorRGB("TEXT"))
+		end
+		for _, entry in ipairs(entries) do
+			AddGroupedQuest(rows, entry)
+		end
+		return true
+	end
+	if lookFor then
+		rows:AddLine(lookFor, ns.GetColorRGB("TEXT"))
+		rows:MakeHeader()
+	end
+	for _, group in ipairs(GROUP_ORDER) do
+		if byGroup[group] then
+			if #rows.entries == 0 then
+				-- No one to look for: the first kind is the title, beside PWQL
+				rows:AddLine(L[group], ns.GetColorRGB("TITLE"))
+				rows:MakeHeader()
+			else
+				rows:AddSection(L[group])
+			end
+			for _, entry in ipairs(byGroup[group]) do
+				AddGroupedQuest(rows, entry)
+			end
 		end
 	end
 	return true

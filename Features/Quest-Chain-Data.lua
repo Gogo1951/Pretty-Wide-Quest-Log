@@ -77,7 +77,6 @@ local lastChain = {}
 	the quest is in no chain Questie knows. Where a chain branches, only its straight run is followed.
 	Callers only read them: the section shows the parts and counts the position in its heading
 ]]
--- Only a branching chain's straight run. Callers only read parts: it's the cached table
 function ns.GetQuestChain(questID)
 	if lastChain.questID == questID then
 		return lastChain.parts, lastChain.position
