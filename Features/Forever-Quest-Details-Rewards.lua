@@ -120,8 +120,9 @@ function ns.CreateRewardButtons(parent)
 		return button
 	end
 	--[[
-		The coin (Quest-Reward-Coin.lua) on choices filled from button first on. A currency sells for nothing;
-		an unloaded item puts no coin on any until it arrives (AskForItem)
+		The coin on the choice worth the most at a vendor (Quest-Reward-Coin.lua), choices filled from the
+		button at first on. A currency sells for nothing; an item not loaded yet puts no coin on any, and the
+		details are drawn again once it arrives (AskForItem)
 	]]
 	function set.MarkBest(first, choices)
 		if not ns.rewardCoin.IsOn() then

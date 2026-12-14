@@ -497,6 +497,7 @@ L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "Quest ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Sells for the most of these rewards."
+L["REWARD_HONOR"] = "Honor:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Quest Chain (%d of %d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
@@ -504,13 +505,9 @@ L["DAILY_RESET"] = "Daily quests reset in %s."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
 L["WOWHEAD_LINK_ACTION"] = "Get Wowhead Link"
 L["WOWHEAD_LINK_COPY"] = "Press Ctrl+C (Cmd+C on a Mac) to copy the Wowhead link."
-L["EXPAND_ALL"] = "Expand All"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "No quests match."
 L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "Leave off the Route"
-L["COLLAPSE_ALL"] = "Collapse All"
-L["TRACK_ALL"] = "Track All"
-L["UNTRACK_ALL"] = "Untrack All"
 L["HIDE_MAP"] = "Hide Map"
 -- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "Hide Quest"
@@ -555,6 +552,8 @@ L["ZONE_INFO_ITEM_LOADING"] = "Loading Item ID: %d"
 L["ZONE_INFO_NEEDS_QUESTIE"] = "Turn on Questie to see what's here."
 -- TRANSLATORS: %s is an amount of experience with its thousands separators, such as "12,345"
 L["TURN_IN_XP"] = "%s XP"
+-- TRANSLATORS: the Turn-In line's XP with its share of the player's current level; %s is the XP as in TURN_IN_XP, %d the whole percent, and %% a literal percent sign
+L["TURN_IN_XP_LEVEL_SHARE"] = "%s XP (%d%% of a Level)"
 L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "Turn-In: %s"
@@ -654,6 +653,13 @@ L["ROUTES_AFTER_PARTY_TURN_IN"] = "After Your Party Turns in %s"
 L["ROUTES_CORPSE"] = "Run Back to Your Corpse"
 -- TRANSLATORS: heads the list of NPCs, mobs and objects found at a route waypoint
 L["ROUTES_LOOK_FOR"] = "Look For"
+-- TRANSLATORS: the title of a map marker's menu when every quest at the waypoint is a pick-up, or every one a turn-in; Future is one that can't be done yet
+L["ROUTES_GROUP_PICK_UP"] = "Quest Pick-Up"
+L["ROUTES_GROUP_FUTURE_PICK_UP"] = "Future Quest Pick-Up"
+L["ROUTES_GROUP_TURN_IN"] = "Quest Turn-In"
+L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Future Quest Turn-In"
+-- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
+L["ROUTES_LOOK_FOR_NAMED"] = "Look for %s"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "1 More Waypoint"
 L["ROUTES_MORE_WAYPOINTS"] = "%d More Waypoints"
@@ -746,8 +752,6 @@ L["ROUTES_MENU_OFF"] = "Off"
 L["ROUTES_MENU_COUNT_ON"] = "%d On"
 -- TRANSLATORS: the same, for the switches that are off
 L["ROUTES_MENU_COUNT_OFF"] = "%d Off"
--- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
-L["ROUTES_MENU_COUNTS"] = "%s, %s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Out of Zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "No Questie"
 L["ROUTES_MENU_OFFLINE"] = "Offline"
@@ -756,7 +760,7 @@ L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests & Objectives"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Quest Item Buttons"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Target Buttons"
-L["ROUTES_MENU_OPTIONS"] = "Quest Arrow Options"
+L["ROUTES_MENU_OPTIONS"] = "Show Options"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s is done. Pick up more quests to keep the route going."
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town

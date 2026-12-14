@@ -19,10 +19,12 @@ local WIDTH = routes.ARROW_LAYOUT.WIDTH
 	round corners. Nine pieces of one soft round texture: its quarters at the corners, a strip through its
 	middle along each side, and its solid middle stretched over the rest.
 	A dark wash only while the mouse is on the arrow or its menu, so text reads over bright ground. No box,
-	edge or always-on panel (maintainer choice): it fades to nothing SHADE_FADE past what it covers
+	edge or always-on panel (maintainer choice): it fades to nothing SHADE_FADE past what it covers.
+	While the arrow is active it stays up a step darker, so active reads apart from hover (#124)
 ]]
 local SHADE_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Shade"
-local SHADE_ALPHA = 0.4 -- How dark the middle gets
+local SHADE_ALPHA = 0.4 -- How dark the middle gets on hover
+local ACTIVE_SHADE = 1.5 -- While the arrow is active, a step darker than on hover (0.6)
 local SHADE_FADE_SECONDS = 0.15 -- To come in or go
 local SHADE_FADE = 2 * SPACE.SECTION -- From the edges of what it covers out to nothing: 64, on the doubling scale
 -- The arrow's art sits inside its square: the eye 10 below its top, the arrow pointing ahead 6
@@ -98,8 +100,8 @@ local function SetShadeAlpha(alpha)
 end
 
 frame:HookScript("OnUpdate", function(_, elapsed)
-	local over = routes.IsMouseOverArrow() or (routes.IsArrowActive and routes.IsArrowActive())
-	local target = over and 1 or 0
+	local active = routes.IsArrowActive and routes.IsArrowActive()
+	local target = active and ACTIVE_SHADE or routes.IsMouseOverArrow() and 1 or 0
 	if shadeAlpha == 0 and target == 0 then
 		return
 	end

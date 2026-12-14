@@ -513,6 +513,7 @@ L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "Quest-ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Bringt beim Händler am meisten von diesen Belohnungen."
+L["REWARD_HONOR"] = "Ehre:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Questreihe (%d von %d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
@@ -520,13 +521,9 @@ L["DAILY_RESET"] = "Tägliche Quests werden in %s zurückgesetzt."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
 L["WOWHEAD_LINK_ACTION"] = "Wowhead-Link holen"
 L["WOWHEAD_LINK_COPY"] = "Drücke Strg+C (Cmd+C auf dem Mac), um den Wowhead-Link zu kopieren."
-L["EXPAND_ALL"] = "Alle ausklappen"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "Keine Quests passen."
 L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "Von der Route nehmen"
-L["COLLAPSE_ALL"] = "Alle einklappen"
-L["TRACK_ALL"] = "Alle verfolgen"
-L["UNTRACK_ALL"] = "Keine verfolgen"
 L["HIDE_MAP"] = "Karte verbergen"
 -- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "Quest verbergen"
@@ -549,7 +546,7 @@ L["ZONE_INFO_ASK_DESCRIPTION"] =
 -- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "Kann jemand %s teilen?"
 -- TRANSLATORS: %s is a quest giver's name
-L["ZONE_INFO_GIVER"] = "Questgeber: %s"
+L["ZONE_INFO_GIVER"] = "Vergeben von %s"
 -- TRANSLATORS: where a quest giver stands: map coordinates ("55,52"), then the zone
 L["ZONE_INFO_GIVER_PLACE"] = "%s in %s"
 L["ZONE_INFO_SHAREABLE"] = "Teilbar"
@@ -571,6 +568,8 @@ L["ZONE_INFO_ITEM_LOADING"] = "Lade Gegenstands-ID: %d"
 L["ZONE_INFO_NEEDS_QUESTIE"] = "Aktiviere Questie, um zu sehen, was es hier gibt."
 -- TRANSLATORS: %s is an amount of experience with its thousands separators, such as "12,345"
 L["TURN_IN_XP"] = "%s EP"
+-- TRANSLATORS: the Turn-In line's XP with its share of the player's current level; %s is the XP as in TURN_IN_XP, %d the whole percent, and %% a literal percent sign
+L["TURN_IN_XP_LEVEL_SHARE"] = "%s EP (%d%% einer Stufe)"
 L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "Abgabe: %s"
@@ -670,6 +669,13 @@ L["ROUTES_AFTER_PARTY_TURN_IN"] = "Nachdem deine Gruppe %s abgegeben hat"
 L["ROUTES_CORPSE"] = "Lauf zurück zu deinem Leichnam"
 -- TRANSLATORS: heads the list of NPCs, mobs and objects found at a route waypoint
 L["ROUTES_LOOK_FOR"] = "Suche nach"
+-- TRANSLATORS: the title of a map marker's menu when every quest at the waypoint is a pick-up, or every one a turn-in; Future is one that can't be done yet
+L["ROUTES_GROUP_PICK_UP"] = "Quest annehmen"
+L["ROUTES_GROUP_FUTURE_PICK_UP"] = "Spätere Quest annehmen"
+L["ROUTES_GROUP_TURN_IN"] = "Quest abgeben"
+L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Spätere Quest abgeben"
+-- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
+L["ROUTES_LOOK_FOR_NAMED"] = "Suche nach %s"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "1 weiterer Wegpunkt"
 L["ROUTES_MORE_WAYPOINTS"] = "%d weitere Wegpunkte"
@@ -763,8 +769,6 @@ L["ROUTES_MENU_OFF"] = "Aus"
 L["ROUTES_MENU_COUNT_ON"] = "%d an"
 -- TRANSLATORS: the same, for the switches that are off
 L["ROUTES_MENU_COUNT_OFF"] = "%d aus"
--- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
-L["ROUTES_MENU_COUNTS"] = "%s, %s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "Außerhalb der Zone"
 L["ROUTES_MENU_NO_QUESTIE"] = "Kein Questie"
 L["ROUTES_MENU_OFFLINE"] = "Offline"
@@ -773,7 +777,7 @@ L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests & Ziele"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Questgegenstand-Knöpfe"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Ziel-Knöpfe"
-L["ROUTES_MENU_OPTIONS"] = "Questpfeil-Optionen"
+L["ROUTES_MENU_OPTIONS"] = "Optionen anzeigen"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s ist erledigt. Nimm mehr Quests an, damit die Route weitergeht."
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town

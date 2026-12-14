@@ -6,7 +6,8 @@ local _, ns = ...
 	time it opens. Otherwise Sleek Black Borders (sleekBorders) swaps the portrait frame's art for a flat dark
 	fill inside thin black borders, and gives the buttons, the search box and the panes 1-point black
 	borders; switched off, the portrait frame comes back. Under every look the map's panel keeps the Quest
-	Arrow menu's plate (Quest-Map.lua)
+	Arrow menu's plate and the game's own close button, as Good to Go's Buff Duty window does (Quest-Map.lua):
+	a window with the plate's slanted corners never takes ElvUI's close button
 ]]
 
 local SPACE = ns.LAYOUT.SPACE
@@ -75,7 +76,8 @@ end
 
 --[[
 	Once, the first time the window opens: ElvUI's portrait frame handler (its plain frame handler where it
-	has none), its Transparent backdrop made opaque, then ElvUI's button, edit box, scroll bar and close
+	has none), its Transparent backdrop made opaque, as see-through it lets whatever sits behind the window,
+	Questie's tracker say, show through the quest text, then ElvUI's button, edit box, scroll bar and close
 	button handlers on the window's own pieces. The portrait ring goes with the frame's art; the book icon
 	in it is faded out as ElvUI fades its own frames' portraits
 ]]
@@ -110,9 +112,6 @@ local function SkinWithElvUI(skins)
 	HandleScrollBar(skins, frame.listPane.scrollBar)
 	HandleScrollBar(skins, frame.detailsPane.scrollBar)
 	HandleCloseButton(skins, frame.CloseButton)
-	if ns.questMap then
-		HandleCloseButton(skins, ns.questMap.closeButton)
-	end
 end
 
 --------------------------------------------------------------------------------

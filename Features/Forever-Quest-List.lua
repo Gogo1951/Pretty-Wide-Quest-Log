@@ -12,7 +12,7 @@ local state = ns.questLog
 -- Quest list (left pane)
 --------------------------------------------------------------------------------
 
--- On the toolbar line, first from the left, clear of the portrait ring; Expand All follows it
+-- On the toolbar line, first from the left, clear of the portrait ring; Show Map follows it (Quest-Map.lua)
 local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
 searchBox:SetPoint("LEFT", frame, "TOPLEFT", LAYOUT.SEARCH_BOX_X, LAYOUT.TOOLBAR_Y)
 searchBox:SetSize(LAYOUT.SEARCH_BOX_WIDTH, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
@@ -403,55 +403,6 @@ listView:SetElementInitializer("Button", InitRow)
 ScrollUtil.InitScrollBoxListWithScrollBar(listBox, listBar, listView)
 
 --------------------------------------------------------------------------------
--- Expand All and Track All
---------------------------------------------------------------------------------
-
-local expandButton, trackButton = ns.CreateListButtons(frame)
-expandButton:SetPoint("LEFT", searchBox, "RIGHT", LAYOUT.LIST_BUTTONS_GAP, 0) -- On the toolbar line
-ns.listButtons = { expandButton, trackButton } -- The map's Show Map button follows them (Quest-Map.lua)
-
-expandButton:SetScript("OnClick", function(self)
-	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-	local collapse = not self.allCollapsed
-	for index = 1, ns.GetNumQuestLogEntries() do
-		local entry = ns.GetQuestLogEntry(index)
-		if entry and entry.isHeader and entry.isCollapsed ~= collapse then
-			ns.SetQuestZoneCollapsed(index, collapse)
-		end
-	end
-	ns.RequestUpdate()
-end)
-
-trackButton:SetScript("OnClick", function(self)
-	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-	ns.SetAllTracked(self.questIDs, self.trackAll)
-end)
-
---[[
-	Collapse All while any zone is open, Expand All once every zone is collapsed. Track All while some
-	quest Questie or the watch list can still take isn't tracked, Untrack All once none is left
-]]
-local function UpdateListButtons(quests, allCollapsed)
-	expandButton.allCollapsed = allCollapsed
-	expandButton:SetText(allCollapsed and L["EXPAND_ALL"] or L["COLLAPSE_ALL"])
-	expandButton:SetEnabled(#quests > 0)
-
-	local questIDs, anyTracked, trackAll = {}, false, false
-	for _, quest in ipairs(quests) do
-		local questID, questLogIndex = quest.questID, quest.questLogIndex
-		questIDs[#questIDs + 1] = questID
-		if ns.IsTracked(questID, questLogIndex) then
-			anyTracked = true
-		elseif ns.CanTrack(questID) and ns.HasRoomToTrack(questID, questLogIndex) then
-			trackAll = true
-		end
-	end
-	trackButton.questIDs, trackButton.trackAll = questIDs, trackAll
-	trackButton:SetText(trackAll and L["TRACK_ALL"] or L["UNTRACK_ALL"])
-	trackButton:SetEnabled(not InCombatLockdown() and (trackAll or (anyTracked and ns.CanRemoveQuestWatch())))
-end
-
---------------------------------------------------------------------------------
 -- Showing the entries
 --------------------------------------------------------------------------------
 
@@ -509,7 +460,7 @@ local turnInLine = ns.CreateTurnInLine(frame)
 
 -- Rebuilds the list and settles the selection; returns how many quests the log holds
 function ns.UpdateQuestList()
-	local entries, quests, allCollapsed, total, ready = ns.BuildQuestListEntries() -- Forever-Quest-List-Entries.lua
+	local entries, quests, total, ready = ns.BuildQuestListEntries() -- Forever-Quest-List-Entries.lua
 	ValidateSelection(entries, quests)
 	ns.UpdateTurnInLine(turnInLine, ready)
 
@@ -519,8 +470,6 @@ function ns.UpdateQuestList()
 	if ns.questMap then
 		ns.questMap.SetLogEmpty(total == 0)
 	end
-	UpdateListButtons(quests, allCollapsed)
-
 	UpdateList(entries)
 	return total
 end

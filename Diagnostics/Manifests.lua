@@ -430,6 +430,7 @@ local ITEM_BUTTON_FUNCTIONS = {
 	"C_Item.GetItemSpell",
 	"C_Item.IsItemInRange",
 	"C_Item.IsEquippableItem",
+	"C_Item.GetItemInfoInstant",
 	"C_Container.GetItemCooldown",
 }
 
@@ -868,6 +869,10 @@ end
 if OWN_WINDOW and QUEST_ID_API then
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", { "C_QuestLog.ShouldShowQuestRewards" }))
 end
+-- A quest's honor reward in the quest details on TBC (Quest-Details-Data.lua)
+if OWN_WINDOW and ns.FLAVOR == "TBC" then
+	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", { "GetQuestLogRewardHonor" }))
+end
 if OWN_WINDOW and ns.hasQuestMap and not CLASSIC_ERA_OR_TBC then
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("function", OWN_WINDOW_MAP_FUNCTIONS))
 	Append(ns.DIAGNOSTIC_API_CHECKS, Rows("table", OWN_WINDOW_MAP_TABLES))
@@ -901,7 +906,9 @@ end
 	own, so its source reaches it through the quest table's file and names the constant in a DATA_ column.
 	The Wowhead address and the corpse icon's coords are single settings, not tables of IDs, so each prints
 	its value itself ("value"). The Game-IDs map tables hold uiMapIDs, which C_Map.GetMapInfo looks up
-	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other").
+	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other");
+	and its Hearthstone is one item ID, read as a one-row table keyed by its constant's name. The quest item
+	counts are one string, a line a quest, so their quests and items are read out of it.
 ]]
 local function KeyId(id)
 	return id
@@ -1143,8 +1150,6 @@ local SHARED_LABELS = {
 local OWN_WINDOW_LABELS = {
 	"QUEST_LOG_COUNT_TEMPLATE",
 	"QUESTLOG_NO_QUESTS_TEXT",
-	"TRACK_QUEST_ABBREV",
-	"UNTRACK_QUEST_ABBREV",
 	"TRACK_QUEST",
 	"UNTRACK_QUEST",
 	"ABANDON_QUEST",
@@ -1263,7 +1268,7 @@ end
 --------------------------------------------------------------------------------
 
 -- The add-on's own example reports, appended to the shared Event Log intro.
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
+ns.DIAGNOSTIC_EVENT_EXAMPLES =
 	"Best for 'no whisper went out', 'the dungeon quests weren't announced' or 'a flight path I just learned is still on the route' reports, and on WoW Forever 'the quest log didn't update', 'tracking didn't change' or 'the quest log key opened the world map'."
 
 local function YesNo(value)
@@ -1580,7 +1585,10 @@ local function CurrentZoneHeaderListed()
 	return false
 end
 
--- By the shared test (rewardPick.MostValuable), over { item, amount } choices
+--[[
+	The choice the vendor pays most for, by the shared test (rewardPick.MostValuable), over { item, amount }
+	choices; "waiting for items to load" while one hasn't, and "(none)" with fewer than two or none worth anything
+]]
 local function MostValuableChoice(choices)
 	local best, missing = ns.rewardPick.MostValuable(choices)
 	if missing then
@@ -1590,8 +1598,10 @@ local function MostValuableChoice(choices)
 end
 
 --[[
-	The reward pick and coin (Quest-Reward-Pick.lua, Quest-Reward-Coin.lua). A reward the player clicked is kept
-	inside the pick's own file, so it can't show here
+	The reward chosen on the Complete Quest page before the player clicks, and the coin on the choice worth the
+	most (Quest-Reward-Pick.lua, Quest-Reward-Coin.lua): Pawn's upgrades come first in the pick, and while Pawn
+	marks quest rewards, or ElvUI's coin shows, the coin stays off the quest giver's buttons. A reward the
+	player clicked stays theirs, which the pick keeps inside its own file, so it can't show here
 ]]
 
 -- Whether Pawn is loaded and set up for this character, by the pick's own test (Quest-Reward-Pick.lua's PawnReady)
@@ -1602,7 +1612,11 @@ local function PawnReady()
 	return not (PawnIsIncompatible and PawnIsIncompatible())
 end
 
--- By the pick's own test (Quest-Reward-Pick.lua's IsPawnUpgrade)
+--[[
+	The first quest giver choice Pawn calls an upgrade, which the pick takes over the one worth the most, by
+	the pick's own test (Quest-Reward-Pick.lua's IsPawnUpgrade); "waiting for Pawn's item data" while Pawn
+	can't read one yet
+]]
 local function PawnFirstUpgrade()
 	if not PawnReady() then
 		return "(Pawn not ready)"
@@ -1880,6 +1894,9 @@ function ns:BuildQuestLogContextReport()
 	)
 	-- At the level cap the turn-in line leaves out the XP, as quest XP stops there
 	lines[#lines + 1] = string.format("Level: %d of %d", UnitLevel("player"), GetMaxPlayerLevel())
+	-- The XP's share of a level reads this level's total; without one above 0 the share is left out
+	lines[#lines + 1] =
+		string.format("Experience this level: %s of %s", tostring(UnitXP("player")), tostring(UnitXPMax("player")))
 	local logQuests, collapsed = LogQuests()
 	local ready = 0
 	for _, quest in ipairs(logQuests) do
@@ -1943,8 +1960,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The state behind "the tracking marks are missing", "Track All does nothing"
-	and "the Track button is grayed out" reports. Questie's tracker, once enabled, hides every mark until
+	The state behind "the tracking marks are missing" and "Track is grayed out in the right-click menu"
+	reports. Questie's tracker, once enabled, hides every mark until
 	it starts (Tracking-Mark.lua), and on WoW Forever decides which quests can be tracked at all
 	(Forever-Tracking.lua). Reads only
 ]]
@@ -1965,7 +1982,7 @@ function ns:BuildTrackingContextReport()
 			string.format("Watch list: %s / %s", tostring(GetNumQuestWatches()), tostring(MAX_WATCHABLE_QUESTS))
 	end
 	if OWN_WINDOW then
-		-- The window's Track buttons refuse to change the watch list in combat (Forever-Tracking.lua, Classic-Tracking.lua)
+		-- The quest menu's Track refuses to change the watch list in combat (Forever-Tracking.lua, Classic-Tracking.lua)
 		lines[#lines + 1] = string.format("In combat, where tracking can't change: %s", YesNo(InCombatLockdown()))
 	end
 
@@ -1986,7 +2003,7 @@ function ns:BuildTrackingContextReport()
 		lines[#lines + 1] =
 			string.format("QuestieTracker HookBaseTracker: %s", YesNo(type(tracker.HookBaseTracker) == "function"))
 	end
-	-- The tracking marks and Untrack All go by Questie's tracker once it has taken over (Tracking-Mark.lua)
+	-- The tracking marks go by Questie's tracker once it has taken over (Tracking-Mark.lua)
 	lines[#lines + 1] = string.format("Questie's tracker has taken over: %s", YesNo(ns.IsQuestieTracking()))
 	if QUEST_ID_API then
 		local log, acceptances = ns.QuestieLogEntries()
@@ -2024,7 +2041,7 @@ function ns:BuildTrackingContextReport()
 			string.format("  Disabled this session: %s", YesNo(C_QuestLog.IsQuestDisabledForSession(questID)))
 	elseif index then
 		lines[#lines + 1] = string.format("  Tracked: %s", YesNo(IsQuestWatched(index)))
-		-- On Classic Era and TBC, Blizzard's tracker can't take a quest with no objectives, so Track All passes over it
+		-- On Classic Era and TBC, Blizzard's tracker can't take a quest with no objectives
 		lines[#lines + 1] = string.format("  Objectives: %d", GetNumQuestLeaderBoards(index))
 	end
 
@@ -2576,7 +2593,10 @@ local function ObjectiveAreaLines(lines, pins, questID, mapID)
 	end
 end
 
--- Found as Player-Map-Pin.lua finds it: Questie's HereBeDragons, else Blizzard's own answer
+--[[
+	Where the player's arrow goes on the map shown, found as Player-Map-Pin.lua finds it: Questie's
+	HereBeDragons, else Blizzard's own answer. The arrow hides off the map or without a readable facing
+]]
 local function PlayerArrowLine(mapID)
 	local x, y
 	local routes = ns.routes
@@ -2987,8 +3007,10 @@ local function RouteQuestLines(lines)
 end
 
 --[[
-	A quest timer, a quest item that runs out (Routes-Timed-Items.lua), or a clock borrowed from a timed quest's
-	item (Routes-Sub-Quests.lua); a borrowed clock gets no timer warnings (Timer-Warnings.lua)
+	Each clock that puts a quest first (routes.TimedQuests): a quest timer, a quest item that runs out
+	(Routes-Timed-Items.lua), or a quest that hands out a timed quest's item and borrows its clock
+	(Routes-Sub-Quests.lua). The timer warnings print in chat as a clock drops to 5 and to 1 minute, once a
+	clock, so a borrowed one gets none (Timer-Warnings.lua)
 ]]
 local function RouteTimedLines(lines)
 	local routes = ns.routes
@@ -3589,3 +3611,196 @@ function ns:BuildRoutesContextReport()
 
 	return table.concat(lines, "\n")
 end
+
+--------------------------------------------------------------------------------
+-- Display Context
+--------------------------------------------------------------------------------
+
+-- Answers "the quest log is off-screen / the wrong size" reports: screen size, UI scale, and the window.
+function ns:BuildDisplayContextReport()
+	local lines = { GetClientHeader(), "" }
+
+	local width, height = GetPhysicalScreenSize()
+	lines[#lines + 1] = string.format("Physical screen size: %s x %s", tostring(width), tostring(height))
+	lines[#lines + 1] = string.format("UIParent scale: %s", tostring(UIParent and UIParent:GetScale()))
+	-- uiScale is ignored while useUiScale is 0; the game then picks the scale itself.
+	lines[#lines + 1] = string.format("useUiScale CVar: %s", tostring(GetCVar("useUiScale")))
+	lines[#lines + 1] = string.format("uiScale CVar: %s", tostring(GetCVar("uiScale")))
+
+	lines[#lines + 1] = ""
+	local window = ns.questLogFrame or QuestLogFrame
+	if window then
+		lines[#lines + 1] = string.format("Quest log shown: %s", tostring(window:IsShown()))
+		lines[#lines + 1] =
+			string.format("Quest log size: %s x %s", tostring(window:GetWidth()), tostring(window:GetHeight()))
+		-- A narrower window means something resized it after the add-on widened it
+		lines[#lines + 1] = string.format("Quest log width expected: %s", tostring(ns.LAYOUT.BASE_WIDTH))
+		lines[#lines + 1] = string.format("Quest log effective scale: %s", tostring(window:GetEffectiveScale()))
+		local point, _, relativePoint, x, y = window:GetPoint(1)
+		lines[#lines + 1] = string.format(
+			"Quest log anchor: %s to %s, %s, %s",
+			tostring(point),
+			tostring(relativePoint),
+			tostring(x),
+			tostring(y)
+		)
+	end
+
+	local saved = ns.db and ns.db.global
+	-- The window only takes the saved height when it opens, and the clamp to the screen can shorten it.
+	lines[#lines + 1] = string.format(
+		"Saved height: %s (applied when the quest log opens, limited to the screen)",
+		tostring(saved and saved.height)
+	)
+	-- The Window Scale setting; the effective scale above multiplies it by the UI scale
+	lines[#lines + 1] = string.format("Saved window scale: %s", tostring(saved and saved.scale))
+	lines[#lines + 1] = string.format("Saved map scale: %s", tostring(saved and saved.mapScale))
+	local savedPoint = saved and saved.point
+	lines[#lines + 1] = string.format(
+		"Saved position: %s",
+		type(savedPoint) == "table"
+				and string.format(
+					"%s to %s, %s, %s",
+					tostring(savedPoint[1]),
+					tostring(savedPoint[3]),
+					tostring(savedPoint[4]),
+					tostring(savedPoint[5])
+				)
+			or "(none)"
+	)
+
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Event Log Filters
+--------------------------------------------------------------------------------
+
+local IsPlain = ns.IsDiagnosticPlain
+
+--[[
+	Quest-Reward-Pick.lua and Quest-Reward-Coin.lua weigh the choices again on any item that arrives while
+	one of them hadn't loaded. That wait is kept inside those files, so the log keeps every arrival while two
+	or more reward choices show: on the quest giver's page, or in Blizzard's quest log on Classic Era and TBC
+]]
+local function RewardChoicesShown()
+	if QuestInfoRewardsFrame and QuestInfoRewardsFrame:IsVisible() and GetNumQuestChoices() >= 2 then
+		return true
+	end
+	return _G.QuestLog_UpdateQuestDetails ~= nil
+		and QuestLogFrame ~= nil
+		and QuestLogFrame:IsVisible()
+		and GetNumQuestLogChoices() >= 2
+end
+
+--[[
+	Events that carry a message id, classified per firing by the exact test each handler makes, so the log
+	never drifts from it. UI_INFO_MESSAGE fires for every yellow line in the middle of the screen, each quest
+	kill and item among them, and Routes acts on one alone: Routes-Flights.lua's OnUiInfoMessage matches the
+	line against this client's own ERR_NEWTAXIPATH. GET_ITEM_INFO_RECEIVED fires for every item any add-on or
+	window asks the game for, keyed by item ID: Zone-Info-Data.lua's ItemArrived acts only on the items it's
+	waiting on, which the log reads before the handler clears them, and the reward files only while reward
+	choices show. A secret line can't be compared, so it is never one of these
+]]
+ns.DIAGNOSTIC_MESSAGE_EVENTS = {
+	UI_INFO_MESSAGE = {
+		id = 1,
+		correlates = function(_, message)
+			return ERR_NEWTAXIPATH ~= nil and IsPlain(message) and message == ERR_NEWTAXIPATH
+		end,
+	},
+	GET_ITEM_INFO_RECEIVED = {
+		id = 1,
+		correlates = function(itemID)
+			local waiting = ns.zoneInfoData and ns.zoneInfoData.pendingItems
+			return type(waiting) == "table" and waiting[itemID] == true or RewardChoicesShown()
+		end,
+	},
+}
+
+--------------------------------------------------------------------------------
+-- Saved Variables
+--------------------------------------------------------------------------------
+
+-- The last route planned in each zone is the planner's own record, not a setting (Routes-Planner.lua)
+ns.DIAGNOSTIC_SAVED_SUMMARIES = {
+	routesWarmStarts = "zones",
+}
+
+--------------------------------------------------------------------------------
+-- Reports
+--------------------------------------------------------------------------------
+
+ns.DIAGNOSTIC_REPORTS_OWN = {
+	settings = {
+		{
+			id = "questLog",
+			title = "Quest Log Context",
+			description = "Shows which quest log loaded, your settings, the selected quest, the reward choice picked and marked with a coin, what Accept and Turn In Quests Automatically would do at the quest giver you're talking to, and every add-on or open window that can change what the quest log shows.",
+			build = function()
+				return ns:BuildQuestLogContextReport()
+			end,
+		},
+		{
+			id = "tracking",
+			title = "Tracking Context",
+			description = "Shows the tracking marks setting, how full the watch list is, and whether Questie's tracker is in charge of tracking.",
+			build = function()
+				return ns:BuildTrackingContextReport()
+			end,
+		},
+		{
+			id = "sharing",
+			title = "Sharing Context",
+			description = "Shows what Share Quests can share right now, whether a quest you pick up would be shared, every switch and setting that decides whether a failed share sends a whisper, and, inside a dungeon, which quests count for it, the announcement as it would go out and the quests for it you haven't picked up.",
+			build = function()
+				return ns:BuildSharingContextReport()
+			end,
+		},
+		{
+			id = "map",
+			title = "Quest Map Context",
+			description = "Shows whether the map beside the quest log is open, the zone it shows, whether its unexplored areas can be filled in, whether Questie has icons for the selected quest, and what Zone Info needs to list a zone's quests and items.",
+			build = function()
+				return ns:BuildMapContextReport()
+			end,
+		},
+		{
+			id = "tooltips",
+			title = "Quest Tooltips Context",
+			description = "Shows the Quest Tooltips switch, whether Questie's tooltips were taken over, the Questie settings they follow, and what they need to list your party's progress.",
+			build = function()
+				return ns:BuildQuestTooltipsContextReport()
+			end,
+		},
+		{
+			id = "routes",
+			title = "Routes Context",
+			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the route as last planned, and where the Quest Arrow and the zone map's route stand.",
+			build = function()
+				return ns:BuildRoutesContextReport()
+			end,
+		},
+		{
+			id = "display",
+			title = "Display Context",
+			description = "Shows your screen size, UI scale and the quest log's saved size and position.",
+			build = function()
+				return ns:BuildDisplayContextReport()
+			end,
+		},
+	},
+	localization = {
+		{
+			id = "messages",
+			title = "Message Length",
+			description = "Builds each whisper "
+				.. ns.L["ADDON_TITLE"]
+				.. " can send, with the longest quest title in your log, the dungeon announcement for every quest in your log, and Zone Info's Ask for Shares line naming them, and shows each one's length against the chat limit. Nothing is sent.",
+			build = function()
+				return ns:BuildMessageLengthReport()
+			end,
+			count = { "OVER", ns.DiagnosticsStrings.MESSAGES_ALL_FIT, ns.DiagnosticsStrings.MESSAGES_SOME_OVER },
+		},
+	},
+}

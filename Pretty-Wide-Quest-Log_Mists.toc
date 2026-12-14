@@ -133,15 +133,10 @@ Features/Zone-Info-Zone-Menu.lua
 Features/Quest-Log-Skins.lua
 
 # Diagnostics
-Diagnostics/Diagnostics-Core.lua
+Diagnostics/Diagnostics-Kit.lua
 Diagnostics/Manifests.lua
-Diagnostics/Event-Log.lua
+Diagnostics/Message-Length-Sharing.lua
 Diagnostics/Tracker-Taint.lua
-Diagnostics/Code-Reports.lua
-Diagnostics/Settings-Reports.lua
-Diagnostics/Validate-Data.lua
-Diagnostics/Localization-Reports.lua
-Diagnostics/Report-Runner.lua
 
 # Options
 Options/Options-Kit.lua
@@ -156,7 +151,6 @@ Options/Options-Quest-Arrow.lua
 Options/Options-Maps.lua
 Options/Options-Profiles.lua
 Options/Options-Feedback-Support.lua
-Diagnostics/Options-Diagnostics.lua
 Options/Options.lua
 
 # Feedback Welcome! (=

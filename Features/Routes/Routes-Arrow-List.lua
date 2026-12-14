@@ -13,6 +13,7 @@ local parts, layout = routes.arrowParts, routes.ARROW_LAYOUT
 local frame, distance, note = parts.frame, parts.distance, parts.note
 local nextArrow, nextDistance = parts.nextArrow, parts.nextDistance
 local WIDTH, ARROW_SIZE = layout.WIDTH, layout.ARROW_SIZE
+local OBJECTIVE_WIDTH = 256 -- An objective's text wraps past this
 local NEXT_ARROW_SIZE, EYE_TEXTURE = layout.NEXT_ARROW_SIZE, layout.EYE_TEXTURE
 local ARROW_TEXTURE = layout.ARROW_TEXTURE
 local DIM_ALPHA = layout.DIM_ALPHA
@@ -275,7 +276,9 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 			Add("objective", routes.ObjectiveName(objective), red, green, blue, progress or nil)
 			for _, row in ipairs(rows) do
 				red, green, blue = routes.ClassColor(row.unit)
-				Add("name", row.name, red, green, blue, row.need and routes.CountText(row.have, row.need))
+				-- First name only: "Gogodruid Gogo" shows as "Gogodruid"
+				local first = row.name:match("^(%S+)") or row.name
+				Add("name", first, red, green, blue, row.need and routes.CountText(row.have, row.need))
 			end
 		end
 	end
@@ -433,7 +436,11 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		else
 			line.icon:Hide()
 		end
-		local width = Indent(line) + line.iconWidth + (line:GetStringWidth() or 0)
+		local textWidth = line:GetStringWidth() or 0
+		if kind == "objective" then
+			textWidth = math.min(textWidth, OBJECTIVE_WIDTH) -- Longer objectives wrap rather than widen the list
+		end
+		local width = Indent(line) + line.iconWidth + textWidth
 		line.countWidth = 0
 		if entry.right then
 			line.count:SetText(entry.right)

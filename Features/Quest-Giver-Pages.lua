@@ -56,9 +56,12 @@ local function TagGreetingQuests()
 end
 
 --[[
-	Blizzard's 32px break between the lists still holds its place when a skin such as ElvUI hides it, so it
-	becomes the section's whole space. Blizzard anchors all but the greeting afresh each time the page shows,
-	so only the greeting needs putting back with the cleanup off
+	The greeting page on the spacing scale (LAYOUT.SPACE): the greeting PAGE_TOP down the page, the
+	Current Quests and Available Quests headings a section under it, each list's first quest line a
+	heading's space under its heading, and the lines QUEST_LINE_SPACE apart. Between the two lists
+	Blizzard puts a break 32px tall (hidden by skins such as ElvUI, but still holding its place), which
+	becomes the whole section's space, its line in the middle. Blizzard anchors everything but the
+	greeting afresh each time the page shows, so only the greeting needs putting back with the cleanup off
 ]]
 local greetingBlizzardY
 

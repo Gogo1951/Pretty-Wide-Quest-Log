@@ -2,7 +2,8 @@ local ADDON_NAME, ns = ...
 
 --[[
 	Routes: the route's waypoints on the minimap. Off by default, and Questie's icons are never hidden here:
-	they show each spawn and drop exactly, where a waypoint stands for a whole camp
+	they show each spawn and drop exactly, where a waypoint stands for a whole camp. Placed through Questie's
+	copy of HereBeDragons-Pins, as Questie places its own, so they turn and zoom with the minimap
 ]]
 
 local routes = ns.routes

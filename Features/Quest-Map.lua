@@ -289,29 +289,22 @@ ns.AddWideQuestLogPart(function()
 	-- Showing and hiding
 	--------------------------------------------------------------------------------
 
-	-- Show Map / Hide Map, on the toolbar line after Expand All and Track All, in the window's button look
+	-- Show Map / Hide Map, on the toolbar line after the search box, in the window's button look
+	local searchBox = window.searchBox
+	local gap = LAYOUT.LIST_BUTTONS_GAP
 	local toggleButton = ns.CreateWindowButton(window, nil, nil, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
-	toggleButton:SetPoint("LEFT", ns.listButtons[#ns.listButtons], "RIGHT", LAYOUT.LIST_BUTTONS_GAP, 0)
+	toggleButton:SetPoint("LEFT", searchBox, "RIGHT", gap, 0)
 	questMap.toggleButton = toggleButton
 
 	--[[
-		The toolbar line laid out from its right end: Show Map clear of the quest count at its widest, Track All
-		and Expand All before it, and the search box taking the room left from where it starts, so the line
-		fits the window whatever the labels' language. Until the count is measured, Show Map sits at the end
+		The toolbar line laid out from its right end: Show Map clear of the quest count at its widest, and
+		the search box taking the room left from where it starts, so the line fits the window whatever the
+		label's language. Until the count is measured, Show Map sits at the end
 	]]
-	local searchBox, expandButton = window.searchBox, ns.listButtons[1]
-	local gap = LAYOUT.LIST_BUTTONS_GAP
-	if searchBox and expandButton and window.WidestQuestCountWidth then
+	if searchBox and window.WidestQuestCountWidth then
 		toggleButton:ClearAllPoints()
 		toggleButton:SetPoint("RIGHT", window, "TOPRIGHT", -SPACE.GROUP, LAYOUT.TOOLBAR_Y)
-		local previous = toggleButton
-		for index = #ns.listButtons, 1, -1 do
-			local button = ns.listButtons[index]
-			button:ClearAllPoints()
-			button:SetPoint("RIGHT", previous, "LEFT", -gap, 0)
-			previous = button
-		end
-		searchBox:SetPoint("RIGHT", expandButton, "LEFT", -gap, 0)
+		searchBox:SetPoint("RIGHT", toggleButton, "LEFT", -gap, 0)
 	end
 
 	-- Wide enough for the longer of its two labels, and clear of the count, once the fonts are ready
@@ -328,7 +321,7 @@ ns.AddWideQuestLogPart(function()
 		end
 		self:SetText(current)
 		self:SetWidth(width)
-		if searchBox and expandButton and window.WidestQuestCountWidth then
+		if searchBox and window.WidestQuestCountWidth then
 			local countRoom = window.WidestQuestCountWidth() + gap
 			self:SetPoint("RIGHT", window, "TOPRIGHT", -(SPACE.GROUP + countRoom), LAYOUT.TOOLBAR_Y)
 		end

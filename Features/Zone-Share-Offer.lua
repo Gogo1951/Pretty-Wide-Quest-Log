@@ -1,9 +1,18 @@
 local _, ns = ...
 
 --[[
-	Every client: when someone joins the party, a chat line and sound say how many of the player's zone quests
-	they're missing; nothing is sent or shared. Each member is checked once per group, kept through a reload;
-	never in a dungeon (the dungeon share has it) or a raid group
+	Every client: when the player joins a party, or someone joins theirs, the player is told in their own
+	chat window how many of their quests for the zone the new arrivals are missing, with a sound, so they
+	can click Share Quests themselves. Nothing is sent to anyone and nothing is shared. It waits
+	ns.ZONE_OFFER_DELAY seconds first, so Questie can swap quest logs. A quest counts when the game lets
+	the player share it and it has objectives in the zone, as the dungeon share decides
+	(Dungeon-Quest-Lookup.lua). Whether a member has it is read as the quest list's party icons read it:
+	the game, while they're close enough to see, or their Questie. One whose quests can't be seen either
+	way, or who has every one, adds nothing. Everyone noted together (one arrival, or the whole party on
+	joining or logging in) gets one notice once they've all been checked, counting each quest any of them
+	is missing once. Each member is checked once per group, kept through a reload; someone leaving tells
+	nothing. Nothing runs in a dungeon, where the dungeon share does this, nor in a raid group, and
+	leaving the group starts over
 ]]
 
 --------------------------------------------------------------------------------

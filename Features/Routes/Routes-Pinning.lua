@@ -314,8 +314,11 @@ end
 
 --[[
 	First the player's heading (they chose), then every timed or escort quest, nearest turn-in first (a timer
-	or escort won't wait), else every camp the player is in and may pin, so the route finishes the camp before
-	going anywhere else. Close turn-ins are left to routes.BringTurnInsForward.
+	or escort won't wait, so nothing else is planned until they're all done), else every camp the player is in
+	and may pin, so the route finishes the camp before going anywhere else, even where the shortest trip would
+	come back to it later or a denser camp elsewhere has the same mobs. A done quest's turn-in close by isn't
+	pinned here: whether it goes ahead depends on where the rest of the route goes, so
+	routes.BringTurnInsForward decides once it's solved.
 	Returns { blob, collected } by key, the count when first pinned: routes.engaged once drawn
 ]]
 function routes.PinEngaged(nodes, start)

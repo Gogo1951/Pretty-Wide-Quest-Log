@@ -17,7 +17,7 @@ local panels = routes.arrowMenuPanels
 local menu, submenu = panels.menu, panels.submenu
 local Fill, OpenSubmenu, CloseSubmenu = panels.Fill, panels.OpenSubmenu, panels.CloseSubmenu
 
-local CLOSE_DELAY = 0.5 -- Seconds the menu stays once the cursor leaves it and the arrow, forgiving a slip
+local CLOSE_DELAY = 0.4 --Seconds the menu stays once the cursor leaves it and the arrow, forgiving a slip
 local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing
 
 --------------------------------------------------------------------------------
@@ -129,8 +129,8 @@ local SHOW_SWITCHES = {
 	{ key = "showNextObjective", nameKey = "ROUTES_MENU_SHOWN_NEXT" },
 }
 
--- Arrow's label: how many of its switches are on and off, "3 On, 2 Off", as Menu-Kit's More Features count
--- colors it (On count ON, comma TEXT, Off count MUTED)
+-- Arrow's label: how many of its switches are off and on, "2 Off | 3 On", built as Menu-Kit's More Features
+-- count is (Off count MUTED, bar TEXT, On count ON); all on shows only the On count, all off only the Off count
 local function ShowCounts()
 	local on = 0
 	for _, switch in ipairs(SHOW_SWITCHES) do
@@ -138,10 +138,15 @@ local function ShowCounts()
 			on = on + 1
 		end
 	end
-	return L["ROUTES_MENU_COUNTS"]:format(
-		ns.GetColor("ON") .. L["ROUTES_MENU_COUNT_ON"]:format(on) .. "|r",
-		ns.GetColor("MUTED") .. L["ROUTES_MENU_COUNT_OFF"]:format(#SHOW_SWITCHES - on) .. "|r"
-	)
+	local off = #SHOW_SWITCHES - on
+	local onText = ns.GetColor("ON") .. L["ROUTES_MENU_COUNT_ON"]:format(on) .. "|r"
+	local offText = ns.GetColor("MUTED") .. L["ROUTES_MENU_COUNT_OFF"]:format(off) .. "|r"
+	if off == 0 then
+		return onText
+	elseif on == 0 then
+		return offText
+	end
+	return offText .. " " .. ns.GetColor("TEXT") .. "||" .. "|r" .. " " .. onText
 end
 
 -- The small red mark beside an ignored name under the mouse: a click takes it off the ignore list
@@ -265,7 +270,7 @@ local function Entries()
 	Add({
 		kind = "hint",
 		left = L["ROUTES_MENU_OPTIONS"],
-		right = L["ROUTES_CLICK"],
+		right = L["ROUTES_CLICK_LEFT"],
 		rightColor = "MUTED",
 		action = function()
 			menu:Hide()

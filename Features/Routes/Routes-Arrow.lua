@@ -389,6 +389,7 @@ local function PointLines(hereBeDragons, x, y, instance, facing, heading)
 	end
 end
 
+-- The little arrows stay hidden until PointNext and PointLines turn them again
 local function HideLittleArrows()
 	nextArrow:Hide()
 	for _, line in ipairs(routes.arrowPointingLines or {}) do
@@ -399,12 +400,12 @@ end
 --[[
 	Joining up: the arrow points to the party member, or the middle of everyone, as it moves, with "Join Up
 	with Group" under it, and with showNextObjective the route's next waypoint dimmed below as the Next
-	Objective, where the group goes once together. Nothing is at the arrow for the menu's Ignore rows, and
-	right-click does nothing (routes.IgnoreArrowObjective)
+	Objective, where the group goes once together. Nothing is at the arrow to ignore: right-click does nothing
+	and the menu's Ignore Current Objectives row is gray (routes.IgnoreArrowObjective)
 ]]
 local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing)
 	local nextStop = routes.Settings().showNextObjective and (here or destination) or nil
-	routes.arrowTarget, routes.arrowNext = nil, nextStop
+	routes.arrowTarget = nil
 	if survey or meet ~= listedMeet or nextStop ~= listedNext then
 		listed, listedNext, listedMeet = nil, nextStop, meet
 		nextShown = routes.ListArrowQuests(nil, nil, nil, nextStop, meet)
@@ -493,7 +494,7 @@ local function PointInDungeon(questIDs, rewrite)
 	if sinceList >= LIST_INTERVAL then
 		sinceList = 0
 		listed, listedNext, listedMeet = nil, nil, nil
-		routes.arrowTarget, routes.arrowNext = nil, nil
+		routes.arrowTarget = nil
 		nextShown = routes.ListArrowQuests(nil, nil, nil, nil, nil)
 	end
 	away:Hide()
@@ -543,7 +544,7 @@ local function Point(self, elapsed)
 		if sinceList >= LIST_INTERVAL then
 			sinceList = 0
 			listed, listedNext, listedMeet = nil, nil, nil
-			routes.arrowTarget, routes.arrowNext = nil, nil
+			routes.arrowTarget = nil
 			nextShown = routes.ListArrowQuests(nil, nil, nil, nil, nil)
 		end
 		arrow:Hide()
@@ -582,7 +583,7 @@ local function Point(self, elapsed)
 	if not routes.Settings().showNextObjective then
 		nextStop = nil
 	end
-	routes.arrowTarget, routes.arrowNext = view, nextStop -- What the menu's rows ignore
+	routes.arrowTarget = view -- What right-click and the menu's Ignore Current Objectives ignore
 	if survey or view ~= listed or nextStop ~= listedNext or listedMeet then
 		listed, listedNext, listedMeet = view, nextStop, nil
 		nextShown = routes.ListArrowQuests(view, here and areaNote or nil, passing, nextStop, nil, not here)
@@ -750,7 +751,7 @@ local function Refresh()
 	end
 	frame:SetShown(shown)
 	if not shown then
-		routes.arrowTarget, routes.arrowNext = nil, nil
+		routes.arrowTarget = nil
 		if settings.showArrow then
 			RecheckInDungeon(Refresh)
 		end

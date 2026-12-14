@@ -16,10 +16,10 @@
 - **Instead:** A data file holding one setting rather than a table gets a kind of its own, which prints the setting's value, or `TABLE MISSING` where this client's folder never set it.
 - **Why:** A setting has no rows or IDs for the game to look up, yet every data file still needs its Validate Data row.
 
-### Track All buttons and Show Quest Levels use our own strings
+### Show Quest Levels uses our own string
 
 - **Departs from:** GAME NAMES, a Blizzard UI label comes from the client.
-- **Instead:** The Track All and Untrack All buttons and the Show Quest Levels option use the add-on's own strings on every client, though WoW Forever has Blizzard labels for them.
+- **Instead:** The Show Quest Levels option uses the add-on's own string on every client, though WoW Forever has a Blizzard label for it.
 - **Why:** The labels read the same on every client.
 
 ### Quest log window keeps Blizzard's layout
@@ -52,11 +52,11 @@
 - **Instead:** The Quest Arrow and the world map's route markers keep every click they answer to, and their menus name each one on its row's right in gray (Drag, Right-Click, Middle-Click). The menus on a Quest ID and on the quest log's resize grip name theirs the same way (Left-Click, Drag).
 - **Why:** The maintainer keeps these clicks for players who use them mid-quest, and the menus are where they learn them.
 
-### Prints lead with the Short Name
+### Quest menu names the quest in its level color
 
-- **Departs from:** MESSAGES, every print leads with the Full Name.
-- **Instead:** Every line printed to the player's own chat window, and every Example line drawn as one, leads with the Short Name (`PWQL // ...`).
-- **Why:** The add-on prints often while questing, and a short lead keeps those lines short.
+- **Departs from:** MENUS → The Header, the thing's name in C_TITLE.
+- **Instead:** The quest list's right-click menu names the quest in its level color, as its row in the list does.
+- **Why:** The maintainer picked Keep as is in the 2026-12-13 UX Review.
 
 ### Questie installs with the add-on
 
@@ -127,6 +127,24 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Idea:** Bind a mouse click on a world map or minimap marker to Hide Quest, named on its menu row like Right-Click and Middle-Click.
 - **Answer:** No. Hide Quest is a menu row only, with no click named on its right.
 - **Why:** The maintainer chose menu row only on 2026-12-08, so a stray click on a marker never hides a quest.
+
+### A key to skip the current waypoint
+
+- **Idea:** A key binding that does what right-clicking the Quest Arrow does, leaving its current objectives off the route, with or without a second key for Reset Current Zone.
+- **Answer:** Keep as is: Use Quest Item stays the only key.
+- **Why:** The maintainer picked Keep as is in the 2026-12-13 UX Review.
+
+### Track and Track All buttons in the quest log
+
+- **Idea:** A Track / Untrack button on the quest log's bottom line beside Abandon Quest, or a Track All / Untrack All button on the toolbar line.
+- **Answer:** No. Both were taken out on 2026-12-13; tracking a quest is in the quest list's right-click menu.
+- **Why:** The right-click menu already tracks and untracks a quest, so the buttons were clutter.
+
+### Expand All and Collapse All buttons
+
+- **Idea:** A toolbar button that opens or closes every zone in the quest list at once.
+- **Answer:** No. Taken out on 2026-12-13; each zone opens and closes on its own row.
+- **Why:** The maintainer called them clutter.
 
 ## Tabled
 

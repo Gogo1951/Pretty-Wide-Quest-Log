@@ -518,6 +518,7 @@ L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s(%s)"
 L["QUEST_ID"] = "퀘스트 ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "이 보상 중 상점에 가장 비싸게 팔립니다."
+L["REWARD_HONOR"] = "명예:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "연계 퀘스트 (%d/%d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
@@ -525,13 +526,9 @@ L["DAILY_RESET"] = "일일 퀘스트 초기화까지 %s 남았습니다."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
 L["WOWHEAD_LINK_ACTION"] = "Wowhead 링크 받기"
 L["WOWHEAD_LINK_COPY"] = "Ctrl+C(Mac에서는 Cmd+C)를 눌러 Wowhead 링크를 복사하세요."
-L["EXPAND_ALL"] = "모두 펼치기"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "일치하는 퀘스트가 없습니다."
 L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "경로에서 빼기"
-L["COLLAPSE_ALL"] = "모두 접기"
-L["TRACK_ALL"] = "모두 추적"
-L["UNTRACK_ALL"] = "모두 추적 해제"
 L["HIDE_MAP"] = "지도 숨기기"
 -- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "퀘스트 숨기기"
@@ -554,7 +551,7 @@ L["ZONE_INFO_ASK_DESCRIPTION"] =
 -- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "%s 공유해 주실 분 있나요?"
 -- TRANSLATORS: %s is a quest giver's name
-L["ZONE_INFO_GIVER"] = "제공: %s"
+L["ZONE_INFO_GIVER"] = "%s 제공"
 -- TRANSLATORS: where a quest giver stands: map coordinates ("55,52"), then the zone
 L["ZONE_INFO_GIVER_PLACE"] = "%s - %s"
 L["ZONE_INFO_SHAREABLE"] = "공유 가능"
@@ -576,6 +573,8 @@ L["ZONE_INFO_ITEM_LOADING"] = "아이템 ID 불러오는 중: %d"
 L["ZONE_INFO_NEEDS_QUESTIE"] = "Questie를 켜면 이곳의 정보를 볼 수 있습니다."
 -- TRANSLATORS: %s is an amount of experience with its thousands separators, such as "12,345"
 L["TURN_IN_XP"] = "경험치 %s"
+-- TRANSLATORS: the Turn-In line's XP with its share of the player's current level; %s is the XP as in TURN_IN_XP, %d the whole percent, and %% a literal percent sign
+L["TURN_IN_XP_LEVEL_SHARE"] = "경험치 %s (레벨의 %d%%)"
 L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "완료 보상: %s"
@@ -676,6 +675,13 @@ L["ROUTES_AFTER_PARTY_TURN_IN"] = "파티원이 %s 완료 보고 후"
 L["ROUTES_CORPSE"] = "내 시체로 달려가세요"
 -- TRANSLATORS: heads the list of NPCs, mobs and objects found at a route waypoint
 L["ROUTES_LOOK_FOR"] = "찾을 대상"
+-- TRANSLATORS: the title of a map marker's menu when every quest at the waypoint is a pick-up, or every one a turn-in; Future is one that can't be done yet
+L["ROUTES_GROUP_PICK_UP"] = "퀘스트 받기"
+L["ROUTES_GROUP_FUTURE_PICK_UP"] = "나중에 받을 퀘스트"
+L["ROUTES_GROUP_TURN_IN"] = "퀘스트 완료 보고"
+L["ROUTES_GROUP_FUTURE_TURN_IN"] = "나중에 완료 보고할 퀘스트"
+-- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
+L["ROUTES_LOOK_FOR_NAMED"] = "%s 찾기"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "경유지 1개 더"
 L["ROUTES_MORE_WAYPOINTS"] = "경유지 %d개 더"
@@ -771,8 +777,6 @@ L["ROUTES_MENU_OFF"] = "꺼짐"
 L["ROUTES_MENU_COUNT_ON"] = "%d개 켜짐"
 -- TRANSLATORS: the same, for the switches that are off
 L["ROUTES_MENU_COUNT_OFF"] = "%d개 꺼짐"
--- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
-L["ROUTES_MENU_COUNTS"] = "%s, %s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "다른 지역"
 L["ROUTES_MENU_NO_QUESTIE"] = "Questie 없음"
 L["ROUTES_MENU_OFFLINE"] = "오프라인"
@@ -781,11 +785,11 @@ L["ROUTES_MENU_SHOWN_QUESTS"] = "퀘스트 및 목표"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "퀘스트 아이템 버튼"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "대상 지정 버튼"
-L["ROUTES_MENU_OPTIONS"] = "퀘스트 화살표 옵션"
+L["ROUTES_MENU_OPTIONS"] = "옵션 표시"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s 완료. 경로를 이어가려면 퀘스트를 더 받으세요."
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
-L["ROUTES_HEARTH_TO"] = "귀환석으로 이동: %s"
+L["ROUTES_HEARTH_TO"] = "귀환석으로 %s(으)로 이동"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "%s 님의 목표"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

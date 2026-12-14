@@ -270,7 +270,7 @@ L["DUNGEON_MISSED"] = "Пропущенные задания подземель�
 L["DUNGEON_MISSED_DESCRIPTION"] =
 	"При входе в подземелье чат перечисляет задания для него, которые вы могли взять, но не взяли, по одному в строке, с тем, кто их выдаёт, где и можно ли ими поделиться."
 -- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
-L["DUNGEON_MISSED_QUESTS"] = "Пропущенные задания: %s"
+L["DUNGEON_MISSED_QUESTS"] = "Пропущенные задания (%s)"
 -- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
 L["DUNGEON_MISSED_QUEST"] = "%s выдаёт %s, %s."
 -- TRANSLATORS: as DUNGEON_MISSED_QUEST, when the zone isn't known
@@ -547,6 +547,7 @@ L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "ID задания %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Продаётся дороже остальных наград."
+L["REWARD_HONOR"] = "Честь:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Цепочка заданий (%d из %d)"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
@@ -555,18 +556,14 @@ L["DAILY_RESET"] = "Ежедневные задания обновятся че�
 L["WOWHEAD_LINK_ACTION"] = "Получить ссылку на Wowhead"
 L["WOWHEAD_LINK_COPY"] =
 	"Нажмите Ctrl+C (Cmd+C на Mac), чтобы скопировать ссылку на Wowhead."
-L["EXPAND_ALL"] = "Развернуть все"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "Нет подходящих заданий."
 L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "Убрать с маршрута"
-L["COLLAPSE_ALL"] = "Свернуть все"
-L["TRACK_ALL"] = "Отслеживать все"
-L["UNTRACK_ALL"] = "Снять отслеживание"
 L["HIDE_MAP"] = "Скрыть карту"
 -- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "Скрыть задание"
 -- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
-L["HIDE_QUEST_NAMED"] = "Скрыть: %s"
+L["HIDE_QUEST_NAMED"] = "Скрыть %s"
 -- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
 L["RESTORE_HIDDEN_QUESTS"] = "Вернуть скрытые задания"
 L["ZONE_INFO_QUESTS"] = "Задания, которые можно взять"
@@ -584,7 +581,7 @@ L["ZONE_INFO_ASK_DESCRIPTION"] =
 -- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "Кто-нибудь может поделиться %s?"
 -- TRANSLATORS: %s is a quest giver's name
-L["ZONE_INFO_GIVER"] = "Выдаёт: %s"
+L["ZONE_INFO_GIVER"] = "Выдаёт %s"
 -- TRANSLATORS: where a quest giver stands: map coordinates ("55,52"), then the zone
 L["ZONE_INFO_GIVER_PLACE"] = "%s, %s"
 L["ZONE_INFO_SHAREABLE"] = "Можно передать"
@@ -606,6 +603,8 @@ L["ZONE_INFO_ITEM_LOADING"] = "Загрузка ID предмета: %d"
 L["ZONE_INFO_NEEDS_QUESTIE"] = "Включите Questie, чтобы увидеть, что здесь есть."
 -- TRANSLATORS: %s is an amount of experience with its thousands separators, such as "12,345"
 L["TURN_IN_XP"] = "%s опыта"
+-- TRANSLATORS: the Turn-In line's XP with its share of the player's current level; %s is the XP as in TURN_IN_XP, %d the whole percent, and %% a literal percent sign
+L["TURN_IN_XP_LEVEL_SHARE"] = "%s опыта (%d%% уровня)"
 L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "Сдача: %s"
@@ -671,17 +670,17 @@ L["ROUTES_YARD"] = "%d м"
 L["ROUTES_MORE_TASKS"] = "Ещё +%d здесь"
 L["ROUTES_TURN_IN"] = "Сдать задание"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
-L["ROUTES_TURN_IN_QUEST"] = "Сдать: %s"
+L["ROUTES_TURN_IN_QUEST"] = "Сдать %s"
 -- TRANSLATORS: as ROUTES_TURN_IN_QUEST, for a turn-in planned ahead on the route, one that can't be handed in yet
 L["ROUTES_FUTURE_TURN_IN_QUEST"] = "Сдать %s после выполнения"
 L["ROUTES_PICK_UP"] = "Взять задание"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"
-L["ROUTES_PICK_UP_QUEST"] = "Взять: %s"
+L["ROUTES_PICK_UP_QUEST"] = "Взять %s"
 L["ROUTES_FLIGHT_PATH"] = "Открыть путь полёта"
 -- TRANSLATORS: %s is the flight master's name, such as "Devrak"
-L["ROUTES_FLIGHT_PATH_FROM"] = "Открыть путь полёта: %s"
+L["ROUTES_FLIGHT_PATH_FROM"] = "Открыть путь полёта у %s"
 -- TRANSLATORS: first %s is the flight master's name, such as "Omusa Thunderhorn"; second is where the flight lands, as the flight map names it, such as "Camp Taurajo"
-L["ROUTES_FLY_FROM"] = "Поговорите с %s, чтобы улететь: %s"
+L["ROUTES_FLY_FROM"] = "Поговорите с %s, чтобы улететь в %s"
 -- TRANSLATORS: %s is where a city's gate leads, the zone around it or the city itself, such as "Durotar" or "Orgrimmar"
 L["ROUTES_EXIT_TO"] = "Идите в %s"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
@@ -700,19 +699,26 @@ L["ROUTES_OFF_ROUTE_XP"] = "Мало опыта за дорогу, не на м�
 -- TRANSLATORS: under a quest to pick up on the map of a zone you are not in; a right-click puts it on the route for when you get there
 L["ROUTES_OFF_ROUTE_ZONE"] = "Другая зона, пока не на маршруте"
 -- TRANSLATORS: %s is the quest's title with its level, such as "[2] Wayward Weapons"; over a quest's objectives planned before it's picked up
-L["ROUTES_AFTER_PICK_UP"] = "После того как возьмёте: %s"
+L["ROUTES_AFTER_PICK_UP"] = "После того как возьмёте %s"
 -- TRANSLATORS: %s is the quest's title with its level; under a quest to pick up once another is turned in
-L["ROUTES_AFTER_TURN_IN"] = "После того как сдадите: %s"
+L["ROUTES_AFTER_TURN_IN"] = "После того как сдадите %s"
 -- TRANSLATORS: as ROUTES_AFTER_PICK_UP, for a party member's quest planned ahead, one you don't have
-L["ROUTES_AFTER_PARTY_PICK_UP"] = "После того как группа возьмёт: %s"
+L["ROUTES_AFTER_PARTY_PICK_UP"] = "После того как группа возьмёт %s"
 -- TRANSLATORS: as ROUTES_AFTER_TURN_IN, for a party member's quest
-L["ROUTES_AFTER_PARTY_TURN_IN"] = "После того как группа сдаст: %s"
+L["ROUTES_AFTER_PARTY_TURN_IN"] = "После того как группа сдаст %s"
 L["ROUTES_CORPSE"] = "Вернитесь к своему телу"
 -- TRANSLATORS: heads the list of NPCs, mobs and objects found at a route waypoint
 L["ROUTES_LOOK_FOR"] = "Ищите"
+-- TRANSLATORS: the title of a map marker's menu when every quest at the waypoint is a pick-up, or every one a turn-in; Future is one that can't be done yet
+L["ROUTES_GROUP_PICK_UP"] = "Взять задание"
+L["ROUTES_GROUP_FUTURE_PICK_UP"] = "Взять задание позже"
+L["ROUTES_GROUP_TURN_IN"] = "Сдать задание"
+L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Сдать задание позже"
+-- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
+L["ROUTES_LOOK_FOR_NAMED"] = "Ищите %s"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "Ещё 1 путевая точка"
-L["ROUTES_MORE_WAYPOINTS"] = "Ещё путевых точек: %d"
+L["ROUTES_MORE_WAYPOINTS"] = "Ещё путевые точки (%d)"
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
 	'Остальной маршрут, виден, пока вы наводите курсор. Сколько точек рисует карта, задаёт "Показывать на карте зоны" в разделе "Карта зоны" окна настроек.'
 L["ROUTES_CLICK_DRAG"] = "Перетаскивание"
@@ -723,7 +729,7 @@ L["ROUTES_CLICK"] = "Щелчок"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Использовать предмет"
 -- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Выбрать целью: %s"
+L["ROUTES_TARGET_TIP"] = "Выбрать %s целью"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Использовать предмет задания"
 L["ROUTES_DRAG_MOVE"] = "Переместить Стрелку заданий"
@@ -790,13 +796,13 @@ L["ROUTES_MENU_IGNORE_CURRENT"] = "Игнорировать текущие це�
 -- TRANSLATORS: the Quest Arrow menu's row naming what a middle-click on the arrow does
 L["ROUTES_MENU_RESET_ZONE"] = "Сбросить текущую зону"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
-L["ROUTES_MENU_TURN_IN"] = "Сдача: %s"
+L["ROUTES_MENU_TURN_IN"] = "Сдача задания %s"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
-L["ROUTES_MENU_PICK_UP"] = "Взятие: %s"
+L["ROUTES_MENU_PICK_UP"] = "Получение задания %s"
 -- TRANSLATORS: %s is the flight master's name, such as "Devrak"
-L["ROUTES_MENU_FLIGHT_PATH"] = "Путь полёта: %s"
+L["ROUTES_MENU_FLIGHT_PATH"] = "Путь полёта у %s"
 -- TRANSLATORS: %s is where the flight lands, such as "Camp Taurajo"
-L["ROUTES_MENU_FLY"] = "Полёт: %s"
+L["ROUTES_MENU_FLY"] = "Полёт в %s"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "Путь в %s"
 L["ROUTES_MENU_SHOWN_FLIGHTS"] = "Пути полёта"
@@ -804,11 +810,9 @@ L["ROUTES_MENU_SHOWN_PARTY"] = "Задания участников группы
 L["ROUTES_MENU_ON"] = "Вкл."
 L["ROUTES_MENU_OFF"] = "Выкл."
 -- TRANSLATORS: beside Arrow on the Quest Arrow's menu, how many of its switches are on; %d is the count
-L["ROUTES_MENU_COUNT_ON"] = "Вкл.: %d"
+L["ROUTES_MENU_COUNT_ON"] = "%d вкл."
 -- TRANSLATORS: the same, for the switches that are off
-L["ROUTES_MENU_COUNT_OFF"] = "Выкл.: %d"
--- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
-L["ROUTES_MENU_COUNTS"] = "%s, %s"
+L["ROUTES_MENU_COUNT_OFF"] = "%d выкл."
 L["ROUTES_MENU_OUT_OF_ZONE"] = "В другой зоне"
 L["ROUTES_MENU_NO_QUESTIE"] = "Нет Questie"
 L["ROUTES_MENU_OFFLINE"] = "Не в сети"
@@ -817,12 +821,12 @@ L["ROUTES_MENU_SHOWN_QUESTS"] = "Задания и цели"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Кнопки предметов заданий"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Кнопки выбора цели"
-L["ROUTES_MENU_OPTIONS"] = "Настройки стрелки заданий"
+L["ROUTES_MENU_OPTIONS"] = "Показать настройки"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] =
 	"В зоне %s всё сделано. Возьмите ещё задания, чтобы продолжить маршрут."
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
-L["ROUTES_HEARTH_TO"] = "Камень возвращения: %s"
+L["ROUTES_HEARTH_TO"] = "Камнем возвращения в %s"
 -- TRANSLATORS: %s is a party member's name; On or Off shows beside it
 L["ROUTES_MENU_MEMBER_OBJECTIVES"] = "Цели участника %s"
 -- TRANSLATORS: the first %s is an objective or ROUTES_MENU_TURN_IN, the second a quest link

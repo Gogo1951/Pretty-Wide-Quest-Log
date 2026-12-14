@@ -198,6 +198,38 @@ end
 
 local REFERENCE_CHECKS = { monster = NpcIn, object = ObjectIn, item = ItemIn }
 
+-- Questie's "Crafting" area (Craftsman's Writs): never a dungeon's quests, though their potions drop in some
+local CRAFTING_AREA = 16941
+
+-- The Argent Dawn's Craftsman's Writs, which Questie files under Eastern Plaguelands: never a dungeon's quests either
+local ARGENT_DAWN_WRITS = {
+	[9142] = true, -- Craftsman's Writ
+	[9178] = true, -- Craftsman's Writ - Dense Weightstone
+	[9179] = true, -- Craftsman's Writ - Imperial Plate Chest
+	[9181] = true, -- Craftsman's Writ - Volcanic Hammer
+	[9182] = true, -- Craftsman's Writ - Huge Thorium Battleaxe
+	[9183] = true, -- Craftsman's Writ - Radiant Circlet
+	[9184] = true, -- Craftsman's Writ - Wicked Leather Headband
+	[9185] = true, -- Craftsman's Writ - Rugged Armor Kit
+	[9186] = true, -- Craftsman's Writ - Wicked Leather Belt
+	[9187] = true, -- Craftsman's Writ - Runic Leather Pants
+	[9188] = true, -- Craftsman's Writ - Brightcloth Pants
+	[9190] = true, -- Craftsman's Writ - Runecloth Boots
+	[9191] = true, -- Craftsman's Writ - Runecloth Bag
+	[9194] = true, -- Craftsman's Writ - Runecloth Robe
+	[9195] = true, -- Craftsman's Writ - Goblin Sapper Charge
+	[9196] = true, -- Craftsman's Writ - Thorium Grenade
+	[9197] = true, -- Craftsman's Writ - Gnomish Battle Chicken
+	[9198] = true, -- Craftsman's Writ - Thorium Tube
+	[9200] = true, -- Craftsman's Writ - Major Mana Potion
+	[9201] = true, -- Craftsman's Writ - Greater Arcane Protection Potion
+	[9202] = true, -- Craftsman's Writ - Major Healing Potion
+	[9203] = true, -- Craftsman's Writ - Flask of Petrification
+	[9204] = true, -- Craftsman's Writ - Stonescale Eel
+	[9205] = true, -- Craftsman's Writ - Plated Armorfish
+	[9206] = true, -- Craftsman's Writ - Lightning Eel
+}
+
 -- Questie's objectives list creatures, objects and items in its first three slots
 local OBJECTIVE_CHECKS = { NpcIn, ObjectIn, ItemIn }
 
@@ -211,6 +243,9 @@ local function QuestieQuestIn(questID, dungeon)
 		return false
 	end
 	local zoneOrSort = Query("QueryQuestSingle", questID, "zoneOrSort")
+	if zoneOrSort == CRAFTING_AREA or ARGENT_DAWN_WRITS[questID] then
+		return false
+	end
 	if zoneOrSort and AreaHas(dungeon, zoneOrSort) then
 		return true
 	end

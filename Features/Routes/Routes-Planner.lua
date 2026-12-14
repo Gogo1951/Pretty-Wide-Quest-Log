@@ -540,7 +540,10 @@ end
 local settling
 local groupSettleUntil, groupSize = 0, nil
 
--- A pick-up or turn-in plans once Questie's log catches up, skipping the settle; a plan underway read the old log, so it's dropped
+--[[
+	A quest picked up or turned in plans as soon as Questie's log has caught up, without the settle, so the
+	arrow doesn't point the old way for seconds. A plan underway is dropped: it read the log from before
+]]
 local QUEST_CATCH_UP = 2 -- Seconds a pick-up or turn-in waits at most for Questie's log before it plans anyway
 local questChanges = {} -- questID = true picked up, false turned in, until Questie's log shows it
 local questChangedAt = 0

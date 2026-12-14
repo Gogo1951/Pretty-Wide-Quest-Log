@@ -112,6 +112,68 @@ local function AddProgress(tooltip, entry, objectives)
 	end
 end
 
+-- Which group a quest at the stop falls in for the menu's title, nil where it's more than a title line
+local function GroupOf(entry)
+	if entry.pickUp then
+		return entry.task.after and "ROUTES_GROUP_FUTURE_PICK_UP" or "ROUTES_GROUP_PICK_UP"
+	end
+	if entry.turnIn and not entry.flightPath and not entry.fly then
+		for objective in pairs(entry.here) do
+			if entry.left[objective] == true then
+				return nil
+			end
+		end
+		return entry.turnInReady and "ROUTES_GROUP_TURN_IN" or "ROUTES_GROUP_FUTURE_TURN_IN"
+	end
+	return nil
+end
+
+--[[
+	A stop's menu where every quest at it is one kind (all pick-ups, all turn-ins): the kind as the title,
+	beside PWQL, then "Look for Captain Grayson", then each quest a space in. Returns false, adding nothing,
+	for any other stop, which keeps the tooltip's own lines
+]]
+function routes.AddStopGroupedMenu(rows, stop)
+	if stop.corpse then
+		return false
+	end
+	local entries = routes.QuestsAt(stop, routes.PositionAt(stop))
+	local group = entries[1] and GroupOf(entries[1])
+	if not group then
+		return false
+	end
+	for _, entry in ipairs(entries) do
+		if GroupOf(entry) ~= group then
+			return false
+		end
+	end
+	rows:AddLine(L[group], ns.GetColorRGB("TITLE"))
+	rows:MakeHeader()
+	if stop.names and #stop.names > 0 then
+		rows:AddLine(
+			string.format(L["ROUTES_LOOK_FOR_NAMED"], table.concat(stop.names, L["LIST_SEPARATOR"])),
+			ns.GetColorRGB("TEXT")
+		)
+	end
+	for _, entry in ipairs(entries) do
+		local title, red, green, blue = routes.QuestTitle(entry.task)
+		rows:AddLine(ROW_INDENT .. title, red, green, blue)
+		local reason = entry.pickUp and OFF_ROUTE_REASONS[entry.task.offRoute or ""]
+		if reason then
+			rows:AddLine(ROW_INDENT .. ROW_INDENT .. L[reason]:format(entry.task.opensAt or 0), ns.GetColorRGB("MUTED"))
+		end
+		local after = entry.pickUp and entry.task.after
+		if after then
+			local text = L[after.party and "ROUTES_AFTER_PARTY_TURN_IN" or "ROUTES_AFTER_TURN_IN"]
+			rows:AddLine(
+				ROW_INDENT .. ROW_INDENT .. string.format(text, (routes.QuestTitle(after))),
+				ns.GetColorRGB("HELP")
+			)
+		end
+	end
+	return true
+end
+
 --[[
 	Adds a stop's quests to the tooltip, a blank line between them: each quest's title, then its objectives
 	at the stop, done or not, in the quest log's order. Where nothing's left but the turn-in, the quest is

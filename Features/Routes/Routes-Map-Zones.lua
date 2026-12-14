@@ -225,8 +225,33 @@ end
 -- Each zone's quests
 --------------------------------------------------------------------------------
 
--- A quest's level color: gray past Questie's green range, else by how far its level is from the player's
+-- The level color (COLORS) a client color matches, the game's rating as WoW Forever's quest log shows it
+local function KeyOfColor(color)
+	for _, entry in ipairs(COLORS) do
+		local difficulty = QuestDifficultyColors and QuestDifficultyColors[entry.difficulty]
+		if
+			difficulty
+			and (
+				difficulty == color
+				or (difficulty.r == color.r and difficulty.g == color.g and difficulty.b == color.b)
+			)
+		then
+			return entry.key
+		end
+	end
+	return nil
+end
+
+--[[
+	A quest's level color: the game's own rating where it gives one (ns.QuestGameColor), else gray past
+	Questie's green range, else by how far its level is from the player's
+]]
 local function ColorOf(QuestieDB, questID)
+	local gameColor = ns.QuestGameColor(questID)
+	local gameKey = gameColor and KeyOfColor(gameColor)
+	if gameKey then
+		return gameKey
+	end
 	local helpers = routes.pickUpHelpers
 	if helpers.IsGray(QuestieDB, questID) then
 		return "gray"

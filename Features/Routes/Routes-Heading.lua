@@ -3,7 +3,9 @@ local _, ns = ...
 --[[
 	Routes: closing in on one objective for HEADING_SECONDS makes it the player's pick, planned first
 	(routes.PinEngaged), even over a timed or escort turn-in: the player chose where to go. Measured by the
-	distance falling, not by facing, so a bending road or a step round a mob doesn't break it
+	distance falling, not by facing, so a bending road or a step round a mob doesn't break it: each check it
+	may grow HEADING_JITTER at most, and over the whole time it must fall by HEADING_SHARE of the yards
+	walked, which a line within about 40 degrees of it gives
 ]]
 
 local routes = ns.routes

@@ -31,10 +31,16 @@ local ROW_INDENT = block.ROW_INDENT
 --------------------------------------------------------------------------------
 
 --[[
-	Questie's map icon tooltips: Questie still gathers what they list (MapIconTooltip.ShowOnTooltip leaves
-	npcAndObjectOrder, questOrder and manualOrder on the tooltip); only _Rebuild, which it calls again when a
-	modifier changes, is ours. Each giver's name heads their quests, as a town's givers share one tooltip.
-	Should ours fail or draw nothing, Questie's own is drawn
+	Questie's icons on the minimap and the world map: their tooltip, laid out the same way, every time; Shift
+	adds nothing. Questie still gathers what the tooltip lists, the icons around the hovered one
+	(MapIconTooltip.ShowOnTooltip, which leaves them on the tooltip as npcAndObjectOrder, questOrder and
+	manualOrder), and only how it's drawn (the tooltip's _Rebuild, which Questie calls again when a modifier
+	key changes) is ours. Each giver's name heads their quests, as several givers in a town share one tooltip
+	and the map doesn't show who stands there; under it each quest is one line, one space in: "Turn in" where
+	it's in the log, "Pick up" otherwise. Givers go by their lowest-level quest. An active quest's objectives
+	are the ones its lines name, matched to Questie's objectives by name, with everyone's progress under each.
+	Journey's townsfolk notes stay as Questie writes them. Should ours fail or have nothing to draw, Questie's
+	own is drawn
 ]]
 
 local MapIconTooltip = Questie("MapIconTooltip")
@@ -270,6 +276,10 @@ if MapIconTooltip and type(MapIconTooltip.ShowOnTooltip) == "function" then
 		ShowOnTooltip(icon, tooltip, ...)
 		local questieRebuild = tooltip and tooltip._Rebuild
 		if not On() or type(questieRebuild) ~= "function" or ours[questieRebuild] or not tooltip.ShownAsMapIcon then
+			return
+		end
+		-- Townsfolk notes (vendors, repairs, trainers) keep Questie's own tooltip, whole
+		if next(tooltip.manualOrder or {}) then
 			return
 		end
 		-- Questie's own draws once the switch is turned off, as on a tooltip already open

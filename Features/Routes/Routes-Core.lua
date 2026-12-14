@@ -47,17 +47,6 @@ function routes.SetArrowPoint(point)
 end
 
 --[[
-	MIGRATION (remove after 2026-12-11): Show Future Turn-Ins (showUpcomingTurnIns) is part of Predictive
-	Questing Routes (predictiveRoutes) now, so it's dropped from the profile, and
-	planQuestChains, from test builds
-]]
-local function DropPredictiveSettings()
-	local settings = ns.db.profile.routes
-	settings.showUpcomingTurnIns = nil
-	settings.planQuestChains = nil
-end
-
---[[
 	MIGRATION (remove after 2026-12-17): Lowest Quest Level went from difficulty colors (localQuestLevel) to
 	levels below the player (lowestQuestLevel), so the old one is dropped from the profile
 ]]
@@ -319,7 +308,6 @@ end
 -- Events arrive through Core's dispatcher (Core.lua's EVENTS, owner "routes"); the planner's are in Routes-Planner.lua
 
 function routes:OnPlayerLogin()
-	DropPredictiveSettings() -- MIGRATION (remove after 2026-12-11)
 	DropQuestColorSetting() -- MIGRATION (remove after 2026-12-17)
 	MoveWhatToRouteSettings() -- MIGRATION (remove after 2026-12-17)
 	DropEasiestFirst() -- MIGRATION (remove after 2026-12-25)

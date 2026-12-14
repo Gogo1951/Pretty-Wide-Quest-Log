@@ -1,10 +1,25 @@
 local _, ns = ...
 
 --[[
-	Every client: a tooltip's quest lines laid out as the Quest Arrow lists a waypoint (Routes-Stop-Lines.lua).
-	Questie's handlers are wrapped at file load, before QuestieTooltips:Initialize hooks them, so its hooks take
-	the wrapped ones; Plater and the like call GetTooltip outside them and get Questie's lines as ever.
-	questTooltips is read at each hover, so the switch needs no reload
+	Every client: the quest lines on a mob's, an object's or an item's tooltip, laid out as the Quest Arrow
+	lists a waypoint (Routes-Stop-Lines.lua) instead of as Questie writes them. Questie still decides what
+	goes on the tooltip: its own handlers run as ever, and so do its ID lines and its settings. Only the lines
+	it would add for a quest are held back, while those handlers run, and our block is added in their place.
+
+	Each quest leads with its title in its level color. Alone, each objective under it is one line: the quest
+	log's check once done (or a blank the same size), its name, Questie's drop chance in gray after it, and the
+	count on the right. In a group, even where only the player has it, each objective's name (and drop chance) is
+	written once, and under it everyone who has it, the player first, each with their check, their name in
+	their class color and their count; done players stay, checked. On a quest giver, a quest to take is one
+	line, "Pick up [12] Quest Name" in its level color, and one to hand in is "Turn in [2] Quest Name" in gold,
+	the arrow's wording. A blank line comes before each quest.
+
+	Questie's handlers are wrapped at file load, before Questie hooks them to the tooltip as it starts up
+	(QuestieTooltips:Initialize), so the hooks it sets take the wrapped ones. Plater and the like call
+	Questie's GetTooltip outside those handlers and get Questie's lines as ever.
+
+	All of it runs only while Enable Quest Tooltips (questTooltips) is on, read at each hover, so the switch
+	takes effect on the next tooltip without a reload. Off, every tooltip is Questie's or the game's own.
 ]]
 
 local QuestieTooltips = ns.ImportQuestieModule("QuestieTooltips")
@@ -72,7 +87,10 @@ local function PlayerRows(quest, name, display, red, green, blue)
 	return player.rows
 end
 
--- An object's name can stand for several keys (Basic Campfire) with the same quest's rows; list each once
+--[[
+	Whether a player already has a row for an objective: an object's name can stand for several objects
+	(Basic Campfire), each a key of its own with the same quest's rows, and an objective is listed once
+]]
 local function HasIndex(rows, index)
 	for _, row in ipairs(rows) do
 		if row.index == index then
@@ -235,7 +253,10 @@ local function AddShared(quests, key)
 	end
 end
 
--- WoW Forever's own party progress, for members without Questie; the count is in the text, "2/12 Belt"
+--[[
+	WoW Forever's own progress for the party, from the tooltip's lines, for members without Questie: anyone
+	Questie shares a log for is already listed. Blizzard's line carries the count in its text, "2/12 Belt"
+]]
 local function NativeName(text)
 	return text:match("^%s*%d+%s*/%s*%d+%s+(.+)$") or text:match("^(.-):%s*%d+%s*/%s*%d+%s*$") or text
 end
@@ -307,8 +328,10 @@ local function AddCounted(tooltip, left, row)
 end
 
 --[[
-	Questie's shares go by the objective's place in the quest, so a member's row joins the player's objective
-	there; WoW Forever's own rows have no place, so they go by name
+	A quest's objectives here, each { name, drop, players }: players are each { display, row }, the player
+	first, then everyone else by name. Questie's shares go by the objective's place in the quest, so a
+	member's row goes under the player's objective in the same place; WoW Forever's own rows have no place,
+	so they go by name. In the quest's order, then any only another player has
 ]]
 local function Objectives(questID, quest)
 	local objectives, byKey, byName = {}, {}, {}
@@ -359,7 +382,11 @@ local function Objectives(questID, quest)
 	return objectives
 end
 
--- As the Quest Arrow lists it: alone, one line per objective; named, who has it under each objective
+--[[
+	Under a quest's title, as the Quest Arrow lists it: alone, each objective on one line with its check and
+	count. Named, each objective's name, then who has it under it with their own check and count, a blank
+	line before each objective after the first
+]]
 local function AddObjectives(tooltip, questID, quest, named)
 	for i, heading in ipairs(Objectives(questID, quest)) do
 		if not named then
@@ -371,7 +398,7 @@ local function AddObjectives(tooltip, questID, quest, named)
 			end
 			tooltip:AddLine(ROW_INDENT .. WithDrop(heading), ns.GetColorRGB("TEXT"))
 			for _, player in ipairs(heading.players) do
-				-- The check lines up under the objective's name, as in the quest log
+				-- The check starts under the objective's name, so the names are in by just its width, as in the quest log
 				AddCounted(tooltip, ROW_INDENT .. Checked(player.row.done, player.display), player.row)
 			end
 		end
@@ -390,7 +417,10 @@ local function HasRows(quest)
 	return false
 end
 
--- In a group, so an objective only the player has still reads as theirs; alone, only if someone else is listed
+--[[
+	Whether names show: in a group, as the Quest Arrow does, so an objective only the player has still reads as
+	theirs; alone, only where someone else is listed (a nearby player sharing with Questie)
+]]
 local function Named(quests)
 	if IsInGroup() then
 		return true
@@ -471,7 +501,10 @@ QuestieTooltips.GetTooltip = function(key, playerZone, ...)
 	return nil
 end
 
--- Counted as Questie counts them: up to the first line with no text, a secret one counting as filled
+--[[
+	GameTooltip's lines counted the way Questie counts them: from the first up to the first with no text, a
+	secret one counting as filled
+]]
 local function CountTooltipLines()
 	local count = 0
 	while true do
@@ -485,8 +518,11 @@ local function CountTooltipLines()
 end
 
 --[[
-	Questie's errors are rethrown once the lines stop being held back. recount: Questie saves its line count
-	before the block exists and would otherwise skip a redraw of the same tooltip, losing the block
+	Runs Questie's handler with its quest lines held back, then adds our block where it would have shown
+	them. Questie's errors stay its own, after the lines stop being held back. While Enable Quest Tooltips is
+	off, Questie's handler runs as ever. For the unit and item handlers (recount), Questie's saved line count
+	is set again after the block, as Questie saves it before the block exists and would otherwise skip a
+	redraw of the same tooltip, leaving it without the block
 ]]
 local function Wrap(name, TooltipOf, recount)
 	local handler = handlers[name]

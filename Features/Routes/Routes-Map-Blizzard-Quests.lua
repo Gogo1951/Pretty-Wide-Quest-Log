@@ -1,8 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: Blizzard's quest markers and objective areas hidden on the world map while the route shows. On the map
-	only: the questPOI setting is left as the player has it (the tracker, minimap and Questie's style read it)
+	Routes: Blizzard's quest markers and objective areas hidden on the world map while the route shows, so the
+	route's markers aren't drawn over the same objectives two and three times. On the map only: the questPOI
+	setting is left as the player has it (the tracker, minimap and Questie's style read it)
 ]]
 
 local routes = ns.routes

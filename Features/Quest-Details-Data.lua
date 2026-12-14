@@ -23,6 +23,7 @@ local GetSuggestedGroupSize = C_QuestLog.GetSuggestedGroupSize -- WoW Forever on
 local ShouldShowQuestRewards = C_QuestLog.ShouldShowQuestRewards -- Where the client lacks it, every quest's rewards show
 local GetLogRewardSpell = CLASSIC_ERA_OR_TBC and GetQuestLogRewardSpell or nil
 local GetRewardXP = GetQuestLogRewardXP
+local GetRewardHonor = GetQuestLogRewardHonor -- TBC and later; Classic Era has no honor rewards
 local GetNextWaypointText = C_QuestLog.GetNextWaypointText -- WoW Forever only
 local GetChoiceLootType = GetQuestLogChoiceInfoLootType -- WoW Forever only, where a choice can be a currency
 local GetRewardCurrencies = C_QuestInfoSystem and C_QuestInfoSystem.GetQuestRewardCurrencies -- WoW Forever
@@ -206,12 +207,14 @@ function ns.GetSelectedQuestDetails(questID)
 		spells = SpellRewards(questID),
 		money = 0,
 		experience = 0,
+		honor = 0,
 	}
 	if not ShouldShowQuestRewards or ShouldShowQuestRewards(questID) then
 		details.choices = ChoiceRewards(questID)
 		details.rewards = FixedRewards(questID)
 		details.money = GetQuestLogRewardMoney() or 0
 		details.experience = GetRewardXP and GetRewardXP() or 0
+		details.honor = GetRewardHonor and GetRewardHonor() or 0
 	end
 	return details
 end

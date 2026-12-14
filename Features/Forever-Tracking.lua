@@ -94,15 +94,14 @@ local function Untrack(questID, tracker)
 	end
 end
 
--- Returns false, tracking nothing, when Blizzard's watch list is full
+-- Tracks nothing when Blizzard's watch list is full
 local function Track(questID)
 	if not ns.HasRoomToTrack(questID) then
 		ns:Notice(OBJECTIVES_WATCH_TOO_MANY)
-		return false
+		return
 	end
 	-- Adding a watch that already exists is harmless, and is what tells Questie to track it
 	ns.TrackerTaintStep("Track", C_QuestLog.AddQuestWatch, questID)
-	return true
 end
 
 --[[
@@ -136,27 +135,6 @@ function ns.ToggleTracking(questID)
 		Untrack(questID, tracker)
 	else
 		Track(questID)
-	end
-	ns.RequestUpdate()
-end
-
---[[
-	Tracks or untracks every quest given, in order, so Track All fills a nearly full watch list from the
-	top of the list down. Quests Questie can't track are skipped without a word
-]]
-function ns.SetAllTracked(questIDs, track)
-	if RefusedInCombat() then
-		return
-	end
-	for _, questID in ipairs(questIDs) do
-		local tracker = TrackerFor(questID)
-		if tracker ~= false and ns.IsTracked(questID) ~= track then
-			if not track then
-				Untrack(questID, tracker)
-			elseif not Track(questID) then
-				break
-			end
-		end
 	end
 	ns.RequestUpdate()
 end

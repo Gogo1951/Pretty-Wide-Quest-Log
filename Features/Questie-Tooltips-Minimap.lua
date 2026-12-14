@@ -28,9 +28,13 @@ local Trim = block.Trim
 --------------------------------------------------------------------------------
 
 --[[
-	WoW Forever's minimap writes its own tooltip over a quest's objective area ("- 0/8 Trophy Swoop Quill").
-	Titles match log quests by text, objective lines Questie's objectives by name; other lines stay put.
-	Nothing changes unless a quest matched, so a tooltip already laid out is left alone
+	WoW Forever's minimap writes a tooltip of its own over a quest's objective area (its blob), on GameTooltip:
+	the quest's title, then "- 0/8 Trophy Swoop Quill" for each objective there. It's taken as the minimap's
+	when the minimap owns the tooltip or the mouse is over the minimap. It's laid out the same way as
+	Questie-Tooltips.lua's blocks. Each title is matched to a quest in the log by its text, each objective line
+	to the quest's objective (Questie's) by its name, which gives the party's progress under it. Lines that
+	aren't a quest's (a party member, a herb) stay as they are, where they are. Nothing changes unless a quest
+	matched, so a tooltip already laid out, which no longer reads as the minimap's, is left alone
 ]]
 
 -- The tooltip's lines, each { text, red, green, blue }: a line set with SetText can hold several
@@ -192,8 +196,9 @@ hooksecurefunc(GameTooltip, "SetText", SafeRestyle)
 hooksecurefunc(GameTooltip, "Show", SafeRestyle)
 
 --[[
-	The objective area's tooltip doesn't always come through SetText or Show, so it's checked every frame over
-	the minimap, read again only when its first line or line count changes
+	The objective area's tooltip doesn't always come through SetText or Show above, so while the mouse is over
+	the minimap the tooltip is looked at every frame too. It's read again only when its first line or its line
+	count changes, as when the game writes its own text over ours
 ]]
 local lastFirst, lastCount
 local firstLine = _G[GameTooltip:GetName() .. "TextLeft1"]

@@ -62,13 +62,19 @@ end
 
 --[[
 	The line's own text: "Turn-In:" in gold, the experience and the money in light yellow, and the
-	separator between them in gray
+	separator between them in gray. The experience carries its share of the current level, rounded down so
+	it never reads 100% before it reaches the level: "450 XP (7% of a Level)"
 ]]
 local function SummaryText(xp, money)
 	local value = GetColor("VALUE")
 	local parts = {}
 	if xp > 0 then
-		parts[#parts + 1] = value .. L["TURN_IN_XP"]:format(ns.FormatNumber(xp)) .. "|r"
+		local levelXP = UnitXPMax("player")
+		local text = L["TURN_IN_XP"]:format(ns.FormatNumber(xp))
+		if levelXP and levelXP > 0 then
+			text = L["TURN_IN_XP_LEVEL_SHARE"]:format(ns.FormatNumber(xp), math.floor(xp * 100 / levelXP))
+		end
+		parts[#parts + 1] = value .. text .. "|r"
 	end
 	if money > 0 then
 		parts[#parts + 1] = value .. FullCoinText(money) .. "|r"
@@ -142,7 +148,9 @@ end
 	readyQuests: { questID, title, zone } for each quest ready to turn in, in list order. Zones keep the
 	order their first quest comes in; quests outside any zone go under "Other"
 ]]
+local lastLine, lastReady -- The line and quests last drawn, redrawn as the level's share changes
 function ns.UpdateTurnInLine(line, readyQuests)
+	lastLine, lastReady = line, readyQuests
 	local source = QuestieXP()
 	if not source or #readyQuests == 0 then
 		line:Hide()
@@ -179,4 +187,24 @@ function ns.UpdateTurnInLine(line, readyQuests)
 	line.Text:SetText(SummaryText(totalXP, totalMoney))
 	line:SetSize(line.Text:GetStringWidth(), line.Text:GetStringHeight())
 	line:Show()
+end
+
+--[[
+	Core's EVENTS (owner "turnInLine"): XP earned or a new level changes the share of a level the line
+	shows, so it's drawn again from the quests it last had
+]]
+ns.turnInLine = {}
+
+local function Redraw()
+	if lastLine and lastLine:IsShown() then
+		ns.UpdateTurnInLine(lastLine, lastReady)
+	end
+end
+
+function ns.turnInLine:OnPlayerXpUpdate()
+	Redraw()
+end
+
+function ns.turnInLine:OnPlayerLevelUp()
+	Redraw()
 end

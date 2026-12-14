@@ -1,8 +1,14 @@
 local _, ns = ...
 
 --[[
-	A gold coin on the reward choice that sells for most (rewardPick.MostValuable). While Pawn marks rewards,
-	or ElvUI's coin shows on the Complete Quest page, it stays off Blizzard's buttons so only one coin shows
+	A gold coin on the quest reward choice worth the most at a vendor (rewardPick.MostValuable), so a player
+	who can use none of them needn't hover each one to find it. It shows on the quest giver's Complete Quest
+	page, and on the quest log's rewards: the quest log window's own buttons (Forever-Quest-Details-Rewards.lua),
+	and Blizzard's on Classic Era and TBC. Its tooltip says what it means. No coin with fewer than two choices,
+	none worth anything, or before every choice's item has loaded.
+
+	Pawn and ElvUI can put their own coin on Blizzard's reward buttons. While Pawn marks quest rewards, or
+	ElvUI's coin shows on the Complete Quest page, this one stays off those buttons, so only one coin shows
 ]]
 
 local L = ns.L

@@ -2,8 +2,9 @@ local _, ns = ...
 
 --[[
 	Routes: a quest item with a duration line on its tooltip (Rendered Spores) makes its quest timed
-	(routes.TimedQuests, Routes-Questie.lua). Read from the client's own ITEM_DURATION_* lines, at most every
-	SCAN_INTERVAL, as the route and the arrow ask often
+	(routes.TimedQuests, Routes-Questie.lua). Read from the client's own ITEM_DURATION_* lines, so the time
+	left is what the tooltip says: whole minutes, then seconds in the last one. At most every SCAN_INTERVAL,
+	as the route and the arrow ask often
 ]]
 
 local routes = ns.routes

@@ -496,6 +496,7 @@ L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s（%s）"
 L["QUEST_ID"] = "任務ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "這些獎勵中售價最高。"
+L["REWARD_HONOR"] = "榮譽："
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "任務鏈（%d/%d）"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
@@ -503,13 +504,9 @@ L["DAILY_RESET"] = "每日任務將在 %s 後重置。"
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
 L["WOWHEAD_LINK_ACTION"] = "取得 Wowhead 連結"
 L["WOWHEAD_LINK_COPY"] = "按 Ctrl+C（Mac 上為 Cmd+C）複製 Wowhead 連結。"
-L["EXPAND_ALL"] = "全部展開"
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "沒有符合的任務。"
 L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "移出路線"
-L["COLLAPSE_ALL"] = "全部收合"
-L["TRACK_ALL"] = "全部追蹤"
-L["UNTRACK_ALL"] = "全部取消追蹤"
 L["HIDE_MAP"] = "隱藏地圖"
 -- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "隱藏任務"
@@ -532,7 +529,7 @@ L["ZONE_INFO_ASK_DESCRIPTION"] =
 -- TRANSLATORS: %s is quest links, or names in brackets, joined by LIST_SEPARATOR; it's written into the chat box, never sent
 L["ZONE_INFO_ASK_MESSAGE"] = "有人能分享%s嗎？"
 -- TRANSLATORS: %s is a quest giver's name
-L["ZONE_INFO_GIVER"] = "發布者：%s"
+L["ZONE_INFO_GIVER"] = "由%s發布"
 -- TRANSLATORS: where a quest giver stands: map coordinates ("55,52"), then the zone
 L["ZONE_INFO_GIVER_PLACE"] = "%s，%s"
 L["ZONE_INFO_SHAREABLE"] = "可分享"
@@ -554,6 +551,8 @@ L["ZONE_INFO_ITEM_LOADING"] = "正在載入物品ID：%d"
 L["ZONE_INFO_NEEDS_QUESTIE"] = "啟用 Questie 以查看這裡的內容。"
 -- TRANSLATORS: %s is an amount of experience with its thousands separators, such as "12,345"
 L["TURN_IN_XP"] = "%s 經驗"
+-- TRANSLATORS: the Turn-In line's XP with its share of the player's current level; %s is the XP as in TURN_IN_XP, %d the whole percent, and %% a literal percent sign
+L["TURN_IN_XP_LEVEL_SHARE"] = "%s 經驗（一級的 %d%%）"
 L["TURN_IN_SEPARATOR"] = " / "
 -- TRANSLATORS: %s is TURN_IN_XP and the money, joined by TURN_IN_SEPARATOR, such as "12,345 XP / 5g 12s"
 L["TURN_IN_SUMMARY"] = "回報：%s"
@@ -653,6 +652,13 @@ L["ROUTES_AFTER_PARTY_TURN_IN"] = "隊友回報 %s 後"
 L["ROUTES_CORPSE"] = "跑回你的屍體處"
 -- TRANSLATORS: heads the list of NPCs, mobs and objects found at a route waypoint
 L["ROUTES_LOOK_FOR"] = "尋找"
+-- TRANSLATORS: the title of a map marker's menu when every quest at the waypoint is a pick-up, or every one a turn-in; Future is one that can't be done yet
+L["ROUTES_GROUP_PICK_UP"] = "接取任務"
+L["ROUTES_GROUP_FUTURE_PICK_UP"] = "稍後接取任務"
+L["ROUTES_GROUP_TURN_IN"] = "回報任務"
+L["ROUTES_GROUP_FUTURE_TURN_IN"] = "稍後回報任務"
+-- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
+L["ROUTES_LOOK_FOR_NAMED"] = "尋找%s"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "還有 1 個路徑點"
 L["ROUTES_MORE_WAYPOINTS"] = "還有 %d 個路徑點"
@@ -745,8 +751,6 @@ L["ROUTES_MENU_OFF"] = "關閉"
 L["ROUTES_MENU_COUNT_ON"] = "%d 開啟"
 -- TRANSLATORS: the same, for the switches that are off
 L["ROUTES_MENU_COUNT_OFF"] = "%d 關閉"
--- TRANSLATORS: joins the two counts, as "3 On, 2 Off"; the first %s is ROUTES_MENU_COUNT_ON, the second ROUTES_MENU_COUNT_OFF
-L["ROUTES_MENU_COUNTS"] = "%s，%s"
 L["ROUTES_MENU_OUT_OF_ZONE"] = "不在本區域"
 L["ROUTES_MENU_NO_QUESTIE"] = "無 Questie"
 L["ROUTES_MENU_OFFLINE"] = "離線"
@@ -755,7 +759,7 @@ L["ROUTES_MENU_SHOWN_QUESTS"] = "任務與目標"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "任務物品按鈕"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "選取按鈕"
-L["ROUTES_MENU_OPTIONS"] = "任務箭頭選項"
+L["ROUTES_MENU_OPTIONS"] = "顯示選項"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s已完成。接取更多任務以繼續路線。"
 -- TRANSLATORS: under the Quest Arrow when only turn-ins are left, all in the town the Hearthstone goes to; %s is that town
