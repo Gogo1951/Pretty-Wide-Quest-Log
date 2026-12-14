@@ -81,10 +81,10 @@ end
 --[[
 	WoW Forever rates each quest itself, as its quest log colors it, and the rating can differ from the one the
 	level gives: a quest the log shows green could show gray by level. The rating is asked only for a quest in
-	the log or one whose data has loaded, since an unloaded one can rate yellow; any other quest, and every
-	quest on the other clients, goes by its level. Returns the color, and its highlight where the client gives one
+	the log or one whose data has loaded, since an unloaded one can rate yellow. Returns the color, and its
+	highlight where the client gives one; nothing for any other quest, or on the other clients
 ]]
-function ns.QuestColor(questID, level)
+function ns.QuestGameColor(questID)
 	local rated = questID
 		and GetDifficultyColor
 		and C_PlayerInfo
@@ -96,6 +96,15 @@ function ns.QuestColor(questID, level)
 	local difficulty = rated and C_PlayerInfo.GetContentDifficultyQuestForPlayer(questID)
 	if difficulty then
 		return GetDifficultyColor(difficulty)
+	end
+	return nil
+end
+
+-- A quest's color as the game rates it (ns.QuestGameColor), else by its level
+function ns.QuestColor(questID, level)
+	local color, highlight = ns.QuestGameColor(questID)
+	if color then
+		return color, highlight
 	end
 	return GetQuestDifficultyColor(level or 0)
 end

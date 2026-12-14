@@ -103,10 +103,12 @@ spellText:SetText(REWARD_SPELL)
 local receiveText = Text("QuestFont")
 local experienceText = Text("QuestFont")
 experienceText:SetText(EXPERIENCE_COLON)
+local honorText = Text("QuestFont")
+honorText:SetText(L["REWARD_HONOR"])
 
 --[[
-	Gold, experience and the time left, right-aligned two spaces in from the right edge of the text column like
-	the objective counts
+	Gold, experience, honor and the time left, right-aligned on the right edge of the text column like the
+	objective counts
 ]]
 local function Number()
 	local number = detailChild:CreateFontString(nil, "ARTWORK")
@@ -117,6 +119,7 @@ local function Number()
 end
 local moneyNumber = Number()
 local experienceNumber = Number()
+local honorNumber = Number()
 timerNumber = Number()
 
 local objectiveLines = {}
@@ -127,6 +130,63 @@ local function ObjectiveLine(index)
 		objectiveLines[index] = line
 	end
 	return line
+end
+
+--[[
+	A party member's progress on an objective, on a line of its own under it: the name in its class color,
+	SPACE.NEAR in from where the objective's own text starts, and the count right-aligned under the
+	objective's count. Each is a row frame holding both, so the next piece goes under it at the column's edge
+]]
+local memberRows = {}
+local function MemberRow(index)
+	local row = memberRows[index]
+	if not row then
+		row = CreateFrame("Frame", nil, detailChild)
+		row:SetWidth(WIDTH)
+		row.Name = row:CreateFontString(nil, "ARTWORK")
+		row.Name:SetJustifyH("LEFT")
+		row.Name:SetWordWrap(false)
+		row.Count = row:CreateFontString(nil, "ARTWORK")
+		row.Count:SetJustifyH("RIGHT")
+		row:Hide()
+		memberRows[index] = row
+	end
+	return row
+end
+
+-- How far an objective's text starts in from its line's edge: its check and the space after it
+local checkMeasure = detailChild:CreateFontString(nil, "ARTWORK")
+checkMeasure:Hide()
+local function ObjectiveTextInset(fontSource)
+	checkMeasure:SetFontObject(fontSource:GetFontObject())
+	checkMeasure:SetText(ns.CheckIcon(checkMeasure, false) .. " 0")
+	local withCheck = checkMeasure:GetStringWidth()
+	checkMeasure:SetText("0")
+	return withCheck - checkMeasure:GetStringWidth()
+end
+
+--[[
+	Questie's shares of a party member's quest log come in over the addon channel without a game event, so
+	the window is redrawn as each arrives (once a frame at most, ns.RequestUpdate)
+]]
+local sharesHooked
+local function FollowQuestieShares()
+	if sharesHooked then
+		return
+	end
+	local QuestieComms = ns.ImportQuestieModule("QuestieComms")
+	if not QuestieComms then
+		return
+	end
+	sharesHooked = true
+	local function Redraw()
+		ns.RequestUpdate()
+	end
+	for _, method in ipairs({ "InsertQuestDataPacket", "InsertQuestDataPacketV2" }) do
+		if type(QuestieComms[method]) == "function" then
+			hooksecurefunc(QuestieComms, method, Redraw)
+		end
+	end
 end
 
 --[[
@@ -181,9 +241,20 @@ end)
 
 --[[
 	The pieces go down the column one under another, each so far under the last. height adds up as they
-	go, so the scroll child ends a margin under the last piece
+	go, so the scroll child ends a margin under the last piece. The first piece's first line is centered on
+	the quest list's first zone header (LAYOUT.FIRST_LINE_MIDDLE): its top half a line of its font above
 ]]
 local placed, last, height = {}, nil, 0
+
+local function FirstLineHeight(region)
+	if region.GetFont then
+		local _, size = region:GetFont()
+		if size then
+			return size
+		end
+	end
+	return region:GetHeight()
+end
 
 local function Place(region, gap)
 	region:ClearAllPoints()
@@ -191,8 +262,9 @@ local function Place(region, gap)
 		region:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -gap)
 		height = height + gap
 	else
-		region:SetPoint("TOPLEFT", LAYOUT.CONTENT_LEFT - DETAIL_X, -(LAYOUT.CONTENT_TOP - DETAIL_TOP))
-		height = LAYOUT.CONTENT_TOP - DETAIL_TOP
+		local top = LAYOUT.FIRST_LINE_MIDDLE - FirstLineHeight(region) / 2 - DETAIL_TOP
+		region:SetPoint("TOPLEFT", LAYOUT.CONTENT_LEFT - DETAIL_X, -top)
+		height = top
 	end
 	region:Show()
 	height = height + region:GetHeight()
@@ -216,7 +288,11 @@ local function HideEverything()
 	wipe(placed)
 	moneyNumber:Hide()
 	experienceNumber:Hide()
+	honorNumber:Hide()
 	timerNumber:Hide()
+	for _, row in ipairs(memberRows) do
+		row:Hide()
+	end
 	ns.ClearObjectiveCounts()
 	last, height = nil, 0
 end
@@ -243,13 +319,13 @@ end
 
 --[[
 	The Rewards section: what to choose from, spells taught, then what's given whatever is chosen (gold on
-	the "You will receive:" line, experience under it, then the items and currencies). Each later part a
-	step under the one before, and a blank line's worth between gold and experience when both show
+	the "You will receive:" line, experience under it, honor on TBC under that, then the items and currencies).
+	Each later part a step under the one before, and a blank line's worth between gold and the line under it
 ]]
 local function PlaceRewards(details)
 	local choices, rewards, spells = details.choices, details.rewards, details.spells
-	local money, experience = details.money or 0, details.experience or 0
-	local hasGiven = #rewards > 0 or money > 0 or experience > 0
+	local money, experience, honor = details.money or 0, details.experience or 0, details.honor or 0
+	local hasGiven = #rewards > 0 or money > 0 or experience > 0 or honor > 0
 	if #choices == 0 and #spells == 0 and not hasGiven then
 		return
 	end
@@ -275,17 +351,23 @@ local function PlaceRewards(details)
 	if hasGiven then
 		local also = #choices > 0 or #spells > 0
 		PlaceText(receiveText, also and REWARD_ITEMS or REWARD_ITEMS_ONLY, gap)
-		local inset = ns.TwoSpacesWide(descriptionText)
 		if money > 0 and CoinText then
 			moneyNumber:SetText(CoinText(money))
-			moneyNumber:SetPoint("TOPRIGHT", receiveText, "TOPLEFT", WIDTH - inset, 0)
+			moneyNumber:SetPoint("TOPRIGHT", receiveText, "TOPLEFT", WIDTH, 0)
 			moneyNumber:Show()
 		end
 		if experience > 0 then
 			Place(experienceText, money > 0 and LAYOUT.MONEY_EXPERIENCE_SPACE or SPACE.LINE)
 			experienceNumber:SetText(ns.FormatNumber(experience))
-			experienceNumber:SetPoint("TOPRIGHT", experienceText, "TOPLEFT", WIDTH - inset, 0)
+			experienceNumber:SetPoint("TOPRIGHT", experienceText, "TOPLEFT", WIDTH, 0)
 			experienceNumber:Show()
+		end
+		if honor > 0 then
+			local after = experience > 0 and SPACE.LINE or (money > 0 and LAYOUT.MONEY_EXPERIENCE_SPACE or SPACE.LINE)
+			Place(honorText, after)
+			honorNumber:SetText(ns.FormatNumber(honor))
+			honorNumber:SetPoint("TOPRIGHT", honorText, "TOPLEFT", WIDTH, 0)
+			honorNumber:Show()
 		end
 		nextButton = PlaceRewardButtons(rewards, nextButton)
 	end
@@ -294,10 +376,48 @@ local function PlaceRewards(details)
 end
 
 --[[
+	Under an objective, a row for each party member whose Questie has shared their progress on it (the party
+	members routes.MemberProgress gives, Routes-Party.lua), their count light yellow, green once they're
+	done. Returns the next free row
+]]
+local function PlaceMemberRows(members, objectiveIndex, nextRow)
+	if #members == 0 then
+		return nextRow
+	end
+	local textInset = ObjectiveTextInset(descriptionText) + SPACE.NEAR
+	for _, member in ipairs(members) do
+		local objective = member.objectives[objectiveIndex]
+		local have = type(objective) == "table" and objective.fulfilled
+		local need = type(objective) == "table" and objective.required
+		if type(have) == "number" and type(need) == "number" then
+			local row = MemberRow(nextRow)
+			nextRow = nextRow + 1
+			row.Name:SetFontObject(descriptionText:GetFontObject())
+			row.Count:SetFontObject(descriptionText:GetFontObject())
+			row.Name:SetText(member.shortName)
+			row.Name:SetTextColor(ns.routes.ClassColor(member.name))
+			row.Count:SetText(("%d / %d"):format(have, need))
+			SetColor(row.Count, (objective.finished or have >= need) and FINISHED_COUNT_COLOR or VALUE_COLOR)
+			row.Name:ClearAllPoints()
+			row.Name:SetPoint("TOPLEFT", textInset, 0)
+			row.Count:ClearAllPoints()
+			row.Count:SetPoint("TOPRIGHT", row, "TOPLEFT", WIDTH, 0)
+			row:SetHeight(row.Name:GetStringHeight())
+			Place(row, SPACE.LINE)
+		end
+	end
+	return nextRow
+end
+
+--[[
 	Objective lines: check, name and a right-aligned count, after WoW Forever's next waypoint when there is
-	one. The count is light yellow, green once the objective is finished
+	one. The count is light yellow, green once the objective is finished. Party members' progress goes under
+	each (PlaceMemberRows); solo, or with nobody sharing the quest over Questie, there's none
 ]]
 local function PlaceObjectives(details)
+	FollowQuestieShares()
+	local members = ns.routes and ns.routes.MemberProgress and ns.routes.MemberProgress(state.selectedQuestID) or {}
+	local nextRow = 1
 	local gap = SPACE.GROUP
 	if details.waypoint then
 		SetColor(waypointText, TEXT_COLOR)
@@ -312,6 +432,7 @@ local function PlaceObjectives(details)
 		ns.StyleObjective(line, objective.text, objective.finished, WIDTH, descriptionText, countColor)
 		Place(line, gap)
 		gap = SPACE.LINE
+		nextRow = PlaceMemberRows(members, index, nextRow)
 	end
 end
 
@@ -326,6 +447,7 @@ local TEXT_COLOR_REGIONS = {
 	spellText,
 	receiveText,
 	experienceText,
+	honorText,
 	moneyNumber, -- The coins are icons in their own colors; only the amounts take the text color
 }
 
@@ -347,6 +469,7 @@ function ns.DisplayQuestDetails(resetScroll)
 		SetColor(region, TEXT_COLOR)
 	end
 	SetColor(experienceNumber, VALUE_COLOR)
+	SetColor(honorNumber, VALUE_COLOR)
 
 	--[[
 		Just the quest's name: Blizzard decorates it with the quest type's icon, and that and the level are
@@ -375,7 +498,7 @@ function ns.DisplayQuestDetails(resetScroll)
 		SetColor(timerNumber, TIMER_COLOR)
 		PlaceText(timerText, TIME_REMAINING, SPACE.GROUP)
 		timerNumber:SetText(SecondsToTime(details.timeLeft))
-		timerNumber:SetPoint("TOPRIGHT", timerText, "TOPLEFT", WIDTH - ns.TwoSpacesWide(descriptionText), 0)
+		timerNumber:SetPoint("TOPRIGHT", timerText, "TOPLEFT", WIDTH, 0)
 		timerNumber:Show()
 		gap = SPACE.GROUP
 	end
@@ -405,7 +528,7 @@ function ns.DisplayQuestDetails(resetScroll)
 	SetColor(questIDSource, QUEST_ID_COLOR)
 	ns.StyleQuestID(questIDRow.Text, state.selectedQuestID, questIDSource)
 	questIDRow.Text:ClearAllPoints()
-	questIDRow.Text:SetPoint("RIGHT", -ns.TwoSpacesWide(descriptionText), 0)
+	questIDRow.Text:SetPoint("RIGHT")
 	Place(questIDRow, LAYOUT.QUEST_ID_GAP)
 
 	detailChild:SetHeight(height + LAYOUT.PAGE_TOP)

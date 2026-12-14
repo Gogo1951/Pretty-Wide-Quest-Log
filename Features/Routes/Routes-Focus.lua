@@ -58,8 +58,10 @@ local function Depth(pickUp, depths)
 end
 
 --[[
-	Each non-urgent objective waits on the pick-ups of other quests planned in its area (Routes-Chains.lua),
-	so no kill there goes to waste; never where one already waits on the other, or the cycle places neither.
+	Each objective waits on the pick-ups of other quests planned in its area, up to MAX_AREA_DEPTH quests deep
+	along their chain (Routes-Chains.lua), so the area is done once, for all of them, and no kill there goes to
+	waste. Not a timed or escort quest's objective, which won't wait; never where one already waits on the
+	other, or the cycle places neither. Solved again from the first route; as it was where nothing has to wait
 ]]
 local function GatherAreas(start, route, cost, yield)
 	local depths, planned = {}, {}

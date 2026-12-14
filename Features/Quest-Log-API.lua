@@ -68,6 +68,20 @@ if C_QuestLog.GetInfo then
 		end
 	end
 
+	-- Runs work with the quest selected, then selects what was selected before; returns what work returns
+	function ns.WithQuestSelected(questID, work)
+		if not C_QuestLog.GetLogIndexForQuestID(questID) then
+			return nil
+		end
+		local selected = C_QuestLog.GetSelectedQuest()
+		ns.SelectQuest(questID)
+		local result = work()
+		if selected and selected ~= 0 then
+			ns.SelectQuest(selected)
+		end
+		return result
+	end
+
 	ns.IsPushableQuest = C_QuestLog.IsPushableQuest
 	ns.CanAbandonQuest = C_QuestLog.CanAbandonQuest
 
@@ -197,6 +211,7 @@ else
 		SelectQuestLogEntry(selected)
 		return result
 	end
+	ns.WithQuestSelected = WithQuestSelected
 
 	function ns.IsPushableQuest(questID)
 		return WithQuestSelected(questID, function()

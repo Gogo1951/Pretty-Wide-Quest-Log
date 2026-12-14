@@ -52,9 +52,9 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 * **Welcome to the Party** // When someone joins, you see how many of your quests in the zone they could use, ready to share.
 * **Your Call** // Each helper has its own switch, and you set the pace between shares.
 
-> Sample Messages
+Sample Messages
 
-> **Enter a Dungeon, Party:** I have 2 quests to do here. [The Defias Brotherhood], [Red Silk Bandanas] // PWQL
+**Enter a Dungeon, Party:** I have 2 quests to do here. [The Defias Brotherhood], [Red Silk Bandanas] // PWQL
 
 ## Setup
 
@@ -68,7 +68,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Good to Know
 
-* **Skip and Reset** // Hover the Quest Arrow for a menu to skip any objective, and middle-click it to put back everything you skipped in the zone.
+* **Skip and Reset** // Hover the Quest Arrow for a menu to skip any objective, and Middle-Click it to put back everything you skipped in the zone.
 * **Group Up** // In a party, when a friend in your zone drifts off your mini-map, the arrow leads you all to a meeting spot.
 * **Your Party's Quests Too** // When your friends run Questie too, their quests join your route.
 * **Tidier Quest Tooltips** // Questie's quest lines on mobs, objects, and items read like the Quest Arrow, with your party's progress under each objective.

@@ -7,8 +7,10 @@ local _, ns = ...
 ]]
 
 --[[
-	Not shrunk under ElvUI, whose title font is already small. Skins set QuestTitleFont after the headings are
-	styled and on their font changes, so it follows every change to its font and shadow
+	The Description and Rewards headings: the title's font, LAYOUT.SECTION_HEADING_SHRINK smaller, or
+	the title's size under ElvUI, whose plain title font is already small beside Blizzard's.
+	Skins (ElvUI) set QuestTitleFont after the headings are styled, and again when their font options
+	change, so it follows every change to QuestTitleFont's font and shadow
 ]]
 local sectionHeadingFont = CreateFont("PrettyWideQuestLogSectionHeadingFont")
 local headingShrink = C_AddOns.IsAddOnLoaded("ElvUI") and 0 or ns.LAYOUT.SECTION_HEADING_SHRINK

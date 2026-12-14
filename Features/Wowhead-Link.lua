@@ -37,8 +37,10 @@ StaticPopupDialogs.PRETTYWIDEQUESTLOG_WOWHEAD = {
 }
 
 --[[
-	Hovering opens a small menu on the map menu's plate (Routes-Map-Menu.lua); a click shows the address.
-	getQuestID is read only while the line shows. Returns the button, for a line that moves to another parent.
+	Makes a quest ID line in the quest details or the quest giver window clickable: hovering it opens a
+	small menu on the map menu's plate (Routes-Map-Menu.lua), and clicking it shows the quest's Wowhead
+	address. getQuestID returns the quest it shows, read only while the line is showing. Returns the
+	button, for a line that moves to another parent
 ]]
 function ns.LinkQuestIDToWowhead(parent, text, getQuestID)
 	if not ns.WOWHEAD_QUEST_URL then

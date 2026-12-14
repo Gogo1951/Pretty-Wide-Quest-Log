@@ -10,7 +10,7 @@ local routes = ns.routes
 local SPACE = ns.LAYOUT.SPACE
 local panels = routes.arrowMenuPanels
 
-local CLOSE_DELAY = 0.5 -- Seconds the menu stays once the cursor leaves it and its marker, forgiving a slip
+local CLOSE_DELAY = 0.4 --Seconds the menu stays once the cursor leaves it and its marker, forgiving a slip
 local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing, as progress counts up
 
 -- Over the world map, whichever strata it's drawn in

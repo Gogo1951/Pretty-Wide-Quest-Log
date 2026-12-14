@@ -115,7 +115,7 @@ end
 
 --[[
 	How many quests the character could pick up now are filed in each zone, by the color the game gives
-	their level: zone mapID to { gray, green, yellow, red }, orange counted with red. Only quests the
+	them (on WoW Forever its own rating where it gives one, else their level's): zone mapID to { gray, green, yellow, red }, orange counted with red. Only quests the
 	character is high enough to take, never ones coming up at a later level. Empty before Questie has its
 	available quests
 ]]
@@ -141,7 +141,8 @@ function data.AvailableByColor()
 				counts = { gray = 0, green = 0, yellow = 0, red = 0 }
 				byZone[zone] = counts
 			end
-			local color = GetQuestDifficultyColor(data.QuestLevel(QuestieDB, questID))
+			-- WoW Forever's own rating where the game gives one (ns.QuestGameColor), else by level
+			local color = ns.QuestGameColor(questID) or GetQuestDifficultyColor(data.QuestLevel(QuestieDB, questID))
 			local bucket = (color == colors.trivial and "gray")
 				or (color == colors.standard and "green")
 				or (color == colors.difficult and "yellow")

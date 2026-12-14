@@ -1,9 +1,14 @@
 local _, ns = ...
 
 --[[
-	A timed quest's clock is under the Quest Arrow and in the log, where nobody looks mid-fight, so a chat line
-	at each mark. A quest borrowing another's clock gets none, so each clock is named once; a clock first seen
-	past a mark, as after a reload, prints nothing for it
+	A timed quest's clock lives under the Quest Arrow and in the quest log, where nobody looks mid-fight or
+	while the arrow hides in an instance. So a line in the player's own chat, "PWQL // [Need for a Cure] has 5
+	minutes left.", as its time left drops to 5 minutes and again to 1 minute.
+
+	The clocks are the ones the Quest Arrow lists (routes.TimedQuests): quest timers, and quest items that
+	run out. A quest that only borrows another quest's clock gets no line of its own, so each clock is named
+	once. Each line prints once per run of a clock; a clock first seen already past a mark, as after a
+	reload, prints nothing for that mark
 ]]
 
 local L = ns.L

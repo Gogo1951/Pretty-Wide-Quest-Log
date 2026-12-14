@@ -1,5 +1,4 @@
 local _, ns = ...
-local L = ns.L
 
 -- Every client: the two-pane quest log as a window of its own (ns.LAYOUT).
 
@@ -88,12 +87,13 @@ end
 	The title, centered on the title bar, on the template's own title text where it has one. The window's
 	own lines are in the window's copies of the fonts (Fonts.lua)
 ]]
+local TITLE_TOP = hasPortraitFrame and PORTRAIT_TITLE_Y or -SPACE.GROUP
 local windowTitle = (frame.TitleContainer and frame.TitleContainer.TitleText)
 	or frame.TitleText
 	or frame:CreateFontString(nil, "OVERLAY")
 windowTitle:SetFontObject(ns.AreaFont("window", "GameFontHighlight"))
 windowTitle:ClearAllPoints()
-windowTitle:SetPoint("TOP", frame, "TOP", 0, hasPortraitFrame and PORTRAIT_TITLE_Y or -SPACE.GROUP)
+windowTitle:SetPoint("TOP", frame, "TOP", 0, TITLE_TOP)
 windowTitle:SetText(ns.BuildWindowTitle())
 
 -- The template's close button, closing only this window; a client without it gets one under the same key (Quest-Log-Skins.lua)
@@ -103,6 +103,7 @@ if not closeButton then
 	closeButton:SetPoint("TOPRIGHT", -SPACE.LINE, -SPACE.LINE)
 	frame.CloseButton = closeButton
 end
+-- At the game's own size and place, as every Blizzard window's, so its whole button takes the click
 closeButton:SetScript("OnClick", function()
 	frame:Hide()
 end)
@@ -158,9 +159,9 @@ end)
 -- Buttons along the bottom
 --------------------------------------------------------------------------------
 
--- The window's own button look, as the toolbar line's (ns.CreateWindowButton)
-local function CreateBottomButton(text, width, onClick)
-	local button = ns.CreateWindowButton(frame, text, width)
+-- The window's own button look, as the toolbar line's (ns.CreateWindowButton), both one width
+local function CreateBottomButton(text, onClick)
+	local button = ns.CreateWindowButton(frame, text, LAYOUT.BOTTOM_BUTTON_WIDTH)
 	button:SetScript("OnClick", onClick)
 	return button
 end
@@ -187,36 +188,21 @@ local function ExplainShareButton(button)
 end
 
 --[[
-	The quest's own actions at the right end of the line under the panes, left to right Track, Share Quest
-	and Abandon Quest, built from the right; the Turn-In total has the left end (Turn-In-Line.lua). The
-	close button and Escape close the window
+	The quest's own actions at the right end of the line under the panes, left to right Abandon Quest and
+	Share Quest, built from the right so Share Quest, the one players use most, sits farthest right (Track
+	is in the list's right-click menu); the Turn-In total has the left end (Turn-In-Line.lua). The close button and Escape close the window
 ]]
-local abandonButton = CreateBottomButton(ABANDON_QUEST, nil, ForSelectedQuest(ns.AskToAbandonQuest))
-abandonButton:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -LAYOUT.BOTTOM_LINE_INSET, LAYOUT.BUTTON_Y)
-
-local shareButton = CreateBottomButton(SHARE_QUEST, nil, ForSelectedQuest(ns.ShareQuest))
-shareButton:SetPoint("RIGHT", abandonButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
+local shareButton = CreateBottomButton(SHARE_QUEST, ForSelectedQuest(ns.ShareQuest))
+shareButton:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -LAYOUT.BUTTONS_RIGHT_INSET, LAYOUT.BUTTON_Y)
 ExplainShareButton(shareButton)
 
-local trackButton = CreateBottomButton(TRACK_QUEST_ABBREV, 125, ForSelectedQuest(ns.ToggleTracking))
-trackButton:SetPoint("RIGHT", shareButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
-
--- Say why the button is grayed out for quests Questie can't track
-trackButton:SetMotionScriptsWhileDisabled(true)
-trackButton:SetScript("OnEnter", function(self)
-	if self.untrackable and state.selectedQuestID then
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine(L["QUESTIE_CANNOT_TRACK"], ns.GetColorRGB("TEXT"))
-		GameTooltip:AddLine(ns.QuestieCannotShowText(state.selectedQuestID), nil, nil, nil, true)
-		GameTooltip:Show()
-	end
-end)
-trackButton:SetScript("OnLeave", GameTooltip_Hide)
+local abandonButton = CreateBottomButton(ABANDON_QUEST, ForSelectedQuest(ns.AskToAbandonQuest))
+abandonButton:SetPoint("RIGHT", shareButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
 
 --[[
 	What can be done with a quest right now, for the buttons below and the list's right-click menu
-	(Forever-Quest-List.lua): whether it's tracked and trackable, and whether Track, Share and Abandon are
-	enabled. A quest the game has disabled for the session can't be shared, abandoned or newly tracked
+	(Forever-Quest-List-Menu.lua): whether it's tracked and trackable, and whether Track, Share and Abandon
+	are enabled. A quest the game has disabled for the session can't be shared, abandoned or newly tracked
 ]]
 function ns.QuestActions(questID)
 	local disabled = ns.IsQuestDisabledForSession(questID)
@@ -237,16 +223,12 @@ local function UpdateButtons()
 	if not questID then
 		abandonButton:Disable()
 		shareButton:Disable()
-		trackButton:Disable()
 		return
 	end
 
 	local actions = ns.QuestActions(questID)
 	abandonButton:SetEnabled(actions.canAbandon)
 	shareButton:SetEnabled(actions.canShare)
-	trackButton:SetText(actions.tracked and UNTRACK_QUEST_ABBREV or TRACK_QUEST_ABBREV)
-	trackButton:SetEnabled(actions.canTrack)
-	trackButton.untrackable = not actions.trackable
 end
 
 --------------------------------------------------------------------------------

@@ -11,7 +11,7 @@ local SPACE = ns.LAYOUT.SPACE
 local frame = ns.questLogFrame -- The quest log window (Forever-Quest-Log.lua)
 
 -- On the Quest Arrow menu's plate: made on first use, as Routes loads after this file
-local QUEST_MENU_CLOSE_DELAY = 0.5
+local QUEST_MENU_CLOSE_DELAY = 0.4
 local questMenu, questMenuOver = nil, 0
 
 local function QuestMenu()

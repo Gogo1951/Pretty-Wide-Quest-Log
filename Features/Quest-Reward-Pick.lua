@@ -1,8 +1,10 @@
 local _, ns = ...
 
 --[[
-	Complete Quest page: a reward chosen before the click, Pawn's first upgrade else the most vendor value; a
-	reward the player clicks stays theirs. While Pawn marks rewards, ElvUI's coin is hidden so only Pawn's shows.
+	On the Complete Quest page, a reward chosen before the player clicks: the first choice Pawn calls an
+	upgrade, left to right and top to bottom, else the choice worth the most at a vendor (its sell price
+	times how many come). Without Pawn, the one worth the most. A reward the player clicks stays theirs.
+	While Pawn marks quest rewards, ElvUI's Mark Quest Reward coin is hidden, so only Pawn's mark shows
 ]]
 
 local rewardPick = {}
@@ -71,8 +73,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	choices: { item, amount }, item a link or ID, false for a non-item, nil where not known yet. Returns the best
-	by sell price times amount and whether an item hadn't loaded. Shared with Quest-Reward-Coin.lua.
+	Of a quest's choices, the one worth the most at a vendor: its sell price times how many come. choices is a
+	list of { item, amount }: item a link or item ID, false for a choice that isn't an item and sells for
+	nothing, nil where it isn't known yet. Nothing with fewer than two, or none worth anything. Also returns
+	whether an item hadn't loaded yet. Shared with the coin on that choice (Quest-Reward-Coin.lua)
 ]]
 function rewardPick.MostValuable(choices)
 	if #choices < 2 then

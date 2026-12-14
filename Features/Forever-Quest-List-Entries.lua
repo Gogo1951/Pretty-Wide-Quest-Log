@@ -66,8 +66,64 @@ local function Has(text, search)
 	return type(text) == "string" and ns.FoldSearchText(text):find(search, 1, true) ~= nil
 end
 
+--[[
+	Each quest's summary, description and reward names, folded, by quest ID for the session: they don't
+	change while the quest is in the log. Reading them selects the quest (ns.WithQuestSelected), so each is
+	read once, never in combat, and a quest with a reward item the client hasn't loaded yet is read again
+	on a later search, at most this often
+]]
+local DETAILS_RETRY_SECONDS = 2
+local detailsText = {}
+
+local function AddName(parts, reward)
+	local name = reward.name
+	if not name and reward.itemID then
+		name = C_Item.GetItemInfo(reward.itemID)
+	end
+	if name then
+		parts[#parts + 1] = name
+		return true
+	end
+	return false
+end
+
+local function ReadDetailsText(questID)
+	local details = ns.WithQuestSelected(questID, function()
+		return ns.GetSelectedQuestDetails(questID)
+	end)
+	if not details then
+		return nil, false
+	end
+	local parts = { details.objectivesText or "", details.description or "" }
+	local complete = true
+	for _, list in ipairs({ details.choices, details.rewards, details.spells }) do
+		for _, reward in ipairs(list) do
+			complete = AddName(parts, reward) and complete
+		end
+	end
+	return ns.FoldSearchText(table.concat(parts, "\n")), complete
+end
+
+local function DetailsText(questID)
+	local cached = detailsText[questID]
+	local now = GetTime()
+	if cached and (cached.complete or now - cached.time < DETAILS_RETRY_SECONDS) or InCombatLockdown() then
+		return cached and cached.text
+	end
+	local ok, text, complete = pcall(ReadDetailsText, questID)
+	if ok and text then
+		detailsText[questID] = { text = text, complete = complete, time = now }
+		return text
+	end
+	return cached and cached.text
+end
+
 local function MatchesSearch(entry, search)
 	if Has(entry.title, search) or Has(entry.zone, search) then
+		return true
+	end
+	local text = entry.questID and DetailsText(entry.questID)
+	if text and text:find(search, 1, true) then
 		return true
 	end
 	local getObjectives = C_QuestLog and C_QuestLog.GetQuestObjectives
@@ -84,10 +140,12 @@ local function MatchesSearch(entry, search)
 end
 
 --[[
-	Visibility as the map's quest list: no hidden quests, world quests or bonus objectives. Returns the entries,
-	every quest showing with its zone open, whether every zone is collapsed, the log's total and every ready
-	quest (the last two whatever the search). Each zone also carries readyCount and questCount, whatever
-	the search
+	Visibility as the map's quest list: no hidden quests, world quests or bonus objectives, and zones only
+	when something under them would show. Quests outside any zone come first, then the zones in the
+	zoneSort order, each after a blank spacer (zoneGap) but the first. Within each, quests go in the
+	questSort order. Returns the entries, every quest showing with its zone open (in list order), the log's
+	total and every ready quest (the last two whatever the search). Each zone also carries readyCount and
+	questCount, whatever the search
 ]]
 function ns.BuildQuestListEntries()
 	local entries, zones = {}, {}
@@ -163,7 +221,6 @@ function ns.BuildQuestListEntries()
 	for _, quest in ipairs(entries) do
 		quests[#quests + 1] = quest
 	end
-	local anyHeader, anyExpanded = false, false
 	for _, zone in ipairs(zones) do
 		for _, quest in ipairs(zone.quests) do
 			quests[#quests + 1] = quest
@@ -173,9 +230,7 @@ function ns.BuildQuestListEntries()
 				entries[#entries + 1] = { isSpacer = true }
 			end
 			entries[#entries + 1] = zone
-			anyHeader = true
 			if not zone.isCollapsed then
-				anyExpanded = true
 				for _, quest in ipairs(zone.quests) do
 					entries[#entries + 1] = quest
 				end
@@ -193,7 +248,7 @@ function ns.BuildQuestListEntries()
 		ready[#ready + 1] = quest
 	end
 
-	return entries, quests, anyHeader and not anyExpanded, total, ready
+	return entries, quests, total, ready
 end
 
 -- The next list sorts its zones afresh: after a settings change, and once the window closes

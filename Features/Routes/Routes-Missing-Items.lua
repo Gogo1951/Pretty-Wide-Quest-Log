@@ -3,7 +3,8 @@ local _, ns = ...
 --[[
 	Routes: a quest item the player needs and lacks (Questie's sourceItemId and requiredSourceItems), such as one
 	that ran out (Routes-Timed-Items.lua). Getting one is a node of its own where Questie says it drops, is looted
-	or sold in the zone, and every objective of the quest waits on it. Nowhere here to get it adds nothing
+	or sold in the zone, and every objective of the quest waits on it. Nowhere here to get it (one only the quest
+	giver hands out) adds nothing
 ]]
 
 local routes = ns.routes

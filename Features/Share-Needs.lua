@@ -14,7 +14,9 @@ local function GroupUnits()
 	if IsInRaid() then
 		for index = 1, GetNumGroupMembers() do
 			local unit = "raid" .. index
-			if not UnitIsUnit(unit, "player") then
+			-- WoW Forever can keep it secret in combat; then the unit counts as another member
+			local isPlayer = UnitIsUnit(unit, "player")
+			if not (ns.IsReadable(isPlayer) and isPlayer) then
 				units[#units + 1] = unit
 			end
 		end

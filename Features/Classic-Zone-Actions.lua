@@ -156,6 +156,12 @@ ns.WithEveryZoneOpen = WithEveryZoneOpen
 --[[
 	The share call acts on the selected quest, so each quest is selected in turn, with every zone open
 	so it can be found, and the player's own selection is put back afterwards.
+
+	Shares each quest still in the log, wherever its zone is, ns.GetShareInterval() apart as it was when
+	the run began; the game reports each result in chat. One everyone among units (every other group
+	member when none are given) has by its turn is passed over without waiting. ns.sharingQuests is set
+	until the last one goes, so a second run can't start alongside; each share runs through securecall,
+	so one that errors is reported and the run still reaches its end. Leaving the group ends the run
 ]]
 -- Rechecked at its turn, so one picked up from someone meanwhile isn't offered again
 local function ShareOne(questID, units)

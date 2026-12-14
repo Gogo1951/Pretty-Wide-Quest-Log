@@ -70,30 +70,27 @@ local function Untrack(questID)
 end
 
 --[[
-	Returns false, tracking nothing, when Blizzard's watch list is full. A quest QuestWatchFrame can't take
-	says so, as Blizzard's own shift-click does, and is passed over
+	Tracks nothing when Blizzard's watch list is full. A quest QuestWatchFrame can't take says so, as
+	Blizzard's own shift-click does
 ]]
-local function Track(questID, quiet)
+local function Track(questID)
 	local index = ns.GetLogIndexForQuestID(questID)
 	if not index then
-		return true
+		return
 	end
 	if not TakesQuest(index) then
-		if not quiet then
-			ns:Notice(QUEST_WATCH_NO_OBJECTIVES)
-		end
-		return true
+		ns:Notice(QUEST_WATCH_NO_OBJECTIVES)
+		return
 	end
 	if not ns.HasRoomToTrack(questID, index) then
 		ns:Notice(format(QUEST_WATCH_TOO_MANY, MAX_WATCHABLE_QUESTS))
-		return false
+		return
 	end
 	if QUEST_WATCH_FRAME and AutoQuestWatch_Insert then
 		AutoQuestWatch_Insert(index, QUEST_WATCH_NO_EXPIRE)
 	else
 		AddQuestWatch(index)
 	end
-	return true
 end
 
 -- The watch frame listens for no event a watch change fires, so it's redrawn here, as Blizzard's own Track button does
@@ -126,26 +123,6 @@ function ns.ToggleTracking(questID)
 		Untrack(questID)
 	else
 		Track(questID)
-	end
-	Redraw()
-end
-
---[[
-	Tracks or untracks every quest given, in order, so Track All fills a nearly full watch list from the top of
-	the list down, passing over quests the tracker can't take
-]]
-function ns.SetAllTracked(questIDs, track)
-	if RefusedInCombat() then
-		return
-	end
-	for _, questID in ipairs(questIDs) do
-		if ns.IsTracked(questID) ~= track then
-			if not track then
-				Untrack(questID)
-			elseif not Track(questID, true) then
-				break
-			end
-		end
 	end
 	Redraw()
 end

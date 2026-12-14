@@ -1,7 +1,28 @@
 local addonName, ns = ...
 
-local D = ns.DiagnosticsStrings
 local GetClientHeader = ns.GetDiagnosticClientHeader
+
+-- The watch's own strings, plain English like the rest of the panel's (Style Guide → DIAGNOSTIC TOOLS)
+local TITLE = ns.L["ADDON_TITLE"]
+local S = {
+	TITLE = "Tracker Taint Watch",
+	INTRO = 'Getting "tainted by '
+		.. TITLE
+		.. '" errors from the objective tracker or Edit Mode? Press Start, then use the quest log as usual: track and untrack quests, open and close zones, click quests, and click quests in the objective tracker. It checks the tracker after each of '
+		.. TITLE
+		.. "'s actions, says in chat the first time one leaves it tainted, and logs every step.",
+	IDLE = "Not watching.",
+	WATCHING = "Watching, nothing tainted by " .. TITLE .. " yet.",
+	STOPPED = "Stopped. Nothing was tainted by " .. TITLE .. ".",
+	FOUND = "Found: %s, %s.",
+	CHAT = "Objective tracker tainted: %s, %s. Diagnostic Tools has the full log.",
+	START = "Start",
+	START_DESCRIPTION = "Starts watching the objective tracker, replacing anything caught before.",
+	STOP = "Stop",
+	STOP_DESCRIPTION = "Stops watching and keeps what was caught, ready to show.",
+	SHOW = "Show",
+	SHOW_DESCRIPTION = "Prints every step and what it tainted in the box below, ready to copy.",
+}
 
 --------------------------------------------------------------------------------
 -- Tracker Taint Watch
@@ -109,7 +130,7 @@ local function CollectTargets()
 	return targets
 end
 
-function ns.HasTrackerToWatch()
+local function HasTrackerToWatch()
 	return #CollectTargets() > 0
 end
 
@@ -189,7 +210,7 @@ local function Check(context)
 		Append(string.format("%.3f   %s: TAINTED %s (by %s)", now, context, path, taintedBy))
 		if taintedBy == addonName and not watch.first then
 			watch.first = { path = path, context = context }
-			ns:PrintMessage(string.format(D.TRACKER_TAINT_CHAT, path, context))
+			ns:PrintMessage(string.format(S.CHAT, path, context))
 		end
 	end
 	for _, path in ipairs(cleared) do
@@ -341,3 +362,67 @@ function ns:BuildTrackerTaintReport()
 	AppendTaintList(lines, watch.watching and Scan() or watch.known)
 	return table.concat(lines, "\n")
 end
+
+--------------------------------------------------------------------------------
+-- Run Tests Box
+--------------------------------------------------------------------------------
+
+local function NoReport()
+	return ns.diagnostics.trackerTaintReport == nil
+end
+
+-- The status line beside the buttons
+local function StateText(ui)
+	local state, path, context = ns:GetTrackerTaintState()
+	if state == "found" then
+		return ui.Color("TITLE") .. string.format(S.FOUND, path, context) .. "|r"
+	elseif state == "watching" then
+		return ui.Color("TITLE") .. S.WATCHING .. "|r"
+	elseif state == "stopped" then
+		return ui.Color("HELP") .. S.STOPPED .. "|r"
+	end
+	return ui.Color("HELP") .. S.IDLE .. "|r"
+end
+
+-- Left out on clients without Blizzard's objective tracker, where there's nothing to watch
+local function BuildBox(order, ui)
+	if not HasTrackerToWatch() then
+		return nil
+	end
+	return ui.Box(S.TITLE, order, {
+		descIntro = ui.HelpDesc(S.INTRO, 1),
+		rowControls = ui.Row(2, {
+			ui.Desc(function()
+				return StateText(ui)
+			end, nil, nil, ui.BOX_ROW_WIDTH - 3 * ui.LOG_BUTTON_WIDTH - ui.ROW_SLACK),
+			ui.Button(S.START, S.START_DESCRIPTION, ui.LOG_BUTTON_WIDTH, function()
+				ns:StartTrackerTaintWatch()
+				ui.Refresh()
+			end, Watching),
+			ui.Button(S.STOP, S.STOP_DESCRIPTION, ui.LOG_BUTTON_WIDTH, function()
+				ns:StopTrackerTaintWatch()
+				ui.Refresh()
+			end, function()
+				return not Watching()
+			end),
+			ui.Button(S.SHOW, S.SHOW_DESCRIPTION, ui.LOG_BUTTON_WIDTH, function()
+				ns.diagnostics.trackerTaintReport = ns:BuildTrackerTaintReport()
+				ui.Refresh()
+			end),
+		}),
+		outputTrackerTaint = ui.ReportOutput(function()
+			return ns.diagnostics.trackerTaintReport
+		end, 3, 8, NoReport),
+		descCopy = ui.HelpDesc(ns.DiagnosticsStrings.COPY_HINT, 4, NoReport),
+	})
+end
+
+-- Switching the panel off stops the watch and drops what it caught
+local function Reset()
+	ns:StopTrackerTaintWatch()
+	ns.diagnostics.trackerTaint = nil
+	ns.diagnostics.trackerTaintReport = nil
+end
+
+ns.DIAGNOSTIC_LIVE_TOOLS = ns.DIAGNOSTIC_LIVE_TOOLS or {}
+table.insert(ns.DIAGNOSTIC_LIVE_TOOLS, { build = BuildBox, reset = Reset })

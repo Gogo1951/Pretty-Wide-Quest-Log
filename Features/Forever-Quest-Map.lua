@@ -178,7 +178,7 @@ end
 local levels = canvas:GetPinFrameLevelsManager()
 levels:AddFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION")
 levels:AddFrameLevel("PIN_FRAME_LEVEL_FOG_OF_WAR")
-levels:AddFrameLevel("PIN_FRAME_LEVEL_QUEST_BLOB")
+levels:AddFrameLevel("PIN_FRAME_LEVEL_QUEST_BLOB") -- Questie's objective areas too (Questie-Map-Area-Layer.lua)
 levels:AddFrameLevel("PIN_FRAME_LEVEL_DUNGEON_ENTRANCE")
 levels:AddFrameLevel("PIN_FRAME_LEVEL_FLIGHT_POINT")
 levels:AddFrameLevel("PIN_FRAME_LEVEL_ACTIVE_QUEST")

@@ -133,6 +133,7 @@ local function Flags(blizzardFlags, settings, shadowed)
 	return table.concat(flags, ",")
 end
 
+-- Whether a font draws a shadow anyone would see
 local function HasShadow(font)
 	local x, y = font:GetShadowOffset()
 	local _, _, _, alpha = font:GetShadowColor()

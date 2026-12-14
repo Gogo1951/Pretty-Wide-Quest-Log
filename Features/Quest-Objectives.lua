@@ -2,13 +2,14 @@ local _, ns = ...
 
 --[[
 	Objective lines in the quest log window's details: a check for a finished objective and its count in a column of its
-	own (ns.StyleObjective), and the inline icons and two-space inset other numbers share with them
+	own (ns.StyleObjective), the inline icons, and the two-space inset the quest giver window's numbers use
 ]]
 
 --[[
 	Objective lines in the quest details: a green check for a finished objective (or
 	a blank the same size, so the names line up), the objective's name, and its count ("8 / 8")
-	right-aligned in a column of its own, two spaces in from the right edge of the text column
+	right-aligned in a column of its own on the right edge of the text column, which ends as far from
+	the scroll bar as the quest list's counts (LAYOUT.CONTENT_WIDTH)
 ]]
 local CHECK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local NO_CHECK_TEXTURE = "Interface\\Common\\spacer"
@@ -57,8 +58,8 @@ end
 local COUNT_GAP = ns.LAYOUT.SPACE.NEAR -- Between a name and its count
 
 --[[
-	Body text wraps short of the column's edge, so a number flush against it (an objective's count, gold,
-	experience, the quest ID) looks like it runs past the text. Those numbers end two spaces in instead, measured in
+	On the quest giver window's pages, body text wraps short of the column's edge, so a number flush against
+	it (gold, experience) looks like it runs past the text. Those numbers end two spaces in instead, measured in
 	the font given, on a hidden FontString: a pair of spaces between two zeros, less the zeros alone,
 	since a FontString may not draw trailing spaces
 ]]
@@ -168,10 +169,9 @@ function ns.StyleObjective(line, text, finished, width, fontSource, countColor)
 		recolorPending = true
 		C_Timer.After(0, RecolorCounts)
 	end
-	local inset = ns.TwoSpacesWide(count)
 	count:SetText(countText)
 	count:ClearAllPoints()
-	count:SetPoint("TOPRIGHT", line, "TOPLEFT", width - inset, 0)
+	count:SetPoint("TOPRIGHT", line, "TOPLEFT", width, 0)
 	count:Show()
-	line:SetWidth(width - inset - count:GetStringWidth() - COUNT_GAP)
+	line:SetWidth(width - count:GetStringWidth() - COUNT_GAP)
 end

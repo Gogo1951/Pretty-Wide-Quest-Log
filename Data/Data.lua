@@ -117,16 +117,19 @@ ns.LAYOUT = LAYOUT
 -- Window geometry shared by every client's quest log; x/y values are offsets from the window's top-left corner.
 
 --[[
-	Every gap, margin and padding is a step on this scale, so spacing says how closely things belong:
-	2 pieces of one thing, 4 lines of a paragraph, 8 a heading to its text, 16 groups, 32 sections, 64 blocks.
-	Positions that line up with Blizzard's art, and Blizzard's own sizes, stay as they are
+	Every gap, margin and padding is a step on this scale, each step twice the last, so the space between
+	two things says how closely they belong together: 2 pieces of one thing; 4 lines of one paragraph, an
+	icon and its label; 8 a heading or title and the text it introduces, text and the buttons it
+	introduces; 16 the quest text's margins, a blank line's worth between groups; 32 one section and the
+	next (Description, Rewards, the quest chain, the quest ID); 64 blocks. Positions that line up with
+	Blizzard's art, and Blizzard's own sizes, stay as they are
 ]]
 local SPACE = { TIGHT = 2, LINE = 4, NEAR = 8, GROUP = 16, SECTION = 32, BLOCK = 64 }
 LAYOUT.SPACE = SPACE
 
 --[[
-	The quest details' text column is as wide as two columns of reward buttons (147px each, 1px apart),
-	which can't shrink, TEXT_MARGIN in from the details pane's left edge and under its top
+	The quest details' pane is sized for two columns of reward buttons (147px each, 1px apart), which can't
+	shrink, TEXT_MARGIN in from its left edge and under its top (CONTENT_WIDTH below)
 ]]
 LAYOUT.REWARD_COLUMNS_WIDTH = 147 + 1 + 147
 LAYOUT.TEXT_MARGIN = SPACE.GROUP
@@ -164,7 +167,7 @@ LAYOUT.SCROLL_BAR_GAP = SPACE.NEAR
 
 --[[
 	The quest list's pane on the left and the quest details' on the right, each NEAR in from its side of
-	the window and NEAR apart. The details' pane is as wide as its text column with TEXT_MARGIN on each
+	the window and NEAR apart. The details' pane is as wide as two reward columns with TEXT_MARGIN on each
 	side and its scroll bar's room; the list takes the rest: 345 and 351 wide in a 720 window
 ]]
 LAYOUT.DETAIL_WIDTH = LAYOUT.TEXT_MARGIN + LAYOUT.REWARD_COLUMNS_WIDTH + LAYOUT.TEXT_MARGIN + LAYOUT.SCROLL_BAR_ROOM
@@ -175,10 +178,19 @@ LAYOUT.DETAIL_LEFT = LAYOUT.LIST_LEFT + LAYOUT.LIST_WIDTH + SPACE.NEAR
 -- The quest list's rows, inside its pane and clear of its scroll bar
 LAYOUT.LIST_ROWS_WIDTH = LAYOUT.LIST_WIDTH - 2 * LAYOUT.PANE_PADDING - LAYOUT.SCROLL_BAR_ROOM
 
--- The quest details' first line: a zone header's height and a row's padding under the top of its pane
+--[[
+	The quest details' text column: TEXT_MARGIN in from the pane's left edge, out to TIGHT short of where
+	its scroll bar's room starts, as far from the bar as the quest list's Complete and counts are from
+	theirs. Its first line is centered on FIRST_LINE_MIDDLE, level with the quest list's first zone header
+	beside it, which fills the top HEADER_ROW_HEIGHT of the list's pane inside its padding
+]]
 LAYOUT.CONTENT_LEFT = LAYOUT.DETAIL_LEFT + LAYOUT.TEXT_MARGIN
-LAYOUT.CONTENT_WIDTH = LAYOUT.REWARD_COLUMNS_WIDTH
-LAYOUT.CONTENT_TOP = LAYOUT.PANE_TOP + LAYOUT.HEADER_ROW_HEIGHT + LAYOUT.ROW_PADDING
+LAYOUT.CONTENT_WIDTH = LAYOUT.DETAIL_WIDTH
+	- LAYOUT.PANE_PADDING
+	- LAYOUT.SCROLL_BAR_ROOM
+	- LAYOUT.TEXT_MARGIN
+	- SPACE.TIGHT
+LAYOUT.FIRST_LINE_MIDDLE = LAYOUT.PANE_TOP + LAYOUT.PANE_PADDING + LAYOUT.HEADER_ROW_HEIGHT / 2
 
 --[[
 	Quest text, headings included, is set with LINE_SPACING between its lines. Blizzard leaves none on
@@ -284,24 +296,25 @@ LAYOUT.HEADER_GAP = SPACE.NEAR
 
 --[[
 	The line under the panes, centered on it (BUTTON_Y up from the bottom edge): the Turn-In total at the
-	left and the buttons at the right, each BOTTOM_LINE_INSET in from its side of the window and the
-	buttons BUTTON_GAP apart. The resize grip's square reaches a few points into the rightmost button's
-	bottom-right corner; the grip sits above the buttons, so it still takes the mouse there
+	left, BOTTOM_LINE_INSET in from the window's left side, and the buttons at the right, BUTTONS_RIGHT_INSET
+	in from its right side so the rightmost button clears the resize grip, and BUTTON_GAP apart
 ]]
 LAYOUT.BUTTON_Y = LAYOUT.PANE_BOTTOM / 2
 LAYOUT.BOTTOM_LINE_INSET = SPACE.GROUP
+LAYOUT.BUTTONS_RIGHT_INSET = SPACE.SECTION
 LAYOUT.BUTTON_GAP = SPACE.NEAR
 LAYOUT.BUTTON_WIDTH = 123
+LAYOUT.BOTTOM_BUTTON_WIDTH = 2 * SPACE.BLOCK -- The two quest buttons on the bottom line: Abandon Quest, Share Quest
 LAYOUT.BUTTON_HEIGHT = SPACE.GROUP + SPACE.NEAR
 
 -- Room either side of the Share Quests button's label (its height is with the row heights above)
 LAYOUT.ZONE_SHARE_BUTTON_PADDING = SPACE.GROUP
 
 --[[
-	The toolbar line, left to right: the quest list's search box from clear of the portrait ring, then Expand
-	All, Track All and Show Map, LIST_BUTTONS_GAP apart. Each button is as wide as its longer label and
-	LABEL_PADDING. The buttons sit against the quest count at its right end, and the search box takes the
-	room left (Quest-Map.lua); SEARCH_BOX_WIDTH is its width until then
+	The toolbar line, left to right: the quest list's search box from clear of the portrait ring, then Show
+	Map, LIST_BUTTONS_GAP apart. Show Map is as wide as its longer label and LABEL_PADDING, and sits against
+	the quest count at its right end, and the search box takes the room left (Quest-Map.lua);
+	SEARCH_BOX_WIDTH is its width until then
 ]]
 LAYOUT.SEARCH_BOX_X = SPACE.BLOCK
 LAYOUT.SEARCH_BOX_WIDTH = 208

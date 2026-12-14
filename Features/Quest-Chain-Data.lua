@@ -12,6 +12,7 @@ local function QuestieModule(name)
 	return questieModules[name]
 end
 
+-- One field of a quest's record in Questie's database, or nil while Questie isn't loaded or isn't ready
 local function Query(questID, field)
 	local questieDB = QuestieModule("QuestieDB")
 	if not (questieDB and type(questieDB.QueryQuestSingle) == "function") then
@@ -113,8 +114,9 @@ local function PartLabel(questID)
 end
 
 --[[
-	As Forever-Quest-List.lua colors it: the server rates only quests in the log, so any other part, and
-	every part on Classic, goes by its level
+	The color the quest log gives a part: for a part in the log on WoW Forever, how hard the server rates
+	it for the player, as Forever-Quest-List.lua colors it. The server rates only quests in the log, so any
+	other part, and every part on Classic, goes by its level against the player's. Nil when neither is known
 ]]
 local function PartColor(questID, level)
 	local difficulty = C_PlayerInfo

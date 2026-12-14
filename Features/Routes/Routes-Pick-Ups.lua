@@ -1,8 +1,10 @@
 local _, ns = ...
 
 --[[
-	Routes: quests to pick up nearby, as "pickUp" nodes at their giver. What to Route only guides pick-ups;
-	a log quest is always routed (Routes-Nodes.lua). Map-only pick-ups become camps (Routes-Camps.lua)
+	Routes: quests to pick up nearby, as "pickUp" nodes at their giver. A quest counts where Questie shows it as
+	available (its AvailableQuests module, which keeps to Questie's own level, repeatable, dungeon and hidden
+	filters). What to Route only guides pick-ups; a log quest is always routed (Routes-Nodes.lua). Map-only
+	pick-ups become camps (Routes-Camps.lua)
 ]]
 local routes = ns.routes
 
@@ -186,7 +188,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	local settings = routes.Settings()
 	local nearby, planChains = routes.PlansPickUps(), routes.PlansZone()
 	local wanted = WantedPickUps()
-	if not (nearby or planChains or next(wanted) or routes.ShowsParty()) then
+	if not (nearby or planChains or next(wanted) or next(routes.added) ~= nil or routes.ShowsParty()) then
 		return {}
 	end
 	local available = AvailableQuestIDs()

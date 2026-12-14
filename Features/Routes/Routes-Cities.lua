@@ -54,6 +54,7 @@ local function CitiesIn(zone)
 	return cities
 end
 
+-- Whether a place is on the city's map at all (HereBeDragons). The edge of a city's map can take in a little ground outside its walls
 local function IsOnCityMap(city, x, y)
 	local hereBeDragons = routes.HereBeDragons()
 	if not (hereBeDragons and x) then
