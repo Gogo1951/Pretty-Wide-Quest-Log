@@ -230,13 +230,7 @@ ns.AddWideQuestLogPart(function()
 			then
 				local questID = data.Id
 				if gray[questID] == nil then
-					-- WoW Forever's own rating where the game gives one (ns.QuestGameColor), else by level
-					local gameColor = ns.QuestGameColor(questID)
-					if gameColor then
-						gray[questID] = gameColor == (QuestDifficultyColors and QuestDifficultyColors.trivial)
-					else
-						gray[questID] = (QuestieDB and helpers and helpers.IsGray(QuestieDB, questID)) or false
-					end
+					gray[questID] = (QuestieDB and helpers and helpers.IsGray(QuestieDB, questID)) or false
 				end
 				local x, y = hereBeDragons:GetZoneCoordinatesFromWorldInstance(
 					placement.x,
@@ -410,7 +404,7 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	-- On the menu plate (Routes-Arrow-Menu-Panel.lua), made on first use as Routes loads after this file
-	local PICKER_CLOSE_DELAY = 0.4 --Seconds it stays once the cursor leaves it, its flyout and the zone's name
+	local PICKER_CLOSE_DELAY = 0.4 -- Seconds it stays once the cursor leaves it, its flyout and the zone's name
 	local FLYOUT_MAX_HEIGHT = 512
 	local picker, pickerOver = nil, 0
 

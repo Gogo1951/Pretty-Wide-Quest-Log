@@ -204,10 +204,15 @@ local function QuestLevel(QuestieDB, questID)
 end
 
 --[[
-	Whether a quest is gray: more than Questie's green range below the player (QuestieCompat.GetQuestGreenRange,
-	the client's own on each game), for Zone Info and the Questie map. The route goes by IsOutsideLevels
+	Whether a quest is gray, for Zone Info and the Questie map: the game's own rating where it gives one
+	(ns.QuestGameColor, WoW Forever), else more than Questie's green range below the player
+	(QuestieCompat.GetQuestGreenRange, the client's own on each game). The route goes by IsOutsideLevels
 ]]
 local function IsGray(QuestieDB, questID)
+	local gameColor = ns.QuestGameColor(questID)
+	if gameColor then
+		return gameColor == (QuestDifficultyColors and QuestDifficultyColors.trivial)
+	end
 	local below = UnitLevel("player") - QuestLevel(QuestieDB, questID)
 	local QuestieCompat = ns.ImportQuestieModule("QuestieCompat")
 	local ok, range = false, nil
