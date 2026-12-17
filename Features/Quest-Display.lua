@@ -4,7 +4,7 @@ local L = ns.L
 --[[
 	How the quest log window names a quest: its title in the list, tagged with its level and kind, the legend for
 	those tags, and its quest ID. Its objective lines are drawn in Quest-Objectives.lua, its text's styling
-	is in Quest-Info-Style.lua, and its rewards in Quest-Rewards.lua
+	is in Quest-Info-Style.lua, and its rewards in Forever-Quest-Details.lua and Forever-Quest-Details-Rewards.lua
 ]]
 
 --------------------------------------------------------------------------------

@@ -11,8 +11,10 @@ local AddSpawns = routes.AddSpawns
 local NewPoints = routes.NewPoints
 local Cluster = routes.Cluster
 
+-- What the settings do with a quest to pick up: on the route, a marker on the map only, or nothing
 local ROUTE, MAP, OFF = "route", "map", "off"
 
+-- Questie's set of available quests, quest ID to true; nil where Questie doesn't have one
 local function AvailableQuestIDs()
 	local AvailableQuests = ns.ImportQuestieModule("AvailableQuests")
 	local available = AvailableQuests and AvailableQuests.__availableQuests
@@ -279,9 +281,9 @@ end
 --[[
 	The places each thing a quest needs can be done, as lists of spawn tables: each creature, object and
 	item objective (an item where it drops), each kill credit, each child quest's finisher, the area to
-	reach, and the turn-in
+	reach, and the turn-in, but for objectivesOnly
 ]]
-local function Needs(QuestieDB, questID)
+local function Needs(QuestieDB, questID, objectivesOnly)
 	local needs = {}
 	local NPC, Object = QuestieDB.QueryNPCSingle, QuestieDB.QueryObjectSingle
 	local objectives = QueryQuest(QuestieDB, questID, "objectives")
@@ -315,6 +317,14 @@ local function Needs(QuestieDB, questID)
 			needs[#needs + 1] = lists
 		end
 	end
+	-- Each item it needs that's no objective of its own, where it drops (Routes-Quest-Plans.lua's SourceItemSpecs)
+	for _, spec in ipairs(routes.SourceItemSpecs(QuestieDB, questID)) do
+		local lists = {}
+		for _, source in ipairs(spec.sources) do
+			lists[#lists + 1] = source[1]
+		end
+		needs[#needs + 1] = lists
+	end
 	--[[
 		Each step Questie keeps as a quest of its own under this one, at the NPC or object that finishes it:
 		The Warsong Reports' updates, an item each from a scout in Ashenvale, which no creature drops
@@ -337,7 +347,7 @@ local function Needs(QuestieDB, questID)
 	if type(trigger) == "table" and type(trigger[2]) == "table" then
 		needs[#needs + 1] = { trigger[2] }
 	end
-	local finishedBy = QueryQuest(QuestieDB, questID, "finishedBy")
+	local finishedBy = not objectivesOnly and QueryQuest(QuestieDB, questID, "finishedBy")
 	if type(finishedBy) == "table" then
 		local lists = {}
 		for _, id in ipairs(type(finishedBy[1]) == "table" and finishedBy[1] or {}) do
@@ -352,23 +362,31 @@ local function Needs(QuestieDB, questID)
 end
 
 --[[
-	Whether something the quest needs, an objective or its turn-in, is only in other zones than this one.
+	Whether something the quest needs, an objective or its turn-in, is only in other zones than this one;
+	with objectivesOnly, an objective (a capital step's turn-in can be in the city, Routes-Capitals.lua).
 	Questie's spawns don't move, so it's worked out once a quest and zone
 ]]
 local elsewhereCache = {}
 
-local function IsElsewhere(QuestieDB, questID, zone, yield)
+local function IsElsewhere(QuestieDB, questID, zone, yield, objectivesOnly)
 	local byZone = elsewhereCache[zone]
 	if not byZone then
-		wipe(elsewhereCache) -- A new zone: the last one's answers go
+		--[[
+			A new zone: older answers go, so they don't pile up over a session. Two are kept, as in a capital
+			the zone the player came from is asked too (Routes-Capitals.lua)
+		]]
+		if routes.CountEntries(elsewhereCache) >= 2 then
+			wipe(elsewhereCache)
+		end
 		byZone = {}
 		elsewhereCache[zone] = byZone
 	end
-	if byZone[questID] ~= nil then
-		return byZone[questID]
+	local cacheKey = objectivesOnly and questID .. ":objectives" or questID
+	if byZone[cacheKey] ~= nil then
+		return byZone[cacheKey]
 	end
 	local elsewhere = false
-	for _, lists in ipairs(Needs(QuestieDB, questID)) do
+	for _, lists in ipairs(Needs(QuestieDB, questID, objectivesOnly)) do
 		local here, known = false, false
 		for _, spawns in pairs(lists) do
 			local inZone, has = SpawnsInZone(spawns, zone)
@@ -384,7 +402,7 @@ local function IsElsewhere(QuestieDB, questID, zone, yield)
 		end
 		yield()
 	end
-	byZone[questID] = elsewhere
+	byZone[cacheKey] = elsewhere
 	return elsewhere
 end
 
@@ -423,6 +441,7 @@ local function Handling(QuestieDB, questID, zone, settings, yield)
 		not settings.pickUpOtherZone
 		and not (questType and questType.instance)
 		and IsElsewhere(QuestieDB, questID, zone, yield)
+		and not routes.IsCapitalStep(QuestieDB, questID, zone, yield) -- A trip to a capital and back (Routes-Capitals.lua)
 	then
 		return MAP, "elsewhere"
 	end
@@ -447,6 +466,10 @@ routes.pickUpHelpers = {
 	IsGray = IsGray,
 	IsOutsideLevels = IsOutsideLevels,
 	IsElsewhere = IsElsewhere,
+	-- Whether a quest has anything to do but its turn-in (Routes-Capitals.lua)
+	HasObjectives = function(QuestieDB, questID)
+		return #Needs(QuestieDB, questID, true) > 0
+	end,
 	IsManySourceDrop = IsManySourceDrop,
 	SoleDropper = SoleDropper,
 	Handling = Handling,

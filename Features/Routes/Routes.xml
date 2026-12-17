@@ -21,6 +21,7 @@
 	<Script file="Routes-Pick-Ups.lua"/>
 	<Script file="Routes-Quest-Plans.lua"/>
 	<Script file="Routes-Chains.lua"/>
+	<Script file="Routes-Capitals.lua"/>
 	<Script file="Routes-Sub-Quests.lua"/>
 	<Script file="Routes-Flights.lua"/>
 	<Script file="Routes-Cities.lua"/>

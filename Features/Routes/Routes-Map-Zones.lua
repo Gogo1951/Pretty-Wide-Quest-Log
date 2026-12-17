@@ -23,7 +23,7 @@ local _, ns = ...
 local routes = ns.routes
 local L = ns.L
 
-local ROW_INDENT = " " -- A row a space in from its heading, as a stop's menu has them
+local ROW_INDENT = " " -- A row a level in from its heading, as a stop's menu has them: the menu's indent (Routes-Map-Menu.lua)
 local OBJECTIVE_LIMIT = 5 -- Objectives listed before the rest are counted, in gray, as "And 3 more..."
 
 --[[

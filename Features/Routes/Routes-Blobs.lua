@@ -92,6 +92,8 @@ local function AddSpawns(points, spawns, name, start, yield, outdoors)
 	end)
 end
 routes.AddSpawns = AddSpawns
+-- For a capital's spawns, outside the zone (Routes-Capitals.lua)
+routes.AddPoint, routes.ForEachSpawn = AddPoint, ForEachSpawn
 
 --[[
 	Whether every spawn of an objective is inside a dungeon or raid (an area Questie knows the entrances of):

@@ -11,7 +11,8 @@ local L = ns.L
 	log's check once it's done (or a blank the same size, so the names line up), in line with the name of
 	the player it's under. In a party each quest is split by who has it: the player first, where they have
 	it, then each member Questie shares a quest log for, with their own progress. Alone, the player's name
-	is left off and the checks sit where it would
+	is left off and the checks sit where it would. Written to the map's menu, each space in becomes a level
+	of the menu's indent (Routes-Map-Menu.lua)
 ]]
 local ROW_INDENT = " "
 
@@ -136,7 +137,7 @@ local GROUP_ORDER = {
 	"ROUTES_GROUP_FUTURE_PICK_UP",
 }
 
--- A quest's title a space in, then why a pick-up is off the route and the turn-in that unlocks it
+-- A quest's title a level in, then why a pick-up is off the route and the turn-in that unlocks it
 local function AddGroupedQuest(rows, entry)
 	local title, red, green, blue = routes.QuestTitle(entry.task)
 	rows:AddLine(ROW_INDENT .. title, red, green, blue)
@@ -156,8 +157,8 @@ end
 
 --[[
 	A stop's menu where every quest at it is a pick-up or a turn-in. All one kind: the kind as the title,
-	beside PWQL, then "Look for Captain Grayson", then each quest a space in. More than one kind: "Look for
-	Captain Grayson" as the title, then each kind's heading over its quests (GROUP_ORDER). Returns false,
+	beside PWQL, then "Look for Captain Grayson", then each quest a level in. More than one kind: "Look for
+	Captain Grayson" as the gold title, then each kind's heading over its quests (GROUP_ORDER). Returns false,
 	adding nothing, for a stop with objectives still to do there, which keeps the tooltip's own lines
 ]]
 function routes.AddStopGroupedMenu(rows, stop)
@@ -195,7 +196,7 @@ function routes.AddStopGroupedMenu(rows, stop)
 		return true
 	end
 	if lookFor then
-		rows:AddLine(lookFor, ns.GetColorRGB("TEXT"))
+		rows:AddLine(lookFor, ns.GetColorRGB("TITLE"))
 		rows:MakeHeader()
 	end
 	for _, group in ipairs(GROUP_ORDER) do

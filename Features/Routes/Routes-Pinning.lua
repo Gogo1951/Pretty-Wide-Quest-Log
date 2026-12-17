@@ -319,7 +319,10 @@ end
 	come back to it later or a denser camp elsewhere has the same mobs. A done quest's turn-in close by isn't
 	pinned here: whether it goes ahead depends on where the rest of the route goes, so
 	routes.BringTurnInsForward decides once it's solved.
-	Returns { blob, collected } by key, the count when first pinned: routes.engaged once drawn
+	Of several timed or escort quests, each waits on the one before; one turned in outside the zone goes
+	last. A failed one is Questie's -1 and isn't on the route at all.
+	Returns { blob, collected } by key, the count when first pinned: routes.engaged once drawn, for the next
+	plan, for noticing the player walking into or out of one, and for routes.NoteLeftCamps
 ]]
 function routes.PinEngaged(nodes, start)
 	local engaged, first, isFirst = {}, {}, {}

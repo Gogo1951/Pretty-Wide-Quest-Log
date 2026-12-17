@@ -4,7 +4,8 @@ local _, ns = ...
 	Routes: quests to pick up nearby, as "pickUp" nodes at their giver. A quest counts where Questie shows it as
 	available (its AvailableQuests module, which keeps to Questie's own level, repeatable, dungeon and hidden
 	filters). What to Route only guides pick-ups; a log quest is always routed (Routes-Nodes.lua). Map-only
-	pick-ups become camps (Routes-Camps.lua)
+	pick-ups become camps (Routes-Camps.lua): a marker on the map with no route line to it, so the Quest
+	Arrow never points there
 ]]
 local routes = ns.routes
 
@@ -247,6 +248,11 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 				and routes.IsChainQuest(QuestieDB, questID, start, yield)
 				and Handling(QuestieDB, questID, start.zone, settings, yield) == ROUTE
 			--[[
+				Given here in a capital for the zone the player came from (Routes-Capitals.lua): from anywhere in
+				the city, as the route won't be back for it
+			]]
+			local errand = not chained and routes.IsCapitalErrand(QuestieDB, questID, start, yield)
+			--[[
 				One someone in the party has (Party Objectives on): from across the zone, whatever the Search
 				Range, as taking it lets the two do it together and both get the credit
 			]]
@@ -256,9 +262,10 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 				one does: else a giver past the Search Range would fall straight back to "far", off the route
 			]]
 			local isAdded = routes.added[key] ~= nil
-			local blobs = (chained or shared or isWanted or isAdded) and starters or InRange(starters, start, range)
+			local blobs = (chained or errand or shared or isWanted or isAdded) and starters
+				or InRange(starters, start, range)
 			local handling, reason = OFF, nil
-			if chained or isWanted or isAdded then
+			if chained or errand or isWanted or isAdded then
 				handling = ROUTE
 			elseif (nearby or shared) and #blobs > 0 then
 				handling, reason = Handling(QuestieDB, questID, start.zone, settings, yield)

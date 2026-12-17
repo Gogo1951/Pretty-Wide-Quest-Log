@@ -5,7 +5,8 @@ local _, ns = ...
 	(routes.PinEngaged), even over a timed or escort turn-in: the player chose where to go. Measured by the
 	distance falling, not by facing, so a bending road or a step round a mob doesn't break it: each check it
 	may grow HEADING_JITTER at most, and over the whole time it must fall by HEADING_SHARE of the yards
-	walked, which a line within about 40 degrees of it gives
+	walked, which a line within about 40 degrees of it gives. Getting there lets the pick go, as being in its
+	area or at its NPC pins it as working there does (Routes-Pinning.lua)
 ]]
 
 local routes = ns.routes

@@ -783,7 +783,7 @@ L["ROUTES_MENU_OFFLINE"] = "오프라인"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "다음 목표까지 거리"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "퀘스트 및 목표"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "퀘스트 아이템 버튼"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "대상 지정 버튼"
 L["ROUTES_MENU_OPTIONS"] = "옵션 표시"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone

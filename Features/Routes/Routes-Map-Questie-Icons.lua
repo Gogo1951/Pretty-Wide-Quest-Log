@@ -4,16 +4,6 @@ local _, ns = ...
 
 local routes = ns.routes
 
---[[
-	The template of the pins Questie's icons sit on. Questie 12.8.0 names it after the addon and says so on
-	its HereBeDragons-Pins; before that it was a fixed name
-]]
-local OLD_QUESTIE_TEMPLATE = "HereBeDragonsPinsTemplateQuestie"
-local function QuestieTemplate()
-	local pins = ns.QuestieHereBeDragonsPins()
-	return pins and pins.worldmapPinTemplate or OLD_QUESTIE_TEMPLATE
-end
-
 --------------------------------------------------------------------------------
 -- Questie's icons
 --------------------------------------------------------------------------------
@@ -142,17 +132,17 @@ local function Sets()
 end
 
 --[[
-	Whether a pin stands outside the zone a zone's map is of, as the route's markers keep to it
+	Whether an icon stands outside the zone a zone's map is of, as the route's markers keep to it
 	(routes.IsInMapZone): a zone's map reaches over its neighbors' edges, and their icons there are theirs.
 	A city in it or a zone linked to it counts as in it, so Thunder Bluff's show on Mulgore's map. Worked
-	out once for each pin's place on the map, a pin being handed out again for another icon
+	out once for each icon's place on the map, Questie handing an icon out again for another spawn
 ]]
-local function IsOtherZonePin(pin, mapID)
-	local x, y = pin:GetPosition()
+local function IsOtherZoneIcon(icon, placement, mapID)
+	local x, y = placement and placement.layerX, placement and placement.layerY
 	if not (mapID and x and y) then
 		return false
 	end
-	local place = pin.routeZonePlace
+	local place = icon.routeZonePlace
 	if not (place and place.mapID == mapID and place.x == x and place.y == y) then
 		local hereBeDragons = routes.HereBeDragons()
 		local worldX, worldY, instance
@@ -162,17 +152,20 @@ local function IsOtherZonePin(pin, mapID)
 		place = place or {}
 		place.mapID, place.x, place.y = mapID, x, y
 		place.outside = worldX ~= nil and not routes.IsInMapZone({ x = worldX, y = worldY, instance = instance }, mapID)
-		pin.routeZonePlace = place
+		icon.routeZonePlace = place
 	end
 	return place.outside
 end
 
 --[[
-	The pins are HereBeDragons', which Questie never shows or hides, so its icon state is left alone and a pin
-	handed out again shows on its own. Manual icons (townsfolk, trainers, vendors, Show on Map) are never hidden
+	Since Questie 12.21.0 its icons are buttons on one shared pin, so each button is hidden itself. Its
+	Hide and Show are called as they stand: while Questie's own settings hide an icon it swaps them for ones
+	that only note whether the icon should show, so a hidden icon is left to Questie. Questie shows an icon
+	again each time it lands on the map, and it's checked again then (ApplyToPlacedIcon,
+	ApplyQuestieIcons). Manual icons (townsfolk, trainers, vendors, Show on Map) are never hidden
 ]]
-local function ApplyToPin(pin, current)
-	local data = pin.icon and pin.icon.data
+local function ApplyToIcon(icon, placement, current)
+	local data = icon.data
 	local isQuestIcon = data ~= nil and data.Type ~= "manual"
 	local covered = false
 	if isQuestIcon then
@@ -182,36 +175,38 @@ local function ApplyToPin(pin, current)
 	end
 	-- A quest hidden from a giver's menu on the docked map (Routes-Ignore.lua) loses its ! whatever the route shows
 	local hiddenQuest = isQuestIcon and data.Type == "available" and routes.IsQuestHidden(data.Id)
-	local hidden = hiddenQuest or (current.hide and isQuestIcon and (covered or IsOtherZonePin(pin, current.zoneMapID)))
+	local hidden = hiddenQuest
+		or (current.hide and isQuestIcon and (covered or IsOtherZoneIcon(icon, placement, current.zoneMapID)))
 	if hidden then
-		pin:Hide()
-		pin.hiddenByRoute = true
-	elseif pin.hiddenByRoute then
-		pin:Show()
-		pin.hiddenByRoute = nil
+		icon:Hide()
+		icon.hiddenByRoute = true
+	elseif icon.hiddenByRoute then
+		icon:Show()
+		icon.hiddenByRoute = nil
 	end
 end
 
 local function ApplyQuestieIcons()
-	if not WorldMapFrame then
+	local registered, placed = ns.QuestieWorldMapIcons()
+	if not (WorldMapFrame and placed) then
 		return
 	end
 	setsTime = nil -- The route or the hovered marker may have changed this frame
 	local current = Sets()
-	for pin in WorldMapFrame:EnumeratePinsByTemplate(QuestieTemplate()) do
-		ApplyToPin(pin, current)
+	for icon in pairs(placed) do
+		ApplyToIcon(icon, registered[icon], current)
 	end
 end
 
 --[[
-	The pin Questie just placed for an icon, checked as it lands rather than a frame later: Questie redraws
-	a party member's objectives whenever their progress comes in, and a frame is long enough to see them
-	flash. HereBeDragons parents the icon to its pin
+	The icon Questie just placed, checked as it lands rather than a frame later: Questie redraws a party
+	member's objectives whenever their progress comes in, and a frame is long enough to see them flash.
+	One placed off the map shown isn't on it, and is checked when it is
 ]]
 local function ApplyToPlacedIcon(icon)
-	local pin = icon and icon.GetParent and icon:GetParent()
-	if pin and pin.icon == icon then
-		ApplyToPin(pin, Sets())
+	local registered, placed = ns.QuestieWorldMapIcons()
+	if icon and placed and placed[icon] then
+		ApplyToIcon(icon, registered[icon], Sets())
 	end
 end
 
@@ -230,9 +225,9 @@ end
 
 local function QuestieTextures()
 	local byObjective, byTurnIn, byPickUp = {}, {}, {}
-	for pin in WorldMapFrame:EnumeratePinsByTemplate(QuestieTemplate()) do
-		local icon = pin.icon
-		local data = icon and icon.data
+	local _, placed = ns.QuestieWorldMapIcons()
+	for icon in pairs(placed or {}) do
+		local data = icon.data
 		if data and icon.texture then
 			if data.Type == "complete" then
 				byTurnIn[data.Id] = byTurnIn[data.Id] or icon.texture:GetTexture()

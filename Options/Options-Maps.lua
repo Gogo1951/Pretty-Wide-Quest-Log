@@ -3,8 +3,9 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 --[[
-	Maps & Objectives and its map sub-panels, registered only where Routes loaded. While Enable Maps & Objectives
-	is off each map panel says so, its settings staying in view to set up beforehand.
+	Maps & Objectives and its map sub-panels, registered only where Routes loaded. The settings are Routes' own,
+	on the profile (routes.Settings). While Enable Maps & Objectives is off each map panel says so, its settings
+	staying in view to set up beforehand.
 ]]
 
 local function Settings()

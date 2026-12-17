@@ -757,7 +757,7 @@ L["ROUTES_MENU_OFFLINE"] = "离线"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "到下一个目标的距离"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "任务和目标"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "任务物品按钮"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "选中按钮"
 L["ROUTES_MENU_OPTIONS"] = "显示选项"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone

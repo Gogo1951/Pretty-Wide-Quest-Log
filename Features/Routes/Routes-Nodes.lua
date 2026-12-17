@@ -12,7 +12,8 @@ local _, ns = ...
 	Only the zone the player is in counts, with the caves and cities inside it and a zone linked to it
 	(routes.IsInZone), on the player's side of a city's walls (start.city): an objective's spawns or a
 	turn-in elsewhere are left out, whichever zone the quest is filed under, so a quest from another zone
-	with mobs in this one is on the route, and a quest of this zone's whose mobs are all elsewhere isn't
+	with mobs in this one is on the route, and a quest of this zone's whose mobs are all elsewhere isn't.
+	The one exception is a capital step's turn-in in its capital, with Plan Ahead (Routes-Capitals.lua)
 ]]
 
 local routes = ns.routes
@@ -36,9 +37,10 @@ local WORKED_MEMORY = 600 -- Seconds a spread-out objective's camp, worked and l
 
 --[[
 	Blobs already worked out, by objective (for its spawns) and by quest (for its turn-in), for the zone
-	(and side of a city's walls) they were worked out in. Spawns don't move, so a later plan reuses them
-	rather than gathering every spawn into blobs again. An objective's are worked out again only once Questie
-	has changed its spawn list (how many entries it has). Weak keys, so a quest left behind lets go of its blobs
+	(and side of a city's walls, and whether it was only a look at the other side) they were worked out
+	in. Spawns don't move, so a later plan reuses them rather than gathering every spawn into blobs again.
+	An objective's are worked out again only once Questie has changed its spawn list (how many entries it
+	has). Weak keys, so a quest left behind lets go of its blobs
 ]]
 local blobCache = setmetatable({}, { __mode = "k" })
 
@@ -49,13 +51,20 @@ local function CachedBlobs(owner, version, start, yield, Make)
 		and cached.zone == start.zone
 		and cached.city == start.city
 		and cached.instance == start.instance
+		and cached.otherSide == start.otherSide
 		and cached.version == version
 	then
 		return cached.blobs
 	end
 	local blobs = Make(owner, start, yield)
-	blobCache[owner] =
-		{ zone = start.zone, city = start.city, instance = start.instance, version = version, blobs = blobs }
+	blobCache[owner] = {
+		zone = start.zone,
+		city = start.city,
+		instance = start.instance,
+		otherSide = start.otherSide,
+		version = version,
+		blobs = blobs,
+	}
 	return blobs
 end
 
@@ -99,26 +108,36 @@ routes.ForEachFinisher = ForEachFinisher
 
 --[[
 	Where the quest is turned in: every spawn of every NPC and object that takes it. With outdoors, only
-	those out in the world, for a dungeon or raid quest whose turn-in can be at the end of the instance
+	those out in the world, for a dungeon or raid quest whose turn-in can be at the end of the instance.
+	With none in the zone, in its capital for a capital step (Routes-Capitals.lua)
 ]]
 local function GatherTurnInBlobs(quest, start, yield, outdoors)
 	local points = NewPoints()
 	ForEachFinisher(quest, function(spawns, name)
 		AddSpawns(points, spawns, name, start, yield, outdoors)
 	end)
-	return Cluster(points, yield)
+	local blobs = Cluster(points, yield)
+	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
+	if #blobs == 0 and QuestieDB and quest.Id then
+		blobs = routes.CapitalTurnInBlobs(QuestieDB, quest.Id, start, yield)
+	end
+	return blobs
 end
 
 local function GatherOutdoorTurnInBlobs(quest, start, yield)
 	return GatherTurnInBlobs(quest, start, yield, true)
 end
 
--- Its own version outdoors, so a quest whose dungeon tag loads late doesn't keep the blobs from before
+--[[
+	Its own version outdoors, so a quest whose dungeon tag loads late doesn't keep the blobs from before,
+	and with Plan Ahead, which can find a capital's
+]]
 local function TurnInBlobs(quest, start, yield, outdoors)
+	local version = routes.PlansZone() and 10 or 0
 	if outdoors then
-		return CachedBlobs(quest, 2, start, yield, GatherOutdoorTurnInBlobs)
+		return CachedBlobs(quest, version + 2, start, yield, GatherOutdoorTurnInBlobs)
 	end
-	return CachedBlobs(quest, 1, start, yield, GatherTurnInBlobs)
+	return CachedBlobs(quest, version + 1, start, yield, GatherTurnInBlobs)
 end
 
 local function ByKey(a, b)
@@ -166,6 +185,67 @@ local function TurnInDistance(quest, start, yield, outdoors)
 end
 
 --[[
+	Where the items a quest needs that are no objective of its own drop (routes.SourceItemSpecs), as one
+	blob list each: the Samophlange Manual's pages and cover. Its own version a zone, as the specs are kept
+]]
+local function GatherSourceBlobs(spec, start, yield)
+	local points = NewPoints()
+	for _, source in ipairs(spec.sources) do
+		if type(source[1]) == "table" then
+			AddSpawns(points, source[1], source[2], start, yield)
+		end
+	end
+	local blobs = Cluster(points, yield)
+	blobs.spawns = { x = points.x, y = points.y, count = points.count }
+	return blobs
+end
+
+local function HasItem(itemID)
+	local ok, count = pcall(C_Item.GetItemCount, itemID)
+	return ok and (tonumber(count) or 0) > 0
+end
+
+--[[
+	Objective nodes for a logged quest's items made from others that drop, one per item still to get (none
+	once it's in the bags), each named by the game's name for the item. Nil when one has nowhere in the
+	zone, as the route can't finish the quest then either
+]]
+local function SourceItemNodes(quest, questID, questName, start, yield)
+	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
+	if not (QuestieDB and type(QuestieDB.QueryQuestSingle) == "function") then
+		return nil
+	end
+	local specs = routes.SourceItemSpecs(QuestieDB, questID)
+	if #specs == 0 then
+		return nil
+	end
+	local nodes = {}
+	for index, spec in ipairs(specs) do
+		local key = questID .. ":s" .. index
+		if not HasItem(spec.itemID) then
+			local blobs = not routes.skipped[key] and CachedBlobs(spec, 1, start, yield, GatherSourceBlobs)
+			if not (blobs and #blobs > 0) then
+				return nil
+			end
+			nodes[#nodes + 1] = {
+				key = key,
+				kind = "objective",
+				questID = questID,
+				questName = questName,
+				quest = quest,
+				-- Shaped as Questie's own, for the arrow, the map and their tooltips: the item's name, no count
+				objective = { itemID = spec.itemID, Icon = spec.icon, Index = 100 + index, Completed = false },
+				candidates = Candidates(Unworked(key, blobs), start, true),
+				blobs = blobs,
+				spawns = blobs.spawns,
+				npcs = spec.npcs,
+			}
+		end
+	end
+	return nodes
+end
+
+--[[
 	Nodes, start ({ x, y, instance, zone }) and engaged; nil while Questie isn't ready or there's no position.
 	quest and objective are Questie's live tables; requires lists the nodes one must wait on
 ]]
@@ -182,7 +262,12 @@ function routes.BuildNodes(yield, side)
 		city = side or nil
 	end
 	-- city: the side of a city's walls the route keeps to (Routes-Blobs.lua's AddSpawns), nil outside one
-	local start = { x = x, y = y, instance = instance, zone = zone, corpse = corpse, city = city }
+	-- otherSide: planned only to see whether the zone's other side has anything left (Routes-Planner.lua)
+	local start =
+		{ x = x, y = y, instance = instance, zone = zone, corpse = corpse, city = city, otherSide = side ~= nil }
+	if side == nil then
+		routes.NoteTripZone(start) -- The zone a player in a capital came from (Routes-Capitals.lua)
+	end
 	routes.NoteLeftCamps(x, y)
 	local skipped = routes.skipped
 	local timed = routes.TimedQuests()
@@ -206,6 +291,8 @@ function routes.BuildNodes(yield, side)
 				simply left off, and the player turns in
 			]]
 			local objectiveNodes, unplanned, helping = {}, false, false
+			-- An objective of the player's own with no spawns at all, which the items it's made from can stand in for
+			local noPlace, otherwiseUnplanned = false, false
 			local needs = state ~= -1 and not instanceQuest and routes.PartyNeeds(questID) or nil
 			if (state == 0 or needs) and not instanceQuest then
 				ForEachObjective(quest, function(objectiveKey, objective)
@@ -224,6 +311,11 @@ function routes.BuildNodes(yield, side)
 							and ObjectiveBlobs(objective, start, yield)
 						if not (blobs and #blobs > 0) then
 							unplanned = unplanned or not helps
+							if not helps and not HasSpawns(objective) and not skipped[key] then
+								noPlace = true
+							elseif not helps then
+								otherwiseUnplanned = true
+							end
 						else
 							helping = helping or helps == true
 							objectiveNodes[#objectiveNodes + 1] = {
@@ -243,6 +335,20 @@ function routes.BuildNodes(yield, side)
 						end
 					end
 				end)
+			end
+
+			--[[
+				An objective with nowhere to go, made from items that drop (the Samophlange Manual, from its
+				pages and cover): those items' places instead, so the quest is planned whole
+			]]
+			if noPlace and not otherwiseUnplanned then
+				local sourceNodes = SourceItemNodes(quest, questID, questName, start, yield)
+				if sourceNodes then
+					unplanned = false
+					for _, node in ipairs(sourceNodes) do
+						objectiveNodes[#objectiveNodes + 1] = node
+					end
+				end
 			end
 
 			for _, node in ipairs(objectiveNodes) do
@@ -391,5 +497,7 @@ function routes.BuildNodes(yield, side)
 	routes.LinkOverlaps(nodes, yield)
 	-- After LinkOverlaps, so each camp is where the route can do it (Routes-Pick-Ups.lua)
 	routes.WaitForCampPickUps(nodes)
+	-- The capitals the route goes to, whose flight masters it can fly to (Routes-Capitals.lua)
+	routes.NoteCapitals(nodes, start)
 	return nodes, start, routes.PinEngaged(nodes, start)
 end

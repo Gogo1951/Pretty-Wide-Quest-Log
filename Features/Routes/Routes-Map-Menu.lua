@@ -29,9 +29,19 @@ end
 
 --[[
 	Takes a tooltip's AddLine and AddDoubleLine, so a stop's tooltip lines (routes.AddStopTooltip) become the
-	menu's rows: a blank line a spacer, a line with no color gold, as a tooltip's is
+	menu's rows: a blank line a spacer, a line with no color gold, as a tooltip's is. A tooltip line's leading
+	spaces, one per level, become the row's indent, so it sits a menu's step in per level instead
 ]]
 local rowsMixin = {}
+
+-- A line's text without its leading spaces, and how many there were as an indent level (nil for none)
+local function Indented(text)
+	if type(text) ~= "string" then
+		return text, nil
+	end
+	local spaces, rest = text:match("^( *)(.*)$")
+	return rest, #spaces > 0 and #spaces or nil
+end
 
 function rowsMixin:NumLines()
 	return #self.entries
@@ -46,13 +56,22 @@ function rowsMixin:AddLine(text, red, green, blue, wrap)
 		self:Add({ kind = "spacer" })
 		return
 	end
-	self:Add({ kind = "status", left = text, leftColor = Color(red, green, blue) or "TITLE", wrap = wrap or nil })
-end
-
-function rowsMixin:AddDoubleLine(left, right, red, green, blue, rightRed, rightGreen, rightBlue)
+	local left, indent = Indented(text)
 	self:Add({
 		kind = "status",
 		left = left,
+		indent = indent,
+		leftColor = Color(red, green, blue) or "TITLE",
+		wrap = wrap or nil,
+	})
+end
+
+function rowsMixin:AddDoubleLine(left, right, red, green, blue, rightRed, rightGreen, rightBlue)
+	local text, indent = Indented(left)
+	self:Add({
+		kind = "status",
+		left = text,
+		indent = indent,
 		leftColor = Color(red, green, blue) or "TITLE",
 		right = right,
 		rightColor = Color(rightRed, rightGreen, rightBlue) or "TEXT",

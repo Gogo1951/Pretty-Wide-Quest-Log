@@ -37,6 +37,8 @@ end
 -- A marker as the zone map's stop template draws one (Routes.xml): the disc, the ring over it, the icon on top
 local function NewMarker()
 	local marker = CreateFrame("Frame")
+	-- Questie's minimap tooltip reads every pin in its HereBeDragons-Pins copy: data keeps it from erroring, hidden makes it skip ours
+	marker.data, marker.hidden = {}, true
 	marker.Disc = marker:CreateTexture(nil, "ARTWORK", nil, 0)
 	marker.Disc:SetAllPoints()
 	marker.Ring = marker:CreateTexture(nil, "ARTWORK", nil, 1)

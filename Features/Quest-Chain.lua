@@ -184,7 +184,7 @@ local function CopyFont(region, source)
 	region:SetShadowOffset(source:GetShadowOffset())
 end
 
--- A part's name: the Description text's color, or dark gray once turned in (row.turnedIn)
+-- A part's name: the Description text's color, or dark gray once turned in (row.turnedIn), so the parts still ahead stand out
 local function ColorRow(row, textSource)
 	if row.turnedIn then
 		row.Text:SetTextColor(ns.GetColorRGB("MUTED"))

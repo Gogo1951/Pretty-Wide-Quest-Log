@@ -8,7 +8,7 @@ local _, ns = ...
 local routes = ns.routes
 local L = ns.L
 
-local CITY_EXITS = ns.CITY_EXITS or {}
+local CITY_EXITS = ns.CITY_EXITS or {} -- The gates Leatrix Maps marks, from the flavor's Game-IDs file
 local CITY_ZONES = ns.CITY_ZONE_MAP_IDS
 
 -- The arrow on a gate's marker (Routes-Stop-Look.lua), the one Leatrix Maps draws at zone crossings

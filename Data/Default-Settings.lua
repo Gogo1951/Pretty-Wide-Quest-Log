@@ -110,7 +110,6 @@ ns.DATABASE_DEFAULTS = {
 		zoneShareOffered = {}, -- Party members offered the zone's quests in this group, by GUID, kept through a reload (Zone-Share-Offer.lua)
 		routesFlightMapSeen = {}, -- Continents whose flight map was read (all for a new character): until then no flight path goes on the route there
 		zoneInfoWanted = {}, -- Quests Zone Info's + put on the route, by quest ID, until taken or done (Zone-Info-Data.lua)
-		routesWarmStarts = {}, -- The last route planned in each zone, the first plan's start on coming back (Routes-Planner.lua)
 		hiddenQuests = {}, -- Quests to pick up hidden from a giver's menu on the docked map, quest ID to zone, until Restore Hidden Quests (Routes-Ignore.lua)
 	},
 }

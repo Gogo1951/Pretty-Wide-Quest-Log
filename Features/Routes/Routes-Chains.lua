@@ -8,8 +8,9 @@ local _, ns = ...
 	and does the south first, so the north is one trip.
 
 	Only quests the zone can finish count (routes.IsChainQuest): an NPC or object that starts it, every
-	objective and the turn-in all in the zone. An objective with nowhere to go, such as cloth or anything
-	else bought or made, never counts against a quest, as it's done wherever the player is.
+	objective and the turn-in all in the zone, or only its giver or turn-in in one capital, a clean trip
+	there and back (routes.IsCapitalStep, Routes-Capitals.lua). An objective with nowhere to go, such as
+	cloth or anything else bought or made, never counts against a quest, as it's done wherever the player is.
 
 	Questie's database has no counts, so a planned objective is its name alone. Each is a node of its own
 	(keyed questID:f<index>, its turn-in questID:ft), predicted, on a gray disc with Questie's icon for
@@ -132,9 +133,10 @@ end
 
 --[[
 	Whether the zone can finish a quest: nothing it needs, objective or turn-in, only in another zone
-	(Routes-Pick-Up-Rules.lua's IsElsewhere, where a thing with nowhere to go, like cloth, counts as here), and not a
-	breadcrumb that only walks the player to a quest they can pick up anyway. Its giver being in the zone
-	is the caller's to check. Questie's data doesn't move, so it's worked out once a quest and zone
+	(Routes-Pick-Up-Rules.lua's IsElsewhere, where a thing with nowhere to go, like cloth, counts as here), or
+	only a giver or turn-in in one capital (routes.IsCapitalStep), and not a breadcrumb that only walks the
+	player to a quest they can pick up anyway. Its giver being in the zone is the caller's to check.
+	Questie's data doesn't move, so it's worked out once a quest and zone
 ]]
 local chainCache = {}
 
@@ -149,7 +151,9 @@ function routes.IsChainQuest(QuestieDB, questID, start, yield)
 		return byZone[questID]
 	end
 	local target = QueryQuest(QuestieDB, questID, "breadcrumbForQuestId")
+	-- Or a clean trip to a capital and back (Routes-Capitals.lua)
 	local counts = not helpers.IsElsewhere(QuestieDB, questID, start.zone, yield)
+		or routes.IsCapitalStep(QuestieDB, questID, start.zone, yield)
 	if counts and type(target) == "number" and target > 0 then
 		counts = IsNeededBreadcrumb(QuestieDB, questID, target)
 	end
@@ -464,6 +468,10 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 				end
 				local requires = WaitsOn(QuestieDB, questID, done, turnIns)
 				local starters = requires and helpers.StarterBlobs(QuestieDB, questID, start, yield)
+				-- Given in a capital, where the quest before it is turned in (Routes-Capitals.lua)
+				if starters and #starters == 0 then
+					starters = routes.CapitalStarterBlobs(QuestieDB, questID, start, yield)
+				end
 				local could
 				if party then
 					could = MemberCouldTake(QuestieDB, questID, item.units, planned, log)

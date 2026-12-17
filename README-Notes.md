@@ -146,6 +146,10 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Answer:** No. Taken out on 2026-12-13; each zone opens and closes on its own row.
 - **Why:** The maintainer called them clutter.
 
-## Tabled
+### Every quest for an area before working it
 
-- **Chains that pass through a capital:** plan a zone chain past a step that only means talking to someone in a capital (Samophlange via Rilli Greasygob in Orgrimmar, Leaders of the Fang via Thunder Bluff), so the route doesn't send the player to a camp before the quest that comes back there (Boulder Lode Mine for Cats Eye Emerald, then again for the Samophlange Manual). [#117](https://github.com/Gogo1951/Pretty-Wide-Quest-Log/issues/117)
+- **Idea:** Hold back the work in an area until every quest planned there, up to five steps down its chain, has been picked up, so the area is done once.
+- **Answer:** No. Taken out on 2026-12-16; the route works an area now unless taking a quest first saves the walk.
+- **Why:** It sent players away from work they stood in to fetch quests elsewhere and come back, and pushed whole camps like the Witchwing harpies to the end of the route.
+
+## Tabled

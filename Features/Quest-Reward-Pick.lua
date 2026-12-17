@@ -4,8 +4,13 @@ local _, ns = ...
 	On the Complete Quest page, a reward chosen before the player clicks: the first choice Pawn calls an
 	upgrade, left to right and top to bottom, else the choice worth the most at a vendor (its sell price
 	times how many come). Without Pawn, the one worth the most. A reward the player clicks stays theirs.
-	While Pawn marks quest rewards, ElvUI's Mark Quest Reward coin is hidden, so only Pawn's mark shows
+	While Pawn marks quest rewards, ElvUI's Mark Quest Reward coin is hidden, so only Pawn's mark shows.
+
+	While the quest giver window cleanup is on, the chosen reward, picked or clicked, glows gold across its
+	whole button, in place of Blizzard's glow (or a skin's square on the icon)
 ]]
+
+local SPACE = ns.LAYOUT.SPACE
 
 local rewardPick = {}
 ns.rewardPick = rewardPick
@@ -154,14 +159,78 @@ local function Pick()
 	end
 end
 
+--------------------------------------------------------------------------------
+-- The chosen reward's glow
+--------------------------------------------------------------------------------
+
+local GLOW_FILL_ALPHA = 0.16 -- As the quest list's selected row
+local GLOW_EDGE = SPACE.TIGHT
+
+local glow -- Made the first time a reward is chosen, kept in the rewards frame so it hides with it
+
+-- For Quest Log Context (Diagnostics/Manifests.lua)
+function rewardPick.Glow()
+	return glow
+end
+
+local function HideGlow()
+	if glow then
+		glow:Hide()
+	end
+end
+
+-- A gold box a step outside the chosen reward's button, under the button so its icon and name stay clear
+local function ShowGlow(button)
+	if not glow then
+		glow = CreateFrame("Frame", nil, QuestInfoRewardsFrame, "BackdropTemplate")
+		glow:SetBackdrop({
+			bgFile = "Interface\\Buttons\\WHITE8X8",
+			edgeFile = "Interface\\Buttons\\WHITE8X8",
+			edgeSize = GLOW_EDGE,
+		})
+		local red, green, blue = ns.GetColorRGB("TITLE")
+		glow:SetBackdropColor(red, green, blue, GLOW_FILL_ALPHA)
+		glow:SetBackdropBorderColor(red, green, blue, 1)
+	end
+	glow:SetFrameLevel(math.max(button:GetFrameLevel() - 1, QuestInfoRewardsFrame:GetFrameLevel()))
+	glow:ClearAllPoints()
+	glow:SetPoint("TOPLEFT", button, "TOPLEFT", -GLOW_EDGE, GLOW_EDGE)
+	glow:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", GLOW_EDGE, -GLOW_EDGE)
+	glow:Show()
+end
+
+-- Blizzard's own glow, or a skin's square on the icon: hidden while this one shows, back as it was with the cleanup off
+local function SetBlizzardHighlightShown(shown)
+	local highlight = _G.QuestInfoItemHighlight
+	if highlight then
+		highlight:SetAlpha(shown and 1 or 0)
+	end
+end
+
+local function GlowChosen(button)
+	local cleanupOn = ns.IsQuestGiverCleanupOn()
+	SetBlizzardHighlightShown(not cleanupOn)
+	if cleanupOn and button.type == "choice" and button:GetParent() == QuestInfoRewardsFrame then
+		ShowGlow(button)
+	else
+		HideGlow()
+	end
+end
+
 if QuestInfo_Display and QuestInfoItem_OnClick and QuestInfo_GetRewardButton and QuestInfoRewardsFrame then
-	hooksecurefunc("QuestInfoItem_OnClick", function()
+	-- Blizzard sends clicks on the fixed rewards through here too; only a choice changes what's chosen
+	hooksecurefunc("QuestInfoItem_OnClick", function(button)
+		if not (button and button.type == "choice") then
+			return
+		end
 		if not picking then
 			playerChose = true
 		end
+		GlowChosen(button)
 	end)
 
 	hooksecurefunc("QuestInfo_Display", function(template)
+		HideGlow() -- Blizzard clears the last choice
 		onRewardPage = template ~= nil and template == QUEST_TEMPLATE_REWARD
 		playerChose = false
 		waitingForItems = false

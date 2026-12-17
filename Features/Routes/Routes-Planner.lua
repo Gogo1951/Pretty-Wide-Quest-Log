@@ -69,6 +69,7 @@ function routes.IsRerouting()
 	return rerouting and job ~= nil
 end
 
+-- Whether the player is on a flight path, as the watcher last saw
 function routes.IsOnTaxi()
 	return onTaxi
 end
@@ -95,92 +96,25 @@ end
 
 --[[
 	The last plan's solved order, hidden turn-ins and all (Solver.Snapshot), with the zone and instance it was
-	planned in. The next plan there starts from it (Solver.Solve), so a replan after an objective or a quest
-	taken costs a fraction of a fresh one and keeps the route as it was where nothing changed. A new zone or a
-	landing starts from that zone's saved route (SavedStart) where it still matches; only a zone reset starts
-	fresh
+	planned in. The next plan there starts from it (Solver.Solve) when the player is still about where it was
+	planned, so a replan after an objective or a quest taken costs a fraction of a fresh one and keeps the
+	route as it was where nothing changed.
+
+	Everything else plans fresh: a new zone, a landing, a login, a zone reset, and a plan for having moved
+	far (Plan's keepFirst). An order planned from somewhere else is no start for one planned from here: kept,
+	a landing at Ratchet set out on the order planned at the Crossroads and sent the player straight back,
+	and a bad order stuck until the player had walked far enough to break it
 ]]
 local lastSolve
 
---[[
-	The last route in each zone the character planned one in, kept over a logout (routesWarmStarts), so the
-	first plan on coming back starts from it as a replan does from lastSolve. Only where most of the nodes
-	are the ones it had (SAVED_MATCH): played through offline, a plan started from the zone's own route with
-	the same quests walked under 1% more for a third to a sixth of the time, but one started from a route
-	whose quests were mostly done since walked 4% more on average, so that one starts fresh. Kept for the
-	same Questie version only, as its data sets the nodes, and for MAX_SAVED_ZONES zones, the oldest dropped
-]]
-local SAVED_MATCH = 0.7 -- Share of this plan's nodes the saved route must have
-local MAX_SAVED_ZONES = 10
-local freshStart = false -- A zone reset: the next plan starts fresh, not from a saved route
-
-local function QuestieVersion()
-	return C_AddOns.GetAddOnMetadata("Questie", "Version") or "?"
-end
-
-local function SavedKey(start)
-	return tostring(start.zone) .. ":" .. tostring(start.instance or 0)
-end
-
-local function SavedStart(start, nodes)
-	local saved = ns.db.char.routesWarmStarts
-	local entry = type(saved) == "table" and saved[SavedKey(start)]
-	if
-		type(entry) ~= "table"
-		or entry.questie ~= QuestieVersion()
-		or type(entry.keys) ~= "table"
-		or type(entry.points) ~= "table"
-	then
-		return nil
-	end
-	local total, known = 0, 0
-	for _, node in ipairs(nodes) do
-		if node.key and node.candidates and #node.candidates > 0 then
-			total = total + 1
-			if entry.points[node.key] then
-				known = known + 1
-			end
-		end
-	end
-	if total == 0 or known < total * SAVED_MATCH then
-		return nil
-	end
-	return entry
-end
-
-local function SaveStart(snapshot)
-	if type(ns.db.char.routesWarmStarts) ~= "table" then
-		ns.db.char.routesWarmStarts = {}
-	end
-	local saved = ns.db.char.routesWarmStarts
-	-- at counts up with each save, the newest highest, so the oldest is the one to drop
-	local newest = 0
-	for _, entry in pairs(saved) do
-		newest = math.max(newest, type(entry) == "table" and tonumber(entry.at) or 0)
-	end
-	local key = SavedKey(snapshot)
-	saved[key] = { questie = QuestieVersion(), keys = snapshot.keys, points = snapshot.points, at = newest + 1 }
-	local count, oldestKey, oldestAt = 0, nil, math.huge
-	for savedKey, entry in pairs(saved) do
-		count = count + 1
-		local at = type(entry) == "table" and tonumber(entry.at) or 0
-		if at < oldestAt then
-			oldestKey, oldestAt = savedKey, at
-		end
-	end
-	if count > MAX_SAVED_ZONES and oldestKey then
-		saved[oldestKey] = nil
-	end
-end
-
 function routes.ForgetLastSolve()
 	lastSolve = nil
-	freshStart = true
 end
 
 --[[
 	A plan only for moving on keeps the waypoint ahead first unless that costs over KEEP_SLACK times as much,
-	so walking toward a waypoint never swaps it for another a few yards better
+	so walking toward a waypoint never swaps it for another a few yards better. The one that keeps it is
+	solved from the other
 ]]
 local function KeepFirst(start, engaged, solved, cost)
 	local keep = routes.KeepFirstNodes(solved, start, engaged)
@@ -247,11 +181,13 @@ local function Plan(keepFirst)
 	if not nodes then
 		return nil
 	end
-	local previous = lastSolve and lastSolve.zone == start.zone and lastSolve.instance == start.instance and lastSolve
+	-- A plan for having moved far starts fresh (lastSolve)
+	local previous = not keepFirst
+			and lastSolve
+			and lastSolve.zone == start.zone
+			and lastSolve.instance == start.instance
+			and lastSolve
 		or nil
-	if not previous and not freshStart then
-		previous = SavedStart(start, nodes)
-	end
 	start.flights = routes.KnownFlights(start, Yield) -- Flight paths as shortcuts (Routes-Flights.lua)
 	start.skippedFlights = routes.SkippedFlights() -- Fly waypoints the player ignored, walked instead
 	local solved, cost = routes.SolveForFocus(start, nodes, Yield, previous) -- By What to Route's Route Focus (Routes-Focus.lua)
@@ -350,8 +286,7 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 		routes.stops, routes.start, routes.nodes, routes.engaged = stops, start, nodes, engaged
 		routes.camps = camps
 		if snapshot then
-			lastSolve, freshStart = snapshot, false
-			SaveStart(snapshot)
+			lastSolve = snapshot
 		end
 		Notify()
 		if finished then
