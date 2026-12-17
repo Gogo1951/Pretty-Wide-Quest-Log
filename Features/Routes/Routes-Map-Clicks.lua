@@ -169,7 +169,7 @@ local function StopMenuEntries(pin, stop)
 		rows:MakeHeader()
 	end
 	if not grouped and stop.names and #stop.names > 0 then
-		-- A heading, then a name per row a space in, so a long list grows down instead of wide
+		-- A heading, then a name per row a level in, so a long list grows down instead of wide
 		rows:AddSection(L["ROUTES_LOOK_FOR"])
 		for _, name in ipairs(stop.names) do
 			rows:AddLine(" " .. name, ns.GetColorRGB("TEXT"))

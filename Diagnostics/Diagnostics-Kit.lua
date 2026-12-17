@@ -717,8 +717,36 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The add-on's own rows (ns.DIAGNOSTIC_API_CHECKS), then the readers Validate
-    Data calls, which it adds only when the add-on ships data files. A check
+    One API Endpoints row: whether namespace.name (or the global name) is a
+    function, labelled with who calls it.
+]]
+local function ApiCheck(namespace, name, caller)
+	local label = (namespace and (namespace .. "." .. name) or name) .. " (" .. caller .. ")"
+	return {
+		label,
+		function()
+			if not namespace then
+				return type(_G[name]) == "function"
+			end
+			local current = _G[namespace]
+			return type(current) == "table" and type(current[name]) == "function"
+		end,
+	}
+end
+
+-- The reads the kit itself makes in every add-on: Other Add-ons, Event Registration and the taint log toggle.
+local KIT_API_CHECKS = {
+	ApiCheck("C_AddOns", "GetNumAddOns", "Diagnostics"),
+	ApiCheck("C_AddOns", "GetAddOnInfo", "Diagnostics"),
+	ApiCheck("C_AddOns", "GetAddOnMetadata", "Diagnostics"),
+	ApiCheck("C_EventUtils", "IsEventValid", "Diagnostics"),
+	ApiCheck(nil, "SetCVar", "Diagnostics"),
+}
+
+--[[
+    The add-on's own rows (ns.DIAGNOSTIC_API_CHECKS), then the kit's own, then
+    the readers Validate Data calls, which it adds only when the add-on ships
+    data files. A check
     returns pass, then optionally what it found, which follows the row after
     " -- "; a check that throws shows its error there. A [FAIL] on one half of
     a modern/legacy pair is the report working, so the row carries no count.
@@ -727,6 +755,9 @@ function ns:RunApiChecks()
 	local lines = { GetClientHeader(), "" }
 	local checks = {}
 	for _, check in ipairs(ns.DIAGNOSTIC_API_CHECKS or {}) do
+		checks[#checks + 1] = check
+	end
+	for _, check in ipairs(KIT_API_CHECKS) do
 		checks[#checks + 1] = check
 	end
 	for _, check in ipairs(ns:GetDataValidationApiChecks()) do
@@ -920,7 +951,8 @@ do
 	local GetSpellName = C_Spell.GetSpellName
 	local DoesSpellExist = C_Spell.DoesSpellExist
 	local IsPlayerSpell = _G.IsPlayerSpell
-	local IsSpellKnown = _G.IsSpellKnown
+	-- Retail drops the legacy global for C_SpellBook's; read whichever the client ships
+	local IsSpellKnown = type(_G.C_SpellBook) == "table" and _G.C_SpellBook.IsSpellKnown or _G.IsSpellKnown
 	local GetAreaInfo = type(_G.C_Map) == "table" and _G.C_Map.GetAreaInfo or nil
 	local GetMapArtID = type(_G.C_Map) == "table" and _G.C_Map.GetMapArtID or nil
 	local GetMapChildrenInfo = type(_G.C_Map) == "table" and _G.C_Map.GetMapChildrenInfo or nil
@@ -935,7 +967,7 @@ do
 	    usability, whether it's equipped or on the cursor) and reads about one
 	    copy of an item rather than the record are left out. Each is resolved once
 	    at load, so a reader this client lacks leaves blank cells, and each gets an
-	    API Endpoints row of its own, added at the end of that list below. A table
+	    API Endpoints row of its own when a source uses its kind (below). A table
 	    return prints as sorted key=value pairs.
 	]]
 	local ITEM_READERS = {
@@ -1037,31 +1069,19 @@ do
 
 	--[[
 	    Validate Data's own API Endpoints rows, which ns:RunApiChecks lists after
-	    the add-on's, and only when the add-on ships data files.
+	    the add-on's and the kit's, and only when the add-on ships data files. Each
+	    reader's row is { kind, check } and shows only when a source uses its kind.
 	]]
 	local readerApiChecks = {}
 
-	local function ApiCheck(namespace, name)
-		local label = (namespace and (namespace .. "." .. name) or name) .. " (Validate Data)"
-		return {
-			label,
-			function()
-				if not namespace then
-					return type(_G[name]) == "function"
-				end
-				local current = _G[namespace]
-				return type(current) == "table" and type(current[name]) == "function"
-			end,
-		}
-	end
-
-	for _, readers in ipairs({ ITEM_READERS, SPELL_READERS, QUEST_READERS }) do
+	for _, group in ipairs({ { "item", ITEM_READERS }, { "spell", SPELL_READERS }, { "quest", QUEST_READERS } }) do
+		local kind, readers = group[1], group[2]
 		for _, reader in ipairs(readers) do
 			local namespace, name = reader[1], reader[2]
 			local library = _G[namespace]
 			reader.fn = type(library) == "table" and library[name] or nil
 			reader.count = type(reader[3]) == "table" and #reader[3] or 1
-			readerApiChecks[#readerApiChecks + 1] = ApiCheck(namespace, name)
+			readerApiChecks[#readerApiChecks + 1] = { kind, ApiCheck(namespace, name, "Validate Data") }
 		end
 	end
 
@@ -1094,6 +1114,7 @@ do
 		{ "spell", "C_Spell", "DoesSpellExist" },
 		{ "spell", "C_Spell", "GetSpellName" },
 		{ "spell", nil, "IsPlayerSpell" },
+		{ "spell", "C_SpellBook", "IsSpellKnown" },
 		{ "spell", nil, "IsSpellKnown" },
 		{ "area", "C_Map", "GetAreaInfo" },
 		{ "map", "C_Map", "GetMapInfo" },
@@ -1110,24 +1131,30 @@ do
 			return {}
 		end
 		local checks = {}
-		for _, check in ipairs(readerApiChecks) do
-			checks[#checks + 1] = check
-		end
-		-- The tooltip reader's getters; where either is missing, the scan tooltip reads instead.
-		checks[#checks + 1] = ApiCheck("C_TooltipInfo", "GetItemByID")
-		checks[#checks + 1] = ApiCheck("C_TooltipInfo", "GetSpellByID")
 		local kindsUsed = {}
 		for _, entry in ipairs(sources) do
 			for _, source in ipairs(entry.sources) do
 				kindsUsed[source.kind] = true
 			end
 		end
+		-- An item row reads the spell it casts, so item sources use the spell readers too.
+		local readersUsed =
+			{ item = kindsUsed.item, spell = kindsUsed.item or kindsUsed.spell, quest = kindsUsed.quest }
+		for _, entry in ipairs(readerApiChecks) do
+			if readersUsed[entry[1]] then
+				checks[#checks + 1] = entry[2]
+			end
+		end
+		-- The tooltip reader's getters; where either is missing, the scan tooltip reads instead.
+		checks[#checks + 1] = ApiCheck("C_TooltipInfo", "GetItemByID", "Validate Data")
+		checks[#checks + 1] = ApiCheck("C_TooltipInfo", "GetSpellByID", "Validate Data")
+		checks[#checks + 1] = ApiCheck("GameTooltip", "SetHyperlink", "Validate Data")
 		local added = {}
 		for _, check in ipairs(KIND_API_CHECKS) do
 			local key = tostring(check[2]) .. "." .. check[3]
 			if kindsUsed[check[1]] and not added[key] then
 				added[key] = true
-				checks[#checks + 1] = ApiCheck(check[2], check[3])
+				checks[#checks + 1] = ApiCheck(check[2], check[3], "Validate Data")
 			end
 		end
 		return checks

@@ -2,7 +2,11 @@ local _, ns = ...
 
 --[[
 	Routes: Route Focus (routeFocus) on top of the solver's order. Log quests are always routed: Most XP per
-	Hour drops only pick-ups. Either focus then works no area before every quest planned there is taken.
+	Hour drops only pick-ups.
+
+	No area waits for every quest planned there to be taken first: that rule sent the player away from
+	work they stood in to fetch a quest elsewhere and come back. The solver weighs both visits itself, so
+	it takes a quest first where that saves the walk, and works the area now where it doesn't
 
 	Most XP per Hour ("xp", experimental): solved once, then quests to pick up that pay less XP for the time
 	they add than the route as a whole earns are dropped, worst first, each with everything planned after
@@ -16,96 +20,12 @@ local _, ns = ...
 
 local routes = ns.routes
 
-local AREA_SPAN = 200 -- Yards apart two objectives' places can be and still be one area
-local MAX_AREA_DEPTH = 5 -- Quests deep along a chain whose pick-up an area waits for, as the maintainer chose
 local RUN_SPEED = 7 -- Yards a second, running
 local KILL_SECONDS = 25 -- Seconds a kill or an item to collect takes, fighting and looting
 local MOST_KILLS = 30 -- A number in an objective's text above this isn't a count
 
---------------------------------------------------------------------------------
--- Every quest for an area before working it
---------------------------------------------------------------------------------
-
 local function Point(node)
 	return node.candidates and node.candidates[node.choice or 1]
-end
-
--- Whether two places are one area: within AREA_SPAN of each other, or their camps overlapping
-local function IsSameArea(a, b)
-	local dx, dy = a.x - b.x, a.y - b.y
-	local reach = math.max(AREA_SPAN, (a.radius or 0) + (b.radius or 0))
-	return dx * dx + dy * dy <= reach * reach
-end
-
---[[
-	How many quests deep a pick-up is: 1 for a quest available now, and one more than the quest whose
-	turn-in unlocks it for a follow-up, a quest in the log counting 1
-]]
-local function Depth(pickUp, depths)
-	if depths[pickUp] then
-		return depths[pickUp]
-	end
-	depths[pickUp] = 1
-	local depth = 1
-	for _, required in ipairs(pickUp.requires or {}) do
-		if required.kind == "turnIn" then
-			local before = required.pickUpNode
-			depth = math.max(depth, 1 + (before and Depth(before, depths) or 1))
-		end
-	end
-	depths[pickUp] = depth
-	return depth
-end
-
---[[
-	Each objective waits on the pick-ups of other quests planned in its area, up to MAX_AREA_DEPTH quests deep
-	along their chain (Routes-Chains.lua), so the area is done once, for all of them, and no kill there goes to
-	waste. Not a timed or escort quest's objective, which won't wait; never where one already waits on the
-	other, or the cycle places neither. Solved again from the first route; as it was where nothing has to wait
-]]
-local function GatherAreas(start, route, cost, yield)
-	local depths, planned = {}, {}
-	for _, node in ipairs(route) do
-		local pickUp = node.kind == "objective" and node.predicted and node.pickUpNode
-		if pickUp and Point(node) and Depth(pickUp, depths) <= MAX_AREA_DEPTH then
-			planned[#planned + 1] = node
-		end
-	end
-	if #planned == 0 then
-		return route, cost
-	end
-	local gated = false
-	for _, node in ipairs(route) do
-		local point = Point(node)
-		if node.kind == "objective" and not node.urgent and point then
-			local requires
-			for _, other in ipairs(planned) do
-				local pickUp = other.pickUpNode
-				if
-					other.questID ~= node.questID
-					and IsSameArea(point, Point(other))
-					and not routes.WaitsFor(node, pickUp, {})
-					and not routes.WaitsFor(pickUp, node, {})
-				then
-					if not requires then
-						requires = {}
-						for _, required in ipairs(node.requires or {}) do
-							requires[#requires + 1] = required
-						end
-						node.requires = requires
-					end
-					requires[#requires + 1] = pickUp
-					gated = true
-				end
-			end
-		end
-		yield()
-	end
-	if not gated then
-		return route, cost
-	end
-	local Solver = ns.routesSolver
-	return Solver.Solve(start, route, yield, Solver.Snapshot(route))
 end
 
 --------------------------------------------------------------------------------
@@ -366,11 +286,8 @@ end
 	Focus. previous is the last route's Snapshot, as Solve takes it
 ]]
 function routes.SolveForFocus(start, nodes, yield, previous)
-	local route, cost
 	if routes.Settings().routeFocus == "xp" then
-		route, cost = MostXP(start, nodes, yield, previous)
-	else
-		route, cost = ns.routesSolver.Solve(start, nodes, yield, previous)
+		return MostXP(start, nodes, yield, previous)
 	end
-	return GatherAreas(start, route, cost, yield)
+	return ns.routesSolver.Solve(start, nodes, yield, previous)
 end

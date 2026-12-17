@@ -819,7 +819,7 @@ L["ROUTES_MENU_OFFLINE"] = "Не в сети"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Расстояние до следующей цели"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Задания и цели"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Кнопки предметов заданий"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Кнопки выбора цели"
 L["ROUTES_MENU_OPTIONS"] = "Показать настройки"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone

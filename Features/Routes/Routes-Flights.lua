@@ -419,7 +419,8 @@ end
 	route to fly from (Routes-Solver.lua), or nil where there aren't two or none is known. known: the
 	character has its flight path, so the route can fly to it too. One not known can still be flown from, as
 	talking to it discovers it, but not one whose flight path the player ignored. place is what the flight
-	map calls the flight path, or the flight master's name where it can't be found
+	map calls the flight path, or the flight master's name where it can't be found. A known one in a capital
+	the route goes to (start.capitals, Routes-Capitals.lua) counts too, its place the city's name
 ]]
 function routes.KnownFlights(start, yield)
 	if start.corpse then
@@ -430,9 +431,19 @@ function routes.KnownFlights(start, yield)
 		local known = routes.IsFlightMasterKnown(master.npcID)
 		if known or not routes.skipped["flight:" .. master.npcID] then
 			local blob = FlightMasterBlobs(master, start, yield)[1]
+			local capital -- One in a capital the route goes to, known only (Routes-Capitals.lua)
+			if not blob and known and start.capitals then
+				blob, capital = routes.CapitalFlightSpot(master.spawns, start, yield)
+			end
 			if blob then
-				flights[#flights + 1] =
-					{ x = blob.x, y = blob.y, npcID = master.npcID, name = master.name or "", known = known }
+				flights[#flights + 1] = {
+					x = blob.x,
+					y = blob.y,
+					npcID = master.npcID,
+					name = master.name or "",
+					known = known,
+					capital = capital,
+				}
 				anyKnown = anyKnown or known
 			end
 		end
@@ -442,7 +453,7 @@ function routes.KnownFlights(start, yield)
 	end
 	NamePlaces(flights, start)
 	for _, flight in ipairs(flights) do
-		flight.place = placeNames[flight.npcID] or flight.name
+		flight.place = flight.capital and routes.CapitalName(flight.capital) or placeNames[flight.npcID] or flight.name
 	end
 	return flights
 end

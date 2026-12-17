@@ -79,14 +79,21 @@ local function MoveWhatToRouteSettings()
 end
 
 --[[
-	MIGRATION (remove after 2026-12-25): Route Focus's Easiest First ("easiest") is gone, as every focus now
-	takes an area's quests before working it (Routes-Focus.lua), so a profile that chose it gets Fastest
-	Clear, the default
+	MIGRATION (remove after 2026-12-25): Route Focus's Easiest First ("easiest") is gone, so a profile that
+	chose it gets Fastest Clear, the default
 ]]
 local function DropEasiestFirst()
 	if ns.db.profile.routes.routeFocus == "easiest" then
 		ns.db.profile.routes.routeFocus = "fastest"
 	end
+end
+
+--[[
+	MIGRATION (remove after 2027-01-16): the last route in each zone is no longer kept over a logout
+	(routesWarmStarts), as every login plans fresh (Routes-Planner.lua), so the character's copy is dropped
+]]
+local function DropSavedRoutes()
+	ns.db.char.routesWarmStarts = nil
 end
 
 function routes.Print(message)
@@ -311,6 +318,7 @@ function routes:OnPlayerLogin()
 	DropQuestColorSetting() -- MIGRATION (remove after 2026-12-17)
 	MoveWhatToRouteSettings() -- MIGRATION (remove after 2026-12-17)
 	DropEasiestFirst() -- MIGRATION (remove after 2026-12-25)
+	DropSavedRoutes() -- MIGRATION (remove after 2027-01-16)
 	for _, handler in ipairs(routes.loginHandlers) do
 		handler()
 	end

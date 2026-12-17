@@ -902,7 +902,7 @@ ns.AddWideQuestLogPart(function()
 			Draw()
 		end
 	end
-	-- Apply runs once saved settings load (Core.lua), never here: on WoW Forever and Mists this runs before they load
+	-- Apply runs once saved settings load (Core.lua), never here: the wide quest log is built before they load
 end)
 
 -- The bags changed: the counts alone

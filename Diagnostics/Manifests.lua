@@ -158,6 +158,8 @@ local SHARED_TABLES = {
 	"QuestTitleFont",
 	"QuestFontNormalSmall",
 	"QuestInfoRewardsFrame",
+	-- Blizzard's glow on the chosen reward, hidden under this add-on's (Quest-Reward-Pick.lua)
+	"QuestInfoItemHighlight",
 	"QuestInfoDescriptionText",
 	-- The quest text's fade, put right as the quest giver's page shows (Quest-Giver.lua)
 	"QuestFrameDetailPanel",
@@ -1667,6 +1669,18 @@ local function RewardChoiceLines(lines)
 			PawnFirstUpgrade(),
 			MostValuableChoice(choices)
 		)
+		--[[
+			With the quest giver window cleanup on, the chosen reward glows gold in place of Blizzard's glow,
+			which is faded out (alpha 0) while it does (Quest-Reward-Pick.lua)
+		]]
+		local glow, highlight = rewardPick.Glow(), _G.QuestInfoItemHighlight
+		lines[#lines + 1] = string.format(
+			"  Chosen reward's gold glow: %s, cleanup on: %s; Blizzard's glow: %s, alpha %s",
+			glow and Shown(glow) or "not made yet",
+			YesNo(ns.IsQuestGiverCleanupOn()),
+			Shown(highlight),
+			highlight and tostring(highlight:GetAlpha()) or "-"
+		)
 	end
 	-- The coin on the window's own rewards, for the selected quest (Forever-Quest-Details-Rewards.lua)
 	local selectedID = OWN_WINDOW and SelectedQuest()
@@ -2689,7 +2703,8 @@ function ns:BuildMapContextReport()
 	lines[#lines + 1] = string.format(
 		"Questie's map libraries: HereBeDragons %s, HereBeDragons-Pins %s",
 		QuestieLibraryFound(ns.QuestieHereBeDragons(), "HereBeDragonsQuestie-2.0"),
-		QuestieLibraryFound(pinsLibrary, "HereBeDragonsQuestie-Pins-2.0")
+		-- The icon lists the map reads came in Questie 12.21.0 (Utilities.lua's QuestieHereBeDragonsPins)
+		pinsLibrary and "found (Questie module)" or "not found (needs Questie 12.21.0 or later)"
 	)
 	if pinsLibrary then
 		local present = 0
@@ -2701,7 +2716,7 @@ function ns:BuildMapContextReport()
 		lines[#lines + 1] =
 			string.format("Questie icon calls the map redraws on: %d of %d present", present, #QUESTIE_PIN_CALLS)
 	end
-	local pins = pinsLibrary and pinsLibrary.worldmapPins
+	local pins = ns.QuestieWorldMapIcons() -- Every icon Questie has registered, Questie 12.21.0 on (Utilities.lua)
 	if type(pins) == "table" then
 		local total, drawn, skipped, scaled, reasons = QuestieIcons(pins, questID)
 		lines[#lines + 1] = string.format("Questie world map icons placed: %d", total)
@@ -3063,6 +3078,22 @@ local function RouteTimedLines(lines)
 		"Missing quest items on the route to get: %s",
 		#missing > 0 and table.concat(missing, ", ") or "(none)"
 	)
+	--[[
+		An objective with nowhere to go, made from items that drop, planned at those items' places instead,
+		as item for quest (Routes-Nodes.lua's SourceItemNodes)
+	]]
+	local fromSources = {}
+	for _, node in ipairs(routes.nodes or {}) do
+		if type(node.key) == "string" and node.key:find(":s%d+$") and type(node.objective) == "table" then
+			fromSources[#fromSources + 1] =
+				string.format("%s for %s", tostring(node.objective.itemID), tostring(node.questID))
+		end
+	end
+	table.sort(fromSources)
+	lines[#lines + 1] = string.format(
+		"Items to make an objective from, on the route: %s",
+		#fromSources > 0 and table.concat(fromSources, ", ") or "(none)"
+	)
 end
 
 -- Each task of a stop, or of what the arrow shows, as the arrow and the map's markers list them
@@ -3390,24 +3421,37 @@ local function ZoneMapLines(lines)
 	-- The minimap's markers are placed through Questie's copy of HereBeDragons-Pins (Routes-Minimap.lua)
 	lines[#lines + 1] = string.format(
 		"Questie's HereBeDragons-Pins for the minimap markers: %s",
-		ns.QuestieHereBeDragonsPins() and "found" or "not found, so none show"
+		ns.QuestieHereBeDragonsPins() and "found" or "not found (needs Questie 12.21.0 or later), so none show"
 	)
 	RouteSetting(lines, "Quest Route switch (the line)", "showLine")
 	RouteSetting(lines, "Line speed", "lineSpeed")
 	RouteSetting(lines, "Line opacity", "lineOpacity")
-	-- Questie's icons the route stands in for are hidden again each time Questie redraws, through these
+	-- Questie's icons the route stands in for are hidden again each time Questie redraws, through these (Routes-Map.lua)
 	local pins = ns.QuestieHereBeDragonsPins()
 	local provider = pins and pins.worldmapProvider
 	lines[#lines + 1] = string.format(
-		"Questie's world map provider RefreshAllData / HandlePin: %s",
+		"Questie's world map RefreshAllData / AddWorldMapIconMap: %s",
 		type(provider) == "table"
 				and string.format(
 					"%s / %s",
 					YesNo(type(provider.RefreshAllData) == "function"),
-					YesNo(type(provider.HandlePin) == "function")
+					YesNo(type(pins.AddWorldMapIconMap) == "function")
 				)
-			or "not found"
+			or "not found (Questie before 12.21.0, or not loaded)"
 	)
+	local _, placed = ns.QuestieWorldMapIcons()
+	if placed then
+		local shown, hiddenByRoute = 0, 0
+		for icon in pairs(placed) do
+			if icon.hiddenByRoute then
+				hiddenByRoute = hiddenByRoute + 1
+			elseif icon:IsShown() then
+				shown = shown + 1
+			end
+		end
+		lines[#lines + 1] =
+			string.format("Questie icons on the map shown: %d showing, %d hidden by the route", shown, hiddenByRoute)
+	end
 end
 
 local function PartyLines(lines)
@@ -3562,6 +3606,36 @@ function ns:BuildRoutesContextReport()
 		start and (WorldPosition(start.x, start.y, start.instance) .. (start.corpse and ", your corpse" or ""))
 			or "(not planned since the last zone change)"
 	)
+	--[[
+		With Plan Ahead, a quest whose giver or turn-in is only in one of the faction's capitals is a trip there
+		and back (Routes-Capitals.lua): the capitals the route goes to and the flight masters it can fly
+		between, and, inside a capital, the zone the player came from, whose quests given there go on the route
+	]]
+	if start then
+		lines[#lines + 1] = start.city and MapLine("Planned inside a city's walls", start.city)
+			or "Planned inside a city's walls: no"
+		local capitals = {}
+		for mapID in pairs(type(start.capitals) == "table" and start.capitals or {}) do
+			local info = C_Map.GetMapInfo(mapID)
+			capitals[#capitals + 1] = string.format("%s (%s)", tostring(mapID), tostring(info and info.name))
+		end
+		table.sort(capitals)
+		local flights, capitalFlights = 0, 0
+		for _, flight in ipairs(type(start.flights) == "table" and start.flights or {}) do
+			flights = flights + 1
+			if flight.capital then
+				capitalFlights = capitalFlights + 1
+			end
+		end
+		lines[#lines + 1] = string.format(
+			"Capitals the route goes to: %s; flight masters it can fly between: %d, %d of them in a capital",
+			#capitals > 0 and table.concat(capitals, ", ") or "(none)",
+			flights,
+			capitalFlights
+		)
+	end
+	lines[#lines + 1] =
+		MapLine("Zone of the last plan outside a city, whose capital quests go on the route", routes.TripZone())
 	lines[#lines + 1] = string.format(
 		"Objectives on the ignore list: %d",
 		type(routes.skipped) == "table" and CountKeys(routes.skipped) or 0
@@ -3718,13 +3792,18 @@ ns.DIAGNOSTIC_MESSAGE_EVENTS = {
 	},
 }
 
---------------------------------------------------------------------------------
--- Saved Variables
---------------------------------------------------------------------------------
-
--- The last route planned in each zone is the planner's own record, not a setting (Routes-Planner.lua)
-ns.DIAGNOSTIC_SAVED_SUMMARIES = {
-	routesWarmStarts = "zones",
+--[[
+	BAG_UPDATE_COOLDOWN carries no id and fires whenever an item's cooldown changes in the bags; Routes acts
+	on it only while a quest item or target button shows beside the Quest Arrow, to redraw its cooldown
+	(Routes-Arrow-Items.lua's OnBagUpdateCooldown)
+]]
+ns.DIAGNOSTIC_GATED_EVENTS = {
+	BAG_UPDATE_COOLDOWN = {
+		reason = "no quest item or target buttons showing",
+		acts = function()
+			return ns.routes ~= nil and #ns.routes.ItemButtonsState() > 0
+		end,
+	},
 }
 
 --------------------------------------------------------------------------------
@@ -3736,7 +3815,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "questLog",
 			title = "Quest Log Context",
-			description = "Shows which quest log loaded, your settings, the selected quest, the reward choice picked and marked with a coin, what Accept and Turn In Quests Automatically would do at the quest giver you're talking to, and every add-on or open window that can change what the quest log shows.",
+			description = "Shows which quest log loaded, your settings, the selected quest, the reward choice picked, its glow and the coin on the one worth the most, what Accept and Turn In Quests Automatically would do at the quest giver you're talking to, and every add-on or open window that can change what the quest log shows.",
 			build = function()
 				return ns:BuildQuestLogContextReport()
 			end,
@@ -3776,7 +3855,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "routes",
 			title = "Routes Context",
-			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the route as last planned, and where the Quest Arrow and the zone map's route stand.",
+			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the route as last planned with any trip to a capital, and where the Quest Arrow and the zone map's route stand.",
 			build = function()
 				return ns:BuildRoutesContextReport()
 			end,

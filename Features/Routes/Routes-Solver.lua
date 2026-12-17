@@ -49,7 +49,14 @@ local TRIP_NEAR = 100 -- Yards a leg can be and still be within one camp
 local TRIP_FAR = 300 -- Yards past which a leg is a trip somewhere else
 local TRIP_COST = 150 -- Yards a trip somewhere else counts for more than its length
 local CAMP_SPAN = 200 -- Yards apart two places in a row can be and still be one camp, and yards out of the way a side trip from it can't be
-local FLIGHT_COST = 0 -- Yards a flight counts for: none, so any flight that saves a step is taken
+--[[
+	A flight takes time too, counted as the yards that time would walk: about 10 seconds at the flight
+	masters, and the flight itself at about a third of the time walking straight there would take (a
+	taxi's ~30 yards a second along a path longer than the straight line, against 7 running). Counted as
+	free, a flight from where the player lands looked like no cost at all, so the route flew straight back
+]]
+local FLIGHT_FIXED = 70 -- Yards a flight counts for at the flight masters, whatever its length
+local FLIGHT_SHARE = 0.3 -- And for each yard between the two flight masters
 
 local sqrt = math.sqrt
 
@@ -89,15 +96,28 @@ local function CanFly(from, to)
 	return not (skippedFrom and skippedFrom[flights[to].npcID])
 end
 
+--[[
+	A leg flown: the walk to the nearest flight master, the flight to the known one nearest the end, and the
+	walk from there, with the flight's own time (FLIGHT_FIXED, FLIGHT_SHARE). Returns its yards and the two
+	flight masters by index, or nothing where it can't be flown
+]]
+local function FlownYards(a, b)
+	local fromYards, from = FlightYards(a)
+	local _, _, toYards, to = FlightYards(b)
+	if not CanFly(from, to) then
+		return nil
+	end
+	local dx, dy = flights[from].x - flights[to].x, flights[from].y - flights[to].y
+	return fromYards + toYards + FLIGHT_FIXED + FLIGHT_SHARE * sqrt(dx * dx + dy * dy), from, to
+end
+
 -- What a leg costs: its yards, walked or partly flown, plus a share of TRIP_COST for setting off somewhere else
 local function LegCost(a, b)
 	local dx, dy = a.x - b.x, a.y - b.y
 	local yards = sqrt(dx * dx + dy * dy)
 	if flights then
-		local fromYards, from = FlightYards(a)
-		local _, _, toYards, to = FlightYards(b)
-		local flown = fromYards + toYards + FLIGHT_COST
-		if flown < yards and CanFly(from, to) then
+		local flown = FlownYards(a, b)
+		if flown and flown < yards then
 			yards = flown
 		end
 	end
@@ -851,10 +871,9 @@ function Solver.FlightLeg(a, b)
 	if not flights then
 		return nil
 	end
-	local fromYards, from = FlightYards(a)
-	local _, _, toYards, to = FlightYards(b)
+	local flown, from, to = FlownYards(a, b)
 	local dx, dy = a.x - b.x, a.y - b.y
-	if CanFly(from, to) and fromYards + toYards + FLIGHT_COST < sqrt(dx * dx + dy * dy) then
+	if flown and flown < sqrt(dx * dx + dy * dy) then
 		return flights[from], flights[to]
 	end
 end

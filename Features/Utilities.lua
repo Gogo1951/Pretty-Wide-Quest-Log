@@ -80,9 +80,9 @@ end
 
 --[[
 	Questie's own copies of HereBeDragons and its map pins, or nil until Questie has loaded them. Questie
-	12.8.0 moved them from LibStub (HereBeDragonsQuestie-2.0, HereBeDragonsQuestie-Pins-2.0) to its own
-	modules (HBD, HBDPins). ImportModule hands back an empty table for a module it doesn't have, so a
-	function each one has is the test
+	12.8.0 moved HereBeDragons from LibStub (HereBeDragonsQuestie-2.0) to its own module (HBD), and the pins
+	to HBDPins. ImportModule hands back an empty table for a module it doesn't have, so a function each one
+	has is the test
 ]]
 function ns.QuestieHereBeDragons()
 	local library = LibStub("HereBeDragonsQuestie-2.0", true)
@@ -93,13 +93,37 @@ function ns.QuestieHereBeDragons()
 	return module and type(module.GetPlayerWorldPosition) == "function" and module or nil
 end
 
+--[[
+	The map pins need Questie 12.21.0 or later, where its world map icons stopped being a pin each and became
+	buttons on one layer pin spanning the map, listed by EnumerateRegisteredWorldMapIcons and
+	EnumerateWorldMapIcons. An older Questie gets nil, so nothing reads or hides its icons
+]]
 function ns.QuestieHereBeDragonsPins()
-	local library = LibStub("HereBeDragonsQuestie-Pins-2.0", true)
-	if library then
-		return library
-	end
 	local module = ns.ImportQuestieModule("HBDPins")
-	return module and type(module.AddMinimapIconWorld) == "function" and module or nil
+	if
+		module
+		and type(module.AddMinimapIconWorld) == "function"
+		and type(module.EnumerateRegisteredWorldMapIcons) == "function"
+		and type(module.EnumerateWorldMapIcons) == "function"
+	then
+		return module
+	end
+end
+
+--[[
+	Questie's own lists of its world map icons, live and read-only, or nil without its map pins. The first
+	holds every icon it has registered, on any map, each to its registration: uiMapID, x, y and instanceID
+	in world yards, and layerX, layerY on the map shown (0-1) while it's placed. The second holds only the
+	icons placed on the map shown now
+]]
+function ns.QuestieWorldMapIcons()
+	local pins = ns.QuestieHereBeDragonsPins()
+	if not pins then
+		return nil, nil
+	end
+	local _, registered = pins.EnumerateRegisteredWorldMapIcons()
+	local _, placed = pins.EnumerateWorldMapIcons()
+	return registered, placed
 end
 
 --[[

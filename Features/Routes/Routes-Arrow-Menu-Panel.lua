@@ -30,7 +30,7 @@ local ROW_INSET = SPACE.NEAR -- From the plate's edge to a row's highlight
 local TEXT_INSET = EDGE - ROW_INSET -- From a row's edge to its text
 local PANEL_INSET = EDGE - SPACE.NEAR -- Above the first row and below the last: a row's own SPACE.NEAR makes up EDGE
 local ROW_PAD = SPACE.NEAR -- Above and below every row's line: a 12-point line makes a 28-tall row (Style Guide → MENUS → Rows)
-local OPTION_INDENT = SPACE.LINE -- A switch, a choice or a task sits this far further in than a label (entry.indent)
+local OPTION_INDENT = SPACE.NEAR -- A row under a heading sits this far further in per level (entry.indent)
 local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
 --[[
 	A flyout overlaps its menu, as the game's own do: its edge sits FLYOUT_OVERLAP inside the menu's, where a

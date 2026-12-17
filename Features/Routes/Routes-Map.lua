@@ -636,15 +636,19 @@ local function AddToWorldMap()
 	HookBlizzardQuests(WorldMapFrame) -- Blizzard's quest markers and objective areas, hidden for the route too
 	routes.AddMapToggle(WorldMapFrame) -- The button that shows or hides the route (Routes-Map-Toggle.lua)
 
-	-- Questie's pins come and go as it draws; the ones the route stands in for stay hidden
+	--[[
+		Questie's icons come and go as it draws; the ones the route stands in for stay hidden. A map change
+		places them all again, shown, so they're checked straight after, and each icon Questie adds is
+		checked as it lands
+	]]
 	local _, pins = Libraries()
 	local questieProvider = pins and pins.worldmapProvider
-	if questieProvider then
-		if questieProvider.RefreshAllData then
-			hooksecurefunc(questieProvider, "RefreshAllData", RequestApplyQuestieIcons)
-		end
-		if questieProvider.HandlePin then
-			hooksecurefunc(questieProvider, "HandlePin", function(_, icon)
+	if questieProvider and questieProvider.RefreshAllData then
+		hooksecurefunc(questieProvider, "RefreshAllData", ApplyQuestieIcons)
+	end
+	if pins then
+		for _, name in ipairs({ "AddWorldMapIconMap", "AddWorldMapIconWorld" }) do
+			hooksecurefunc(pins, name, function(_, _, icon)
 				routes.ApplyToPlacedQuestieIcon(icon)
 				RequestApplyQuestieIcons()
 			end)

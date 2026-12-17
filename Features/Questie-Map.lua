@@ -39,12 +39,17 @@ ns.AddWideQuestLogPart(function()
 		return alpha > 0
 	end
 
+	-- Every icon Questie has registered for its world map, on any map, each to where it sits (Utilities.lua)
+	local function RegisteredIcons()
+		return (ns.QuestieWorldMapIcons()) or {}
+	end
+
 	-- Calls back with each shown icon Questie has placed on a map for a quest, and where it sits on it (0-1)
 	local function ForEachIcon(mapID, questID, callback)
 		if not (hereBeDragons and hereBeDragonsPins and mapID and questID) then
 			return
 		end
-		for icon, placement in pairs(hereBeDragonsPins.worldmapPins) do
+		for icon, placement in pairs(RegisteredIcons()) do
 			if placement.uiMapID == mapID and icon.data and icon.data.Id == questID and IsShownIcon(icon) then
 				local x, y = hereBeDragons:GetZoneCoordinatesFromWorldInstance(
 					placement.x,
@@ -63,7 +68,7 @@ ns.AddWideQuestLogPart(function()
 	local function QuestZones(questID)
 		local counts = {}
 		if hereBeDragonsPins and questID then
-			for icon, placement in pairs(hereBeDragonsPins.worldmapPins) do
+			for icon, placement in pairs(RegisteredIcons()) do
 				if placement.uiMapID and icon.data and icon.data.Id == questID and IsShownIcon(icon) then
 					counts[placement.uiMapID] = (counts[placement.uiMapID] or 0) + 1
 				end
@@ -141,7 +146,13 @@ ns.AddWideQuestLogPart(function()
 			hide = function()
 				routes.HideQuest(questID, mapID)
 			end
-			rows:Add({ kind = "action", left = " " .. title, leftColor = { color.r, color.g, color.b }, action = hide })
+			rows:Add({
+				kind = "action",
+				left = title,
+				indent = 1,
+				leftColor = { color.r, color.g, color.b },
+				action = hide,
+			})
 		end
 		-- The hint hides the quest itself when there's only one
 		rows:AddHints({ { ns.L["ROUTES_CLICK_LEFT"], ns.L["HIDE_QUEST"], #giver.quests == 1 and hide or nil } })
@@ -218,7 +229,7 @@ ns.AddWideQuestLogPart(function()
 		local QuestieDB = ns.ImportQuestieModule("QuestieDB")
 		local helpers = ns.routes and ns.routes.pickUpHelpers
 		local gray = {}
-		for icon, placement in pairs(hereBeDragonsPins.worldmapPins) do
+		for icon, placement in pairs(RegisteredIcons()) do
 			local data = icon.data
 			if
 				placement.uiMapID == mapID

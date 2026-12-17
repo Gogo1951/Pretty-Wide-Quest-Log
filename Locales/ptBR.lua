@@ -773,7 +773,7 @@ L["ROUTES_MENU_OFFLINE"] = "Desconectado"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distância até o próximo objetivo"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Missões e objetivos"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Botões de itens de missão"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow flyout, beside Quest Item Buttons
+-- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
 L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Botões de alvo"
 L["ROUTES_MENU_OPTIONS"] = "Mostrar opções"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
