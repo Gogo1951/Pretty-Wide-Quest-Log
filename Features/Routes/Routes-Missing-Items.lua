@@ -26,7 +26,10 @@ local function List(value)
 	return type(value) == "table" and value or {}
 end
 
--- The items a quest hands its work to, by Questie: not its item objectives, which are nodes already
+--[[
+	The items a quest hands its work to, by Questie. One another node already covers (an item objective, or
+	an item a quest objective is made from, Routes-Nodes.lua) is skipped in routes.AddMissingItemNodes
+]]
 local neededItems = {}
 local function NeededItems(questID)
 	local items = neededItems[questID]
@@ -115,10 +118,19 @@ function routes.AddMissingItemNodes(nodes, start, yield)
 	end
 	local skipped = routes.skipped
 	local objectivesOf = {}
+	-- Quest ID to the item IDs a node already goes after, so no item gets a second node
+	local covered = {}
 	for _, node in ipairs(nodes) do
 		if node.kind == "objective" and not node.party and not node.predicted and missing[node.questID] then
 			objectivesOf[node.questID] = objectivesOf[node.questID] or {}
 			table.insert(objectivesOf[node.questID], node)
+			local objective = node.objective
+			local itemID = type(objective) == "table"
+				and (objective.itemID or (objective.Type == "item" and objective.Id))
+			if itemID then
+				covered[node.questID] = covered[node.questID] or {}
+				covered[node.questID][itemID] = true
+			end
 		end
 	end
 	local log = routes.QuestLog()
@@ -126,9 +138,10 @@ function routes.AddMissingItemNodes(nodes, start, yield)
 		local quest = log[questID]
 		local objectives = objectivesOf[questID] or {}
 		local example = objectives[1] or {}
+		local already = covered[questID] or {}
 		for _, itemID in ipairs(itemIDs) do
 			local key = questID .. ":item" .. itemID
-			local blobs = not skipped[key] and ItemBlobs(itemID, start, yield)
+			local blobs = not skipped[key] and not already[itemID] and ItemBlobs(itemID, start, yield)
 			if blobs and #blobs > 0 then
 				local node = {
 					key = key,

@@ -1,8 +1,9 @@
 local _, ns = ...
 
 --[[
-	Every client: the tooltip on the selected quest's Questie icons drawn on the map (Questie-Map.lua), the
-	quest and what's around the hovered icon, as Questie's own world map groups them
+	Every client: the menu on the selected quest's Questie icons drawn on the map (Questie-Map.lua), opened as
+	a quest giver's is (routes.OpenMapMenu): the quest in gold with PWQL on the right, then what's around the
+	hovered icon, as Questie's own world map groups them, a step in
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -10,10 +11,7 @@ ns.AddWideQuestLogPart(function()
 	local canvas = questMap.canvas
 
 	local PIN_TEMPLATE = questMap.QUESTIE_PIN_TEMPLATE
-	local CLUSTER_DISTANCE = 0.015 -- Icons this close, as a share of the map, share one tooltip
-
-	-- One space a row, as every list under a heading in the add-on's tooltips is indented
-	local ROW_INDENT = " "
+	local CLUSTER_DISTANCE = 0.015 -- Icons this close, as a share of the map, share one menu
 
 	-- An icon's objective: its description, its progress where it counts something, and whether it's done
 	local function ObjectiveRow(data)
@@ -39,15 +37,19 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		The quest, then every NPC or object around the hovered icon with its objectives, as Questie's world
-		map groups them. An area's marker stands for every NPC or object in the area
+		The menu's rows: the quest, then every NPC or object around the hovered icon with its objectives, as
+		Questie's world map groups them. An area's marker stands for every NPC or object in the area. Nothing
+		once the pin shows something else, which closes the menu
 	]]
-	function questMap.ShowPinTooltip(pin)
+	function questMap.PinMenuEntries(pin, data)
+		if pin.data ~= data or pin.giver then
+			return nil
+		end
 		local x, y = pin:GetPosition()
 		local entries, byName = {}, {}
 		for other in canvas:EnumeratePinsByTemplate(PIN_TEMPLATE) do
 			local otherX, otherY = other:GetPosition()
-			-- A quest giver's marker in a zone looked at from Zone Info has its own tooltip (Questie-Map.lua)
+			-- A quest giver's marker in a zone looked at from Zone Info has its own menu (Questie-Map.lua)
 			if
 				not other.giver
 				and math.abs(otherX - x) < CLUSTER_DISTANCE
@@ -68,24 +70,27 @@ ns.AddWideQuestLogPart(function()
 			end
 		end
 
-		GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-		local quest = pin.data.QuestData
-		if quest and quest.name then
-			GameTooltip:AddLine(quest.name)
+		local rows = ns.routes.MapMenuRows()
+		local quest = data.QuestData
+		if not (quest and quest.name) then
+			return nil
 		end
+		rows:Add({ kind = "status", left = quest.name })
+		rows:MakeHeader()
 		for _, entry in ipairs(entries) do
-			GameTooltip:AddLine(ROW_INDENT .. entry.name, ns.GetColorRGB("TEXT"))
+			rows:Add({ kind = "status", left = entry.name, indent = 1, leftColor = "TEXT" })
 			-- Each objective leads with the quest log's check once it's done, and its count sits on the right
 			for _, objective in ipairs(entry.objectives) do
-				local left = ROW_INDENT .. ns.CheckIcon(GameTooltipText, objective.done) .. " " .. objective.description
-				local red, green, blue = ns.GetColorRGB(objective.done and "HELP" or "TEXT")
-				if objective.count then
-					GameTooltip:AddDoubleLine(left, objective.count, red, green, blue, red, green, blue)
-				else
-					GameTooltip:AddLine(left, red, green, blue)
-				end
+				rows:Add({
+					kind = "status",
+					left = ns.CheckIcon(GameTooltipText, objective.done) .. " " .. objective.description,
+					indent = 1,
+					leftColor = objective.done and "HELP" or "TEXT",
+					right = objective.count,
+					rightColor = "VALUE",
+				})
 			end
 		end
-		GameTooltip:Show()
+		return rows.entries
 	end
 end)

@@ -3,8 +3,8 @@ local _, ns = ...
 --[[
 	Every client: the selected quest's Questie icons drawn again on the docked map (Quest-Map.lua), each as
 	the route's marker for it on the world map, with a zone picker for a quest whose icons span several
-	zones. An objective's icons give way to its areas where it has them (Questie-Map-Areas.lua), and hovering
-	a marker shows its tooltip (Questie-Map-Tooltip.lua). Forever-Quest-Map.lua decides what the map shows
+	zones. An objective's icons give way to its areas where it has them (Questie-Map-Areas.lua), and resting on
+	a marker opens its menu (Questie-Map-Tooltip.lua). Forever-Quest-Map.lua decides what the map shows
 	when Questie has no icons for the quest
 ]]
 
@@ -17,7 +17,7 @@ ns.AddWideQuestLogPart(function()
 	local hereBeDragonsPins = ns.QuestieHereBeDragonsPins()
 
 	local PIN_TEMPLATE = "PrettyWideQuestLogQuestiePinTemplate"
-	questMap.QUESTIE_PIN_TEMPLATE = PIN_TEMPLATE -- For the pins' tooltip (Questie-Map-Tooltip.lua)
+	questMap.QUESTIE_PIN_TEMPLATE = PIN_TEMPLATE -- For the pins' menu (Questie-Map-Tooltip.lua)
 	local REFRESH_DELAY = 0.2 -- Questie draws in batches over several frames
 
 	local shownQuestID
@@ -166,6 +166,14 @@ ns.AddWideQuestLogPart(function()
 		end)
 	end
 
+	-- The selected quest's icon: the quest and what's around it (Questie-Map-Tooltip.lua)
+	local function OpenPinMenu(pin)
+		local data = pin.data
+		ns.routes.OpenMapMenu(pin, data, function()
+			return questMap.PinMenuEntries(pin, data)
+		end)
+	end
+
 	--[[
 		One of Questie's icons drawn again at x, y (0-1) as the route's marker for it (routes.ApplyQuestieIconLook,
 		Routes-Stop-Look.lua), with Questie's icon on it at half its size: a marker for an area with that icon,
@@ -180,9 +188,9 @@ ns.AddWideQuestLogPart(function()
 		pin:SetSize(size, size)
 		pin.Icon:SetSize(size / 2, size / 2)
 		ns.routes.ApplyQuestieIconLook(pin, icon.data, icon.texture:GetTexture())
-		-- A giver's menu closes itself once the cursor has left it and the pin (Routes-Map-Menu.lua)
-		pin:SetScript("OnEnter", giver and OpenGiverMenu or questMap.ShowPinTooltip)
-		pin:SetScript("OnLeave", not giver and GameTooltip_Hide or nil)
+		-- Either menu closes itself once the cursor has left it and the pin (Routes-Map-Menu.lua)
+		pin:SetScript("OnEnter", giver and OpenGiverMenu or OpenPinMenu)
+		pin:SetScript("OnLeave", nil)
 		pin:UseFrameLevelType("PIN_FRAME_LEVEL_ACTIVE_QUEST")
 		pin:ApplyFrameLevel()
 		--[[
@@ -547,11 +555,25 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	zoneButton:SetScript("OnClick", function()
+		ns.routes.CancelRest(zoneButton)
 		if picker and picker:IsShown() then
 			ClosePicker()
 		else
 			OpenPicker()
 		end
+	end)
+
+	--[[
+		A rest on the zone's name opens the picker too, as every menu off a button opens (Style Guide → MENUS →
+		Opening and Closing); a Left-Click stays the button's own, toggling it
+	]]
+	zoneButton:HookScript("OnEnter", function()
+		if not (picker and picker:IsShown()) then
+			ns.routes.OpenOnRest(zoneButton, OpenPicker, nil, false)
+		end
+	end)
+	zoneButton:HookScript("OnLeave", function()
+		ns.routes.CancelRest(zoneButton)
 	end)
 
 	--[[

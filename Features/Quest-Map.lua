@@ -148,7 +148,7 @@ ns.AddWideQuestLogPart(function()
 		FitZoneName()
 	end
 
-	-- Whether a click on the zone's name opens the zone picker (Questie-Map.lua)
+	-- Whether a rest on the zone's name or a click opens the zone picker (Questie-Map.lua)
 	function questMap.SetZonePickable(pickable)
 		pickable = pickable and true or false
 		zoneButton:EnableMouse(pickable)

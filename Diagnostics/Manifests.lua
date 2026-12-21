@@ -1130,7 +1130,7 @@ local SHARED_LABELS = {
 	"RELOADUI",
 	-- The button on the popup as Plan Ahead turns on (Routes-Chains.lua)
 	"OKAY",
-	-- The zone heading for quests outside any zone in the turn-in line's tooltip, and its thousands separator
+	-- The zone heading for quests outside any zone in the turn-in line's menu, and its thousands separator
 	"OTHER",
 	"LARGE_NUMBER_SEPERATOR",
 	-- The share results a whisper answers (Share-Reminders.lua)
@@ -1923,6 +1923,18 @@ function ns:BuildQuestLogContextReport()
 		ready,
 		collapsed > 0 and string.format(" (not counting %d collapsed zones)", collapsed) or ""
 	)
+	-- The turn-in line's menu opens on a rest through Routes, on the Quest Arrow menu's plate (Turn-In-Line.lua)
+	local turnInPanels = ns.routes and ns.routes.arrowMenuPanels
+	lines[#lines + 1] = string.format(
+		"Ready to Turn In menu (Routes): %s",
+		(
+			type(turnInPanels) == "table"
+			and type(turnInPanels.NewPanel) == "function"
+			and type(ns.routes.OpenOnRest) == "function"
+		)
+				and "found"
+			or "missing, so the turn-in line's menu can't open"
+	)
 	-- The Quest Chain section reads Questie's database; it's hidden without it (Quest-Chain.lua)
 	local questieDB = ns.ImportQuestieModule("QuestieDB")
 	lines[#lines + 1] = string.format(
@@ -2665,6 +2677,19 @@ function ns:BuildMapContextReport()
 			"Zone picker opens from the zone's name: %s",
 			YesNo(questMap.zoneButton and questMap.zoneButton:IsMouseEnabled())
 		)
+		-- A rest on a Questie icon opens its menu, and one on the zone's name the picker, through Routes (Questie-Map.lua)
+		local mapMenus = ns.routes
+		lines[#lines + 1] = string.format(
+			"Icon menus and the zone picker on a rest (Routes): %s",
+			(
+				mapMenus
+				and type(mapMenus.OpenMapMenu) == "function"
+				and type(mapMenus.MapMenuRows) == "function"
+				and type(mapMenus.OpenOnRest) == "function"
+			)
+					and "found"
+				or "missing, so resting on an icon or the zone's name opens nothing"
+		)
 		-- Quest-Map-Reveal.lua hooks these as the map is built; with none, unexplored areas stay bare
 		local pins, withRefresh = 0, 0
 		for pin in canvas:EnumeratePinsByTemplate("MapExplorationPinTemplate") do
@@ -3174,6 +3199,20 @@ local function ArrowLines(lines)
 		YesNo(routes.IsTomTomLoaded()),
 		YesNo(routes.IsTomTomQuestArrowSuppressed())
 	)
+	--[[
+		One menu open at a time across every Gogo add-on: a menu here holds GogoMenuKitOwner while it shows,
+		and another add-on's menu opening closes it (Routes-Arrow-Menu-Panel.lua)
+	]]
+	local menuOwner = _G.GogoMenuKitOwner
+	local ownerRead, ownerOpen = false, nil
+	if type(menuOwner) == "table" and type(menuOwner.isOpen) == "function" then
+		ownerRead, ownerOpen = pcall(menuOwner.isOpen)
+	end
+	lines[#lines + 1] = string.format(
+		"Menu held across Gogo add-ons: %s",
+		type(menuOwner) ~= "table" and "(none)"
+			or string.format("one, open: %s", ownerRead and YesNo(ownerOpen) or "(can't tell)")
+	)
 	-- Around an objective, the eye lists every objective there, by turns with the arrow to the next destination
 	local target = routes.arrowTarget
 	if type(target) == "table" and type(target.tasks) == "table" then
@@ -3596,6 +3635,26 @@ function ns:BuildRoutesContextReport()
 	lines[#lines + 1] = string.format("In combat, where planning waits: %s", YesNo(InCombatLockdown()))
 	-- On a flight path nothing plans and the Quest Arrow hides, until the player lands (Routes-Core.lua, Routes-Arrow.lua)
 	lines[#lines + 1] = string.format("On a flight path: %s", YesNo(routes.IsOnTaxi()))
+	--[[
+		Each flight is timed for the route to weigh it by (Routes-Flights.lua): only one taken soon after a
+		flight map opened at a flight master, only while the route is wanted, and kept only once it lands by
+		another flight master
+	]]
+	local flownSeconds = ns.db and ns.db.global.routesFlownSeconds
+	local timedFrom, timedFlights = 0, 0
+	for _, landings in pairs(type(flownSeconds) == "table" and flownSeconds or {}) do
+		timedFrom = timedFrom + 1
+		timedFlights = timedFlights + (type(landings) == "table" and CountKeys(landings) or 0)
+	end
+	lines[#lines + 1] =
+		string.format("Flights timed, every character's: %d, from %d flight masters", timedFlights, timedFrom)
+	local mapNpcID, mapOpenedAt, takeOffNpcID, takeOffAt = routes.FlightTimingState()
+	lines[#lines + 1] = string.format(
+		"Flight map last opened at flight master: %s; flight being timed: %s",
+		mapNpcID and string.format("%s, %.0f seconds ago", tostring(mapNpcID), GetTime() - mapOpenedAt) or "(none)",
+		takeOffNpcID and string.format("from %s, %.0f seconds so far", tostring(takeOffNpcID), GetTime() - takeOffAt)
+			or "(none)"
+	)
 
 	-- The route as last planned
 	lines[#lines + 1] = ""
@@ -3620,18 +3679,23 @@ function ns:BuildRoutesContextReport()
 			capitals[#capitals + 1] = string.format("%s (%s)", tostring(mapID), tostring(info and info.name))
 		end
 		table.sort(capitals)
-		local flights, capitalFlights = 0, 0
+		-- A flight timed from a flight master counts its seconds, any other its length (Routes-Solver.lua)
+		local flights, capitalFlights, timedFlightMasters = 0, 0, 0
 		for _, flight in ipairs(type(start.flights) == "table" and start.flights or {}) do
 			flights = flights + 1
 			if flight.capital then
 				capitalFlights = capitalFlights + 1
 			end
+			if flight.flown then
+				timedFlightMasters = timedFlightMasters + 1
+			end
 		end
 		lines[#lines + 1] = string.format(
-			"Capitals the route goes to: %s; flight masters it can fly between: %d, %d of them in a capital",
+			"Capitals the route goes to: %s; flight masters it can fly between: %d, %d of them in a capital, %d with flights timed from them",
 			#capitals > 0 and table.concat(capitals, ", ") or "(none)",
 			flights,
-			capitalFlights
+			capitalFlights,
+			timedFlightMasters
 		)
 	end
 	lines[#lines + 1] =
@@ -3855,7 +3919,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "routes",
 			title = "Routes Context",
-			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the route as last planned with any trip to a capital, and where the Quest Arrow and the zone map's route stand.",
+			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the flights timed for it, the route as last planned with any trip to a capital, and where the Quest Arrow and the zone map's route stand.",
 			build = function()
 				return ns:BuildRoutesContextReport()
 			end,

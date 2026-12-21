@@ -429,6 +429,9 @@ local function SetOnTaxi(now)
 		return
 	end
 	onTaxi = now
+	if routes.NoteTaxi then
+		routes.NoteTaxi(now) -- Times the flight (Routes-Flights.lua)
+	end
 	if now then
 		routes.ResetHeading(true)
 		job, replanQueued, keepFirstNext = nil, nil, nil

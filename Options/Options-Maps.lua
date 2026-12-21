@@ -133,17 +133,36 @@ function ns.BuildZoneMapOptions()
 		ns.OPTIONS_SIZE_ORDER,
 		12
 	)
-	-- How much of the route the zone map draws before its "…" marker (Routes-Map.lua)
+	--[[
+		How much of the route the zone map draws before its "…" marker (Routes-Map.lua). A count turns the
+		zone map's markers back on if the Quest Arrow menu's Show on Zone Map had them at None, as picking a
+		count there does (SetMapShown in Routes-Arrow-Menu.lua)
+	]]
 	args.waypointsShownSpace = Kit.Spacer(12.5)
-	args.waypointsShown = SelectRow("waypointsShown", "WAYPOINTS_SHOWN", L["WAYPOINTS_SHOWN_DESCRIPTION"], function()
-		local values = { [0] = L["WAYPOINTS_SHOWN_ALL"] }
-		for _, count in ipairs(WAYPOINTS_SHOWN_ORDER) do
-			if count > 0 then
-				values[count] = L["WAYPOINTS_SHOWN_NEXT"]:format(count)
-			end
-		end
-		return values
-	end, WAYPOINTS_SHOWN_ORDER, 13)
+	args.waypointsShown =
+		ns.OptionsRoutesLabelRow(13, nil, L["WAYPOINTS_SHOWN"], L["WAYPOINTS_SHOWN_DESCRIPTION"], nil, {
+			type = "select",
+			values = function()
+				local values = { [0] = L["WAYPOINTS_SHOWN_ALL"] }
+				for _, count in ipairs(WAYPOINTS_SHOWN_ORDER) do
+					if count > 0 then
+						values[count] = L["WAYPOINTS_SHOWN_NEXT"]:format(count)
+					end
+				end
+				return values
+			end,
+			sorting = WAYPOINTS_SHOWN_ORDER,
+			get = function()
+				return ns.routes.Settings().waypointsShown
+			end,
+			set = function(_, value)
+				ns.routes.SetSetting("waypointsShown", value)
+				if ns.routes.Settings().showZoneMapMarkers == false then
+					ns.routes.SetSetting("showZoneMapMarkers", true)
+				end
+				ns.RefreshSettings()
+			end,
+		})
 	return options
 end
 
