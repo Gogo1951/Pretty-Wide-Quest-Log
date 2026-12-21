@@ -13,14 +13,12 @@ local frame = routes.arrowFrame
 local WIDTH = routes.ARROW_LAYOUT.WIDTH
 
 --[[
-	A soft dark wash behind the arrow, its list and its item buttons while the mouse is on them or their
-	menu, so the text reads over bright ground, gone again when the mouse leaves. No box or edge: easing
-	out from the edges of what it covers to nothing SHADE_FADE past them, the same on every side, with
-	round corners. Nine pieces of one soft round texture: its quarters at the corners, a strip through its
-	middle along each side, and its solid middle stretched over the rest.
-	A dark wash only while the mouse is on the arrow or its menu, so text reads over bright ground. No box,
-	edge or always-on panel (maintainer choice): it fades to nothing SHADE_FADE past what it covers.
-	While the arrow is active it stays up a step darker, so active reads apart from hover (#124)
+	A soft dark wash behind the arrow, its list and its item buttons, so text reads over bright ground. It
+	shows while the cursor is on the arrow or its list, and stays up a step darker while the arrow is
+	active, so active reads apart from hover (#124). No box, edge or always-on panel (maintainer choice):
+	nine pieces of one soft round texture (its quarters at the corners, a strip through its middle along
+	each side, its solid middle stretched over the rest), easing out to nothing SHADE_FADE past what it
+	covers, the same on every side
 ]]
 local SHADE_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Shade"
 local SHADE_ALPHA = 0.4 -- How dark the middle gets on hover

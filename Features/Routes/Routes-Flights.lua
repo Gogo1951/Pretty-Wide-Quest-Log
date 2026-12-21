@@ -290,14 +290,78 @@ local function ReadFlightMap(known)
 	end
 end
 
+--------------------------------------------------------------------------------
+-- How long flights take
+--------------------------------------------------------------------------------
+
+--[[
+	Each flight the player takes is timed, from take-off to landing, and kept for every character
+	(ns.db.global.routesFlownSeconds, by the flight master flown from, then the one landed at), so the route
+	weighs a flight by how long it really takes rather than by its length (Routes-Solver.lua). The flight
+	master flown from is the one whose flight map was open within TAKE_OFF_WINDOW of take-off, the one landed
+	at the one standing within MATCH_REACH of where the player lands. A flight shorter than MIN_FLOWN or
+	longer than MAX_FLOWN is no flight to keep: a dismount, or a landing missed while the route was off
+]]
+local TAKE_OFF_WINDOW = 120
+local MIN_FLOWN = 5
+local MAX_FLOWN = 3600
+
+local flightMapAt, flightMapNpcID -- When a flight map last opened, and at whose flight master
+local takeOffAt, takeOffNpcID -- The flight under way, while timed
+
+local function FlownSeconds()
+	local saved = ns.db and ns.db.global
+	return saved and type(saved.routesFlownSeconds) == "table" and saved.routesFlownSeconds or nil
+end
+
+-- The seconds each flight from the flight master has taken, by the one landed at, or nil with none timed
+function routes.FlownFrom(npcID)
+	local flown = FlownSeconds()
+	local from = flown and flown[npcID]
+	return type(from) == "table" and from or nil
+end
+
+-- Taking off or landing, from the planner's watch on the flight path (Routes-Planner.lua)
+function routes.NoteTaxi(onTaxi)
+	local now = GetTime()
+	if onTaxi then
+		local fresh = flightMapAt and now - flightMapAt <= TAKE_OFF_WINDOW
+		takeOffAt, takeOffNpcID = fresh and now or nil, fresh and flightMapNpcID or nil
+		flightMapAt, flightMapNpcID = nil, nil
+		return
+	end
+	local from, seconds = takeOffNpcID, takeOffAt and now - takeOffAt
+	takeOffAt, takeOffNpcID = nil, nil
+	if not (from and seconds and seconds >= MIN_FLOWN and seconds <= MAX_FLOWN) then
+		return
+	end
+	local x, y, instance = routes.PlayerPosition()
+	local landed = x and FlightMasterAt(x, y, instance)
+	local flown = FlownSeconds()
+	if not (landed and landed.npcID ~= from and flown) then
+		return
+	end
+	if type(flown[from]) ~= "table" then
+		flown[from] = {}
+	end
+	flown[from][landed.npcID] = math.floor(seconds + 0.5)
+end
+
+-- For Routes Context: the flight master whose flight map last opened and when, and the flight being timed
+function routes.FlightTimingState()
+	return flightMapNpcID, flightMapAt, takeOffNpcID, takeOffAt
+end
+
 -- Core's EVENTS: a flight map opened, at a flight master
 function routes:OnTaximapOpened()
+	local talkingTo = TalkingTo()
+	flightMapAt, flightMapNpcID = talkingTo and GetTime() or nil, talkingTo
 	local saved = Saved()
 	if not saved then
 		return
 	end
 	local known = {}
-	local npcID = TalkingTo()
+	local npcID = talkingTo
 	if npcID then
 		known[npcID] = true
 	end
@@ -415,7 +479,7 @@ local function NamePlaces(flights, start)
 end
 
 --[[
-	The flight masters of the player's faction in the zone, each { x, y, npcID, name, place, known }, for the
+	The flight masters of the player's faction in the zone, each { x, y, npcID, name, place, known, flown }, for the
 	route to fly from (Routes-Solver.lua), or nil where there aren't two or none is known. known: the
 	character has its flight path, so the route can fly to it too. One not known can still be flown from, as
 	talking to it discovers it, but not one whose flight path the player ignored. place is what the flight
@@ -443,6 +507,7 @@ function routes.KnownFlights(start, yield)
 					name = master.name or "",
 					known = known,
 					capital = capital,
+					flown = routes.FlownFrom(master.npcID), -- Seconds timed to the ones landed at, or nil
 				}
 				anyKnown = anyKnown or known
 			end

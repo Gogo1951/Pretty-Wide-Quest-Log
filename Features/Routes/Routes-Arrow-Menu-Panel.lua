@@ -1,5 +1,7 @@
 local ADDON_NAME, ns = ...
 
+-- luacheck: globals GogoMenuKitOwner
+
 --[[
 	Routes: the plates the Quest Arrow's menu is drawn on (Routes-Arrow-Menu.lua), laid out as WIM's whisper
 	list is and to Style Guide → MENUS, with Menu-Kit's sizes: a dark plate with angled corners and a row for
@@ -102,9 +104,66 @@ end
 -- Every menu and flyout made here, for combat to close (routesMenus:OnPlayerRegenDisabled)
 local allPanels = {}
 
+--[[
+	One menu at a time, across every Gogo add-on (Style Guide → MENUS → Opening and Closing): every menu here
+	(not a flyout, which goes with its menu) holds GogoMenuKitOwner while it shows, the one global every
+	add-on's copy of Menu-Kit shares. Showing one closes, or makes inactive, whatever another add-on had open,
+	and theirs closes this one the same way. The record has Menu-Kit's shape, so either side can close the
+	other: { menu = true, blur, isOpen, isOver, contains(frame) } (Menu-Kit's Claim and Release)
+]]
+local function OwnerRecord(panel)
+	local function Holds(frame)
+		return frame ~= nil and (frame == panel or (panel.flyout ~= nil and frame == panel.flyout))
+	end
+	return {
+		menu = true,
+		blur = function()
+			if panel.Blur then
+				panel.Blur()
+			end
+			panel:Hide()
+		end,
+		isOpen = function()
+			return panel:IsShown()
+		end,
+		isOver = function()
+			return routes.IsCursorOver(panel) or routes.IsCursorOver(panel.flyout)
+		end,
+		contains = function(frame)
+			return Holds(frame) or (frame ~= nil and frame.GetParent ~= nil and Holds(frame:GetParent()))
+		end,
+	}
+end
+
+local function Claim(record)
+	local owner = GogoMenuKitOwner
+	if owner == record then
+		return
+	end
+	if owner and owner.blur then
+		owner.blur()
+	end
+	GogoMenuKitOwner = record
+end
+
+local function Release(record)
+	if GogoMenuKitOwner == record then
+		GogoMenuKitOwner = nil
+	end
+end
+
 local function NewPanel(name, level, strata)
 	local panel = CreateFrame("Frame", name, UIParent)
 	allPanels[#allPanels + 1] = panel
+	local record = OwnerRecord(panel)
+	panel:HookScript("OnShow", function(self)
+		if not self.owner then -- A flyout, whose menu holds it (AddFlyout)
+			Claim(record)
+		end
+	end)
+	panel:HookScript("OnHide", function()
+		Release(record)
+	end)
 	panel:SetFrameStrata(strata or "DIALOG")
 	if level then
 		panel:SetFrameLevel(level)
@@ -192,6 +251,101 @@ end
 
 local OpenSubmenu, CloseSubmenu -- Below, once the rows are laid out
 
+--[[
+	Style Guide → MENUS → Sub-menus: a label opens its flyout once the cursor has rested on it FLYOUT_DELAY, so a
+	sweep down the menu flashes nothing open, or at once on a click. While the cursor heads for an open flyout,
+	inside the triangle from its last point on the label to the flyout's near corners (AIM_PAD past each), the
+	rows it crosses neither light nor close the flyout, until it rests AIM_REST or leaves the triangle. Read
+	from GetCursorPosition once a frame, so a controller's cursor gets it too (Menu-Kit's Menu:AimingAt)
+]]
+local FLYOUT_DELAY = 0.09
+local AIM_PAD = 4
+local AIM_REST = 0.25
+
+local aimWatcher = CreateFrame("Frame")
+aimWatcher:Hide()
+local waitRow, waitStart -- A row the cursor is on that hasn't acted yet: a label waiting, or a row it aimed across
+local aimPanel, aimRow, aimX, aimY -- The panel whose flyout is open, its label, and the cursor's last point on it
+local lastMove, lastX, lastY = 0, nil, nil
+
+local function Side(px, py, ax, ay, bx, by)
+	return (px - bx) * (ay - by) - (ax - bx) * (py - by)
+end
+
+local function InTriangle(px, py, ax, ay, bx, by, cx, cy)
+	-- A flat triangle holds no area, so nothing is inside it, not even the line it lies on
+	if Side(cx, cy, ax, ay, bx, by) == 0 then
+		return false
+	end
+	local d1 = Side(px, py, ax, ay, bx, by)
+	local d2 = Side(px, py, bx, by, cx, cy)
+	local d3 = Side(px, py, cx, cy, ax, ay)
+	local negative = d1 < 0 or d2 < 0 or d3 < 0
+	local positive = d1 > 0 or d2 > 0 or d3 > 0
+	return not (negative and positive)
+end
+
+-- True while the cursor is on its way into panel's open flyout. In screen pixels, as GetCursorPosition reads
+local function Aiming(panel)
+	local flyout = panel.flyout
+	if aimPanel ~= panel or not aimX or not (flyout and flyout:IsShown()) then
+		return false
+	end
+	if GetTime() - lastMove >= AIM_REST then
+		return false
+	end
+	local left, right, top, bottom = flyout:GetLeft(), flyout:GetRight(), flyout:GetTop(), flyout:GetBottom()
+	if not (left and panel:GetLeft()) then
+		return false
+	end
+	local scale = flyout:GetEffectiveScale()
+	local nearX = (left > panel:GetLeft() and left or right) * scale
+	local pad = AIM_PAD * scale
+	local x, y = GetCursorPosition()
+	return InTriangle(x, y, aimX, aimY, nearX, top * scale + pad, nearX, bottom * scale - pad)
+end
+
+-- What hovering a row does once it acts: its hover look, and its flyout opened or another's closed
+local function Enter(row)
+	row.highlight:SetAlpha(1)
+	if row.hover then
+		Dress(row, true)
+	end
+	local panel = row:GetParent()
+	if row.submenu then
+		OpenSubmenu(row)
+	elseif panel.flyout then
+		CloseSubmenu(panel)
+	end
+end
+
+aimWatcher:SetScript("OnUpdate", function()
+	local now = GetTime()
+	local x, y = GetCursorPosition()
+	if not lastX or math.abs(x - lastX) + math.abs(y - lastY) >= 1 then
+		lastMove = now
+	end
+	lastX, lastY = x, y
+	if aimRow and aimRow:IsVisible() and aimRow:IsMouseOver() then
+		aimX, aimY = x, y
+	end
+	local row = waitRow
+	if row then
+		if not (row:IsVisible() and row:IsMouseOver()) then
+			waitRow = nil
+			row.highlight:SetAlpha(1)
+		elseif Aiming(row:GetParent()) then
+			waitStart = now -- A label's wait starts once the aim ends
+		elseif not row.submenu or now - waitStart >= FLYOUT_DELAY then
+			waitRow = nil
+			Enter(row)
+		end
+	end
+	if not waitRow and not (aimPanel and aimPanel.flyout and aimPanel.flyout:IsShown()) then
+		aimWatcher:Hide()
+	end
+end)
+
 local function Row(panel, index)
 	local row = panel.rows[index]
 	if not row then
@@ -222,6 +376,10 @@ local function Row(panel, index)
 			if self.disabled then
 				return
 			elseif self.submenu then
+				if waitRow == self then
+					waitRow = nil
+				end
+				self.highlight:SetAlpha(1)
 				OpenSubmenu(self)
 			elseif self.action then
 				self.action()
@@ -234,18 +392,24 @@ local function Row(panel, index)
 				end
 			end
 		end)
-		-- As a dropdown's: a flyout's label opens it, any other row closes it, its own rows leave it open
+		--[[
+			A flyout's label opens it after FLYOUT_DELAY, any other row closes it at once, its own rows leave it
+			open; a row the cursor crosses on its way into the open flyout waits, unlit, until the aim ends
+		]]
 		row:SetScript("OnEnter", function(self)
-			if self.hover then
-				Dress(self, true)
+			local aiming = Aiming(panel)
+			if not self.submenu and not aiming then
+				Enter(self)
+				return
 			end
-			if self.submenu then
-				OpenSubmenu(self)
-			elseif panel.flyout then
-				CloseSubmenu(panel)
+			if aiming then
+				self.highlight:SetAlpha(0)
 			end
+			waitRow, waitStart = self, GetTime()
+			aimWatcher:Show()
 		end)
 		row:SetScript("OnLeave", function(self)
+			self.highlight:SetAlpha(1)
 			if self.hover then
 				Dress(self, false)
 			end
@@ -475,6 +639,15 @@ function OpenSubmenu(row)
 	PlaceSubmenu(row, owner, flyout)
 	flyout:Show()
 	row:LockHighlight()
+	-- The safe triangle starts from where the cursor is now, if it's on the label
+	if aimRow ~= row then
+		aimPanel, aimRow = owner, row
+		aimX, aimY = nil, nil
+		if row:IsMouseOver() then
+			aimX, aimY = GetCursorPosition()
+		end
+	end
+	aimWatcher:Show()
 end
 
 -- The panel's flyout, the arrow's menu's where none is named
@@ -486,6 +659,9 @@ function CloseSubmenu(owner)
 	if owner.flyout then
 		owner.flyout.name = nil
 		owner.flyout:Hide()
+	end
+	if aimPanel == owner then
+		aimPanel, aimRow, aimX, aimY = nil, nil, nil, nil
 	end
 end
 

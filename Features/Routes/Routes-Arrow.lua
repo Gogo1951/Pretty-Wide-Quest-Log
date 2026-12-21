@@ -9,7 +9,8 @@ local ADDON_NAME, ns = ...
 	The arrow is green while it points within ON_COURSE degrees of straight ahead, yellow out to
 	OFF_COURSE either side, and red beyond, behind the player: which way to turn, at a glance. It turns
 	with the player's facing, and its color follows where they're going: their facing, or while they back
-	up or strafe, the way they're moving (ColorHeading), so closing in backwards isn't red. It points
+	up or strafe, the way they're moving (ColorHeading), so closing in backwards isn't red. It swings to a
+	new direction rather than snapping, and dims while its waypoint is behind (TurnArrow). It points
 	to the next stop, all the way to one that's one place (an NPC, an object, the corpse), and becomes a
 	blue eye that breathes within 10 yards of it, "You're There".
 
@@ -59,6 +60,19 @@ local BREATH_PERIOD = 2.5 -- Seconds for the eye to grow and shrink again
 local BREATH_GROWTH = 0.3 -- How much bigger the eye gets at the top of a breath
 local NEXT_ARROW_SIZE = 32 -- The Next Objective's arrow, left of its lines: half the big one
 local DIM_ALPHA = 0.72 -- What's on the way and what's next, behind what to do here
+--[[
+	The big arrow swings to a new direction rather than snapping, easing off as it nears it, the same at any
+	frame rate: TURN_EASE is how fast, and within TURN_SETTLED radians it's there
+]]
+local TURN_EASE = 18
+local TURN_SETTLED = 0.001
+--[[
+	The big arrow dims to BEHIND_ALPHA once its waypoint is more than BEHIND_SHOW degrees from where the player
+	is going, and stays dim until it's back within BEHIND_KEEP, so turning on the spot doesn't flicker it
+]]
+local BEHIND_SHOW = 120
+local BEHIND_KEEP = 100
+local BEHIND_ALPHA = 0.4
 local SPACE = ns.LAYOUT.SPACE
 
 local Survey = routes.ArrowSurvey
@@ -281,6 +295,40 @@ local function Shade(turn)
 	return Mix("ARROW_TURN", "ARROW_WRONG_WAY", Across(degrees, OFF_COURSE))
 end
 
+local shownTurn -- The big arrow's turn as drawn, easing toward where it points; nil starts it there
+local behind = false -- Whether the big arrow is dimmed for its waypoint being behind
+
+-- Angle from -pi to pi
+local function Wrap(angle)
+	return (angle + math.pi) % (2 * math.pi) - math.pi
+end
+
+--[[
+	Turns the big arrow toward turn (radians off facing) over elapsed seconds, colors it by colorTurn (off where
+	the player is going), and dims it while that's behind
+]]
+local function TurnArrow(turn, colorTurn, elapsed)
+	local delta = shownTurn and Wrap(turn - shownTurn)
+	if delta and math.abs(delta) > TURN_SETTLED then
+		shownTurn = shownTurn + delta * (1 - math.exp(-TURN_EASE * elapsed))
+	else
+		shownTurn = turn
+	end
+	arrow:SetRotation(shownTurn)
+	arrow:SetVertexColor(Shade(colorTurn))
+	local degrees = math.abs(math.deg(Wrap(colorTurn)))
+	behind = degrees > BEHIND_SHOW or (behind and degrees >= BEHIND_KEEP)
+	arrow:SetAlpha(behind and BEHIND_ALPHA or 1)
+end
+
+-- The eye, or no arrow: the next arrow starts where it points, undimmed
+local function ResetTurn()
+	if shownTurn or behind then
+		shownTurn, behind = nil, false
+		arrow:SetAlpha(1)
+	end
+end
+
 -- Where the player was, the last SAMPLES notes, a ring with sampleHead the newest
 local sampleTimes, sampleX, sampleY = {}, {}, {}
 local sampleHead, sampleInstance, lastSample = 0, nil, 0
@@ -403,7 +451,7 @@ end
 	Objective, where the group goes once together. Nothing is at the arrow to ignore: right-click does nothing
 	and the menu's Ignore Current Objectives row is gray (routes.IgnoreArrowObjective)
 ]]
-local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing)
+local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing, elapsed)
 	local nextStop = routes.Settings().showNextObjective and (here or destination) or nil
 	routes.arrowTarget = nil
 	if survey or meet ~= listedMeet or nextStop ~= listedNext then
@@ -417,6 +465,7 @@ local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instanc
 	end
 	if not (hereBeDragons and x and facing and instance == meet.instance) then
 		arrow:Hide()
+		ResetTurn()
 		away:Hide()
 		distance:SetText("")
 		HideLittleArrows()
@@ -432,8 +481,7 @@ local function PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instanc
 	if not angle then
 		return
 	end
-	arrow:SetRotation(angle - facing)
-	arrow:SetVertexColor(Shade(angle - heading))
+	TurnArrow(angle - facing, angle - heading, elapsed)
 	if rewrite then
 		distance:SetText(routes.Settings().showDistance and routes.YardsText(yards) or "")
 		distance:SetTextColor(ns.GetColorRGB("HELP"))
@@ -499,6 +547,7 @@ local function PointInDungeon(questIDs, rewrite)
 	end
 	away:Hide()
 	HideLittleArrows()
+	ResetTurn()
 	arrow:Show()
 	if not showingEye then
 		showingEye = true
@@ -523,6 +572,7 @@ local function Point(self, elapsed)
 	if sinceTurn < TURN_INTERVAL then
 		return
 	end
+	local turnElapsed = sinceTurn
 	sinceTurn = 0
 	local rewrite = sinceText >= TEXT_INTERVAL
 	if rewrite then
@@ -548,6 +598,7 @@ local function Point(self, elapsed)
 			nextShown = routes.ListArrowQuests(nil, nil, nil, nil, nil)
 		end
 		arrow:Hide()
+		ResetTurn()
 		away:Hide()
 		distance:SetText("")
 		HideLittleArrows()
@@ -569,7 +620,7 @@ local function Point(self, elapsed)
 	end
 	destination = destination or (not here and stop) or nil
 	if meet then
-		return PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing)
+		return PointToMember(meet, survey, rewrite, hereBeDragons, x, y, instance, facing, turnElapsed)
 	end
 
 	--[[
@@ -590,6 +641,7 @@ local function Point(self, elapsed)
 	end
 	if not located then
 		arrow:Hide()
+		ResetTurn()
 		distance:SetText("")
 		away:SetShown(x ~= nil and instance ~= stop.instance)
 		HideLittleArrows()
@@ -659,6 +711,7 @@ local function Point(self, elapsed)
 	end
 	if eye then
 		-- An eye in the add-on's blue, upright as there's nowhere left to point, breathing
+		ResetTurn()
 		local breath = (1 - math.cos(2 * math.pi * GetTime() / BREATH_PERIOD)) / 2
 		local size = ARROW_SIZE * (1 + BREATH_GROWTH * breath)
 		arrow:SetSize(size, size)
@@ -677,8 +730,7 @@ local function Point(self, elapsed)
 
 	-- Pointing, at an area from outside it, or to a place; a corpse is reached from within its radius
 	local arrived = view.corpse and yards <= view.radius
-	arrow:SetRotation(angle - facing)
-	arrow:SetVertexColor(Shade(angle - heading))
+	TurnArrow(angle - facing, angle - heading, turnElapsed)
 	if rewrite then
 		local yardsText = routes.Settings().showDistance and routes.YardsText(yards) or ""
 		distance:SetText(arrived and L["ROUTES_ARRIVED"] or yardsText)
@@ -694,7 +746,8 @@ frame:SetScript("OnUpdate", Point)
 
 --[[
 	In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer.
-	A dungeon or raid with quests left in it isn't away: the eye lists them (PointInDungeon)
+	Hide in Instances gives way inside a dungeon or raid with quests left in it, where the eye lists them
+	(PointInDungeon); Hide in Raid Groups doesn't
 ]]
 local function IsAway(settings)
 	return routes.IsOnTaxi()
@@ -752,6 +805,7 @@ local function Refresh()
 	frame:SetShown(shown)
 	if not shown then
 		routes.arrowTarget = nil
+		ResetTurn()
 		if settings.showArrow then
 			RecheckInDungeon(Refresh)
 		end

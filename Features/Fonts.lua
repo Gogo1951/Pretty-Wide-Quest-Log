@@ -13,7 +13,7 @@ local L = ns.L
 ]]
 
 --[[
-	list: the quest list's rows. details: the quest log's details on the parchment. dialogue: the quest
+	list: the quest list's rows. details: the quest log window's details pane. dialogue: the quest
 	giver and gossip windows' text, while the quest giver window cleanup is on. window: the quest log
 	window's own lines, its title, quest count and Turn-In line
 ]]

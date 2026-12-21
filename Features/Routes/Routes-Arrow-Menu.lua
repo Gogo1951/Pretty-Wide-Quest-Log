@@ -18,6 +18,7 @@ local menu, submenu = panels.menu, panels.submenu
 local Fill, OpenSubmenu, CloseSubmenu = panels.Fill, panels.OpenSubmenu, panels.CloseSubmenu
 
 local CLOSE_DELAY = 0.4 --Seconds the menu stays once the cursor leaves it and the arrow, forgiving a slip
+local UNENGAGED_CLOSE = 0.2 -- Instead, for a menu a rest opened that the cursor never moved onto
 local REFRESH_INTERVAL = 0.5 -- Seconds between checks for its rows changing
 
 --------------------------------------------------------------------------------
@@ -417,12 +418,14 @@ end
 	The arrow takes focus as Good to Go's Buff Duty window does. Inactive, hovering it opens nothing. A rest on
 	it (routes.OpenOnRest) or a Left-Click that wasn't a drag (Routes-Arrow.lua) makes it active, and an
 	Options line shows under its list; the line opens the menu beside it on a rest, or at once on a click. It
-	goes inactive CLOSE_DELAY after the cursor leaves the arrow, the line and the menu, as it hides, and as
-	combat starts (Routes-Arrow-Menu-Panel.lua), taking the line and the menu with it
+	goes inactive CLOSE_DELAY after the cursor leaves the arrow, the line and the menu (UNENGAGED_CLOSE when a
+	rest opened the menu and the cursor never moved onto it), as it hides, and as combat starts
+	(Routes-Arrow-Menu-Panel.lua), taking the line and the menu with it
 ]]
 local arrow = routes.arrowFrame
 local optionsLine = panels.AddOptionsLine(arrow, OPTIONS)
 local active, lastOver, sinceRefresh = false, 0, 0
+local rested, engaged = false, false -- A rest opened the menu; the cursor has been on it since
 
 -- Under the list, its label lined up with the list's left edge and its arrow with the counts' right
 local function PlaceOptionsLine()
@@ -461,7 +464,13 @@ end
 
 menu:HookScript("OnHide", function()
 	optionsLine:UnlockHighlight()
+	rested, engaged = false, false
 end)
+
+-- Another add-on's menu opening makes the arrow inactive too, as combat does (Routes-Arrow-Menu-Panel.lua)
+menu.Blur = function()
+	routes.BlurArrow()
+end
 
 function routes.ActivateArrow()
 	lastOver = GetTime()
@@ -498,11 +507,17 @@ end
 
 optionsLine:SetScript("OnEnter", function(self)
 	if not menu:IsShown() then
-		routes.OpenOnRest(self, ShowMenu)
+		routes.OpenOnRest(self, function()
+			local wasShown = menu:IsShown()
+			ShowMenu()
+			rested = not wasShown and menu:IsShown()
+		end)
 	end
 end)
+-- A press opens it at once through the rest's watch, so the click after it marks it as clicked open
 optionsLine:SetScript("OnClick", function(self)
 	routes.CancelRest(self)
+	rested = false
 	ShowMenu()
 end)
 
@@ -517,15 +532,14 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
 	PlaceOptionsLine() -- The list grows and shrinks as the player works
 	local now = GetTime()
 	-- Read from the cursor's position, so a controller's on-screen cursor keeps it active too
-	if
-		routes.IsMouseOverArrow()
-		or routes.IsCursorOver(optionsLine)
-		or routes.IsCursorOver(menu)
-		or routes.IsCursorOver(submenu)
-		or arrow.moving
-	then
+	local onMenu = routes.IsCursorOver(menu) or routes.IsCursorOver(submenu)
+	if onMenu then
+		engaged = true
+	end
+	local delay = (rested and not engaged) and UNENGAGED_CLOSE or CLOSE_DELAY
+	if onMenu or routes.IsMouseOverArrow() or routes.IsCursorOver(optionsLine) or arrow.moving then
 		lastOver = now
-	elseif now - lastOver > CLOSE_DELAY then
+	elseif now - lastOver > delay then
 		routes.BlurArrow()
 		return
 	end

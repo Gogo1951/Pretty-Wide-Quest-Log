@@ -1,8 +1,8 @@
 local _, ns = ...
 
 --[[
-	Every client: who in the group needs a quest shared, for Share Quests, the dungeon share and the Zone
-	Share Offer to leave out those who have it, and on the quest ID clients, sharing one quest
+	Every client: who in the group needs a quest shared, for Share Quests, the dungeon share and Share
+	Quests You Pick Up to leave out those who have it, and on the quest ID clients, sharing one quest
 ]]
 
 --------------------------------------------------------------------------------

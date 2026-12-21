@@ -47,38 +47,6 @@ function routes.SetArrowPoint(point)
 end
 
 --[[
-	MIGRATION (remove after 2026-12-17): Lowest Quest Level went from difficulty colors (localQuestLevel) to
-	levels below the player (lowestQuestLevel), so the old one is dropped from the profile
-]]
-local function DropQuestColorSetting()
-	ns.db.profile.routes.localQuestLevel = nil
-end
-
---[[
-	MIGRATION (remove after 2026-12-17): What to Route's Plan Ahead (planAhead) replaced the Predictive
-	Questing Routes and Local Available Quests switches (predictiveRoutes, showLocalQuests), and its Quest
-	Types to Pick Up Along the Route boxes the escort and other-zone choices (localEscortQuests,
-	localOtherZoneQuests). Predictive on is Plan Ahead; Local Available Quests off, Your Quests Only. An
-	escort or other-zone choice of "route" checks its box; "map" and "off" leave it unchecked, a gray marker
-]]
-local function MoveWhatToRouteSettings()
-	local settings = ns.db.profile.routes
-	if settings.predictiveRoutes == true then
-		settings.planAhead = "zone"
-	elseif settings.showLocalQuests == false then
-		settings.planAhead = "yours"
-	end
-	if settings.localEscortQuests == "route" then
-		settings.pickUpEscort = true
-	end
-	if settings.localOtherZoneQuests == "route" then
-		settings.pickUpOtherZone = true
-	end
-	settings.predictiveRoutes, settings.showLocalQuests = nil, nil
-	settings.localEscortQuests, settings.localOtherZoneQuests = nil, nil
-end
-
---[[
 	MIGRATION (remove after 2026-12-25): Route Focus's Easiest First ("easiest") is gone, so a profile that
 	chose it gets Fastest Clear, the default
 ]]
@@ -315,8 +283,6 @@ end
 -- Events arrive through Core's dispatcher (Core.lua's EVENTS, owner "routes"); the planner's are in Routes-Planner.lua
 
 function routes:OnPlayerLogin()
-	DropQuestColorSetting() -- MIGRATION (remove after 2026-12-17)
-	MoveWhatToRouteSettings() -- MIGRATION (remove after 2026-12-17)
 	DropEasiestFirst() -- MIGRATION (remove after 2026-12-25)
 	DropSavedRoutes() -- MIGRATION (remove after 2027-01-16)
 	for _, handler in ipairs(routes.loginHandlers) do

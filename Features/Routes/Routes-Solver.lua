@@ -53,10 +53,13 @@ local CAMP_SPAN = 200 -- Yards apart two places in a row can be and still be one
 	A flight takes time too, counted as the yards that time would walk: about 10 seconds at the flight
 	masters, and the flight itself at about a third of the time walking straight there would take (a
 	taxi's ~30 yards a second along a path longer than the straight line, against 7 running). Counted as
-	free, a flight from where the player lands looked like no cost at all, so the route flew straight back
+	free, a flight from where the player lands looked like no cost at all, so the route flew straight back.
+	A flight some character has taken counts for the seconds it took instead (flight.flown,
+	Routes-Flights.lua), at RUN_SPEED
 ]]
 local FLIGHT_FIXED = 70 -- Yards a flight counts for at the flight masters, whatever its length
 local FLIGHT_SHARE = 0.3 -- And for each yard between the two flight masters
+local RUN_SPEED = 7 -- Yards a second running, for a timed flight's seconds
 
 local sqrt = math.sqrt
 
@@ -98,7 +101,7 @@ end
 
 --[[
 	A leg flown: the walk to the nearest flight master, the flight to the known one nearest the end, and the
-	walk from there, with the flight's own time (FLIGHT_FIXED, FLIGHT_SHARE). Returns its yards and the two
+	walk from there, with the flight's own time (FLIGHT_FIXED, and FLIGHT_SHARE or its timed seconds). Returns its yards and the two
 	flight masters by index, or nothing where it can't be flown
 ]]
 local function FlownYards(a, b)
@@ -107,8 +110,15 @@ local function FlownYards(a, b)
 	if not CanFly(from, to) then
 		return nil
 	end
-	local dx, dy = flights[from].x - flights[to].x, flights[from].y - flights[to].y
-	return fromYards + toYards + FLIGHT_FIXED + FLIGHT_SHARE * sqrt(dx * dx + dy * dy), from, to
+	local seconds = flights[from].flown and flights[from].flown[flights[to].npcID]
+	local flight
+	if seconds then
+		flight = RUN_SPEED * seconds
+	else
+		local dx, dy = flights[from].x - flights[to].x, flights[from].y - flights[to].y
+		flight = FLIGHT_SHARE * sqrt(dx * dx + dy * dy)
+	end
+	return fromYards + toYards + FLIGHT_FIXED + flight, from, to
 end
 
 -- What a leg costs: its yards, walked or partly flown, plus a share of TRIP_COST for setting off somewhere else

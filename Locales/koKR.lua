@@ -702,7 +702,7 @@ L["ROUTES_DRAG_MOVE"] = "퀘스트 화살표 이동"
 L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "이 경유지 무시"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "이 목표 무시"
-L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "경로에 되돌리기"
+L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "경로에 다시 넣기"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "경로에 추가"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off

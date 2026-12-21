@@ -153,3 +153,9 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Why:** It sent players away from work they stood in to fetch quests elsewhere and come back, and pushed whole camps like the Witchwing harpies to the end of the route.
 
 ## Tabled
+
+### Real walking paths from Shortest Path Forever
+
+- **Idea:** With Shortest Path Forever installed, ask it for the real walk between waypoints, so the map line bends around cliffs, lifts and cave mouths and the route order counts the real walk.
+- **Answer:** Not for now. Built and taken out on 2026-12-21.
+- **Why:** In limited play testing it made little difference. An offline test on 8 quest sets in Mulgore, Thunder Bluff and Thousand Needles agreed: asking only for the legs already on the route saved 0–7% walking, made 3 of the 8 routes longer and reshuffled them several times. Asking for every walk up front first would save about 8–12% (15–20% around mesas), but the walk call can't ride lifts and doesn't cover the leg from the player. Its code is GPL-3, so only its in-game API may be called, never copied.

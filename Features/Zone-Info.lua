@@ -30,7 +30,7 @@ ns.AddWideQuestLogPart(function()
 	local questMap = ns.questMap
 	local data = ns.zoneInfoData
 
-	local ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT -- Every row, the headings and Ask for Shares too
+	local ROW_HEIGHT = LAYOUT.QUEST_ROW_HEIGHT -- Every row, the headings too
 	local ICON_SIZE = 16 -- A zone's +/-, the tracking mark and the party icon, in the list's check column
 	local ITEM_ICON_SIZE = 20
 	--[[
@@ -39,7 +39,7 @@ ns.AddWideQuestLogPart(function()
 	]]
 	local MARGIN = SPACE.GROUP
 	local SECTION_GAP = SPACE.GROUP
-	local ROW_TEXT_IN = SPACE.LINE
+	local ROW_TEXT_IN = SPACE.NEAR
 	local ASK_BUTTON_HEIGHT = LAYOUT.TOOLBAR_CONTROL_HEIGHT -- The toolbar's buttons'
 	local ASK_BUTTON_PADDING = SPACE.GROUP -- Each side of its text
 	local TOP_IN = MARGIN - SPACE.NEAR -- A heading's own SPACE.NEAR above its text makes up MARGIN under the map
@@ -205,7 +205,8 @@ ns.AddWideQuestLogPart(function()
 	--------------------------------------------------------------------------------
 
 	--[[
-		What follows a row's left edge: the check column ROW_TEXT_IN in, as the quest list's, with a zone's
+		What follows a row's left edge: the check column ROW_TEXT_IN in, as every window's lines sit under a
+		heading (Style Guide → WINDOWS), with a zone's
 		+/- or the tracking mark in it, or an item's bigger icon, and the text just after
 	]]
 	local QUEST_TEXT_X = ROW_TEXT_IN + ICON_SIZE + LAYOUT.CHECK_GAP

@@ -11,7 +11,7 @@ local GetColor = ns.GetColor
 	A line at the left end of the bottom line, under the quest list, totaling the XP and gold waiting in
 	quests ready to turn in (just the gold at the level cap, where quest XP stops). Both come
 	from Questie's quest data (its QuestXP module), so the line is hidden while Questie isn't loaded.
-	Hovering it lists each quest under its zone
+	A rest on it or a Left-Click opens a menu listing each quest under its zone
 ]]
 local questXP
 local function QuestieXP()
@@ -27,7 +27,7 @@ end
 
 local CoinText = ns.GetCoinTextureString
 
--- A tooltip row's rewards, "12,345 XP / 5g 12s", leaving out either side that's zero
+-- A menu row's rewards, "12,345 XP / 5g 12s", leaving out either side that's zero
 local function RewardText(xp, money)
 	local parts = {}
 	if xp > 0 then
@@ -85,50 +85,81 @@ local function SummaryText(xp, money)
 end
 
 --[[
-	The list is long and opens over the quest text, so it gets a tooltip of its own with a solid
-	background, set after each Show since showing restores the see-through style
+	The list opens as a menu on the Quest Arrow menu's plate (Style Guide → MENUS), 2 points under the line,
+	once the cursor rests on the line or on a Left-Click: "Ready to Turn In … PWQL", each zone in gold, and
+	under it each quest in its level color with its rewards. A quest's row shows it in the log. The menu
+	closes once the window hides, or MENU_CLOSE_DELAY after the cursor has left it and the line. Made on first
+	use, as Routes loads after this file
 ]]
-local turnInTooltip = CreateFrame("GameTooltip", "PrettyWideQuestLogTurnInTooltip", UIParent, "GameTooltipTemplate")
+local MENU_CLOSE_DELAY = 0.4
+local turnInMenu, menuOver, menuLine = nil, 0, nil
 
-local function MakeOpaque(tooltip)
-	local nineSlice = tooltip.NineSlice
-	if nineSlice and nineSlice.GetCenterColor then
-		local r, g, b = nineSlice:GetCenterColor()
-		nineSlice:SetCenterColor(r, g, b, 1)
+local function TurnInMenu()
+	if turnInMenu then
+		return turnInMenu
 	end
-	local backdrop = tooltip.backdrop -- A skin's own backdrop, such as ElvUI's
-	if backdrop and backdrop.GetBackdropColor then
-		local r, g, b = backdrop:GetBackdropColor()
-		backdrop:SetBackdropColor(r, g, b, 1)
+	turnInMenu = ns.routes.arrowMenuPanels.NewPanel("PrettyWideQuestLogTurnInMenu", nil, "FULLSCREEN_DIALOG")
+	turnInMenu.OnAction = function()
+		turnInMenu:Hide()
 	end
+	turnInMenu:SetScript("OnUpdate", function(self)
+		if not (menuLine and menuLine:IsVisible()) then
+			self:Hide()
+		elseif ns.routes.IsCursorOver(self) or ns.routes.IsCursorOver(menuLine) then
+			menuOver = GetTime()
+		elseif GetTime() - menuOver > MENU_CLOSE_DELAY then
+			self:Hide()
+		end
+	end)
+	return turnInMenu
 end
 
-local function ShowTurnInTooltip(self)
-	turnInTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-	turnInTooltip:AddLine(L["TURN_IN_TOOLTIP"])
-	local red, green, blue = ns.GetColorRGB("TEXT")
-	for _, zone in ipairs(self.zones) do
-		turnInTooltip:AddLine(" ")
-		turnInTooltip:AddLine(zone.name, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+local function MenuEntries(line)
+	local entries = {
+		{ kind = "header", left = L["TURN_IN_TOOLTIP"], right = L["ADDON_SHORT_NAME"], rightColor = "MUTED" },
+		{ kind = "spacer" },
+	}
+	for _, zone in ipairs(line.zones) do
+		entries[#entries + 1] = { kind = "section", left = zone.name }
 		for _, quest in ipairs(zone.quests) do
-			turnInTooltip:AddDoubleLine(
-				quest.title,
-				RewardText(quest.xp, quest.money),
-				red,
-				green,
-				blue,
-				red,
-				green,
-				blue
-			)
+			local questID = quest.questID
+			local tagID, isElite = ns.GetQuestTagByID(questID)
+			local color = ns.QuestColor(questID, quest.level)
+			entries[#entries + 1] = {
+				kind = "action",
+				left = ns.QuestListTitle(quest.level, quest.title, ns.QuestSuffix(tagID, isElite)),
+				leftColor = { color.r, color.g, color.b },
+				right = RewardText(quest.xp, quest.money),
+				rightColor = "VALUE",
+				action = function()
+					ns.ShowQuest(questID)
+				end,
+			}
 		end
 	end
-	turnInTooltip:Show()
-	MakeOpaque(turnInTooltip)
+	return entries
 end
 
-local function HideTurnInTooltip()
-	turnInTooltip:Hide()
+local function FillMenu(line)
+	local panels = ns.routes.arrowMenuPanels
+	local entries = MenuEntries(line)
+	panels.Fill(TurnInMenu(), entries, panels.EntriesKey(entries))
+end
+
+local function OpenMenu(line)
+	local panel = TurnInMenu()
+	menuLine, menuOver = line, GetTime()
+	panel.shownKey = nil
+	FillMenu(line)
+	panel:ClearAllPoints()
+	panel:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -LAYOUT.SPACE.TIGHT)
+	panel:Show()
+end
+
+local function CloseMenu()
+	if turnInMenu then
+		turnInMenu:Hide()
+	end
 end
 
 -- Returns the line, at the left end of the bottom line; fill it with ns.UpdateTurnInLine
@@ -138,8 +169,18 @@ function ns.CreateTurnInLine(parent)
 	line.Text:SetFontObject(ns.AreaFont("window", "GameFontNormalSmall"))
 	line.Text:SetPoint("LEFT")
 	line:SetPoint("LEFT", parent, "BOTTOMLEFT", LAYOUT.BOTTOM_LINE_INSET, LAYOUT.BUTTON_Y)
-	line:SetScript("OnEnter", ShowTurnInTooltip)
-	line:SetScript("OnLeave", HideTurnInTooltip)
+	line:SetScript("OnEnter", function(self)
+		if turnInMenu and turnInMenu:IsShown() then
+			menuOver = GetTime()
+			return
+		end
+		ns.routes.OpenOnRest(self, function()
+			OpenMenu(self)
+		end)
+	end)
+	line:SetScript("OnLeave", function(self)
+		ns.routes.CancelRest(self)
+	end)
 	line:Hide()
 	return line
 end
@@ -154,6 +195,7 @@ function ns.UpdateTurnInLine(line, readyQuests)
 	local source = QuestieXP()
 	if not source or #readyQuests == 0 then
 		line:Hide()
+		CloseMenu()
 		return
 	end
 	local atCap = UnitLevel("player") >= GetMaxPlayerLevel()
@@ -176,17 +218,27 @@ function ns.UpdateTurnInLine(line, readyQuests)
 				zoneByName[name] = zone
 				zones[#zones + 1] = zone
 			end
-			zone.quests[#zone.quests + 1] = { title = ready.title, xp = xp, money = money }
+			zone.quests[#zone.quests + 1] = {
+				questID = ready.questID,
+				level = ready.difficultyLevel or ready.level,
+				title = ready.title,
+				xp = xp,
+				money = money,
+			}
 		end
 	end
 	if #zones == 0 then
 		line:Hide()
+		CloseMenu()
 		return
 	end
 	line.zones = zones
 	line.Text:SetText(SummaryText(totalXP, totalMoney))
 	line:SetSize(line.Text:GetStringWidth(), line.Text:GetStringHeight())
 	line:Show()
+	if turnInMenu and turnInMenu:IsShown() and menuLine == line then
+		FillMenu(line)
+	end
 end
 
 --[[

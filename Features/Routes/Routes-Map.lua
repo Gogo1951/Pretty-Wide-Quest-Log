@@ -353,7 +353,7 @@ local function DrawRoute(map, mapID, textures)
 		local pin = map:AcquirePin(LINE_TEMPLATE)
 		if not pin.legs then
 			Mixin(pin, linePinMixin)
-			pin.legs, pin.positions = {}, {}
+			pin.legs, pin.flightLegs, pin.positions = {}, {}, {}
 			pin:SetScript("OnUpdate", OnLinePinUpdate)
 		end
 		pin:UseFrameLevelType(LINE_LEVEL)

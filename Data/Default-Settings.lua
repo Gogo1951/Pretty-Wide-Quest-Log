@@ -102,6 +102,7 @@ ns.DATABASE_DEFAULTS = {
 	global = {
 		scale = 1,
 		mapScale = 1,
+		routesFlownSeconds = {}, -- Seconds each flight took, by the flight master flown from, then the one landed at, by NPC ID: every character's flights (Routes-Flights.lua)
 	},
 	char = {
 		routesIgnored = {}, -- The Quest Arrow's ignores of the character's own objectives, by task key, until the zone is reset
