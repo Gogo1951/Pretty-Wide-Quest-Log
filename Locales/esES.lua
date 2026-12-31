@@ -264,8 +264,14 @@ L["QUEST_ID"] = "ID de misión %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Se vende por más que el resto de estas recompensas."
 L["REWARD_HONOR"] = "Honor:"
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "Recompensas posibles:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Cadena de misiones (%d de %d)"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s (%d de %d)"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "Entregada"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "Las misiones diarias se reinician en %s."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -300,7 +306,7 @@ L["ZONE_INFO_GIVER"] = "La ofrece %s"
 L["ZONE_INFO_GIVER_PLACE"] = "%s en %s"
 L["ZONE_INFO_SHAREABLE"] = "Compartible"
 L["ZONE_INFO_NOT_SHAREABLE"] = "No compartible"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Necesario para"
 L["ZONE_INFO_LINK_ITEM"] = "Enlazar en el chat"
 L["ZONE_INFO_IN_BAGS"] = "En tus bolsas"
@@ -309,7 +315,7 @@ L["ZONE_INFO_MENU_QUEST"] = "Esta misión"
 L["ZONE_INFO_MENU_HERE"] = "Donde estás"
 L["ZONE_INFO_MENU_LOG"] = "Tus misiones"
 L["ZONE_INFO_MENU_AVAILABLE"] = "Más misiones para ti"
-L["ZONE_INFO_NO_QUESTS"] = "No hay misiones de otras zonas que recoger para aquí."
+L["ZONE_INFO_NO_QUESTS"] = "No hay misiones que recoger en otras zonas."
 L["ZONE_INFO_NO_ITEMS"] = "Nada que comprar ni llevar."
 L["ZONE_INFO_WORKING"] = "Leyendo misiones..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -424,7 +430,7 @@ L["ROUTES_GROUP_TURN_IN"] = "Entregar misión"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Entregar misión más adelante"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "Busca a %s"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "1 punto de ruta más"
 L["ROUTES_MORE_WAYPOINTS"] = "%d puntos de ruta más"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -434,8 +440,9 @@ L["ROUTES_CLICK_DRAG"] = "Arrastrar"
 L["ROUTES_CLICK_RIGHT"] = "Clic derecho"
 L["ROUTES_CLICK_LEFT"] = "Clic izquierdo"
 L["ROUTES_CLICK_MIDDLE"] = "Clic central"
-L["ROUTES_CLICK"] = "Clic"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s o %s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usar objeto"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Usar objeto de misión"
@@ -444,13 +451,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Ignorar este punto de ruta"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Ignorar este objetivo"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Restaurar en la ruta"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Añadir a la ruta"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "Quitar de la ruta"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Restablecer esta zona"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Mostrar la ruta completa"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "Misiones rojas disponibles"
@@ -470,8 +477,7 @@ L["ROUTES_SKIPPED"] = "Ignorando %s hasta que restablezcas la zona."
 L["ROUTES_SKIPPED_LIST"] = "Ignorando lo siguiente hasta que restablezcas la zona."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalculando la ruta..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "Ruta y objetivos"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] = "Si se ocultan, se muestran en su lugar los iconos propios de Questie."
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
 L["ROUTES_MAP_ZONE_MAPS"] = "Mapas de zona"

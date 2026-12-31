@@ -42,6 +42,11 @@ local function IsTurnInOn()
 	return profile.enableAutomation and profile.autoTurnIn and not heldOff
 end
 
+-- Automation switched off (ns.ApplyFeatureEvents, Core.lua): a Shift held before then doesn't count once it's back on
+function questGiverAuto.OnSwitchedOff()
+	heldOff = false
+end
+
 local function EndIfClosed()
 	local questShown = QuestFrame and QuestFrame:IsShown()
 	local gossipShown = GossipFrame and GossipFrame:IsShown()
@@ -119,13 +124,12 @@ local function IsQuestOpen()
 end
 
 local TRADE_GOODS_CLASS = Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods or 7
-local ItemInfoInstant = C_Item and C_Item.GetItemInfoInstant or _G.GetItemInfoInstant
 
 -- Whether the open quest takes a crafting material (cloth, leather, ore, herbs), by the item's class. Diagnostic Tools' Quest Log Context reads it too
 function questGiverAuto.TakesTradeGoods()
 	for index = 1, GetNumQuestItems() or 0 do
 		local link = GetQuestItemLink("required", index)
-		if link and select(6, ItemInfoInstant(link)) == TRADE_GOODS_CLASS then
+		if link and select(6, C_Item.GetItemInfoInstant(link)) == TRADE_GOODS_CLASS then
 			return true
 		end
 	end

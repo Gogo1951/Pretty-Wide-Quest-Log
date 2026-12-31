@@ -26,7 +26,8 @@ ns.Version = GetVersion()
 	every handler, in this order.
 	Feature files define the handlers; an event is registered only once a loaded file defines one of its
 	handlers, so a client never registers an event only another client's files use, and an event the client
-	doesn't have is skipped. ns.EVENT_NAMES lists what was actually registered.
+	doesn't have is skipped. ns.EVENT_NAMES lists every one the client took, those a feature switched off
+	leaves unregistered (ns.ApplyFeatureEvents) too.
 ]]
 local EVENTS = {
 	{ "ADDON_LOADED", "OnAddonLoaded" },
@@ -36,6 +37,7 @@ local EVENTS = {
 	{ "QUEST_ACCEPTED", "OnQuestAccepted" },
 	{ "QUEST_REMOVED", "OnQuestRemoved" },
 	{ "QUEST_TURNED_IN", "OnQuestTurnedIn" },
+	{ "QUEST_DATA_LOAD_RESULT", "OnQuestDataLoadResult" },
 	{ "UNIT_QUEST_LOG_CHANGED", "OnUnitQuestLogChanged" },
 	{ "GROUP_ROSTER_UPDATE", "OnGroupRosterUpdate" },
 	{ "PLAYER_LEVEL_UP", "OnPlayerLevelUp" },
@@ -111,6 +113,9 @@ local EVENTS = {
 	{ "QUEST_FINISHED", "OnQuestFinished", "questGiverAuto" },
 }
 
+-- The profile switch an EVENTS owner needs on; an event nothing else handles is unregistered while it's off
+local OWNER_SWITCHES = { questGiverAuto = "enableAutomation" }
+
 local EVENT_HANDLERS = {}
 for _, event in ipairs(EVENTS) do
 	EVENT_HANDLERS[event[1]] = EVENT_HANDLERS[event[1]] or {}
@@ -149,15 +154,15 @@ end)
 
 --[[
 	Each event once. One this client doesn't have errors as it's registered, so it's skipped, as Questie
-	does for QUEST_WATCH_LIST_CHANGED
+	does for QUEST_WATCH_LIST_CHANGED. triedEvents holds whether the client took each
 ]]
 local triedEvents = {}
 local function RegisterEvent(event)
-	if triedEvents[event] then
+	if triedEvents[event] ~= nil then
 		return
 	end
-	triedEvents[event] = true
-	if pcall(eventFrame.RegisterEvent, eventFrame, event) then
+	triedEvents[event] = pcall(eventFrame.RegisterEvent, eventFrame, event)
+	if triedEvents[event] then
 		ns.EVENT_NAMES[#ns.EVENT_NAMES + 1] = event
 	end
 end
@@ -171,6 +176,46 @@ local function RegisterLoadedEvents()
 			RegisterEvent(event[1])
 		end
 	end
+end
+
+-- Whether any of an event's rows wants it now: one whose owner needs no switch, or whose switch is on
+local function IsEventWanted(event)
+	for _, row in ipairs(EVENT_HANDLERS[event]) do
+		local switch = OWNER_SWITCHES[row[3]]
+		if not switch or ns.db.profile[switch] then
+			return true
+		end
+	end
+	return false
+end
+
+--[[
+	Registers the events only a switched feature handles while its switch is on, and unregisters them while
+	it's off, once the saved settings load and on every switch and profile change. An owner switched off drops
+	what it holds (its OnSwitchedOff)
+]]
+function ns.ApplyFeatureEvents()
+	for ownerKey, switch in pairs(OWNER_SWITCHES) do
+		for _, row in ipairs(EVENTS) do
+			local event = row[1]
+			if row[3] == ownerKey and triedEvents[event] then
+				if IsEventWanted(event) then
+					eventFrame:RegisterEvent(event)
+				else
+					eventFrame:UnregisterEvent(event)
+				end
+			end
+		end
+		local owner = ns[ownerKey]
+		if owner and owner.OnSwitchedOff and not ns.db.profile[switch] then
+			owner.OnSwitchedOff()
+		end
+	end
+end
+
+-- For Quest Log Context (Diagnostics/Manifests.lua): whether an event is registered now
+function ns.IsListeningFor(event)
+	return (eventFrame:IsEventRegistered(event))
 end
 
 --------------------------------------------------------------------------------
@@ -199,6 +244,7 @@ end
 --------------------------------------------------------------------------------
 
 function ns:ApplyProfile()
+	ns.ApplyFeatureEvents()
 	ns.SyncFonts()
 	ns.ApplyQuestGiverCleanup()
 	if ns.wideQuestLogActive then
@@ -381,6 +427,7 @@ function ns:OnAddonLoaded(name)
 	]]
 	ns.RegisterOptionsPanels()
 	RegisterLoadedEvents()
+	ns.ApplyFeatureEvents()
 
 	StartWideQuestLog()
 	-- Zone Info under the map, built before the saved settings (Zone-Info.lua)

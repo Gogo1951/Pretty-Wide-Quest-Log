@@ -4,7 +4,8 @@ local Kit = ns.OptionsKit
 
 --[[
 	The Automation panel: what the add-on clicks for the player at a quest giver (Quest-Giver-Auto.lua,
-	Quest-Reward-Pick.lua). Each setting is read as a quest giver's page opens, so none needs applying
+	Quest-Reward-Pick.lua). Each setting is read as a quest giver's page opens, so only the panel's own switch
+	needs applying (ns.FEATURES, Options-Utilities.lua)
 ]]
 
 -- While the switch at the top of the panel is off, everything under it is hidden

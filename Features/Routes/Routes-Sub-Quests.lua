@@ -69,6 +69,7 @@ function routes.AddSubQuestNodes(nodes, start, log, yield)
 			not pickUp
 			and not log[subID]
 			and not routes.skipped[key]
+			and not routes.IsQuestHidden(subID)
 			and QuestieDB
 			and type(QuestieDB.QueryQuestSingle) == "function"
 			and not helpers.IsTakenOrDone(subID, log)

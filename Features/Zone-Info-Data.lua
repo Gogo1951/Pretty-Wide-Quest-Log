@@ -499,6 +499,9 @@ function data.SetWanted(questID, wanted)
 		return
 	end
 	list[questID] = wanted and true or nil
+	if wanted and ns.routes then
+		ns.routes.ForgetIgnoredPickUp(questID)
+	end
 	-- One whose giver is in another zone is planned once the player gets there (routes.HasGiverHere)
 	if ns.routes and not (ns.routes.HasGiverHere and not ns.routes.HasGiverHere(questID)) then
 		ns.routes.RequestPlan()
@@ -535,7 +538,7 @@ local function CountFromText(QuestieDB, questID, name)
 	if type(text) ~= "string" then
 		return nil
 	end
-	local count = text:match("(%d+)%s+" .. name:gsub("%p", "%%%0"))
+	local count = text:match("(%d+)[ \t]+" .. name:gsub("%p", "%%%0"))
 	return tonumber(count)
 end
 
@@ -701,14 +704,23 @@ local function Giver(QuestieDB, questID)
 	return nil, nil
 end
 
--- Who gives a quest and the name of the zone they stand in, for chat lines such as Missed Dungeon Quests
+-- Who gives a quest, the name of the zone they stand in and their spot there, for Missed Dungeon Quests' chat lines and the Quest Chain's menus
 function data.QuestGiver(questID)
 	local QuestieDB = QuestieDatabase()
 	if not QuestieDB then
 		return nil, nil
 	end
-	local giver, mapID = Giver(QuestieDB, questID)
-	return giver, data.ZoneName(mapID)
+	local giver, mapID, x, y = Giver(QuestieDB, questID)
+	return giver, data.ZoneName(mapID), x, y
+end
+
+-- Where a giver stands: "47,58 in Mulgore", or the zone alone when Questie has no spot on the zone's map
+function data.GiverPlace(zoneName, x, y)
+	if zoneName and x and y then
+		local spot = ("%d,%d"):format(math.floor(x + 0.5), math.floor(y + 0.5))
+		return ns.L["ZONE_INFO_GIVER_PLACE"]:format(spot, zoneName)
+	end
+	return zoneName
 end
 
 -- Whether players can share the quest, by the game's own quest flag, so it's known before anyone has it

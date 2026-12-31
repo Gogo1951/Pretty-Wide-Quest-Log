@@ -258,7 +258,9 @@ end
 	Questie shares a log for is already listed. Blizzard's line carries the count in its text, "2/12 Belt"
 ]]
 local function NativeName(text)
-	return text:match("^%s*%d+%s*/%s*%d+%s+(.+)$") or text:match("^(.-):%s*%d+%s*/%s*%d+%s*$") or text
+	return text:match("^[ \t]*%d+[ \t]*/[ \t]*%d+[ \t]+(.+)$")
+		or text:match("^(.-):[ \t]*%d+[ \t]*/[ \t]*%d+[ \t]*$")
+		or text
 end
 
 local function AddNative(quests, tooltip)

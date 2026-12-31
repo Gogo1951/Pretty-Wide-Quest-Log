@@ -272,8 +272,14 @@ L["QUEST_ID"] = "퀘스트 ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "이 보상 중 상점에 가장 비싸게 팔립니다."
 L["REWARD_HONOR"] = "명예:"
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "획득 가능한 보상:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "연계 퀘스트 (%d/%d)"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s (%d/%d)"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "완료 보고함"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "일일 퀘스트 초기화까지 %s 남았습니다."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -308,7 +314,7 @@ L["ZONE_INFO_GIVER"] = "%s 제공"
 L["ZONE_INFO_GIVER_PLACE"] = "%s - %s"
 L["ZONE_INFO_SHAREABLE"] = "공유 가능"
 L["ZONE_INFO_NOT_SHAREABLE"] = "공유 불가"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "필요한 퀘스트"
 L["ZONE_INFO_LINK_ITEM"] = "대화창에 링크"
 L["ZONE_INFO_IN_BAGS"] = "가방에 있음"
@@ -317,7 +323,7 @@ L["ZONE_INFO_MENU_QUEST"] = "이 퀘스트"
 L["ZONE_INFO_MENU_HERE"] = "현재 위치"
 L["ZONE_INFO_MENU_LOG"] = "내 퀘스트"
 L["ZONE_INFO_MENU_AVAILABLE"] = "퀘스트가 가장 많은 곳"
-L["ZONE_INFO_NO_QUESTS"] = "이곳을 위해 다른 지역에서 받을 퀘스트가 없습니다."
+L["ZONE_INFO_NO_QUESTS"] = "다른 지역에서 받을 퀘스트가 없습니다."
 L["ZONE_INFO_NO_ITEMS"] = "사거나 챙겨 갈 것이 없습니다."
 L["ZONE_INFO_WORKING"] = "퀘스트 읽는 중..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -369,7 +375,7 @@ L["ROUTES_DUNGEON_OBJECTIVES"] = "던전 목표"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when an objective there can be done nowhere else on the route
 L["ROUTES_AREA_FINISH"] = "다음으로 가기 전에 여기서 마치세요"
 -- TRANSLATORS: under ROUTES_OBJECTIVE_AREA, when the route passes more of these mobs or objects later
-L["ROUTES_AREA_MORE"] = "경로상에 이런 곳이 더 있음"
+L["ROUTES_AREA_MORE"] = "경로를 따라 더 있음"
 -- TRANSLATORS: heads the one line under the Quest Arrow's list naming where the route goes after this area
 L["ROUTES_NEXT_OBJECTIVE"] = "다음 목표"
 -- TRANSLATORS: heads the dimmed objectives the player is passing through, planned for later on the route
@@ -433,7 +439,7 @@ L["ROUTES_GROUP_TURN_IN"] = "퀘스트 완료 보고"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "나중에 완료 보고할 퀘스트"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "%s 찾기"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "경유지 1개 더"
 L["ROUTES_MORE_WAYPOINTS"] = "경유지 %d개 더"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -443,8 +449,9 @@ L["ROUTES_CLICK_DRAG"] = "끌기"
 L["ROUTES_CLICK_RIGHT"] = "오른쪽 클릭"
 L["ROUTES_CLICK_LEFT"] = "왼쪽 클릭"
 L["ROUTES_CLICK_MIDDLE"] = "가운데 클릭"
-L["ROUTES_CLICK"] = "클릭"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s 또는 %s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "아이템 사용"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "퀘스트 아이템 사용"
@@ -453,13 +460,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "이 경유지 무시"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "이 목표 무시"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "경로에 다시 넣기"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "경로에 추가"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "경로에서 제외"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "이 지역 초기화"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "전체 경로 표시"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "수락 가능한 빨간색 퀘스트"
@@ -479,8 +486,7 @@ L["ROUTES_SKIPPED"] = "지역을 초기화할 때까지 %s 항목을 무시합�
 L["ROUTES_SKIPPED_LIST"] = "지역을 초기화할 때까지 다음 항목을 무시합니다."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "경로 재계산 중..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "경로와 목표"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] = "숨기면 Questie 자체 아이콘이 대신 표시됩니다."
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
 L["ROUTES_MAP_ZONE_MAPS"] = "지역 지도"

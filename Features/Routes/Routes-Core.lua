@@ -260,6 +260,7 @@ end
 
 function routes.Clear()
 	routes.CancelPlan()
+	routes.ForgetLastSolve() -- Back on, it's planned fresh from where the player is then
 	routes.stops = {}
 	routes.camps = {}
 	routes.signature = nil

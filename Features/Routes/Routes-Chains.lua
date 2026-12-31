@@ -448,7 +448,7 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 			--[[
 				The player's follow-up, or a party member's (questID:pp): not one the player has or plans, nor one
 				anyone in the party has already. The party knows only what they have, so for theirs the quest
-				before it is the only one taken as done
+				before it is the only one taken as done. Hide Quest leaves out the player's own
 			]]
 			local key = questID .. (party and ":pp" or ":pickUp")
 			if
@@ -456,6 +456,7 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 				and not onRoute[key]
 				and not onRoute[questID .. ":pickUp"]
 				and not routes.skipped[key]
+				and (party or not routes.IsQuestHidden(questID))
 				and not helpers.IsTakenOrDone(questID, log)
 				and not (party and routes.PartyHasQuest(questID))
 				and not routes.IsInstanceQuest(questID)
@@ -486,6 +487,7 @@ function routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 					and helpers.Handling(QuestieDB, questID, start.zone, settings, yield) == helpers.ROUTE
 				then
 					local info, name = helpers.QuestInfo(QuestieDB, questID)
+					info.party = party or nil -- So its lines leave the player out (Routes-Stop-Lines.lua)
 					local unlocker = requires[1]
 					local pickUp = {
 						key = key,

@@ -50,7 +50,7 @@ function ns.OpenQuestMenu(row, color)
 	ns.routes.CloseMapMenu()
 	local data = row.data
 	local questID = data.questID
-	-- The same rules as the Track, Share and Abandon buttons (ns.QuestActions)
+	-- The same rules as the Share and Abandon buttons, and whether it's tracked (ns.QuestActions)
 	local actions = ns.QuestActions(questID)
 	local tagID, elite = ns.GetQuestTagByID(questID)
 	local trackLabel = actions.tracked and UNTRACK_QUEST or TRACK_QUEST

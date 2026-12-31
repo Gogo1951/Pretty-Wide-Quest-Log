@@ -1,11 +1,15 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
 local L = ns.L
 local LAYOUT = ns.LAYOUT
 
--- Every client: where the selected quest sits in its chain (Quest-Chain-Data.lua), in the quest details.
+--[[
+	Every client: where the selected quest sits in its chain (Quest-Chain-Data.lua), in the quest details,
+	and the bar over the details while a part of the chain is open in them
+]]
 
 -- Behind this quest's line, so it reads as the one you're on: gold, as faint as the Quest Arrow menu's row highlight
 local CURRENT_PART_BAND_ALPHA = 0.16
+local HOVER_ALPHA = CURRENT_PART_BAND_ALPHA / 2 -- A row under the mouse, as the quest list's
 local CURRENT_PART_BAND_MARGIN = LAYOUT.SPACE.LINE -- Above and below the row, so the band leaves room around the badge
 local ROW_GAP = LAYOUT.HEADER_GAP -- Between parts: the quest list's space above a zone
 
@@ -18,28 +22,53 @@ local BADGE_PAD_X = LAYOUT.SPACE.NEAR -- Clear of the round ends
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local BADGE_PAD_Y = LAYOUT.SPACE.TIGHT
+local BADGE_BORDER = LAYOUT.SPACE.TIGHT -- Black, around the box, so it stands out on a row lit in gold
 
 --------------------------------------------------------------------------------
--- Questie's Tooltip
+-- A Part's Menu
 --------------------------------------------------------------------------------
 
-local function ShowQuestieTooltip(row)
-	local questieLink = ns.ImportQuestieModule("QuestieLink")
-	if not (row.questID and questieLink and type(questieLink.CreateQuestTooltip) == "function") then
-		return
+-- The part as the quest log names it, then who gives it and where they stand, or that it's turned in; nothing with neither known
+local function PartMenu(row, questID)
+	if row.questID ~= questID then
+		return nil -- The row shows another part now
 	end
-	-- Before Questie has started, its tooltip only prints a wait message to chat
-	if not (Questie and Questie.started) then
-		return
-	end
-	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	local link = "questie:" .. row.questID .. ":" .. UnitGUID("player")
-	local shown = pcall(questieLink.CreateQuestTooltip, questieLink, link, GameTooltip)
-	if shown and GameTooltip:NumLines() > 0 then
-		GameTooltip:Show()
+	local lines = {}
+	if row.turnedIn then
+		lines[1] = L["QUEST_CHAIN_TURNED_IN"]
 	else
-		GameTooltip:Hide()
+		local giver, zoneName, x, y = ns.zoneInfoData.QuestGiver(questID)
+		lines[1] = giver and L["ZONE_INFO_GIVER"]:format(giver)
+		lines[#lines + 1] = ns.zoneInfoData.GiverPlace(zoneName, x, y)
 	end
+	if #lines == 0 then
+		return nil
+	end
+
+	local tag, title, level = ns.QuestChainPartLabel(questID)
+	if tag and ns.db.profile.showQuestLevels then
+		title = format("[%s] %s", tag, title)
+	end
+	local rows = ns.routes.MapMenuRows()
+	local color = ns.QuestChainPartColor(questID, level)
+	if color then
+		rows:AddLine(title, color.r, color.g, color.b)
+	else
+		rows:AddLine(title)
+	end
+	rows:MakeHeader()
+	for _, line in ipairs(lines) do
+		rows:AddLine(line, ns.GetColorRGB(row.turnedIn and "ON" or "TEXT"))
+	end
+	return rows.entries
+end
+
+-- On a rest only, as a click on the row is its own
+local function OpenPartMenu(row)
+	local questID = row.questID
+	ns.routes.OpenMapMenu(row, questID, function()
+		return PartMenu(row, questID)
+	end, nil, nil, true)
 end
 
 --------------------------------------------------------------------------------
@@ -84,8 +113,8 @@ end
 	A Quest Chain heading, counting this quest's place ("Quest Chain (3 of 5)"), over one row per part, marked in the objectives' check column: a check for
 	each part turned in. Then the part's level in its quest log color on a badge, and its name in the
 	Description text's color, dark gray once turned in. This quest's row sits on a faint gold band instead
-	of a mark. Hovering a row shows Questie's tooltip for that quest. Each client's details place it below
-	the rewards
+	of a mark. Resting on a row opens a menu saying who gives that quest and where, and clicking it opens that
+	quest in the details (ns.ShowChainQuest). Each client's details place it below the rewards
 ]]
 function ns.CreateQuestChainSection(parent)
 	local section = CreateFrame("Frame", nil, parent)
@@ -100,46 +129,87 @@ end
 
 --[[
 	A pill: a cap at each end, the game's circle mask over a square as tall as the pill, and a middle
-	between the caps' centers. All three are one solid color, so where they overlap doesn't show
+	between the caps' centers. All three are one solid color, so where they overlap doesn't show. It
+	reaches outset past the badge on every side
 ]]
-local function CreateBadge(parent)
-	local badge = CreateFrame("Frame", nil, parent)
-	badge.pieces = {}
+local function AddPill(badge, layer, outset)
+	local pill = { outset = outset }
 	for _, point in ipairs({ "LEFT", "RIGHT" }) do
-		local cap = badge:CreateTexture(nil, "ARTWORK")
+		local cap = badge:CreateTexture(nil, layer)
 		cap:SetTexture(WHITE_TEXTURE)
-		cap:SetPoint(point)
+		cap:SetPoint(point, point == "LEFT" and -outset or outset, 0)
 		local mask = badge:CreateMaskTexture()
 		mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 		mask:SetAllPoints(cap)
 		cap:AddMaskTexture(mask)
-		badge[point] = cap
-		badge.pieces[#badge.pieces + 1] = cap
+		pill[#pill + 1] = cap
 	end
-	local middle = badge:CreateTexture(nil, "ARTWORK")
+	local middle = badge:CreateTexture(nil, layer)
 	middle:SetTexture(WHITE_TEXTURE)
-	middle:SetPoint("TOPLEFT", badge.LEFT, "TOP")
-	middle:SetPoint("BOTTOMRIGHT", badge.RIGHT, "BOTTOM")
-	badge.pieces[#badge.pieces + 1] = middle
+	middle:SetPoint("TOPLEFT", pill[1], "TOP")
+	middle:SetPoint("BOTTOMRIGHT", pill[2], "BOTTOM")
+	pill[#pill + 1] = middle
+	return pill
+end
+
+local function ColorPill(pill, red, green, blue)
+	for _, piece in ipairs(pill) do
+		piece:SetVertexColor(red, green, blue)
+	end
+end
+
+-- The border is a larger black pill behind the badge's own
+local function CreateBadge(parent)
+	local badge = CreateFrame("Frame", nil, parent)
+	badge.Border = AddPill(badge, "BORDER", BADGE_BORDER)
+	ColorPill(badge.Border, 0, 0, 0)
+	badge.Fill = AddPill(badge, "ARTWORK", 0)
 	return badge
 end
 
 local function SizeBadge(badge, width, height)
 	badge:SetSize(width, height)
-	badge.LEFT:SetSize(height, height)
-	badge.RIGHT:SetSize(height, height)
-end
-
-local function ColorBadge(badge, red, green, blue)
-	for _, piece in ipairs(badge.pieces) do
-		piece:SetVertexColor(red, green, blue)
+	for _, pill in ipairs({ badge.Border, badge.Fill }) do
+		local capSize = height + 2 * pill.outset
+		pill[1]:SetSize(capSize, capSize)
+		pill[2]:SetSize(capSize, capSize)
 	end
 end
 
--- The quest list's rows wear the same badge, as wide and on the same shade (Forever-Quest-List.lua)
-ns.CreateLevelBadge, ns.SizeLevelBadge, ns.ColorLevelBadge = CreateBadge, SizeBadge, ColorBadge
-ns.LevelBadgeTextWidth = BadgeTextWidth
-ns.LEVEL_BADGE_SHADE, ns.LEVEL_BADGE_PAD_X, ns.LEVEL_BADGE_PAD_Y = BADGE_SHADE, BADGE_PAD_X, BADGE_PAD_Y
+local function ColorBadge(badge, red, green, blue)
+	ColorPill(badge.Fill, red, green, blue)
+end
+
+-- The quest list's and Zone Info's rows wear the same badge, as wide and on the same shade (Forever-Quest-List.lua, Zone-Info.lua)
+ns.ColorLevelBadge, ns.LEVEL_BADGE_SHADE = ColorBadge, BADGE_SHADE
+
+-- A list row's badge, white on its shade of the quest's color, before row.Text
+function ns.AddListRowBadge(row)
+	row.Badge = CreateBadge(row)
+	row.BadgeText = row.Badge:CreateFontString(nil, "OVERLAY")
+	row.BadgeText:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
+	row.BadgeText:SetAllPoints()
+	row.BadgeText:SetJustifyH("CENTER")
+	row.BadgeText:SetShadowOffset(0, 0)
+	row.BadgeText:SetTextColor(ns.GetColorRGB("TEXT"))
+end
+
+-- Shows a list row's badge at x, and returns where its title starts. Every badge is as wide as the widest could be, so the titles line up
+function ns.ShowListRowBadge(row, x, text)
+	local file, size, flags = row.Text:GetFont()
+	local badgeSize = size and size - LAYOUT.QUEST_ID_FONT_SHRINK -- A size down, as the Quest Chain's
+	if file then
+		row.BadgeText:SetFont(file, badgeSize, flags)
+	end
+	row.BadgeText:SetText(text)
+	local textWidth = file and BadgeTextWidth(file, badgeSize, flags) or row.BadgeText:GetStringWidth()
+	local badgeWidth = textWidth + 2 * BADGE_PAD_X
+	SizeBadge(row.Badge, badgeWidth, row.BadgeText:GetStringHeight() + 2 * BADGE_PAD_Y)
+	row.Badge:ClearAllPoints()
+	row.Badge:SetPoint("LEFT", x + BADGE_BORDER, 0)
+	row.Badge:Show()
+	return x + badgeWidth + 2 * BADGE_BORDER + ns.TwoSpacesWide(row.Text) / 2
+end
 
 local function Row(section, index)
 	local row = section.rows[index]
@@ -153,6 +223,9 @@ local function Row(section, index)
 	row.Band:SetPoint("BOTTOMRIGHT", 0, -CURRENT_PART_BAND_MARGIN)
 	local red, green, blue = ns.GetColorRGB("TITLE")
 	row.Band:SetColorTexture(red, green, blue, CURRENT_PART_BAND_ALPHA)
+	row.Highlight = row:CreateTexture(nil, "HIGHLIGHT")
+	row.Highlight:SetAllPoints(row.Band)
+	row.Highlight:SetColorTexture(red, green, blue, HOVER_ALPHA)
 	-- The mark and badge have a column of their own, so a name too long for one line wraps under the name
 	row.Check = row:CreateFontString(nil, "ARTWORK")
 	row.Check:SetPoint("TOPLEFT", 0, -1)
@@ -164,8 +237,12 @@ local function Row(section, index)
 	row.BadgeText:SetShadowOffset(0, 0)
 	row.Text = row:CreateFontString(nil, "ARTWORK")
 	row.Text:SetJustifyH("LEFT")
-	row:SetScript("OnEnter", ShowQuestieTooltip)
-	row:SetScript("OnLeave", GameTooltip_Hide)
+	row:SetScript("OnEnter", OpenPartMenu)
+	row:SetScript("OnClick", function(self)
+		ns.routes.CancelRest(self)
+		ns.routes.CloseMapMenu()
+		ns.ShowChainQuest(self.questID, section.parts)
+	end)
 	section.rows[index] = row
 	return row
 end
@@ -218,14 +295,12 @@ local function FollowSourceColors(section, headingSource, textSource)
 end
 
 --[[
-	Fills the section for questID in the fonts and colors of the details' Description heading and text.
-	Returns whether it shows
+	Fills the section for the quest the details show, in the fonts and colors of their Description heading
+	and text. Returns whether it shows
 ]]
-function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
-	local parts, position
-	if questID then
-		parts, position = ns.GetQuestChain(questID)
-	end
+function ns.UpdateQuestChainSection(section, headingSource, textSource)
+	local parts, position = ns.GetShownQuestChain()
+	section.parts = parts
 	if not parts then
 		section:Hide()
 		return false
@@ -261,7 +336,7 @@ function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 		local badgeHeight = row.BadgeText:GetStringHeight() + 2 * BADGE_PAD_Y
 		SizeBadge(row.Badge, badgeWidth, badgeHeight)
 		row.Badge:ClearAllPoints()
-		row.Badge:SetPoint("TOPLEFT", checkWidth + spaceWidth, -1 - (lineHeight - badgeHeight) / 2)
+		row.Badge:SetPoint("TOPLEFT", checkWidth + spaceWidth + BADGE_BORDER, -1 - (lineHeight - badgeHeight) / 2)
 		local hasBadge = tag ~= nil and color ~= nil
 		if hasBadge then
 			row.BadgeText:SetTextColor(color.r, color.g, color.b)
@@ -269,7 +344,7 @@ function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 		end
 		row.Badge:SetShown(hasBadge)
 
-		local leadWidth = checkWidth + spaceWidth + badgeWidth + spaceWidth
+		local leadWidth = checkWidth + spaceWidth + badgeWidth + 2 * BADGE_BORDER + spaceWidth
 		CopyFont(row.Text, textSource)
 		row.Text:ClearAllPoints()
 		row.Text:SetPoint("TOPLEFT", leadWidth, -1)
@@ -279,6 +354,7 @@ function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 		ColorRow(row, textSource)
 		row.questID = partID
 		row.Band:SetShown(index == position)
+		row.Highlight:SetAlpha(index == position and 0 or 1) -- This quest's row keeps its own gold, as the quest list's selected row
 		row:SetHeight(math.max(row.Text:GetStringHeight(), badgeHeight) + 2)
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -gap)
@@ -293,4 +369,167 @@ function ns.UpdateQuestChainSection(section, questID, headingSource, textSource)
 	section:SetHeight(height)
 	section:Show()
 	return true
+end
+
+--------------------------------------------------------------------------------
+-- The Bar
+--------------------------------------------------------------------------------
+
+local ARROW_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Menu-Arrow" -- The menu's chevron
+local SEPARATOR_ALPHA = 0.35 -- As a menu's separator
+local MENU_CLOSE_DELAY = 0.4 -- Seconds the dropdown's menu stays once the cursor leaves it and the dropdown
+local MENU_MAX_HEIGHT = 512 -- A longer chain goes in columns, as the zone picker's flyout
+
+-- The dropdown's menu, on the Quest Arrow menu's plate: made on first use, as Routes loads after this file
+local menu, menuOver = nil, 0
+
+local function ChainMenu(dropdown)
+	if menu then
+		return menu
+	end
+	menu = ns.routes.arrowMenuPanels.NewPanel("PrettyWideQuestLogChainMenu", nil, "FULLSCREEN_DIALOG")
+	menu.maxHeight = MENU_MAX_HEIGHT
+	menu.OnAction = function()
+		menu:Hide()
+	end
+	menu:SetScript("OnUpdate", function(self)
+		if not dropdown:IsVisible() then
+			self:Hide()
+		elseif ns.routes.IsCursorOver(self) or ns.routes.IsCursorOver(dropdown) then
+			menuOver = GetTime()
+		elseif GetTime() - menuOver > MENU_CLOSE_DELAY then
+			self:Hide()
+		end
+	end)
+	return menu
+end
+
+-- "Hidden Enemies (1 of 5)": a chain's quests can all have the same name
+local function NumberedTitle(questID, index, count)
+	local _, title = ns.QuestChainPartLabel(questID)
+	return L["QUEST_CHAIN_PART"]:format(title, index, count)
+end
+
+-- Every quest in the chain, a check on the one the details show
+local function OpenChainMenu(dropdown)
+	local parts, position = ns.GetShownQuestChain()
+	if not parts then
+		return
+	end
+	local entries = {}
+	for index, partID in ipairs(parts) do
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = NumberedTitle(partID, index, #parts),
+			leftColor = index == position and "VALUE" or "BODY",
+			checked = index == position,
+			action = function()
+				ns.ShowChainQuest(partID, parts)
+			end,
+		}
+	end
+	local panel = ChainMenu(dropdown)
+	local panels = ns.routes.arrowMenuPanels
+	panel.shownKey = nil
+	panels.Fill(panel, entries, panels.EntriesKey(entries))
+	panel:ClearAllPoints()
+	panel:SetPoint("TOPRIGHT", dropdown, "BOTTOMRIGHT", 0, -LAYOUT.SPACE.TIGHT)
+	menuOver = GetTime()
+	panel:Show()
+end
+
+--[[
+	Over the details while a part of a chain is open in them: Back at the left, which returns to the quest
+	selected in the list, a dropdown of the chain's quests at the right, named for the one shown, and a
+	line under the two. bar.Update() shows it, or hides it with no part open, and returns whether it shows.
+	The caller places it; it's as tall as its buttons, the space under them and the line
+]]
+function ns.CreateQuestChainBar(parent)
+	local bar = CreateFrame("Frame", nil, parent)
+	bar:SetSize(LAYOUT.CONTENT_WIDTH, LAYOUT.TOOLBAR_CONTROL_HEIGHT + LAYOUT.SPACE.NEAR + 1)
+	bar:Hide()
+
+	local back = ns.CreateWindowButton(bar, BACK, nil, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
+	back:SetPoint("TOPLEFT")
+	back:SetScript("OnClick", function()
+		ns.ShowChainQuest(nil)
+	end)
+
+	local dropdown = ns.CreateWindowButton(bar, " ", nil, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
+	dropdown:SetPoint("TOPRIGHT")
+	local label = dropdown:GetFontString()
+	label:ClearAllPoints()
+	label:SetPoint("LEFT", LAYOUT.SPACE.NEAR, 0)
+	label:SetJustifyH("LEFT")
+	label:SetWordWrap(false)
+
+	--[[
+		The chevron right after the name, as the zone picker's (Quest-Map.lua). In a frame of its own: ElvUI's
+		button handler clears every texture on the button itself (Quest-Log-Skins.lua)
+	]]
+	local arrow = CreateFrame("Frame", nil, dropdown)
+	arrow:SetPoint("LEFT", label, "RIGHT", LAYOUT.SPACE.LINE, 0)
+	local chevron = arrow:CreateTexture(nil, "OVERLAY")
+	chevron:SetAllPoints()
+	chevron:SetTexture(ARROW_TEXTURE)
+	chevron:SetRotation(-math.pi / 2) -- The art points right; a dropdown's points down
+
+	-- The dropdown as wide as the name and its chevron, the name cut short only where it would reach Back
+	local function FitDropdown()
+		local _, size = label:GetFont()
+		size = size or 12
+		arrow:SetSize(size, size)
+		label:SetWidth(0)
+		local around = 2 * LAYOUT.SPACE.NEAR + LAYOUT.SPACE.LINE + size
+		local room = LAYOUT.CONTENT_WIDTH - back:GetWidth() - LAYOUT.SPACE.NEAR - around
+		local width = label:GetStringWidth()
+		if width > room then
+			width = room
+			label:SetWidth(room)
+		end
+		dropdown:SetWidth(width + around)
+	end
+
+	-- A rest opens the menu too, as every menu off a button opens; a Left-Click stays the button's own, toggling it
+	dropdown:SetScript("OnClick", function(self)
+		ns.routes.CancelRest(self)
+		if menu and menu:IsShown() then
+			menu:Hide()
+		else
+			OpenChainMenu(self)
+		end
+	end)
+	dropdown:HookScript("OnEnter", function(self)
+		if not (menu and menu:IsShown()) then
+			ns.routes.OpenOnRest(self, function()
+				OpenChainMenu(self)
+			end, nil, false)
+		end
+	end)
+	dropdown:HookScript("OnLeave", function(self)
+		ns.routes.CancelRest(self)
+	end)
+
+	local line = bar:CreateTexture(nil, "ARTWORK")
+	line:SetHeight(1)
+	line:SetPoint("BOTTOMLEFT")
+	line:SetPoint("BOTTOMRIGHT")
+	local red, green, blue = ns.GetColorRGB("SEPARATOR")
+	line:SetColorTexture(red, green, blue, SEPARATOR_ALPHA)
+
+	function bar.Update()
+		local questID = ns.questLog.chainQuestID
+		local shown = questID ~= nil
+		if shown then
+			local parts, position = ns.GetShownQuestChain()
+			local _, title = ns.QuestChainPartLabel(questID)
+			dropdown:SetText(parts and NumberedTitle(questID, position, #parts) or title)
+			-- Measured each time, once the fonts are ready and whatever they're set to
+			back:SetWidth(back:GetTextWidth() + LAYOUT.LABEL_PADDING)
+			FitDropdown()
+		end
+		bar:SetShown(shown)
+		return shown
+	end
+	return bar
 end

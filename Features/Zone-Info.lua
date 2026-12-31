@@ -234,15 +234,17 @@ ns.AddWideQuestLogPart(function()
 		return ns.GetColorRGB("TEXT")
 	end
 
+	-- Zone names in gold and a quest's badge on its shade of the quest's color, hovered or not, as the quest list's
 	local function ColorRow(row, hovered)
 		local r, g, b, hr, hg, hb
 		if row.kind == "header" then
-			local color = QuestDifficultyColors.header
-			local highlight = QuestDifficultyHighlightColors and QuestDifficultyHighlightColors.header or color
-			r, g, b, hr, hg, hb = color.r, color.g, color.b, highlight.r, highlight.g, highlight.b
+			r, g, b = ns.GetColorRGB("TITLE")
+			hr, hg, hb = r, g, b
 		elseif row.kind == "quest" then
 			local color, highlight = QuestColors(row.quest)
 			r, g, b, hr, hg, hb = color.r, color.g, color.b, highlight.r, highlight.g, highlight.b
+			local shade = ns.LEVEL_BADGE_SHADE
+			ns.ColorLevelBadge(row.Badge, r * shade, g * shade, b * shade)
 		else
 			r, g, b = ItemColor(row.item.itemID)
 			hr, hg, hb = r, g, b
@@ -273,6 +275,8 @@ ns.AddWideQuestLogPart(function()
 		row.Text:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
 		row.Text:SetJustifyH("LEFT")
 		row.Text:SetWordWrap(false)
+
+		ns.AddListRowBadge(row)
 
 		row.Tag = row:CreateFontString(nil, "ARTWORK")
 		row.Tag:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
@@ -311,6 +315,7 @@ ns.AddWideQuestLogPart(function()
 		row.kind, row.quest, row.item, row.zone = nil, nil, nil, nil
 		row.Icon:SetSize(ICON_SIZE, ICON_SIZE)
 		row.Icon:Hide()
+		row.Badge:Hide()
 		row.Tag:SetText(nil)
 		row.PartyCount:SetText(nil)
 		row.PartyIcon:Hide()
@@ -371,7 +376,12 @@ ns.AddWideQuestLogPart(function()
 		row.kind, row.quest = "quest", quest
 		row:EnableMouse(true)
 		local tagID, isElite = ns.GetQuestTagByID(quest.questID)
-		row.Text:SetText(ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite)))
+		row.Text:SetText(quest.name)
+		local titleX = QUEST_TEXT_X
+		if ns.db.profile.showQuestLevels then
+			local badgeText = ns.LevelBadgeText(quest.level, ns.QuestSuffix(tagID, isElite))
+			titleX = ns.ShowListRowBadge(row, QUEST_TEXT_X, badgeText)
+		end
 		row.Tag:SetText(L[quest.shareable and "ZONE_INFO_SHAREABLE" or "ZONE_INFO_NOT_SHAREABLE"])
 		local onQuest = PartyCount(quest.questID)
 		if onQuest > 0 then
@@ -386,7 +396,7 @@ ns.AddWideQuestLogPart(function()
 		end
 		ShowRouteMark(row)
 		row.Highlight:SetShown(CanRoute()) -- Its click puts its giver on the route, so lit only while there's one
-		FitText(row, QUEST_TEXT_X)
+		FitText(row, titleX)
 		ColorRow(row, row:IsMouseOver())
 	end
 
@@ -429,15 +439,6 @@ ns.AddWideQuestLogPart(function()
 		return ns.routes and ns.routes.MapMenuRows and ns.routes.MapMenuRows()
 	end
 
-	-- Where the giver stands: "47,58 in Mulgore", or the zone alone when Questie has no spot on the zone's map
-	local function PlaceLine(quest)
-		if quest.giverZone and quest.giverX and quest.giverY then
-			local spot = ("%d,%d"):format(math.floor(quest.giverX + 0.5), math.floor(quest.giverY + 0.5))
-			return L["ZONE_INFO_GIVER_PLACE"]:format(spot, quest.giverZone)
-		end
-		return quest.giverZone
-	end
-
 	local function QuestTitle(quest)
 		local tagID, isElite = ns.GetQuestTagByID(quest.questID)
 		return ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite))
@@ -469,11 +470,12 @@ ns.AddWideQuestLogPart(function()
 			return nil -- The row shows another quest now
 		end
 		local rows = MenuRows()
-		rows:AddLine(QuestTitle(quest), ns.GetColorRGB("TITLE"))
+		local color = QuestColors(quest)
+		rows:AddLine(QuestTitle(quest), color.r, color.g, color.b)
 		if quest.giver then
 			rows:AddLine(L["ZONE_INFO_GIVER"]:format(quest.giver), ns.GetColorRGB("TEXT"))
 		end
-		local place = PlaceLine(quest)
+		local place = data.GiverPlace(quest.giverZone, quest.giverX, quest.giverY)
 		if place then
 			rows:AddLine(place, ns.GetColorRGB("TEXT"))
 		end
@@ -531,7 +533,8 @@ ns.AddWideQuestLogPart(function()
 		end
 		rows:AddSection(L["ZONE_INFO_NEEDED_FOR"])
 		for _, quest in ipairs(item.quests) do
-			rows:AddLine(QuestTitle(quest), ns.GetColorRGB("TEXT"))
+			local color = QuestColors(quest)
+			rows:AddLine(" " .. QuestTitle(quest), color.r, color.g, color.b) -- A step in, under its heading
 		end
 		rows:AddHints({
 			{
@@ -770,10 +773,16 @@ ns.AddWideQuestLogPart(function()
 				if not result.itemsPending then
 					current.itemsWaitStart = nil
 				elseif not current.itemsWaitStart then
-					current.itemsWaitStart = GetTime()
-					-- Lists what it has once the wait is up, if the items haven't all arrived by then
+					local started = GetTime()
+					current.itemsWaitStart = started
+					--[[
+						Lists what it has once the wait is up, if the items haven't all arrived by then: for this wait,
+						whichever result shows, as an item arriving works the lists out again. Moved back a whole
+						wait, so a timer a moment early still counts as over
+					]]
 					C_Timer.After(ITEM_WAIT, function()
-						if current.result == result then
+						if current.itemsWaitStart == started then
+							current.itemsWaitStart = started - ITEM_WAIT
 							Draw()
 						end
 					end)

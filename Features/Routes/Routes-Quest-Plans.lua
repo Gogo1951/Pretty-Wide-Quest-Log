@@ -141,6 +141,7 @@ local function ObjectiveSpecs(QuestieDB, questID)
 	end
 	return specs
 end
+routes.ObjectiveSpecs = ObjectiveSpecs -- For a chain quest's markers on the docked map (Quest-Chain-Data.lua)
 
 --[[
 	A quest's plan in the zone: { objectives, turnIn }, objectives each { text, icon, blobs, npcs } for every

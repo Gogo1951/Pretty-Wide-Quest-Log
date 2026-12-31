@@ -95,12 +95,18 @@ end
 -- Sharing
 --------------------------------------------------------------------------------
 
+-- Share Dungeon Quests, off with the Group Questing switch (enableQualityOfLife) in front of it
+local function IsShareOn()
+	local profile = ns.db.profile
+	return profile.enableQualityOfLife and profile.dungeonShare
+end
+
 --[[
 	Shares every quest for the dungeon the game lets you share, ready to turn in or not, that one of units
 	(the members it's going to this time) doesn't have yet (ns.PartyNeedsQuest), one every
 	ns.GetShareInterval() seconds, as Share Quests does. When they have every one already, nothing is
 	shared or printed. A failed share gets the usual whisper (Share-Reminders.lua). The caller waits out a
-	run still going
+	run still going. Switched off partway, the rest aren't shared
 ]]
 local function Share(quests, dungeon, units)
 	local pushable = {}
@@ -114,7 +120,7 @@ local function Share(quests, dungeon, units)
 		return
 	end
 	ns:PrintMessage(ns.BuildSharePrint(#questIDs, dungeon.name))
-	ns.ShareQuests(questIDs, units)
+	ns.ShareQuests(questIDs, units, IsShareOn)
 end
 
 --------------------------------------------------------------------------------

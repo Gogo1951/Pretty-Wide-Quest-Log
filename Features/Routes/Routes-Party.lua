@@ -41,13 +41,27 @@ function routes.UnitFullName(unit)
 	return first
 end
 
+--[[
+	Whether two names are one character's. On WoW Forever the surname tells apart two who share a first name,
+	which is all Ambiguate gives; elsewhere, or with a surname kept secret, the first name decides, so a name
+	that carries a realm still matches
+]]
+local function IsSameName(a, b)
+	if a == b then
+		return true
+	end
+	if ns.FLAVOR == "Camelot" and a:find(" ", 1, true) and b:find(" ", 1, true) then
+		return false
+	end
+	return ShortName(a) == ShortName(b)
+end
+
 -- The party unit for a Questie shared-log name, or nil
 local function UnitFor(name)
-	local short = ShortName(name)
 	for i = 1, 4 do
 		local unit = "party" .. i
 		local full = UnitExists(unit) and routes.UnitFullName(unit)
-		if full and (full == name or ShortName(full) == short) then
+		if full and IsSameName(full, name) then
 			return unit
 		end
 	end
@@ -80,8 +94,9 @@ end
 	Arrow's menu (routes.ignoredMembers): Questie lets a member hide one from the party
 ]]
 local function IsSharing(name, questID, visibility)
-	-- By full name, as the menu saves it; the short one matches a key that carries a realm
-	if routes.ignoredMembers[name] or routes.ignoredMembers[ShortName(name)] then
+	-- By full name, as the menu saves it; the short one matches a key that carries a realm, never a surname
+	local hasSurname = ns.FLAVOR == "Camelot" and name:find(" ", 1, true)
+	if routes.ignoredMembers[name] or (not hasSurname and routes.ignoredMembers[ShortName(name)]) then
 		return false
 	end
 	if not IsPresent(name) then
@@ -141,7 +156,7 @@ end
 
 --[[
 	What the sharing members have of a quest, by objective: how many each needs, the fewest any of them
-	has of it, and who still needs it. except, a short name, is left out: the player, for their own quest
+	has of it, and who still needs it. except, a full name, is left out: the player, for their own quest
 ]]
 local function GatherProgress(questID, players, visibility, except)
 	local progress, sharing = {}, false
@@ -149,7 +164,7 @@ local function GatherProgress(questID, players, visibility, except)
 		if
 			type(name) == "string"
 			and type(objectives) == "table"
-			and ShortName(name) ~= except
+			and not (except and IsSameName(name, except))
 			and IsSharing(name, questID, visibility)
 		then
 			sharing = true
@@ -242,9 +257,8 @@ function routes.QuestieHasUnitOnQuest(unit, questID)
 	if not full then
 		return false
 	end
-	local short = ShortName(full)
 	for name in pairs(members) do
-		if type(name) == "string" and (name == full or ShortName(name) == short) then
+		if type(name) == "string" and IsSameName(name, full) then
 			return true
 		end
 	end
@@ -330,9 +344,8 @@ function routes.PartyNeeds(questID)
 	if type(players) ~= "table" then
 		return nil
 	end
-	local self = routes.UnitFullName("player")
-	local progress =
-		GatherProgress(questID, players, ns.ImportQuestieModule("CommsVisibility"), self and ShortName(self))
+	local visibility = ns.ImportQuestieModule("CommsVisibility")
+	local progress = GatherProgress(questID, players, visibility, routes.UnitFullName("player"))
 	local needs
 	for index, entry in pairs(progress or {}) do
 		if #entry.needed > 0 then
@@ -494,7 +507,6 @@ function routes.MemberHasQuestie(name)
 	if not QuestieComms then
 		return false
 	end
-	local short = ShortName(name)
 	local function Holds(byName)
 		if type(byName) ~= "table" then
 			return false
@@ -503,7 +515,7 @@ function routes.MemberHasQuestie(name)
 			return true
 		end
 		for key in pairs(byName) do
-			if type(key) == "string" and ShortName(key) == short then
+			if type(key) == "string" and IsSameName(key, name) then
 				return true
 			end
 		end

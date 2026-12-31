@@ -11,6 +11,7 @@ read_globals = {
 	"Ambiguate",
 	"AutoQuestWatch_Insert",
 	"AvailableQuestsText",
+	"BACK",
 	"C_AddOns",
 	"C_ChatInfo",
 	"C_Container",

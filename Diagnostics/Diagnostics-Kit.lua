@@ -21,7 +21,9 @@ local ADDON_NAME, ns = ...
     ns.OPTIONS_ROW_WIDTH), and the add-on's own Diagnostics/Manifests.lua,
     which loads after it and fills these in. Each is read when a report runs or
     the panel draws, never at load, so the manifests can sit anywhere after the
-    kit.
+    kit. An add-on that lets go of events while a feature is off may also define
+    ns.IsListeningFor(event), true when its own event frame has that event
+    registered now; Event Registration then adds it to each row.
 
       ns.DIAGNOSTIC_REPORTS_OWN     The add-on's own reports, by tab:
                                     { settings = { ... }, code = { ... },
@@ -681,7 +683,9 @@ do
 	    (C_EventUtils.IsEventValid) and whether RegisterEvent succeeds. The probe
 	    frame registers then immediately unregisters each event with no handler
 	    attached, so nothing is ever processed. The list is sourced from Core so
-	    it can never drift from the events the add-on actually uses.
+	    it can never drift from the events the add-on actually uses. PASS says
+	    the client accepts the event; ns.IsListeningFor, where the add-on defines
+	    it, says whether the add-on has it registered now.
 	]]
 	local probeFrame
 
@@ -701,7 +705,11 @@ do
 			else
 				failures = failures + 1
 			end
-			lines[#lines + 1] = string.format("[%s] %s (IsEventValid: %s)", ok and "PASS" or "FAIL", event, valid)
+			local row = string.format("[%s] %s (IsEventValid: %s)", ok and "PASS" or "FAIL", event, valid)
+			if ns.IsListeningFor then
+				row = row .. ", listening now: " .. (ns.IsListeningFor(event) and "yes" or "no")
+			end
+			lines[#lines + 1] = row
 		end
 		lines[#lines + 1] = ""
 		if failures == 0 then

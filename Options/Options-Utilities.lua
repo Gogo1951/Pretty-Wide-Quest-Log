@@ -52,9 +52,12 @@ if ns.routes then
 	ns.FEATURES[#ns.FEATURES + 1] = RoutesFeature("showMap", "QUEST_ROUTE")
 	ns.FEATURES[#ns.FEATURES + 1] = RoutesFeature("showArrow", "QUEST_ARROW")
 end
--- Read at each hover (Questie-Tooltips.lua) and at each quest giver's page, so neither needs an apply
+-- Read at each hover (Questie-Tooltips.lua), so it needs no apply
 ns.FEATURES[#ns.FEATURES + 1] = Feature("questTooltips", "QUEST_TOOLTIPS")
-ns.FEATURES[#ns.FEATURES + 1] = Feature("enableAutomation", "AUTOMATION", "ENABLE_AUTOMATION")
+ns.FEATURES[#ns.FEATURES + 1] = Feature("enableAutomation", "AUTOMATION", "ENABLE_AUTOMATION", function(value)
+	ns.db.profile.enableAutomation = value
+	ns.ApplyFeatureEvents() -- The quest giver events only it handles (Core.lua)
+end)
 ns.FEATURES[#ns.FEATURES + 1] = Feature(
 	"enableQualityOfLife",
 	"GROUP_QUESTING",

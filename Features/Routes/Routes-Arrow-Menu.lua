@@ -107,13 +107,12 @@ local function ChoiceEntry(left, chosen, action)
 	}
 end
 
--- A switch: On in green, or Off with its name gray too, so what's off sits back
+-- A switch: On in green or Off in gray, its name white either way, as a gray name reads as a row that can't be used
 local function ToggleEntry(left, on, action, indent)
 	return {
 		kind = "toggle",
 		left = left,
 		indent = indent or 1,
-		leftColor = not on and "MUTED" or nil,
 		right = on and L["ROUTES_MENU_ON"] or L["ROUTES_MENU_OFF"],
 		rightColor = on and "ON" or "MUTED",
 		action = action,
@@ -236,7 +235,7 @@ local function Entries()
 	local ignored = #routes.IgnoredTasks()
 	Submenu(L["ROUTES_MENU_IGNORED"], "ignored", ignored > 0 and ignored or nil)
 
-	-- Click hint rows, each usable too (README-Notes → Quest Arrow and map marker menus name every click)
+	-- Click hint rows, each usable too (README-Notes → Quest Arrow and map marker menus name every click), then Options, which no click opens
 	Add({ kind = "spacer" })
 	Separator()
 	-- A click that can't be used now stays, gray (Style Guide → MENUS)
@@ -268,8 +267,6 @@ local function Entries()
 	Add({
 		kind = "hint",
 		left = L["ROUTES_MENU_OPTIONS"],
-		right = L["ROUTES_CLICK_LEFT"],
-		rightColor = "MUTED",
 		action = function()
 			menu:Hide()
 			ns:OpenOptionsPanel()

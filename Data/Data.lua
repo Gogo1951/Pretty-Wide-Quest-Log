@@ -84,6 +84,9 @@ ns.CLASS_COLORS = {
 	WARRIOR = "C69B6D",
 }
 
+-- The players the Options Examples name, by class, the same in every language
+ns.SAMPLE_NAMES = { PRIEST = "Katz" }
+
 --------------------------------------------------------------------------------
 -- Options Registry
 --------------------------------------------------------------------------------

@@ -100,12 +100,12 @@ local function OnEnter(self)
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip:SetHyperlink("item:" .. self.spec.itemID)
-	local hints = { { L["ROUTES_CLICK"], L["ROUTES_CLICK_USE_ITEM"] } }
+	local click = L["ROUTES_CLICK_LEFT"]
 	local key = self == buttons[1] and GetBindingKey(routes.USE_ITEM_COMMAND)
 	if key then
-		hints[2] = { GetBindingText(key), L["ROUTES_CLICK_USE_ITEM"] }
+		click = L["ROUTES_CLICK_OR_KEY"]:format(click, GetBindingText(key))
 	end
-	routes.AddClickHints(GameTooltip, hints)
+	routes.AddClickHints(GameTooltip, { { click, L["ROUTES_CLICK_USE_ITEM"] } })
 	GameTooltip:Show()
 end
 

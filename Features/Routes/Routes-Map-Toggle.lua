@@ -25,7 +25,7 @@ end
 
 -- The switch this map's kind answers to
 local function SwitchKey()
-	return routes.IsWideMap(MapID()) and "showWideMapMarkers" or "showMap"
+	return routes.IsWideMap(MapID()) and "showWideMapMarkers" or "showZoneMapMarkers"
 end
 
 local function Toggle()
@@ -33,14 +33,14 @@ local function Toggle()
 	if routes.IsMapShownOn(mapID) then
 		routes.SetSetting(SwitchKey(), false)
 	else
-		-- A continent's map needs Quest Route (showMap) on as well as its own switch
+		-- Either kind of map needs Quest Route (showMap) on as well as its own switch
 		if not routes.Settings().showMap then
 			routes.SetSetting("showMap", true)
 		end
 		if routes.IsWideMap(mapID) and not routes.Settings().showWideMapMarkers then
 			routes.SetSetting("showWideMapMarkers", true)
 		end
-		-- And a zone's map its own, which the Quest Arrow menu's Show on Zone Map: None turns off
+		-- A zone's map's own, which the Quest Arrow menu's Show on Zone Map: None turns off too
 		if not routes.IsWideMap(mapID) and not routes.Settings().showZoneMapMarkers then
 			routes.SetSetting("showZoneMapMarkers", true)
 		end
@@ -60,13 +60,12 @@ end
 -- Its switch looks as the Quest Arrow menu's do (Routes-Arrow-Menu.lua) and flips in place, keeping the menu open
 local function MenuEntries()
 	local rows = routes.MapMenuRows()
-	rows:AddLine(L["ROUTES_MAP_TOGGLE"])
+	rows:AddLine(L["QUEST_ROUTE"])
 	rows:MakeHeader()
 	local shown = routes.IsMapShownOn(MapID())
 	rows:Add({
 		kind = "toggle",
 		left = routes.IsWideMap(MapID()) and L["ROUTES_MAP_WORLD_MAPS"] or L["ROUTES_MAP_ZONE_MAPS"],
-		leftColor = not shown and "MUTED" or nil,
 		right = shown and L["ROUTES_MENU_ON"] or L["ROUTES_MENU_OFF"],
 		rightColor = shown and "ON" or "MUTED",
 		action = Toggle,
@@ -77,14 +76,14 @@ local function MenuEntries()
 	-- Only while the zone shown has quests hidden from a giver's menu on the docked map (routes.HideQuest)
 	local mapID = MapID()
 	if mapID and routes.HiddenQuestCount(mapID) > 0 then
-		rows:Add({ kind = "spacer" })
-		rows:Add({
-			kind = "action",
-			left = L["RESTORE_HIDDEN_QUESTS"],
-			leftColor = "INFO",
-			action = function()
-				routes.RestoreHiddenQuests(mapID)
-			end,
+		rows:AddHints({
+			{
+				nil,
+				L["RESTORE_HIDDEN_QUESTS"],
+				function()
+					routes.RestoreHiddenQuests(mapID)
+				end,
+			},
 		})
 	end
 	return rows.entries
@@ -126,12 +125,13 @@ local function Build(map)
 	end
 	Dress(button)
 	button.Refresh = Update
-	button:SetScript("OnClick", function()
+	button:SetScript("OnClick", function(self)
+		routes.CancelRest(self) -- A click before the menu opened keeps it shut
 		routes.CloseMapMenu()
 		Toggle()
 	end)
 	button:SetScript("OnEnter", function(self)
-		routes.OpenMapMenu(self, "toggle", MenuEntries)
+		routes.OpenMapMenu(self, "toggle", MenuEntries, nil, nil, true)
 	end)
 	button:SetScript("OnShow", Update)
 	Update()

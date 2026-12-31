@@ -47,7 +47,11 @@ local place = {}
 routes.groupUpTarget = nil
 
 local function IsWanted()
-	return routes.Settings().groupUp and routes.WantsPartyQuests() and routes.IsInParty() and (IsInInstance()) ~= true
+	return routes.IsWanted()
+		and routes.Settings().groupUp
+		and routes.WantsPartyQuests()
+		and routes.IsInParty()
+		and (IsInInstance()) ~= true
 end
 
 --[[

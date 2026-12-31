@@ -208,7 +208,7 @@ L["OTHER_ZONE_UNCHECKED"] = "未勾选时，它们仍会以灰色显示在地图
 L["PICK_UP_ELITE"] = "精英任务"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
 L["PICK_UP_ELITE_DESCRIPTION"] = "与你同级的单人可做。高 4 级的可能需要一两个朋友。"
-L["PICK_UP_GROUP"] = "团体任务"
+L["PICK_UP_GROUP"] = "组队任务"
 L["PICK_UP_PVP"] = "PvP 任务"
 L["PICK_UP_PVP_DESCRIPTION"] = "与其他玩家战斗，或前往战场。"
 L["PICK_UP_DUNGEON"] = "地下城任务"
@@ -257,8 +257,14 @@ L["QUEST_ID"] = "任务ID %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "这些奖励中售价最高。"
 L["REWARD_HONOR"] = "荣誉："
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "可能的奖励："
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "任务链（%d/%d）"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s（%d/%d）"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "已交付"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "日常任务将在 %s 后重置。"
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -293,7 +299,7 @@ L["ZONE_INFO_GIVER"] = "由%s发布"
 L["ZONE_INFO_GIVER_PLACE"] = "%s，%s"
 L["ZONE_INFO_SHAREABLE"] = "可共享"
 L["ZONE_INFO_NOT_SHAREABLE"] = "不可共享"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "需要它的任务"
 L["ZONE_INFO_LINK_ITEM"] = "在聊天中链接"
 L["ZONE_INFO_IN_BAGS"] = "背包中"
@@ -302,7 +308,7 @@ L["ZONE_INFO_MENU_QUEST"] = "此任务"
 L["ZONE_INFO_MENU_HERE"] = "你所在的位置"
 L["ZONE_INFO_MENU_LOG"] = "你的任务"
 L["ZONE_INFO_MENU_AVAILABLE"] = "适合你的任务最多"
-L["ZONE_INFO_NO_QUESTS"] = "没有可在其他区域为这里接取的任务。"
+L["ZONE_INFO_NO_QUESTS"] = "其他区域没有可接取的任务。"
 L["ZONE_INFO_NO_ITEMS"] = "没有需要购买或带上的东西。"
 L["ZONE_INFO_WORKING"] = "正在读取任务..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -417,7 +423,7 @@ L["ROUTES_GROUP_TURN_IN"] = "交付任务"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "稍后交付任务"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "寻找%s"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "还有 1 个路径点"
 L["ROUTES_MORE_WAYPOINTS"] = "还有 %d 个路径点"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -427,8 +433,9 @@ L["ROUTES_CLICK_DRAG"] = "拖动"
 L["ROUTES_CLICK_RIGHT"] = "右键点击"
 L["ROUTES_CLICK_LEFT"] = "左键点击"
 L["ROUTES_CLICK_MIDDLE"] = "中键点击"
-L["ROUTES_CLICK"] = "点击"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s或%s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "使用物品"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "使用任务物品"
@@ -437,13 +444,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "忽略此路径点"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "忽略此目标"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "恢复到路线"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "加入路线"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "移出路线"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "重置此区域"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "显示完整路线"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "可接的红色任务"
@@ -463,8 +470,7 @@ L["ROUTES_SKIPPED"] = "忽略 %s，直到重置区域。"
 L["ROUTES_SKIPPED_LIST"] = "在重置区域之前忽略以下内容。"
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "正在重新规划路线..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "路线和目标"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] = "隐藏后，改为显示Questie自己的图标。"
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
 L["ROUTES_MAP_ZONE_MAPS"] = "区域地图"

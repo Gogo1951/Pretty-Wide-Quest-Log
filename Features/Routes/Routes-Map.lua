@@ -525,18 +525,25 @@ function providerMixin:RefreshAllData()
 	local wide = IsWideMap(mapID)
 	--[[
 		A zone's map has a marker for each quest to pick up there its zone's disc counts (Routes-Map-Zones.lua),
-		the route's zone's too, for those the route has no marker for
+		the route's zone's too, for those the route has no marker for. On another zone's, one with a camp only in
+		the route's own zone still gets its marker here, for a giver it has in this zone too
 	]]
 	local elsewhere = {}
 	if not wide then
 		local have = {}
+		local routeMap = IsRouteMap(mapID)
 		for _, camp in ipairs(camps) do
-			have[camp.tasks[1].key or ""] = true
+			if
+				routeMap
+				or (IsOnMap(MapPosition(mapID, camp.x, camp.y, camp.instance)) and IsInMapZone(camp, mapID))
+			then
+				have[camp.tasks[1].key or ""] = true
+			end
 		end
 		for key in pairs(routeKeys) do
 			have[key] = true
 		end
-		elsewhere = routes.ZonePickUps(mapID, have, IsRouteMap(mapID))
+		elsewhere = routes.ZonePickUps(mapID, have, routeMap)
 		for _, camp in ipairs(elsewhere) do
 			camps[#camps + 1] = camp
 		end

@@ -67,13 +67,26 @@ function ns.shareReminders:OnGroupLeft()
 	ForgetTold()
 end
 
+local lastPush -- When the last share went out, whether or not its quest is known
+
 hooksecurefunc("QuestLogPushQuest", function(questLogIndex)
+	lastPush = GetTime()
 	local questID, title = ns.SharedQuest(questLogIndex)
 	if questID and title then
 		lastShare.questID, lastShare.title, lastShare.time = questID, title, GetTime()
 		whispered = {}
 	end
 end)
+
+-- Seconds until another share can go out without the last one's member reading as busy, or 0 (Share-On-Pick-Up.lua)
+function ns.SecondsUntilNextShare()
+	return lastPush and math.max(0, lastPush + ns.GetShareInterval() - GetTime()) or 0
+end
+
+-- For the Sharing Context report (Diagnostics/Manifests.lua): the last share whose quest is known, when it went out, and when the last of any did
+function ns.LastShare()
+	return lastShare.questID, lastShare.time, lastPush
+end
 
 --------------------------------------------------------------------------------
 -- Whispers

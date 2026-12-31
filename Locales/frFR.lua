@@ -263,8 +263,14 @@ L["QUEST_ID"] = "ID de quête %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Se vend le plus cher parmi ces récompenses."
 L["REWARD_HONOR"] = "Honneur :"
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "Récompenses possibles :"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Suite de quêtes (%d sur %d)"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s (%d sur %d)"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "Rendue"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "Les quêtes journalières se réinitialisent dans %s."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -299,7 +305,7 @@ L["ZONE_INFO_GIVER"] = "Donnée par %s"
 L["ZONE_INFO_GIVER_PLACE"] = "%s (%s)"
 L["ZONE_INFO_SHAREABLE"] = "Partageable"
 L["ZONE_INFO_NOT_SHAREABLE"] = "Non partageable"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Requis pour"
 L["ZONE_INFO_LINK_ITEM"] = "Lier dans la discussion"
 L["ZONE_INFO_IN_BAGS"] = "Dans vos sacs"
@@ -308,7 +314,7 @@ L["ZONE_INFO_MENU_QUEST"] = "Cette quête"
 L["ZONE_INFO_MENU_HERE"] = "Où vous êtes"
 L["ZONE_INFO_MENU_LOG"] = "Vos quêtes"
 L["ZONE_INFO_MENU_AVAILABLE"] = "Le plus de quêtes pour vous"
-L["ZONE_INFO_NO_QUESTS"] = "Aucune quête d'une autre zone à prendre pour ici."
+L["ZONE_INFO_NO_QUESTS"] = "Aucune quête à prendre dans d'autres zones."
 L["ZONE_INFO_NO_ITEMS"] = "Rien à acheter ni à apporter."
 L["ZONE_INFO_WORKING"] = "Lecture des quêtes..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -423,7 +429,7 @@ L["ROUTES_GROUP_TURN_IN"] = "Quête à rendre"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Quête à rendre plus tard"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "Cherchez %s"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "1 point de passage de plus"
 L["ROUTES_MORE_WAYPOINTS"] = "%d points de passage de plus"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -433,8 +439,9 @@ L["ROUTES_CLICK_DRAG"] = "Glisser"
 L["ROUTES_CLICK_RIGHT"] = "Clic droit"
 L["ROUTES_CLICK_LEFT"] = "Clic gauche"
 L["ROUTES_CLICK_MIDDLE"] = "Clic milieu"
-L["ROUTES_CLICK"] = "Clic"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s ou %s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Utiliser l'objet"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Utiliser l'objet de quête"
@@ -443,13 +450,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Ignorer ce point de passage"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Ignorer cet objectif"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Rétablir sur l'itinéraire"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Ajouter à l'itinéraire"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "Retirer de l'itinéraire"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Réinitialiser cette zone"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Afficher l'itinéraire complet"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "Quêtes rouges disponibles"
@@ -469,8 +476,7 @@ L["ROUTES_SKIPPED"] = "L'itinéraire ignore %s jusqu'à ce que vous réinitialis
 L["ROUTES_SKIPPED_LIST"] = "L'itinéraire ignore les éléments suivants jusqu'à ce que vous réinitialisiez la zone."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalcul de l'itinéraire..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "Itinéraire et objectifs"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] = "Quand ils sont masqués, les icônes de Questie s'affichent à la place."
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
 L["ROUTES_MAP_ZONE_MAPS"] = "Cartes de zone"

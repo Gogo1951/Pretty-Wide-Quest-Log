@@ -7,8 +7,6 @@ local _, ns = ...
 	calls, and a modified click links an item in chat
 ]]
 
-local state = ns.questLog
-
 local function ShowRewardTooltip(button)
 	local reward = button.reward
 	if not reward then
@@ -23,11 +21,13 @@ local function ShowRewardTooltip(button)
 			GameTooltip:Hide()
 			return
 		end
-		ns.SelectQuest(state.selectedQuestID)
+		ns.SelectQuest(ns.ShownQuestID())
 		GameTooltip:SetQuestLogRewardSpell()
+	elseif reward.kind == "item" and not reward.tooltipType then
+		GameTooltip:SetItemByID(reward.itemID) -- A possible reward (Quest-Chain-Data.lua): its quest isn't in the log
 	else
 		-- These read the quest log's selection, which something else may have moved since
-		ns.SelectQuest(state.selectedQuestID)
+		ns.SelectQuest(ns.ShownQuestID())
 		if reward.kind == "currency" then
 			GameTooltip:SetQuestLogCurrency(reward.tooltipType, reward.tooltipIndex)
 		else
@@ -42,8 +42,13 @@ local function LinkReward(button)
 	if not (reward and reward.kind == "item" and IsModifiedClick()) then
 		return
 	end
-	ns.SelectQuest(state.selectedQuestID)
-	local link = GetQuestLogItemLink(reward.tooltipType, reward.tooltipIndex)
+	local link
+	if reward.tooltipType then
+		ns.SelectQuest(ns.ShownQuestID())
+		link = GetQuestLogItemLink(reward.tooltipType, reward.tooltipIndex)
+	else
+		link = select(2, C_Item.GetItemInfo(reward.itemID))
+	end
 	if link then
 		HandleModifiedItemClick(link)
 	end

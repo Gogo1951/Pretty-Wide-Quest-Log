@@ -129,7 +129,7 @@ local function MapQuest(questID, textList)
 			-- Nothing matched by name: each line's own name and count, less a player's name after it
 			for n, text in ipairs(texts) do
 				local line = text.plain:gsub("[ \t]*%b()[ \t]*$", "")
-				local have, need = line:match("(%d+)%s*/%s*(%d+)")
+				local have, need = line:match("(%d+)[ \t]*/[ \t]*(%d+)")
 				have, need = tonumber(have), tonumber(need)
 				quest.own[1000 + n] =
 					{ name = NativeName(line), have = have, need = need, done = need ~= nil and have >= need }

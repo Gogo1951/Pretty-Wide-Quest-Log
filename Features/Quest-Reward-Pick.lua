@@ -159,6 +159,11 @@ local function Pick()
 	end
 end
 
+-- For Quest Log Context (Diagnostics/Manifests.lua)
+function rewardPick.PickState()
+	return onRewardPage, playerChose, waitingForItems
+end
+
 --------------------------------------------------------------------------------
 -- The chosen reward's glow
 --------------------------------------------------------------------------------
