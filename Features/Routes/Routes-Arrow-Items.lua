@@ -33,7 +33,6 @@ local STALE_ALPHA = 0.35 -- In combat, a button the list has moved away from
 local CHECK_INTERVAL = 1 -- Seconds between looks at the bags and the quests, as the list's counts
 local RANGE_INTERVAL = 0.25 -- Seconds between range checks on the target
 local QUESTION_MARK = "Interface\\Icons\\INV_Misc_QuestionMark"
-local TARGET_ICON = "Interface\\Icons\\Ability_Hunter_SniperShot" -- A crosshair, for a target button
 
 -- The Use Quest Item binding (Bindings.xml) clicks the first button
 routes.USE_ITEM_COMMAND = "CLICK " .. BUTTON_PREFIX .. "1:LeftButton"
@@ -47,11 +46,6 @@ _G["BINDING_NAME_" .. routes.USE_ITEM_COMMAND] = L["BINDING_USE_QUEST_ITEM"]
 local buttons = {}
 
 local function ShowCount(button)
-	if button.spec.target then
-		button.count:SetText("")
-		button.icon:SetDesaturated(false)
-		return
-	end
 	local ok, count = pcall(C_Item.GetItemCount, button.spec.itemID, nil, true)
 	count = ok and type(count) == "number" and count or 0
 	button.count:SetText(count > 1 and tostring(count) or "")
@@ -60,10 +54,6 @@ local function ShowCount(button)
 end
 
 local function ShowCooldown(button)
-	if button.spec.target then
-		button.cooldown:Hide()
-		return
-	end
 	local ok, start, duration, enabled = pcall(C_Container.GetItemCooldown, button.spec.itemID)
 	-- WoW Forever can keep a cooldown secret in combat, and nothing may test it: the swipe stays as it was
 	if ok and not ns.IsReadable(start, duration, enabled) then
@@ -83,7 +73,7 @@ end
 	stays as it was
 ]]
 local function ShowRange(button)
-	if button.spec.target or not UnitExists("target") then
+	if not UnitExists("target") then
 		button.icon:SetVertexColor(1, 1, 1)
 		return
 	end
@@ -109,11 +99,6 @@ local function OnEnter(self)
 		return
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	if self.spec.target then
-		GameTooltip:SetText(L["ROUTES_TARGET_TIP"]:format(self.spec.target), ns.GetColorRGB("TITLE"))
-		GameTooltip:Show()
-		return
-	end
 	GameTooltip:SetHyperlink("item:" .. self.spec.itemID)
 	local hints = { { L["ROUTES_CLICK"], L["ROUTES_CLICK_USE_ITEM"] } }
 	local key = self == buttons[1] and GetBindingKey(routes.USE_ITEM_COMMAND)
@@ -163,13 +148,8 @@ end
 -- The binding's button is there from the start, so a key pressed before any item shows finds it
 Button(1)
 
--- Whether two specs use the same thing: the same item, or the same mob to target
-local function SameUse(a, b)
-	return a.itemID == b.itemID and a.target == b.target
-end
-
 local function SameSpec(a, b)
-	return a and b and SameUse(a, b) and a.size == b.size and a.x == b.x and a.top == b.top
+	return a and b and a.itemID == b.itemID and a.size == b.size and a.x == b.x and a.top == b.top
 end
 
 -- Out of combat only: the item, size and place, then shown
@@ -180,18 +160,10 @@ local function SetUp(button, spec, left, top, scale)
 		button:SetAlpha(spec.dim and DIM_ALPHA or 1)
 		return
 	end
-	if not old or not SameUse(old, spec) then
-		if spec.target then
-			button:SetAttribute("type1", "macro")
-			button:SetAttribute("item1", nil)
-			button:SetAttribute("macrotext1", "/targetexact " .. spec.target)
-			button.icon:SetTexture(TARGET_ICON)
-		else
-			button:SetAttribute("type1", "item")
-			button:SetAttribute("macrotext1", nil)
-			button:SetAttribute("item1", "item:" .. spec.itemID)
-			button.icon:SetTexture(C_Item.GetItemIconByID(spec.itemID) or QUESTION_MARK)
-		end
+	if not old or old.itemID ~= spec.itemID then
+		button:SetAttribute("type1", "item")
+		button:SetAttribute("item1", "item:" .. spec.itemID)
+		button.icon:SetTexture(C_Item.GetItemIconByID(spec.itemID) or QUESTION_MARK)
 	end
 	button.spec, button.left, button.top, button.scale = spec, left, top, scale
 	button:SetScale(scale)
@@ -205,7 +177,7 @@ local function SetUp(button, spec, left, top, scale)
 	ShowRange(button)
 end
 
--- Out of combat only: no item or mob, hidden
+-- Out of combat only: no item, hidden
 local function Clear(button)
 	if not button.spec then
 		return
@@ -213,21 +185,11 @@ local function Clear(button)
 	button.spec = nil
 	button:SetAttribute("type1", nil)
 	button:SetAttribute("item1", nil)
-	button:SetAttribute("macrotext1", nil)
 	button:Hide()
 end
 
 local wanted = {}
 local pendingAfterCombat = false
-
--- What the button at index should hold, or nil for none: the empty spec keeping the first button off a target is none
-local function WantedAt(index)
-	local spec = wanted[index]
-	if spec and spec.empty then
-		return nil
-	end
-	return spec
-end
 
 --[[
 	Puts the buttons where wanted says, against where the arrow is now. In combat it can only fade the
@@ -240,9 +202,9 @@ local function Sync()
 	if InCombatLockdown() then
 		pendingAfterCombat = false
 		for index, button in ipairs(buttons) do
-			local spec = WantedAt(index)
+			local spec = wanted[index]
 			if button.spec then
-				local holdsItem = spec ~= nil and SameUse(button.spec, spec) and button.spec.size == spec.size
+				local holdsItem = spec ~= nil and button.spec.itemID == spec.itemID and button.spec.size == spec.size
 				local inPlace = placeable
 					and SameSpec(button.spec, spec)
 					and button.left == left
@@ -260,12 +222,7 @@ local function Sync()
 	pendingAfterCombat = false
 	local count = placeable and #wanted or 0
 	for index = 1, count do
-		local spec = WantedAt(index)
-		if spec then
-			SetUp(Button(index), spec, left, top, scale)
-		else
-			Clear(Button(index))
-		end
+		SetUp(Button(index), wanted[index], left, top, scale)
 	end
 	for index = count + 1, #buttons do
 		Clear(buttons[index])
@@ -372,9 +329,7 @@ end
 function routes.ItemButtonsState()
 	local shown = {}
 	for index, button in ipairs(buttons) do
-		if button.spec and button.spec.target then
-			shown[#shown + 1] = string.format("%d: target %s", index, button.spec.target)
-		elseif button.spec then
+		if button.spec then
 			shown[#shown + 1] = string.format("%d: item %d", index, button.spec.itemID)
 		end
 	end

@@ -165,17 +165,19 @@ end
 
 --[[
 	The zone of the last plan made outside a city's walls, the one a player in a capital came from, whose
-	steps given there go on the route and which the route leads back to; and the capitals that plan went to.
-	Saved for the character (char.routesTrip, { zone, capitals }), so a reload in the capital keeps the trip
+	steps given there go on the route and which the route leads back to; the capitals that plan went to; and
+	the ones the player has been in since. Saved for the character (char.routesTrip, { zone, capitals, reached }),
+	so a reload in the capital keeps the trip
 ]]
 local function Trip()
 	return ns.db and ns.db.char.routesTrip
 end
 
--- Walking to a capital the trip goes to crosses the zone around it, which is no new trip
+-- Walking to a capital the trip goes to crosses the zone around it, which is no new trip until the capital is reached
 local function IsOnTheWay(trip, zone)
+	local reached = trip.reached or {}
 	for capital in pairs(trip.capitals or {}) do
-		if CITY_ZONES[capital] == zone then
+		if CITY_ZONES[capital] == zone and not reached[capital] then
 			return true
 		end
 	end
@@ -184,8 +186,18 @@ end
 
 function routes.NoteTripZone(start)
 	local trip = Trip()
-	if trip and not start.city and trip.zone ~= start.zone and not IsOnTheWay(trip, start.zone) then
-		trip.zone, trip.capitals = start.zone, nil
+	if not trip then
+		return
+	end
+	if start.city then
+		if trip.capitals and trip.capitals[start.city] then
+			trip.reached = trip.reached or {}
+			trip.reached[start.city] = true
+		end
+	elseif trip.zone == start.zone then
+		trip.reached = nil
+	elseif not IsOnTheWay(trip, start.zone) then
+		trip.zone, trip.capitals, trip.reached = start.zone, nil, nil
 	end
 end
 

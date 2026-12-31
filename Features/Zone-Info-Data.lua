@@ -7,7 +7,8 @@ local _, ns = ...
 	pick-ups read) that work in the zone but start outside it, so the player knows what they could be on
 	before they go: "Patrick Garrett in Undercity". A quest whose giver stands in the zone is left out, as
 	the route and Questie's own icons show it once the player is there. Each needs an NPC or object to
-	start it, isn't gray, and isn't a dungeon or raid quest.
+	start it, isn't gray, and isn't a dungeon or raid quest. One outside the Quests panel's Quest Levels, or
+	of a kind unchecked under its Quest Types, is left out of both lists, unless the player put it on the route.
 
 	Things to Bring: every tradeable item the player should bring with them, asked for by a quest turned in
 	to someone in the zone, apart from the list above. The quests looked at are those that work in the zone
@@ -725,6 +726,16 @@ local function QuestLevel(QuestieDB, questID)
 end
 data.QuestLevel = QuestLevel -- And the zone menu's colors (Zone-Info-Zone-Menu.lua)
 
+-- Whether the Quests panel's Quest Types or Quest Levels leave the quest out; never one the player put on the route
+local function IsTurnedOff(QuestieDB, questID)
+	local routes = ns.routes
+	if data.IsWanted(questID) or routes.added[questID .. ":pickUp"] then
+		return false
+	end
+	local helpers, settings = routes.pickUpHelpers, routes.Settings()
+	return helpers.IsUnchecked(questID, settings) or helpers.IsOutsideLevels(QuestieDB, questID, settings) ~= false
+end
+
 --[[
 	The lists for a zone, { mapID, quests, items, shareable }, or { mapID, unavailable = true } while
 	Questie or its database hasn't loaded. quests are { questID, name, level, giver, giverMapID, giverZone,
@@ -762,6 +773,7 @@ local function Build(mapID, yield)
 			not IsHidden(questID)
 			and not helpers.IsTakenOrDone(questID, log)
 			and not IsDungeonQuest(QuestieDB, questID)
+			and not IsTurnedOff(QuestieDB, questID)
 			and QuestHere(zone, QuestieDB, questID, yield)
 		then
 			--[[

@@ -79,7 +79,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	"목표마다 표식을 하나씩 두고, 할 순서대로 이어 경로를 만듭니다. 어디에 표시할지는 지도 페이지에서 정합니다."
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"경로의 다음 경유지를 가리키는 화살표인 퀘스트 화살표를 화면에 표시하고, 그곳에서 할 퀘스트와 목표를 함께 보여 줍니다. 기본적으로 공격대와 인스턴스에서는 숨겨집니다."
+	"경로의 다음 경유지를 가리키는 화살표인 퀘스트 화살표를 화면에 표시하고, 그곳에서 할 퀘스트와 목표를 함께 보여 줍니다. 기본적으로 공격대와 인스턴스에서는 숨겨집니다. 켜져 있는 동안 블리자드의 퀘스트 추적기를 숨깁니다."
 L["RELOAD_PROMPT"] =
 	"Pretty Wide Quest Log는 UI를 다시 불러온 후에 퀘스트 목록을 전환합니다. 지금 다시 불러오시겠습니까?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "단축키 설정"
@@ -100,7 +100,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"퀘스트 페이지에서 고른 레벨과 유형의 퀘스트를 수락합니다. 나머지는 그대로 남아 있습니다."
 L["AUTO_TURN_IN"] = "퀘스트 완료 보고"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"완료한 퀘스트를 보고합니다. 보상을 골라야 하거나 골드가 드는 퀘스트는 직접 할 때까지 기다립니다."
+	"완료한 퀘스트를 보고합니다. 보상을 골라야 하거나 골드 또는 제작 재료가 드는 퀘스트는 직접 할 때까지 기다립니다."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -212,8 +212,10 @@ L["PLAN_AHEAD_NEARBY"] = "주변에서 받을 퀘스트도"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "지역의 모든 퀘스트"
 L["QUEST_TYPES_HEADER"] = "퀘스트 유형"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] =
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "선택하지 않으면 지도에서도 사라집니다."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] =
 	"선택하지 않아도 이 퀘스트들은 이유와 함께 지도에 회색으로 표시됩니다."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "정예 퀘스트"
@@ -405,15 +407,9 @@ L["ROUTES_CAVE_OUT"] = "동굴 밖으로 이동"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "동굴 입구"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "호위 퀘스트, 경로에 없음"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "다른 지역으로 이어짐, 경로에 없음"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "던전 퀘스트, 경로에 없음"
-L["ROUTES_OFF_ROUTE_RAID"] = "공격대 퀘스트, 경로에 없음"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "퀘스트 목록 가득 참, 경로에 없음"
 L["ROUTES_OFF_ROUTE_FAR"] = "너무 멀리 있음, 경로에 없음"
-L["ROUTES_OFF_ROUTE_ELITE"] = "정예 퀘스트, 경로에 없음"
-L["ROUTES_OFF_ROUTE_GROUP"] = "파티 퀘스트, 경로에 없음"
-L["ROUTES_OFF_ROUTE_PVP"] = "PvP 퀘스트, 경로에 없음"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "%d레벨에 경로에 추가"
 L["ROUTES_OFF_ROUTE_XP"] = "거리 대비 경험치 적음, 경로에 없음"
@@ -450,8 +446,6 @@ L["ROUTES_CLICK_MIDDLE"] = "가운데 클릭"
 L["ROUTES_CLICK"] = "클릭"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "아이템 사용"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "%s 대상 지정"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "퀘스트 아이템 사용"
 L["ROUTES_DRAG_MOVE"] = "퀘스트 화살표 이동"
@@ -536,8 +530,6 @@ L["ROUTES_MENU_OFFLINE"] = "오프라인"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "다음 목표까지 거리"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "퀘스트 및 목표"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "퀘스트 아이템 버튼"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "대상 지정 버튼"
 L["ROUTES_MENU_OPTIONS"] = "옵션 표시"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s 완료. 경로를 이어가려면 퀘스트를 더 받으세요."

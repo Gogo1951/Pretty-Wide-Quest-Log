@@ -408,21 +408,36 @@ end
 
 --[[
 	Quest Types, by the kind of the quest's tag (routes.QuestTagKind): its
-	setting, the reason a quest of it unchecked is off the route, and whether it's an instance's, whose
-	objectives are inside, so never count as another zone's
+	setting, and whether it's an instance's, whose objectives are inside, so never count as another zone's
 ]]
 local QUEST_TYPES = {
-	ELITE = { setting = "pickUpElite", reason = "elite" },
-	GROUP = { setting = "pickUpElite", reason = "group" },
-	PVP = { setting = "pickUpPvP", reason = "pvp" },
-	DUNGEON = { setting = "pickUpDungeon", reason = "dungeon", instance = true },
-	RAID = { setting = "pickUpRaid", reason = "raid", instance = true },
+	ELITE = { setting = "pickUpElite" },
+	GROUP = { setting = "pickUpElite" },
+	PVP = { setting = "pickUpPvP" },
+	DUNGEON = { setting = "pickUpDungeon", instance = true },
+	RAID = { setting = "pickUpRaid", instance = true },
 }
 
 --[[
-	What the settings do with a quest to pick up: ROUTE, or MAP and the reason for it ("elite", "group",
-	"pvp", "dungeon", "raid", "escort" or "elsewhere") for the map marker's tooltip, where its kind is
-	unchecked under Quest Types. A dungeon or raid quest checked is on the
+	Whether a quest to pick up is of a kind unchecked under Quest Types, which leaves it off the route and the
+	map. Never one the player chose: put on the route from its marker (routes.added) or with Zone Info's +
+]]
+local function IsUnchecked(questID, settings)
+	local data = ns.zoneInfoData
+	if routes.added[questID .. ":pickUp"] or (data and data.IsWanted(questID)) then
+		return false
+	end
+	local questType = QUEST_TYPES[routes.QuestTagKind(questID) or ""]
+	if questType and not settings[questType.setting] then
+		return true
+	end
+	return not settings.pickUpEscort and routes.IsEscort(questID) == true
+end
+
+--[[
+	What the settings do with a quest to pick up: ROUTE; OFF where its kind is unchecked under Quest Types; or
+	MAP and "elsewhere", the reason in the map marker's tooltip, where it leads to another zone and those are
+	unchecked. A dungeon or raid quest checked is on the
 	route, its pick-up only (Routes-Nodes.lua leaves an instance's objectives off). One the player put on
 	the route with a right-click on its marker (routes.added) is on it, till the zone is reset
 ]]
@@ -430,13 +445,10 @@ local function Handling(QuestieDB, questID, zone, settings, yield)
 	if routes.added[questID .. ":pickUp"] then
 		return ROUTE, nil
 	end
+	if IsUnchecked(questID, settings) then
+		return OFF, nil
+	end
 	local questType = QUEST_TYPES[routes.QuestTagKind(questID) or ""]
-	if questType and not settings[questType.setting] then
-		return MAP, questType.reason
-	end
-	if not settings.pickUpEscort and routes.IsEscort(questID) then
-		return MAP, "escort"
-	end
 	if
 		not settings.pickUpOtherZone
 		and not (questType and questType.instance)
@@ -466,6 +478,7 @@ routes.pickUpHelpers = {
 	IsGray = IsGray,
 	IsOutsideLevels = IsOutsideLevels,
 	IsElsewhere = IsElsewhere,
+	IsUnchecked = IsUnchecked,
 	-- Whether a quest has anything to do but its turn-in (Routes-Capitals.lua)
 	HasObjectives = function(QuestieDB, questID)
 		return #Needs(QuestieDB, questID, true) > 0

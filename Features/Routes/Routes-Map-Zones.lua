@@ -294,8 +294,9 @@ end
 --[[
 	Each zone on a continent's or the world's map with any quest to pick up: { zoneID, name, position, color,
 	counts, groupCount, objectives }, at the zone's middle. counts by level color (COLORS); groupCount the
-	group, dungeon and raid quests, counted apart (GROUP_TAGS); color the most common, or GROUP_COLOR;
-	objectives the player's objectives still to do there, from camps (Routes-Camps.lua)
+	group, dungeon and raid quests, counted apart (GROUP_TAGS), none of a kind unchecked under Quest Types;
+	color the most common, or GROUP_COLOR; objectives the player's objectives still to do there, from camps
+	(Routes-Camps.lua)
 ]]
 function routes.ZoneGroups(mapID, camps)
 	local byZone, groups = {}, {}
@@ -331,7 +332,12 @@ function routes.ZoneGroups(mapID, camps)
 	if available and QuestieDB then
 		local log, settings, plans = routes.QuestLog(), routes.Settings(), routes.PlansPickUps()
 		for questID, shown in pairs(available) do
-			if shown and not routes.IsQuestHidden(questID) and not helpers.IsTakenOrDone(questID, log) then
+			if
+				shown
+				and not routes.IsQuestHidden(questID)
+				and not helpers.IsTakenOrDone(questID, log)
+				and not helpers.IsUnchecked(questID, settings)
+			then
 				local zones = QuestZones(QuestieDB, questID)
 				-- As a zone's map draws them (routes.ZonePickUps), less the group, dungeon and raid quests
 				if
@@ -396,12 +402,12 @@ end
 	zone's map the route isn't planned in, each
 	gets its marker, hover and right-click as a map-only pick-up in the route's zone does: every quest
 	Questie shows as available with a giver in the zone (QuestZones), a city in it or a zone linked to it
-	(routes.IsInZone, so Thunder Bluff's on Mulgore's map), but one below Lowest Quest Level, as the route's
-	zone leaves those off too. Each is off the route ("zone", the gray ring) till a right-click puts it on
-	(routes.AddPickUp, kept to that zone by homeZone), then on it once the player gets there, its ring black
-	and a right-click taking it back off. have: task keys the map already has a marker for, left out.
-	Questie's ! icons for them are hidden (routes.zoneDiscQuests). Nothing with Plan Ahead on Only My
-	Quests, which leaves every pick-up off the map.
+	(routes.IsInZone, so Thunder Bluff's on Mulgore's map), but one below Lowest Quest Level or of a kind
+	unchecked under Quest Types, as the route's zone leaves those off too. Each is off the route ("zone",
+	the gray ring) till a right-click puts it on (routes.AddPickUp, kept to that zone by homeZone), then on
+	it once the player gets there, its ring black and a right-click taking it back off. have: task keys the
+	map already has a marker for, left out. Questie's ! icons for them are hidden (routes.zoneDiscQuests).
+	Nothing with Plan Ahead on Only My Quests, which leaves every pick-up off the map.
 
 	On the route's zone's map (routeZone), the ones left are those the route can't plan, Questie filing
 	their giver under another zone though it stands in this one (Routes-Blobs.lua's AddSpawns): each gets
@@ -425,6 +431,7 @@ function routes.ZonePickUps(mapID, have, routeZone)
 			and not have[key]
 			and not routes.IsQuestHidden(questID)
 			and not helpers.IsTakenOrDone(questID, log)
+			and not helpers.IsUnchecked(questID, settings)
 		then
 			local inZone = false
 			for _, starterZone in ipairs(QuestZones(QuestieDB, questID)) do

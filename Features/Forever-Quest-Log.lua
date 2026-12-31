@@ -200,15 +200,14 @@ abandonButton:SetPoint("RIGHT", shareButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
 
 --[[
 	What can be done with a quest right now, for the buttons below and the list's right-click menu
-	(Forever-Quest-List-Menu.lua): whether it's tracked and trackable, and whether Track, Share and Abandon
-	are enabled. A quest the game has disabled for the session can't be shared, abandoned or newly tracked
+	(Forever-Quest-List-Menu.lua): whether it's tracked, and whether Track, Share and Abandon are
+	enabled. A quest the game has disabled for the session can't be shared, abandoned or newly tracked
 ]]
 function ns.QuestActions(questID)
 	local disabled = ns.IsQuestDisabledForSession(questID)
 	local tracked, trackable = ns.IsTracked(questID), ns.CanTrack(questID)
 	return {
 		tracked = tracked,
-		trackable = trackable,
 		canTrack = not InCombatLockdown()
 			and trackable
 			and ((tracked and ns.CanRemoveQuestWatch()) or (not tracked and not disabled)),

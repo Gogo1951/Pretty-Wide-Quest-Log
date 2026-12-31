@@ -158,8 +158,8 @@ routes.camps = {}
 ]]
 routes.skipped = {}
 --[[
-	Pick-up keys the route takes though they'd be on the map only by default (a dungeon or raid quest's, an
-	escort's or one leading to another zone), each { questID, zone }: added with a right-click on its map
+	Pick-up keys the route takes though they'd be on the map only by default (one too far off, too high a
+	level or leading to another zone), each { questID, zone }: added with a right-click on its map
 	marker, and back to the map only once the zone they were added in is reset (Routes-Ignore.lua). Saved
 	for the character (char.routesAdded)
 ]]
@@ -225,6 +225,17 @@ local function PlanIfShownAgain(key)
 	end
 end
 
+-- The Quests panel's settings Zone Info's lists follow (Zone-Info-Data.lua)
+local ZONE_INFO_SETTINGS = {
+	pickUpElite = true,
+	pickUpPvP = true,
+	pickUpDungeon = true,
+	pickUpRaid = true,
+	pickUpEscort = true,
+	highestQuestLevel = true,
+	lowestQuestLevel = true,
+}
+
 --[[
 	Changes a setting and redraws what shows it, as the Options Interface's switches do; a route nothing
 	shows any more is cleared
@@ -234,6 +245,9 @@ function routes.SetSetting(key, value)
 	routes.Settings()[key] = value
 	if key == "planAhead" and value == "zone" and was ~= "zone" then
 		StaticPopup_Show("PRETTYWIDEQUESTLOG_PREDICTIVE") -- Routes-Chains.lua
+	end
+	if ZONE_INFO_SETTINGS[key] and ns.zoneInfo and ns.zoneInfo.built then
+		ns.zoneInfo.RequestRefresh()
 	end
 	routes.UpdateWatcher()
 	if routes.IsWanted() then

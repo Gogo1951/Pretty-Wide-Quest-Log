@@ -73,7 +73,7 @@ end
 --[[
 	What right-clicking a marker does, and its hint: a waypoint is ignored (routes.SkipStop), or put back on
 	the route once it is (gray, its route not planned again yet); a camp's objective is ignored, or put back
-	on the route once it is; a map-only pick-up (a dungeon quest's, an escort's, one leading to another zone)
+	on the route once it is; a map-only pick-up (one too far off, too high a level or leading to another zone)
 	is put on the route (routes.AddPickUp), and one in a zone the route isn't planned in taken back off it
 	once it is (routes.RemovePickUp). Nothing for the corpse, or for a dungeon or raid quest's objective,
 	which the route never takes anyway

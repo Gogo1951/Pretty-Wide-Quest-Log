@@ -75,7 +75,6 @@ ns.DATABASE_DEFAULTS = {
 			showQuests = true, -- The quests and objectives under it
 			questsListed = 4, -- Quests listed at most; the rest are counted
 			showItemButtons = true, -- A Use Item button beside each listed quest with an item to use
-			showTargetButtons = false, -- A button targeting the mob each listed quest still needs; not ready, so off
 			showNextObjective = false, -- In an objective area, the waypoint after it, dimmed under the list
 			showFlightPaths = true, -- Flight masters in the zone whose flight path the character doesn't have, as waypoints
 			--[[
@@ -87,7 +86,7 @@ ns.DATABASE_DEFAULTS = {
 			localQuestRange = 400, -- Yards a quest giver can be from the player, for Nearby Pick-Ups Too; no control
 			highestQuestLevel = 3, -- Levels above the player a quest to pick up can be: 0 (Your Level), 3, 6 or 9
 			lowestQuestLevel = 6, -- Levels below the player a quest to pick up can be: 3, 6, 9 or 0 for No Limit
-			-- Quest Types; an unchecked one is a gray marker on the map, off the route
+			-- Quest Types; an unchecked one is off the route and the map, but another zone's is a gray marker there
 			pickUpElite = true, -- Elite quests on Era and Forever, Group quests from TBC on (the tag both games give ID 1)
 			pickUpPvP = false,
 			pickUpDungeon = false, -- The pick-up only: the objectives are inside
@@ -108,9 +107,9 @@ ns.DATABASE_DEFAULTS = {
 	},
 	char = {
 		routesIgnored = {}, -- The Quest Arrow's ignores of the character's own objectives, by task key, until the zone is reset
-		routesAdded = {}, -- Map-only pick-ups (a dungeon quest's, an escort's) put on the route with a right-click, by task key, until the zone is reset
+		routesAdded = {}, -- Map-only pick-ups (one too far off, one leading to another zone) put on the route with a right-click, by task key, until the zone is reset
 		routesFlightMasters = {}, -- Flight masters whose flight path the character has, by NPC ID, as flight maps showed (Routes-Flights.lua)
-		routesTrip = {}, -- The zone the character last had a route in outside a city, and the capitals it went to: { zone, capitals }, for the way back from one (Routes-Capitals.lua)
+		routesTrip = {}, -- The zone the character last had a route in outside a city, the capitals it went to, and those reached since: { zone, capitals, reached }, for the way back from one (Routes-Capitals.lua)
 		zoneShareOffered = {}, -- Party members offered the zone's quests in this group, by GUID, kept through a reload (Zone-Share-Offer.lua)
 		routesFlightMapSeen = {}, -- Continents whose flight map was read (all for a new character): until then no flight path goes on the route there
 		zoneInfoWanted = {}, -- Quests Zone Info's + put on the route, by quest ID, until taken or done (Zone-Info-Data.lua)

@@ -79,7 +79,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	"Un indicatore per ogni obiettivo, uniti in un percorso nell'ordine in cui farli. Dove appare si sceglie in Mappe."
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"Mostra sullo schermo una freccia, la Freccia delle missioni, che punta al prossimo punto di passaggio del percorso, con le missioni e gli obiettivi da completare lì. Per impostazione predefinita si nasconde nei gruppi da incursione e nelle istanze."
+	"Mostra sullo schermo una freccia, la Freccia delle missioni, che punta al prossimo punto di passaggio del percorso, con le missioni e gli obiettivi da completare lì. Per impostazione predefinita si nasconde nei gruppi da incursione e nelle istanze. Finché è attiva, nasconde il tracker delle missioni di Blizzard."
 L["RELOAD_PROMPT"] = "Pretty Wide Quest Log cambia registro delle missioni dopo un ricaricamento. Ricaricare ora?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Assegnazione tasti"
 L["OPTIONS_KEY_SET"] = "Assegna tasto"
@@ -99,7 +99,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accetta le missioni dei livelli e dei tipi che hai scelto nella pagina Missioni. Le altre ti aspettano."
 L["AUTO_TURN_IN"] = "Consegna le missioni"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Consegna le tue missioni completate. Quelle con più ricompense a scelta, o che costano oro, ti aspettano."
+	"Consegna le tue missioni completate. Quelle con più ricompense a scelta, o che costano oro o materiali di artigianato, ti aspettano."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -206,8 +206,10 @@ L["PLAN_AHEAD_NEARBY"] = "Anche le missioni vicine da accettare"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "Tutte le missioni della zona"
 L["QUEST_TYPES_HEADER"] = "Tipi di missione"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] = "Se non selezionate, appaiono comunque sulla mappa in grigio, con il motivo."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "Se non selezionate, spariscono anche dalla mappa."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] = "Se non selezionate, appaiono comunque sulla mappa in grigio, con il motivo."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Missioni élite"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
@@ -396,15 +398,9 @@ L["ROUTES_CAVE_OUT"] = "Esci dalla grotta"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "Ingresso della grotta"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "Missione di scorta, fuori dal percorso"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Porta in un'altra zona, fuori dal percorso"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "Missione da spedizione, fuori dal percorso"
-L["ROUTES_OFF_ROUTE_RAID"] = "Missione da incursione, fuori dal percorso"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Registro missioni pieno, fuori dal percorso"
 L["ROUTES_OFF_ROUTE_FAR"] = "Troppo lontana, fuori dal percorso"
-L["ROUTES_OFF_ROUTE_ELITE"] = "Missione élite, fuori dal percorso"
-L["ROUTES_OFF_ROUTE_GROUP"] = "Missione di gruppo, fuori dal percorso"
-L["ROUTES_OFF_ROUTE_PVP"] = "Missione PvP, fuori dal percorso"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "Nel percorso al livello %d"
 L["ROUTES_OFF_ROUTE_XP"] = "Poca esperienza per la strada, fuori dal percorso"
@@ -441,8 +437,6 @@ L["ROUTES_CLICK_MIDDLE"] = "Clic centrale"
 L["ROUTES_CLICK"] = "Clic"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usa l'oggetto"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Bersaglia %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Usa l'oggetto della missione"
 L["ROUTES_DRAG_MOVE"] = "Sposta la Freccia delle missioni"
@@ -526,8 +520,6 @@ L["ROUTES_MENU_OFFLINE"] = "Non in linea"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distanza dal prossimo obiettivo"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Missioni e obiettivi"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Pulsanti oggetti missione"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Pulsanti bersaglio"
 L["ROUTES_MENU_OPTIONS"] = "Mostra opzioni"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s è completata. Prendi altre missioni per continuare il percorso."

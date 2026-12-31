@@ -18,15 +18,9 @@ local ROW_INDENT = " "
 
 -- Why a quest to pick up is on the map but not the route, by its task's offRoute (Routes-Pick-Ups.lua)
 local OFF_ROUTE_REASONS = {
-	dungeon = "ROUTES_OFF_ROUTE_DUNGEON",
-	raid = "ROUTES_OFF_ROUTE_RAID",
-	escort = "ROUTES_OFF_ROUTE_ESCORT",
 	elsewhere = "ROUTES_OFF_ROUTE_ELSEWHERE",
 	full = "ROUTES_OFF_ROUTE_LOG_FULL",
 	far = "ROUTES_OFF_ROUTE_FAR",
-	elite = "ROUTES_OFF_ROUTE_ELITE",
-	group = "ROUTES_OFF_ROUTE_GROUP",
-	pvp = "ROUTES_OFF_ROUTE_PVP",
 	level = "ROUTES_OFF_ROUTE_LEVEL", -- Formatted with the level it goes on the route at (task.opensAt)
 	xp = "ROUTES_OFF_ROUTE_XP",
 	zone = "ROUTES_OFF_ROUTE_ZONE", -- In a zone the route isn't planned in (Routes-Map-Zones.lua)

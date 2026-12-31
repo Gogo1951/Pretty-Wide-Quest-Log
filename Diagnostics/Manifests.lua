@@ -246,8 +246,9 @@ local GIVER_PAGE_FUNCTIONS = {
 local QUEST_GIVER_AUTO_FUNCTIONS = {
 	"AcceptQuest",
 	"CompleteQuest",
-	-- A turn-in that costs gold waits for the player, read with no fallback
+	-- A turn-in that costs gold or crafting materials waits for the player, read with no fallback
 	"GetQuestMoneyToGet",
+	"GetNumQuestItems",
 	"GetQuestReward",
 	"IsQuestCompletable",
 	"GetNumQuestChoices",
@@ -1758,15 +1759,16 @@ local function AutomationLines(lines)
 	)
 	lines[#lines + 1] = string.format("Quest giver windows: quest %s, gossip %s", Shown(QuestFrame), Shown(GossipFrame))
 	if QuestFrame and QuestFrame:IsShown() then
-		-- A turn-in with more than one reward choice, or one that costs gold, waits for the player
+		-- A turn-in with more than one reward choice, or one that costs gold or crafting materials, waits for the player
 		local questID = GetQuestID()
 		lines[#lines + 1] = string.format(
-			"Quest on the page: %s, the route's rules would accept it: %s, ready to hand in: %s, reward choices: %s, gold it costs: %s",
+			"Quest on the page: %s, the route's rules would accept it: %s, ready to hand in: %s, reward choices: %s, gold it costs: %s, takes crafting materials (trade goods): %s",
 			tostring(questID),
 			YesNo(auto.WouldAccept(questID)),
 			YesNo(IsQuestCompletable()),
 			tostring(GetNumQuestChoices()),
-			tostring(GetQuestMoneyToGet())
+			tostring(GetQuestMoneyToGet()),
+			YesNo(auto.TakesTradeGoods())
 		)
 		if (questID or 0) == 0 then
 			lines[#lines + 1] = "  No quest is open: a quest list, or another add-on closed the quest first."
@@ -3371,6 +3373,15 @@ local function ArrowLines(lines)
 	RouteSetting(lines, "Lock the arrow", "lockArrow")
 	RouteSetting(lines, "Show distance", "showDistance")
 	RouteSetting(lines, "Show quests under the arrow", "showQuests")
+	-- Hidden while the Quest Arrow is on (Routes-Blizzard-Tracker.lua); Questie's own tracker hides it too
+	local trackerName, trackerHidden, trackerWaiting = routes.BlizzardTrackerState()
+	lines[#lines + 1] = string.format(
+		"Blizzard's quest tracker (%s): hidden by the Quest Arrow: %s; on screen: %s%s",
+		trackerName or "not found",
+		YesNo(trackerHidden),
+		YesNo(trackerName and _G[trackerName]:IsShown() and _G[trackerName]:GetAlpha() > 0),
+		trackerWaiting and "; waiting for combat to end" or ""
+	)
 	HearthLines(lines)
 	CaveLines(lines)
 	RouteSetting(lines, "Quests listed at most", "questsListed")
@@ -3396,12 +3407,6 @@ local function ArrowLines(lines)
 	lines[#lines + 1] = string.format(
 		"Questie quest data for the buttons (QuestieDB.GetQuest): %s",
 		(questieDB and type(questieDB.GetQuest) == "function") and "found" or "not found, so only the client's own"
-	)
-	-- A target button follows the items beside a quest with mobs left to kill, named from Questie's database (Routes-Arrow-Item-Choice.lua)
-	RouteSetting(lines, "Show target buttons", "showTargetButtons")
-	lines[#lines + 1] = string.format(
-		"Questie mob names for the target buttons (QuestieDB.QueryNPCSingle): %s",
-		(questieDB and type(questieDB.QueryNPCSingle) == "function") and "found" or "not found, so no target buttons"
 	)
 	RouteSetting(lines, "Show next objective", "showNextObjective")
 	-- The Quests panel's settings, which Accept Quests goes by too, then two with no control in the options
@@ -3999,12 +4004,12 @@ ns.DIAGNOSTIC_MESSAGE_EVENTS = {
 
 --[[
 	BAG_UPDATE_COOLDOWN carries no id and fires whenever an item's cooldown changes in the bags; Routes acts
-	on it only while a quest item or target button shows beside the Quest Arrow, to redraw its cooldown
+	on it only while a quest item button shows beside the Quest Arrow, to redraw its cooldown
 	(Routes-Arrow-Items.lua's OnBagUpdateCooldown)
 ]]
 ns.DIAGNOSTIC_GATED_EVENTS = {
 	BAG_UPDATE_COOLDOWN = {
-		reason = "no quest item or target buttons showing",
+		reason = "no quest item buttons showing",
 		acts = function()
 			return ns.routes ~= nil and #ns.routes.ItemButtonsState() > 0
 		end,

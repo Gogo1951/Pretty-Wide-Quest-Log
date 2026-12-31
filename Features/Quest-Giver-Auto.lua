@@ -3,9 +3,9 @@ local _, ns = ...
 --[[
 	Every client: Accept Quests and Turn in Quests (Automation). Accepting takes
 	what the route's quest type and level rules would guide the player to pick up, and every quest the player
-	added to the route themselves; a turn-in with a choice of rewards, or one that costs gold, waits. Shift held at any point while
-	talking to a quest giver leaves every click to the player for the rest of that conversation, until its
-	windows close
+	added to the route themselves; a turn-in with a choice of rewards, or one that costs gold or crafting
+	materials, waits. Shift held at any point while talking to a quest giver leaves every click to the player
+	for the rest of that conversation, until its windows close
 ]]
 
 local questGiverAuto = {}
@@ -118,13 +118,27 @@ local function IsQuestOpen()
 	return (GetQuestID() or 0) ~= 0
 end
 
+local TRADE_GOODS_CLASS = Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods or 7
+local ItemInfoInstant = C_Item and C_Item.GetItemInfoInstant or _G.GetItemInfoInstant
+
+-- Whether the open quest takes a crafting material (cloth, leather, ore, herbs), by the item's class. Diagnostic Tools' Quest Log Context reads it too
+function questGiverAuto.TakesTradeGoods()
+	for index = 1, GetNumQuestItems() or 0 do
+		local link = GetQuestItemLink("required", index)
+		if link and select(6, ItemInfoInstant(link)) == TRADE_GOODS_CLASS then
+			return true
+		end
+	end
+	return false
+end
+
 function questGiverAuto:OnQuestProgress()
 	NoteShift()
 	if not IsQuestOpen() then
 		return
 	end
-	-- A turn-in that costs gold stays open for the player
-	if (GetQuestMoneyToGet() or 0) > 0 then
+	-- A turn-in that costs gold or crafting materials stays open for the player
+	if (GetQuestMoneyToGet() or 0) > 0 or questGiverAuto.TakesTradeGoods() then
 		return
 	end
 	if IsTurnInOn() and IsQuestCompletable() then
