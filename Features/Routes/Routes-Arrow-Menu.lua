@@ -424,6 +424,15 @@ local optionsLine = panels.AddOptionsLine(arrow, OPTIONS)
 local active, lastOver, sinceRefresh = false, 0, 0
 local rested, engaged = false, false -- A rest opened the menu; the cursor has been on it since
 
+-- From the list down to the line: a line's own room, then a blank line as tall as a menu's spacer
+local OPTIONS_GAP = SPACE.NEAR + SPACE.GROUP
+
+-- The gap itself, never taking the mouse: the cursor crossing it, however slowly, keeps the arrow active
+local optionsGap = CreateFrame("Frame", nil, optionsLine)
+optionsGap:SetPoint("BOTTOMLEFT", optionsLine, "TOPLEFT")
+optionsGap:SetPoint("BOTTOMRIGHT", optionsLine, "TOPRIGHT")
+optionsGap:SetHeight(OPTIONS_GAP)
+
 -- Under the list, its label lined up with the list's left edge and its arrow with the counts' right
 local function PlaceOptionsLine()
 	local inset = (arrow.hitInset or 0) - panels.LINE_TEXT_INSET
@@ -436,8 +445,8 @@ local function PlaceOptionsLine()
 	end
 	optionsLine.inset = inset
 	optionsLine:ClearAllPoints()
-	optionsLine:SetPoint("TOPLEFT", arrow, "BOTTOMLEFT", inset, -SPACE.NEAR)
-	optionsLine:SetPoint("TOPRIGHT", arrow, "BOTTOMRIGHT", -inset, -SPACE.NEAR)
+	optionsLine:SetPoint("TOPLEFT", arrow, "BOTTOMLEFT", inset, -OPTIONS_GAP)
+	optionsLine:SetPoint("TOPRIGHT", arrow, "BOTTOMRIGHT", -inset, -OPTIONS_GAP)
 end
 
 local function Place()
@@ -499,7 +508,7 @@ function routes.ArrowOptionsBottom()
 	if not optionsLine:IsShown() then
 		return nil
 	end
-	return arrow:GetHeight() + SPACE.NEAR + optionsLine:GetHeight(), optionsLine.inset
+	return arrow:GetHeight() + OPTIONS_GAP + optionsLine:GetHeight(), optionsLine.inset
 end
 
 optionsLine:SetScript("OnEnter", function(self)
@@ -534,7 +543,8 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
 		engaged = true
 	end
 	local delay = (rested and not engaged) and UNENGAGED_CLOSE or CLOSE_DELAY
-	if onMenu or routes.IsMouseOverArrow() or routes.IsCursorOver(optionsLine) or arrow.moving then
+	local onLine = routes.IsCursorOver(optionsLine) or routes.IsCursorOver(optionsGap)
+	if onMenu or onLine or routes.IsMouseOverArrow() or arrow.moving then
 		lastOver = now
 	elseif now - lastOver > delay then
 		routes.BlurArrow()
