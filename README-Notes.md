@@ -52,11 +52,11 @@
 - **Instead:** The Quest Arrow and the world map's route markers keep every click they answer to, and their menus name each one on its row's right in gray (Drag, Right-Click, Middle-Click). The menus on a Quest ID and on the quest log's resize grip name theirs the same way (Left-Click, Drag).
 - **Why:** The maintainer keeps these clicks for players who use them mid-quest, and the menus are where they learn them.
 
-### Quest menu names the quest in its level color
+### Quest menus name the quest in its level color
 
 - **Departs from:** MENUS → The Header, the thing's name in C_TITLE.
-- **Instead:** The quest list's right-click menu names the quest in its level color, as its row in the list does.
-- **Why:** The maintainer picked Keep as is in the 2026-12-13 UX Review.
+- **Instead:** Every menu titled with a quest names it in its level color, as the quest list does.
+- **Why:** The maintainer picked it in the 2026-12-13 and 2026-12-31 UX Reviews.
 
 ### Questie installs with the add-on
 

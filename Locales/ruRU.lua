@@ -266,7 +266,7 @@ L["OPTIONS_GITHUB"] = "GitHub"
 L["OPTIONS_DISCORD"] = "Discord"
 L["OPTIONS_WAGO"] = "Wago"
 L["OPTIONS_COPY_LINK"] =
-	"Чтобы скопировать ссылку, щелкните по её полю, затем нажмите Ctrl+A и Ctrl+C."
+	"Чтобы скопировать ссылку, щёлкните по её полю, затем нажмите Ctrl+A и Ctrl+C."
 L["OPTIONS_VERSION"] = "Версия %s"
 
 --------------------------------------------------------------------------------
@@ -283,8 +283,14 @@ L["QUEST_ID"] = "ID задания %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Продаётся дороже остальных наград."
 L["REWARD_HONOR"] = "Честь:"
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "Возможные награды:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Цепочка заданий (%d из %d)"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s (%d из %d)"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "Сдано"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "Ежедневные задания обновятся через %s."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -320,7 +326,7 @@ L["ZONE_INFO_GIVER"] = "Выдаёт %s"
 L["ZONE_INFO_GIVER_PLACE"] = "%s, %s"
 L["ZONE_INFO_SHAREABLE"] = "Можно передать"
 L["ZONE_INFO_NOT_SHAREABLE"] = "Нельзя передать"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Нужно для"
 L["ZONE_INFO_LINK_ITEM"] = "Ссылка в чат"
 L["ZONE_INFO_IN_BAGS"] = "В сумках"
@@ -329,7 +335,7 @@ L["ZONE_INFO_MENU_QUEST"] = "Это задание"
 L["ZONE_INFO_MENU_HERE"] = "Где вы сейчас"
 L["ZONE_INFO_MENU_LOG"] = "Ваши задания"
 L["ZONE_INFO_MENU_AVAILABLE"] = "Больше всего заданий для вас"
-L["ZONE_INFO_NO_QUESTS"] = "Нет заданий из других зон для этой зоны."
+L["ZONE_INFO_NO_QUESTS"] = "Нет заданий, которые можно взять в других зонах."
 L["ZONE_INFO_NO_ITEMS"] = "Ничего не нужно покупать или приносить."
 L["ZONE_INFO_WORKING"] = "Чтение заданий..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -449,7 +455,7 @@ L["ROUTES_GROUP_TURN_IN"] = "Сдать задание"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Сдать задание позже"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "Ищите %s"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "Ещё 1 путевая точка"
 L["ROUTES_MORE_WAYPOINTS"] = "Ещё путевые точки (%d)"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -459,8 +465,9 @@ L["ROUTES_CLICK_DRAG"] = "Перетаскивание"
 L["ROUTES_CLICK_RIGHT"] = "Правый щелчок"
 L["ROUTES_CLICK_LEFT"] = "Левый щелчок"
 L["ROUTES_CLICK_MIDDLE"] = "Средний щелчок"
-L["ROUTES_CLICK"] = "Щелчок"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s или %s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Использовать предмет"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Использовать предмет задания"
@@ -469,13 +476,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Игнорировать эту пу�
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Игнорировать эту цель"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Вернуть на маршрут"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Добавить в маршрут"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "Убрать из маршрута"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Сбросить эту зону"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Показать весь маршрут"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "Доступные красные задания"
@@ -496,8 +503,7 @@ L["ROUTES_SKIPPED"] = "Маршрут игнорирует %s до сброса 
 L["ROUTES_SKIPPED_LIST"] = "Маршрут игнорирует следующее до сброса зоны."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Пересчёт маршрута..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "Маршрут и цели"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] =
 	"Когда они скрыты, вместо них видны значки самого Questie."
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it

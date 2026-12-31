@@ -85,8 +85,8 @@ local function Inward(entrance, parts)
 end
 
 --[[
-	The caves, read once HereBeDragons answers: caves by ID, and a grid of their parts by instance, then square,
-	each { cave, x, y, cos, sin, rooms }
+	The caves, read once HereBeDragons answers: a grid of their parts by instance, then square, each
+	{ cave, x, y, cos, sin, rooms }
 ]]
 local grid
 

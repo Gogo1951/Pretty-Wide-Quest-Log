@@ -12,7 +12,6 @@ local SPACE = LAYOUT.SPACE
 local PANE_PADDING = LAYOUT.PANE_PADDING
 local WIDTH = LAYOUT.CONTENT_WIDTH
 local frame = ns.questLogFrame
-local state = ns.questLog
 
 local CoinText = ns.GetCoinTextureString
 
@@ -39,6 +38,22 @@ detail:SetWidth(DETAIL_WIDTH)
 ]]
 local detailScroll = CreateFrame("ScrollFrame", nil, detail)
 detailScroll:SetAllPoints()
+
+--[[
+	The quest chain's bar (Quest-Chain.lua), shown while a quest opened from the chain is in the details: its
+	buttons level with the quest list's first zone header, and the details scrolling SPACE.NEAR under its line
+]]
+local CHAIN_BAR_TOP = LAYOUT.FIRST_LINE_MIDDLE - LAYOUT.TOOLBAR_CONTROL_HEIGHT / 2 - DETAIL_TOP
+local chainBar = ns.CreateQuestChainBar(detail)
+chainBar:SetPoint("TOPLEFT", LAYOUT.CONTENT_LEFT - DETAIL_X, -CHAIN_BAR_TOP)
+
+local function PlaceUnderChainBar()
+	local top = chainBar.Update() and CHAIN_BAR_TOP + chainBar:GetHeight() + SPACE.NEAR or 0
+	detailScroll:ClearAllPoints()
+	detailScroll:SetPoint("TOPLEFT", 0, -top)
+	detailScroll:SetPoint("BOTTOMRIGHT")
+end
+
 local detailBar = CreateFrame("EventFrame", nil, detailScroll, "MinimalScrollBar")
 detailBar:SetPoint("TOPLEFT", detailScroll, "TOPRIGHT", LAYOUT.SCROLL_BAR_GAP, -SPACE.LINE)
 detailBar:SetPoint("BOTTOMLEFT", detailScroll, "BOTTOMRIGHT", LAYOUT.SCROLL_BAR_GAP, SPACE.LINE)
@@ -105,6 +120,8 @@ local experienceText = Text("QuestFont")
 experienceText:SetText(EXPERIENCE_COLON)
 local honorText = Text("QuestFont")
 honorText:SetText(L["REWARD_HONOR"])
+local possibleText = Text("QuestFont") -- Over the items a chain's quest outside the log may reward (Quest-Chain-Data.lua)
+possibleText:SetText(L["REWARD_POSSIBLE"])
 
 --[[
 	Gold, experience, honor and the time left, right-aligned on the right edge of the text column like the
@@ -232,7 +249,7 @@ questIDRow.Text:SetFontObject(ns.AreaFont("details", "QuestFontNormalSmall"))
 questIDRow.Text:SetPoint("RIGHT")
 questIDRow.Text:SetJustifyH("RIGHT")
 ns.LinkQuestIDToWowhead(questIDRow, questIDRow.Text, function()
-	return state.selectedQuestID
+	return ns.ShownQuestID()
 end)
 
 --------------------------------------------------------------------------------
@@ -319,14 +336,16 @@ end
 
 --[[
 	The Rewards section: what to choose from, spells taught, then what's given whatever is chosen (gold on
-	the "You will receive:" line, experience under it, honor on TBC under that, then the items and currencies).
-	Each later part a step under the one before, and a blank line's worth between gold and the line under it
+	the "You will receive:" line, experience under it, honor on TBC under that, then the items and currencies),
+	then the items a chain's quest outside the log may reward. Each later part a step under the one before,
+	and a blank line's worth between gold and the line under it, and over the possible rewards
 ]]
 local function PlaceRewards(details)
 	local choices, rewards, spells = details.choices, details.rewards, details.spells
 	local money, experience, honor = details.money or 0, details.experience or 0, details.honor or 0
+	local possible = details.possibleRewards or {}
 	local hasGiven = #rewards > 0 or money > 0 or experience > 0 or honor > 0
-	if #choices == 0 and #spells == 0 and not hasGiven then
+	if #choices == 0 and #spells == 0 and #possible == 0 and not hasGiven then
 		return
 	end
 
@@ -370,6 +389,12 @@ local function PlaceRewards(details)
 			honorNumber:Show()
 		end
 		nextButton = PlaceRewardButtons(rewards, nextButton)
+		gap = SPACE.GROUP
+	end
+
+	if #possible > 0 then
+		Place(possibleText, gap)
+		nextButton = PlaceRewardButtons(possible, nextButton)
 	end
 
 	rewardButtons.HideFrom(nextButton)
@@ -416,7 +441,7 @@ end
 ]]
 local function PlaceObjectives(details)
 	FollowQuestieShares()
-	local members = ns.routes and ns.routes.MemberProgress and ns.routes.MemberProgress(state.selectedQuestID) or {}
+	local members = ns.routes and ns.routes.MemberProgress and ns.routes.MemberProgress(ns.ShownQuestID()) or {}
 	local nextRow = 1
 	local gap = SPACE.GROUP
 	if details.waypoint then
@@ -448,19 +473,27 @@ local TEXT_COLOR_REGIONS = {
 	receiveText,
 	experienceText,
 	honorText,
+	possibleText,
 	moneyNumber, -- The coins are icons in their own colors; only the amounts take the text color
 }
 
 function ns.DisplayQuestDetails(resetScroll)
-	detailScroll:SetShown(state.selectedQuestID ~= nil)
+	local questID = ns.ShownQuestID()
+	PlaceUnderChainBar()
+	detailScroll:SetShown(questID ~= nil)
 	HideEverything()
-	if not state.selectedQuestID then
+	if not questID then
 		return
 	end
 
-	-- The quest log calls read Blizzard's selection
-	ns.SelectQuest(state.selectedQuestID)
-	local details = ns.GetSelectedQuestDetails(state.selectedQuestID)
+	-- The quest log calls read Blizzard's selection, so a chain's quest outside the log has its own source
+	local details
+	if ns.GetLogIndexForQuestID(questID) then
+		ns.SelectQuest(questID)
+		details = ns.GetSelectedQuestDetails(questID)
+	else
+		details = ns.GetChainQuestDetails(questID)
+	end
 
 	for _, region in ipairs(TITLE_COLOR_REGIONS) do
 		SetColor(region, TITLE_COLOR)
@@ -477,7 +510,9 @@ function ns.DisplayQuestDetails(resetScroll)
 	]]
 	local title = details.title or ""
 	if details.failed then
-		title = QUEST_TITLE_FORMAT_FAILED:format(title)
+		-- Classic Era has no such string; its own quest log joins the two the same way
+		title = QUEST_TITLE_FORMAT_FAILED and QUEST_TITLE_FORMAT_FAILED:format(title)
+			or title .. " - (" .. FAILED .. ")"
 	end
 	PlaceText(titleText, title, 0)
 	local objectivesGap = LAYOUT.TITLE_SPACE_BELOW
@@ -518,7 +553,7 @@ function ns.DisplayQuestDetails(resetScroll)
 
 	PlaceRewards(details)
 
-	if ns.UpdateQuestChainSection(chainSection, state.selectedQuestID, descriptionHeading, descriptionText) then
+	if ns.UpdateQuestChainSection(chainSection, descriptionHeading, descriptionText) then
 		Place(chainSection, LAYOUT.HEADING_SPACE_ABOVE)
 	else
 		chainSection:Hide()
@@ -526,7 +561,7 @@ function ns.DisplayQuestDetails(resetScroll)
 
 	questIDSource:SetFontObject(descriptionText:GetFontObject())
 	SetColor(questIDSource, QUEST_ID_COLOR)
-	ns.StyleQuestID(questIDRow.Text, state.selectedQuestID, questIDSource)
+	ns.StyleQuestID(questIDRow.Text, questID, questIDSource)
 	questIDRow.Text:ClearAllPoints()
 	questIDRow.Text:SetPoint("RIGHT")
 	Place(questIDRow, LAYOUT.QUEST_ID_GAP)

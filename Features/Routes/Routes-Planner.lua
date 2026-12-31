@@ -100,8 +100,8 @@ end
 	planned, so a replan after an objective or a quest taken costs a fraction of a fresh one and keeps the
 	route as it was where nothing changed.
 
-	Everything else plans fresh: a new zone, a landing, a login, a zone reset, and a plan for having moved
-	far (Plan's keepFirst). An order planned from somewhere else is no start for one planned from here: kept,
+	Everything else plans fresh: a new zone, a landing, a login, a zone reset, the route switched off and on,
+	and a plan for having moved far (Plan's keepFirst). An order planned from somewhere else is no start for one planned from here: kept,
 	a landing at Ratchet set out on the order planned at the Crossroads and sent the player straight back,
 	and a bad order stuck until the player had walked far enough to break it
 ]]
@@ -423,6 +423,11 @@ local function PlayerMovedFar()
 	end
 	local dx, dy = x - start.x, y - start.y
 	return dx * dx + dy * dy > REPLAN_DISTANCE * REPLAN_DISTANCE
+end
+
+-- For Routes Context (Diagnostics/Manifests.lua): whether a plan is underway, waiting out map clicks, or waiting for combat to end
+function routes.PlanState()
+	return job ~= nil, holdTimer ~= nil, planAfterCombat
 end
 
 local checkElapsed, sincePlan = 0, 0

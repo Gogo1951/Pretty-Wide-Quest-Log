@@ -2,8 +2,8 @@ local _, ns = ...
 
 --[[
 	Every client: the menu on the selected quest's Questie icons drawn on the map (Questie-Map.lua), opened as
-	a quest giver's is (routes.OpenMapMenu): the quest in gold with PWQL on the right, then what's around the
-	hovered icon, as Questie's own world map groups them, a step in
+	a quest giver's is (routes.OpenMapMenu): the quest in its level color with PWQL on the right, then what's
+	around the hovered icon, as Questie's own world map groups them, a step in
 ]]
 
 ns.AddWideQuestLogPart(function()
@@ -75,7 +75,15 @@ ns.AddWideQuestLogPart(function()
 		if not (quest and quest.name) then
 			return nil
 		end
-		rows:Add({ kind = "status", left = quest.name })
+		-- The level from Questie's database, as a chain part's icon carries only its quest's ID and name; the name alone, in gold, with none
+		local _, _, level = ns.QuestChainPartLabel(data.Id)
+		local color = ns.QuestChainPartColor(data.Id, level)
+		local tagID, isElite = ns.GetQuestTagByID(data.Id)
+		rows:Add({
+			kind = "status",
+			left = level and ns.QuestListTitle(level, quest.name, ns.QuestSuffix(tagID, isElite)) or quest.name,
+			leftColor = color and { color.r, color.g, color.b } or nil,
+		})
 		rows:MakeHeader()
 		for _, entry in ipairs(entries) do
 			rows:Add({ kind = "status", left = entry.name, indent = 1, leftColor = "TEXT" })

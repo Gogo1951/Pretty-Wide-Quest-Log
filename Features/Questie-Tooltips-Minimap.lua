@@ -120,7 +120,7 @@ local function MinimapQuest(questID, objectiveLines)
 			end
 		else
 			-- Not in Questie's data: the line's own name and count
-			local have, need = line:match("(%d+)%s*/%s*(%d+)")
+			local have, need = line:match("(%d+)[ \t]*/[ \t]*(%d+)")
 			have, need = tonumber(have), tonumber(need)
 			quest.own[1000 + n] = { name = text, have = have, need = need, done = need ~= nil and have >= need }
 		end
@@ -148,7 +148,7 @@ local function RestyleMinimapTooltip(tooltip)
 	local titles, groups, quests, current = LogTitles(), {}, {}, nil
 	for _, line in ipairs(lines) do
 		local plain = Trim(Plain(line.text))
-		local objectiveText = plain:match("^%-%s*(.+)$")
+		local objectiveText = plain:match("^%-[ \t]*(.+)$")
 		if current and objectiveText then
 			current.objectives[#current.objectives + 1] = objectiveText
 		elseif titles[plain] then

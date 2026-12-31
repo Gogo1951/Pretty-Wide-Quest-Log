@@ -1,7 +1,6 @@
 local _, ns = ...
 
 local frame = ns.questLogFrame
-local state = ns.questLog
 
 --------------------------------------------------------------------------------
 -- Taking over the quest log
@@ -30,7 +29,7 @@ local openBeforeToggle
 
 local function TakeOver(panel)
 	local wasOpen = frame:IsShown()
-	local shownQuestID = wasOpen and state.selectedQuestID
+	local shownQuestID = wasOpen and ns.ShownQuestID()
 	HideUIPanel(panel)
 	local questID = ns.GetSelectedQuestID()
 	if QuestLogDetailFrame and panel == QuestLogDetailFrame and questID and questID == shownQuestID then

@@ -96,6 +96,11 @@ local function Forget(key)
 	end
 end
 
+-- A quest's own pick-up no longer ignored, as Zone Info puts it on the route (Zone-Info-Data.lua)
+function routes.ForgetIgnoredPickUp(questID)
+	Forget(questID .. ":pickUp")
+end
+
 -- The map-only pick-ups the player put on the route, saved for the character, by task key
 local function SavedAdded()
 	return ns.db and ns.db.char.routesAdded
@@ -125,6 +130,7 @@ function routes.AddPickUp(task)
 	if not (task and task.kind == "pickUp" and task.key) then
 		return
 	end
+	Forget(task.key) -- One ignored earlier would stay off the route
 	local entry = { questID = task.questID, zone = task.homeZone or CurrentZone() }
 	routes.added[task.key] = entry
 	if SavedAdded() then
@@ -395,17 +401,30 @@ function routes:OnQuestTurnedIn(questID)
 	routes.PlanForQuestChange(questID, false) -- Planned at once (Routes-Planner.lua)
 end
 
+-- A party member's name, as routes.UnitFullName gives it, in their class color for a printed line
+local function PrintedMember(name)
+	for index = 1, GetNumSubgroupMembers() do
+		local unit = "party" .. index
+		if routes.UnitFullName(unit) == name then
+			local _, classFile = UnitClass(unit)
+			return ns.PrintedName(name, ns.IsReadable(classFile) and classFile or nil)
+		end
+	end
+	return name
+end
+
 -- Leaves a party member's quests out of the route, or takes them back in, from the Quest Arrow's menu
 function routes.SetMemberIgnored(name, ignored)
 	routes.ignoredMembers[name] = ignored or nil
-	routes.Print(string.format(L[ignored and "ROUTES_MEMBER_IGNORED" or "ROUTES_MEMBER_INCLUDED"], name))
+	local key = ignored and "ROUTES_MEMBER_IGNORED" or "ROUTES_MEMBER_INCLUDED"
+	routes.Print(string.format(L[key], PrintedMember(name)))
 	routes.RequestPlan()
 end
 
 --[[
 	A member leaving the group takes the ignores that were for them: their objectives switch back on, and a
 	party objective goes once everyone who had its quest is gone. Said in chat, by name, only when something
-	was ignored. Nothing while a member's name is still unknown, so a roster still loading clears nothing
+	was ignored and the route or arrow is on. Nothing while a member's name is still unknown, so a roster still loading clears nothing
 ]]
 function routes.PruneGroupIgnores()
 	local names = routes.GroupNames()
@@ -435,14 +454,14 @@ function routes.PruneGroupIgnores()
 			end
 		end
 	end
-	if changed then
+	if changed and routes.IsWanted() then
 		table.sort(gone)
 		routes.Print(string.format(L["ROUTES_MEMBER_LEFT_CLEARED"], table.concat(gone, L["LIST_SEPARATOR"])))
 		routes.RequestPlan()
 	end
 end
 
--- Leaving the group takes every ignore that was for it; the player's own stay
+-- Leaving the group takes every ignore that was for it, said in chat only while the route or arrow is on; the player's own stay
 function routes:OnGroupLeft()
 	local had = next(routes.ignoredMembers) ~= nil
 	routes.ignoredMembers = {}
@@ -451,7 +470,7 @@ function routes:OnGroupLeft()
 			routes.skipped[key], had = nil, true
 		end
 	end
-	if had then
+	if had and routes.IsWanted() then
 		routes.Print(L["ROUTES_GROUP_LEFT_CLEARED"])
 		routes.RequestPlan()
 	end

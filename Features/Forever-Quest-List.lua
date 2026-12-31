@@ -235,13 +235,7 @@ local function SetupRow(row)
 	row.Text:SetWordWrap(false)
 
 	-- The level badge before a quest's title, the Quest Chain's (Quest-Chain.lua): white on its shade of the quest's color
-	row.Badge = ns.CreateLevelBadge(row)
-	row.BadgeText = row.Badge:CreateFontString(nil, "OVERLAY")
-	row.BadgeText:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
-	row.BadgeText:SetAllPoints()
-	row.BadgeText:SetJustifyH("CENTER")
-	row.BadgeText:SetShadowOffset(0, 0)
-	row.BadgeText:SetTextColor(ns.GetColorRGB("TEXT"))
+	ns.AddListRowBadge(row)
 
 	row.Tag = row:CreateFontString(nil, "ARTWORK")
 	row.Tag:SetFontObject(ns.AreaFont("list", "GameFontNormal"))
@@ -328,25 +322,11 @@ local function InitRow(row, data)
 		local textX = LAYOUT.QUEST_TEXT_X + ns.ShowVoiceOverButton(row, questID)
 		row.Icon:Hide()
 
-		--[[
-			With showQuestLevels on (no control in Options), the level badge comes first and the title after it. Every badge is as
-			wide as the widest could be, so the titles line up
-		]]
+		-- With showQuestLevels on (no control in Options), the level badge comes first and the title after it
 		local titleX = textX
 		if ns.db.profile.showQuestLevels then
-			local file, size, flags = row.Text:GetFont()
-			local badgeSize = size and size - LAYOUT.QUEST_ID_FONT_SHRINK -- A size down, as the Quest Chain's
-			if file then
-				row.BadgeText:SetFont(file, badgeSize, flags)
-			end
-			row.BadgeText:SetText(ns.LevelBadgeText(data.difficultyLevel or data.level, ns.QuestSuffix(tagID, elite)))
-			local textWidth = file and ns.LevelBadgeTextWidth(file, badgeSize, flags) or row.BadgeText:GetStringWidth()
-			local badgeWidth = textWidth + 2 * ns.LEVEL_BADGE_PAD_X
-			ns.SizeLevelBadge(row.Badge, badgeWidth, row.BadgeText:GetStringHeight() + 2 * ns.LEVEL_BADGE_PAD_Y)
-			row.Badge:ClearAllPoints()
-			row.Badge:SetPoint("LEFT", textX, 0)
-			row.Badge:Show()
-			titleX = textX + badgeWidth + ns.TwoSpacesWide(row.Text) / 2
+			local level = data.difficultyLevel or data.level
+			titleX = ns.ShowListRowBadge(row, textX, ns.LevelBadgeText(level, ns.QuestSuffix(tagID, elite)))
 		end
 		row.Text:SetPoint("LEFT", titleX, 0)
 		row.Text:SetText(data.title or "")

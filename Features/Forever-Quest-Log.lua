@@ -15,8 +15,9 @@ local BASE_WIDTH, BASE_HEIGHT, PANE_TOP, ROW_HEIGHT =
 local DEFAULT_POINT = { "TOPLEFT", "UIParent", "TOPLEFT", 0, -104 }
 
 --[[
-	Shared with the list and details files: the quest shown in the details, and a quest opened from
-	elsewhere that the list should bring into view
+	Shared with the list and details files: the quest selected in the list (selectedQuestID), one opened from
+	its quest chain and that chain's quests (chainQuestID, chainParts), and a quest opened from elsewhere
+	that the list should bring into view
 ]]
 local state = {}
 ns.questLog = state
@@ -166,10 +167,19 @@ local function CreateBottomButton(text, onClick)
 	return button
 end
 
-local function ForSelectedQuest(action)
+--[[
+	The quest in the details: one opened from the quest chain (ns.ShowChainQuest), which needn't be in the
+	log, else the one selected in the list
+]]
+function ns.ShownQuestID()
+	return state.chainQuestID or state.selectedQuestID
+end
+
+local function ForShownQuest(action)
 	return function()
-		if state.selectedQuestID then
-			action(state.selectedQuestID)
+		local questID = ns.ShownQuestID()
+		if questID then
+			action(questID)
 		end
 	end
 end
@@ -191,11 +201,11 @@ end
 	Share Quest, built from the right so Share Quest, the one players use most, sits farthest right (Track
 	is in the list's right-click menu); the Turn-In total has the left end (Turn-In-Line.lua). The close button and Escape close the window
 ]]
-local shareButton = CreateBottomButton(SHARE_QUEST, ForSelectedQuest(ns.ShareQuest))
+local shareButton = CreateBottomButton(SHARE_QUEST, ForShownQuest(ns.ShareQuest))
 shareButton:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -LAYOUT.BUTTONS_RIGHT_INSET, LAYOUT.BUTTON_Y)
 ExplainShareButton(shareButton)
 
-local abandonButton = CreateBottomButton(ABANDON_QUEST, ForSelectedQuest(ns.AskToAbandonQuest))
+local abandonButton = CreateBottomButton(ABANDON_QUEST, ForShownQuest(ns.AskToAbandonQuest))
 abandonButton:SetPoint("RIGHT", shareButton, "LEFT", -LAYOUT.BUTTON_GAP, 0)
 
 --[[
@@ -217,8 +227,9 @@ function ns.QuestActions(questID)
 end
 
 local function UpdateButtons()
-	local questID = state.selectedQuestID
-	if not questID then
+	local questID = ns.ShownQuestID()
+	-- A chain's quest that isn't in the log can't be abandoned or shared
+	if not (questID and ns.GetLogIndexForQuestID(questID)) then
 		abandonButton:Disable()
 		shareButton:Disable()
 		return
@@ -242,11 +253,16 @@ local function MaximumQuests()
 end
 
 --[[
-	Blizzard's "Quests: N/M" in the palette: its label in gold, and the count in light yellow, its own
-	color codes (white for the maximum) swapped for it, the quest count red over the limit
+	Blizzard's "Quests: N/M" in the palette: its label in gold, and the count in light yellow, the quest
+	count red over the limit. Only the label is Blizzard's: Classic Era and TBC's string takes the two numbers
+	alone, WoW Forever and Mists' a color before them, and German numbers them ("%1$d"), so filling
+	Blizzard's own would throw on some client
 ]]
 local COUNT_TEMPLATE = ns.GetColor("TITLE")
-	.. (QUEST_LOG_COUNT_TEMPLATE:gsub("|c%x%x%x%x%x%x%x%x", ns.GetColor("VALUE")))
+	.. QUEST_LOG_COUNT_TEMPLATE:match("^[^|%%]*")
+	.. "|r%s%d|r"
+	.. ns.GetColor("VALUE")
+	.. "/%d|r"
 
 local function UpdateCount(questCount)
 	local maximumQuests = MaximumQuests()
@@ -276,7 +292,18 @@ local function UpdateAll(resetScroll)
 	UpdateButtons()
 end
 
+--[[
+	Opens a quest of a chain (parts, its quest IDs) in the details, under the chain's bar (Quest-Chain.lua);
+	the list keeps its own selection, which nil goes back to
+]]
+function ns.ShowChainQuest(questID, parts)
+	state.chainQuestID, state.chainParts = questID, questID and parts
+	PlaySound(SOUNDKIT.IG_QUEST_LOG_OPEN)
+	UpdateAll(true)
+end
+
 function ns.ShowQuest(questID)
+	state.chainQuestID, state.chainParts = nil, nil
 	state.selectedQuestID = questID
 	state.scrollToQuestID = questID
 
@@ -326,9 +353,16 @@ function ns:OnQuestTurnedIn()
 	ns.RequestUpdate()
 end
 
+-- A chain's quest outside the log, asked for as it opened, has loaded (ns.GetChainQuestDetails)
+function ns:OnQuestDataLoadResult(questID)
+	if questID and questID == state.chainQuestID then
+		ns.RequestUpdate()
+	end
+end
+
 -- A party member's quests changing changes the party count on the quest list's rows
 function ns:OnUnitQuestLogChanged(unit)
-	if unit == "player" or (ns.IsReadable(unit) and unit and unit:find("^party")) then
+	if ns.IsReadable(unit) and unit and (unit == "player" or unit:find("^party")) then
 		ns.RequestUpdate()
 	end
 end

@@ -21,7 +21,6 @@ end
 -- Examples
 --------------------------------------------------------------------------------
 
-local EXAMPLE_NAME = "Katz" -- The party member the pick-up share's Example names
 local EXAMPLE_COUNT = 3 -- How many quests the share prints' Examples count
 
 -- An Example under the switch at key, there only while that switch is on
@@ -33,7 +32,8 @@ end
 
 local function PickUpShareExample()
 	local quest = ns.SampleQuests()[1]
-	return Kit.PrintedLine(ns.BuildPrintLine(ns.BuildPickUpSharePrint(quest.questID, quest.title, { EXAMPLE_NAME })))
+	local names = { ns.PrintedName(ns.SAMPLE_NAMES.PRIEST, "PRIEST") }
+	return Kit.PrintedLine(ns.BuildPrintLine(ns.BuildPickUpSharePrint(quest.questID, quest.title, names)))
 end
 
 -- A print naming an area, or nothing where the client doesn't know the area

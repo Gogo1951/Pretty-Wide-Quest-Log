@@ -44,8 +44,21 @@ ns.AddWideQuestLogPart(function()
 		return (ns.QuestieWorldMapIcons()) or {}
 	end
 
-	-- Calls back with each shown icon Questie has placed on a map for a quest, and where it sits on it (0-1)
+	--[[
+		Calls back with each shown icon Questie has placed on a map for a quest, and where it sits on it (0-1).
+		A chain's quest that isn't in the log has none of Questie's for its objectives and turn-in, so its own
+		stand in (ns.GetChainPartIcons, Quest-Chain-Data.lua)
+	]]
 	local function ForEachIcon(mapID, questID, callback)
+		local partIcons = ns.GetChainPartIcons(questID)
+		if partIcons then
+			for _, icon in ipairs(partIcons) do
+				if icon.uiMapID == mapID then
+					callback(icon, icon.x, icon.y)
+				end
+			end
+			return
+		end
 		if not (hereBeDragons and hereBeDragonsPins and mapID and questID) then
 			return
 		end
@@ -67,7 +80,12 @@ ns.AddWideQuestLogPart(function()
 	-- The zones a quest has icons in, most icons first
 	local function QuestZones(questID)
 		local counts = {}
-		if hereBeDragonsPins and questID then
+		local partIcons = ns.GetChainPartIcons(questID)
+		if partIcons then
+			for _, icon in ipairs(partIcons) do
+				counts[icon.uiMapID] = (counts[icon.uiMapID] or 0) + 1
+			end
+		elseif hereBeDragonsPins and questID then
 			for icon, placement in pairs(RegisteredIcons()) do
 				if placement.uiMapID and icon.data and icon.data.Id == questID and IsShownIcon(icon) then
 					counts[placement.uiMapID] = (counts[placement.uiMapID] or 0) + 1
@@ -189,7 +207,8 @@ ns.AddWideQuestLogPart(function()
 		local size = MarkerSize(map)
 		pin:SetSize(size, size)
 		pin.Icon:SetSize(size / 2, size / 2)
-		ns.routes.ApplyQuestieIconLook(pin, icon.data, icon.texture:GetTexture())
+		-- A chain part's icon has no texture of its own: the look falls back to Questie's icon for its kind
+		ns.routes.ApplyQuestieIconLook(pin, icon.data, icon.texture and icon.texture:GetTexture())
 		-- Either menu closes itself once the cursor has left it and the pin (Routes-Map-Menu.lua)
 		pin:SetScript("OnEnter", giver and OpenGiverMenu or OpenPinMenu)
 		pin:SetScript("OnLeave", nil)

@@ -8,7 +8,6 @@ local _, ns = ...
 
 local questMap = ns.questMap
 local canvas = questMap.canvas
-local state = ns.questLog
 
 --[[
 	Classic Era and TBC have no quest objective areas or quest markers of Blizzard's, so their map shows the
@@ -19,9 +18,12 @@ local EXPLORATION_ONLY = ns.FLAVOR == "Vanilla" or ns.FLAVOR == "TBC"
 
 local shownQuestID
 
--- The quest Blizzard's objective area and the marker are drawn for: the shown one, unless Questie's icons have it
+--[[
+	The quest Blizzard's objective area and the marker are drawn for: the shown one, unless Questie's icons
+	have it or it's a quest chain's that isn't in the log, which Blizzard's map draws nothing for
+]]
 local function BlizzardQuestID()
-	if shownQuestID ~= questMap.questieQuestID then
+	if shownQuestID and shownQuestID ~= questMap.questieQuestID and ns.GetLogIndexForQuestID(shownQuestID) then
 		return shownQuestID
 	end
 end
@@ -201,7 +203,7 @@ local function ShowQuest(questID)
 		mapID = questMap.QuestGiverMapID(questID) or MapUtil.GetDisplayableMapForPlayer()
 	end
 
-	if questMap.FollowQuestieQuest(questID, mapID) or not questID then
+	if questMap.FollowQuestieQuest(questID, mapID) or not BlizzardQuestID() then
 		canvas:TriggerEvent("ClearFocusedQuestID")
 	else
 		canvas:TriggerEvent("SetFocusedQuestID", questID)
@@ -215,12 +217,12 @@ local function ShowQuest(questID)
 end
 
 function questMap.FollowQuest()
-	ShowQuest(state.selectedQuestID)
+	ShowQuest(ns.ShownQuestID())
 end
 
 hooksecurefunc(ns, "DisplayQuestDetails", function()
-	if state.selectedQuestID ~= shownQuestID then
-		ShowQuest(state.selectedQuestID)
+	if ns.ShownQuestID() ~= shownQuestID then
+		ShowQuest(ns.ShownQuestID())
 	end
 	questMap.RequestRefresh() -- Questie's icons can arrive after the quest log changes
 end)

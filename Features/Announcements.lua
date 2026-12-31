@@ -42,6 +42,12 @@ function ns.BuildSharePrint(count, areaName)
 	return L["CHAT_SHARING_ZONE"]:format(count, areaName, ns.GetShareInterval())
 end
 
+-- A player's name inside a printed line, in their class color; the plain name while the class isn't known
+function ns.PrintedName(name, classFile)
+	local hex = classFile and ns.CLASS_COLORS[classFile]
+	return hex and "|cff" .. hex .. name .. "|r" .. GetColor("TEXT") or name
+end
+
 -- What Share Quests You Pick Up prints once it shares a quest (Share-On-Pick-Up.lua); Options shows it as its Example
 function ns.BuildPickUpSharePrint(questID, title, names)
 	local link = ns.routes.QuestLink(questID, "[" .. title .. "]")

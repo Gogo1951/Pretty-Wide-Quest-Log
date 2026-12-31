@@ -29,7 +29,7 @@ L["CHAT_PREDECESSOR_LOADED"] =
 
 L["OPTIONS_RESET"] = "Redefinir"
 L["OPTIONS_DESCRIPTION"] =
-	"Registro de missões largo e assistente de missões para subir de nível: uma rota pelas missões que você escolhe, uma seta para cada ponto de passagem, níveis das missões, marcadores, recompensas, cadeias de missões, um mapa de missões e compartilhamento de missões com o grupo. Funciona com Questie, Spoken, VoiceOver e ElvUI."
+	"Registro de missões largo e assistente de missões para subir de nível: uma rota pelas missões que você escolhe, uma seta para cada ponto de passagem, níveis das missões, marcadores, recompensas, sequências de missões, um mapa de missões e compartilhamento de missões com o grupo. Funciona com Questie, Spoken, VoiceOver e ElvUI."
 L["ENABLE_WELCOME_MESSAGE"] = "Ativar mensagem de boas-vindas"
 L["ENABLE_WELCOME_MESSAGE_DESCRIPTION"] = "Mostra a mensagem de boas-vindas do Pretty Wide Quest Log ao entrar no jogo."
 L["OPTIONS_FEATURES_HEADER"] = "Recursos"
@@ -263,8 +263,14 @@ L["QUEST_ID"] = "ID da missão %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Vende pelo maior valor entre estas recompensas."
 L["REWARD_HONOR"] = "Honra:"
+-- TRANSLATORS: over the items a later quest in a chain may reward; it isn't known whether they're all given or one is chosen
+L["REWARD_POSSIBLE"] = "Recompensas possíveis:"
 -- TRANSLATORS: the first %d is this quest's step in its chain and the second is how many steps the chain has
 L["QUEST_CHAIN_PROGRESS"] = "Sequência de missões (%d de %d)"
+-- TRANSLATORS: a quest in the chain's dropdown: %s is its name, the first %d its step and the second how many steps the chain has
+L["QUEST_CHAIN_PART"] = "%s (%d de %d)"
+-- TRANSLATORS: in the menu of a quest in the chain: a quest already handed in
+L["QUEST_CHAIN_TURNED_IN"] = "Entregue"
 -- TRANSLATORS: %s is the time left as the game writes it, such as "3 Hr 12 Min"
 L["DAILY_RESET"] = "As missões diárias são renovadas em %s."
 -- TRANSLATORS: a row in the menu that opens on hovering a Quest ID; shows the quest's Wowhead address to copy
@@ -299,7 +305,7 @@ L["ZONE_INFO_GIVER"] = "Dada por %s"
 L["ZONE_INFO_GIVER_PLACE"] = "%s em %s"
 L["ZONE_INFO_SHAREABLE"] = "Compartilhável"
 L["ZONE_INFO_NOT_SHAREABLE"] = "Não compartilhável"
--- TRANSLATORS: an item tooltip's heading after "PWQL //"; the quests that need the item are listed under it
+-- TRANSLATORS: a heading in an item's menu on Things to Bring; the quests that need the item are listed under it
 L["ZONE_INFO_NEEDED_FOR"] = "Necessário para"
 L["ZONE_INFO_LINK_ITEM"] = "Linkar no chat"
 L["ZONE_INFO_IN_BAGS"] = "Nas suas bolsas"
@@ -308,7 +314,7 @@ L["ZONE_INFO_MENU_QUEST"] = "Esta missão"
 L["ZONE_INFO_MENU_HERE"] = "Onde você está"
 L["ZONE_INFO_MENU_LOG"] = "Suas missões"
 L["ZONE_INFO_MENU_AVAILABLE"] = "Mais missões para você"
-L["ZONE_INFO_NO_QUESTS"] = "Nenhuma missão de outras zonas para pegar para aqui."
+L["ZONE_INFO_NO_QUESTS"] = "Nenhuma missão para pegar em outras zonas."
 L["ZONE_INFO_NO_ITEMS"] = "Nada para comprar ou levar."
 L["ZONE_INFO_WORKING"] = "Lendo missões..."
 -- TRANSLATORS: %d is the item's ID, shown until the client has loaded the item's name
@@ -423,7 +429,7 @@ L["ROUTES_GROUP_TURN_IN"] = "Entregar missão"
 L["ROUTES_GROUP_FUTURE_TURN_IN"] = "Entregar missão depois"
 -- TRANSLATORS: %s is who to find at the waypoint, such as "Captain Grayson"
 L["ROUTES_LOOK_FOR_NAMED"] = "Procure %s"
--- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
+-- TRANSLATORS: the title of the "…" marker's menu where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "Mais 1 ponto de passagem"
 L["ROUTES_MORE_WAYPOINTS"] = "Mais %d pontos de passagem"
 -- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
@@ -433,8 +439,9 @@ L["ROUTES_CLICK_DRAG"] = "Arrastar"
 L["ROUTES_CLICK_RIGHT"] = "Clique direito"
 L["ROUTES_CLICK_LEFT"] = "Clique esquerdo"
 L["ROUTES_CLICK_MIDDLE"] = "Clique do meio"
-L["ROUTES_CLICK"] = "Clique"
--- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
+-- TRANSLATORS: two ways to use a quest item: the first %s is ROUTES_CLICK_LEFT, the second the key the player bound, such as "F"
+L["ROUTES_CLICK_OR_KEY"] = "%s ou %s"
+-- TRANSLATORS: beside ROUTES_CLICK_LEFT, or ROUTES_CLICK_OR_KEY with a key bound, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usar item"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Usar item de missão"
@@ -443,13 +450,13 @@ L["ROUTES_RIGHT_CLICK_IGNORE_WAYPOINT"] = "Ignorar este ponto de passagem"
 -- TRANSLATORS: right-clicking a map marker for one objective, which leaves it off the route or puts it back
 L["ROUTES_RIGHT_CLICK_IGNORE"] = "Ignorar este objetivo"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Restaurar na rota"
--- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
+-- TRANSLATORS: alone or beside ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Adicionar à rota"
 -- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "Tirar da rota"
 -- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Redefinir esta zona"
--- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
+-- TRANSLATORS: a row in the "…" marker's menu; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Mostrar a rota inteira"
 -- TRANSLATORS: the rows of a zone's list on the continent and world maps, each with how many quests to pick up there have that level color (as WoW colors quests by level) on the right
 L["ROUTES_ZONE_AVAILABLE_RED"] = "Missões vermelhas disponíveis"
@@ -469,8 +476,7 @@ L["ROUTES_SKIPPED"] = "Ignorando %s até você redefinir a zona."
 L["ROUTES_SKIPPED_LIST"] = "Ignorando o seguinte até você redefinir a zona."
 -- TRANSLATORS: on the world map while the route is planned again after clicks on its markers
 L["ROUTES_REROUTING"] = "Recalculando a rota..."
--- TRANSLATORS: the menu of the world map's round button that hides or shows the route: its title, and the note under its switch
-L["ROUTES_MAP_TOGGLE"] = "Rota e objetivos"
+-- TRANSLATORS: the note under the switch in the menu of the world map's round button, which hides or shows the route and its objectives
 L["ROUTES_MAP_TOGGLE_NOTE"] = "Quando ocultos, os ícones do próprio Questie aparecem no lugar."
 -- TRANSLATORS: a switch in the menu of the world map's route button, on a zone's map; ROUTES_MENU_ON or ROUTES_MENU_OFF beside it
 L["ROUTES_MAP_ZONE_MAPS"] = "Mapas de zona"

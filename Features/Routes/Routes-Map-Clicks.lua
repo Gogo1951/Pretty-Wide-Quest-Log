@@ -101,7 +101,7 @@ local function RightClick(stop)
 	if task.untracked or task.unplanned then
 		return nil
 	end
-	-- Another zone's pick-up: offRoute set here restyles it at once, the task being every camp's
+	-- Another zone's pick-up: offRoute set here and below restyles it at once, the task being every camp's
 	if task.elsewhere then
 		if routes.added[task.key] then
 			return L["ROUTES_TAKE_OFF_ROUTE"],
@@ -118,6 +118,7 @@ local function RightClick(stop)
 	if task.kind == "pickUp" and task.offRoute then
 		return L["ROUTES_ADD_TO_ROUTE"], MapClick(function()
 			routes.AddPickUp(task)
+			task.offRoute = nil
 		end)
 	end
 	if routes.skipped[task.key] then

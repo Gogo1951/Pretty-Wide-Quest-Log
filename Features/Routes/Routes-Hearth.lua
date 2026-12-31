@@ -11,7 +11,7 @@ local routes = ns.routes
 
 local HEARTHSTONE = ns.HEARTHSTONE_ITEM_ID -- Data/{Game}/Game-IDs-{Game}.lua
 local GLOBAL_COOLDOWN = 2 -- Seconds of cooldown that are only the global one, or none
-local CITY_ZONES = ns.CITY_ZONE_MAP_IDS or {}
+local CITY_ZONES = ns.CITY_ZONE_MAP_IDS or {} -- MIGRATION (remove after 2027-01-30): SpotMap's, for a spot with no map
 
 routes.HEARTHSTONE = HEARTHSTONE
 routes.HEARTH_ROW = "hearth" -- The Hearth line's place in the arrow's title rows, where its Hearthstone button goes
@@ -24,8 +24,8 @@ routes.HEARTH_ROW = "hearth" -- The Hearth line's place in the arrow's title row
 	The game names the bind town (GetBindLocation) but not where it is, so the spot is learned each time the
 	character stands in it (char.hearthSpot), and the route can't use the Hearthstone until it has. Only a
 	subzone match moves a saved spot: a capital's bind name is the whole city's, and its zone match would follow
-	the player around it. Returns { name, x, y, instance, mapID }, or nothing; one saved before maps were kept
-	has no mapID (SpotMap)
+	the player around it. Returns { name, x, y, instance, mapID }, or nothing.
+	MIGRATION (remove after 2027-01-30): one saved before maps were kept has no mapID (SpotMap)
 ]]
 local function HearthSpot()
 	local town = GetBindLocation and GetBindLocation()
@@ -45,11 +45,12 @@ local function HearthSpot()
 	return spot and spot.name == town and spot or nil
 end
 
--- The map the town is on: a capital by its name, else the zone under the spot, where none was saved with it
+-- The map the town is on
 local function SpotMap(spot)
 	if spot.mapID then
 		return spot.mapID
 	end
+	-- MIGRATION (remove after 2027-01-30): a spot saved without its map is a capital by its name, else in the zone under it
 	for city in pairs(CITY_ZONES) do
 		if routes.CapitalName(city) == spot.name then
 			return city

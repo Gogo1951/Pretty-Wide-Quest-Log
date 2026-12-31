@@ -91,8 +91,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The share call acts on Blizzard's selected quest, so each quest is selected in turn and
-	the quest the details show is selected again afterwards
+	The share call acts on Blizzard's selected quest, so each quest is selected in turn and the quest selected
+	in the list is selected again afterwards, even while the details show another of its chain
 ]]
 local function RestoreSelection()
 	if state.selectedQuestID then
@@ -107,7 +107,8 @@ end
 	group member when none are given) has by then is passed over without waiting, so a quest picked up
 	from someone else meanwhile isn't offered again. ns.sharingQuests is set until the last one goes, so a
 	second run can't start alongside; each share runs through securecall, so one that errors is reported
-	and the run still reaches its end. Leaving the group ends the run
+	and the run still reaches its end. Leaving the group ends the run, and so does isWanted, where given and
+	asked before each share, once it says no
 ]]
 local function ShareOne(questID, units)
 	if
@@ -124,11 +125,11 @@ local function ShareOne(questID, units)
 	return false
 end
 
-function ns.ShareQuests(questIDs, units)
+function ns.ShareQuests(questIDs, units, isWanted)
 	ns.sharingQuests = true
 	local interval = ns.GetShareInterval()
 	local function Share(position)
-		if not IsInGroup() then
+		if not IsInGroup() or (isWanted and not isWanted()) then
 			ns.sharingQuests = nil
 			return
 		end

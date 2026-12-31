@@ -84,12 +84,12 @@ end
 	reputation objective say, is all name
 ]]
 local function SplitObjective(text)
-	local have, need, name = text:match("^%s*(%d+)%s*/%s*(%d+)%s+(.+)$")
+	local have, need, name = text:match("^[ \t]*(%d+)[ \t]*/[ \t]*(%d+)[ \t]+(.+)$")
 	if not have then
-		name, have, need = text:match("^(.-):%s*(%d+)%s*/%s*(%d+)%s*$")
+		name, have, need = text:match("^(.-):[ \t]*(%d+)[ \t]*/[ \t]*(%d+)[ \t]*$")
 	end
 	if not have then -- zhCN and zhTW write a full-width colon
-		name, have, need = text:match("^(.-)：%s*(%d+)%s*/%s*(%d+)%s*$")
+		name, have, need = text:match("^(.-)：[ \t]*(%d+)[ \t]*/[ \t]*(%d+)[ \t]*$")
 	end
 	if have then
 		return name, format("%s / %s", have, need)

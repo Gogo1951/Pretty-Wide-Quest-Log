@@ -8,9 +8,10 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 <img width="800" alt="README-Infographic-Quest-Route" src="https://github.com/user-attachments/assets/b8e24261-ccb8-4098-a346-5d99abcde21e" />
 
-* **Icon Soup, Sorted** // Each objective's pile of quest icons becomes one marker, joined into a single route on your zone map, nearest first, turn-ins included.
+* **Icon Soup, Sorted** // Each objective's pile of quest icons becomes one marker, joined into a single route on your zone map in the order to do them, turn-ins included.
 * **Plan Ahead** // Pick All Quests in Zone and the route lines up every quest and its follow-ups, so you clear each part of the zone in one trip with 18-38% less running.
 * **Knows the Shortcuts** // It flies or hearths when that's quicker than running, and picks up flight paths you're missing along the way.
+* **Finds the Way In** // Quest in a cave? It leads you to the entrance, not the hill on top of it (not in Mists of Pandaria Classic)
 * **Cleaner World and Continent Maps** // One disc per zone in the color of its quests, instead of a sea of icons. Hover it to see what's there to pick up and do.
 * **Your Route, Your Rules** // Pick the levels and types of quests it sends you to, skip any objective, hide a quest you'll never take, or switch it off.
 
@@ -26,10 +27,10 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 <img width="800" alt="README-Infographic-Wide-Quest-Log" src="https://github.com/user-attachments/assets/d382559f-12a8-4b99-97bf-c22061a58742" />
 
-* **Everything at a Glance** // Your quests by zone with a search box, the selected quest's details, and its map side by side, with one shaded area per objective instead of icon soup.
+* **Everything at a Glance** // Your quests by zone with a search box, the selected quest's details, and its map side by side, with one shaded area per objective.
 * **Spot the Tough Ones** // Level and type tags like [40D] flag dungeon, raid, elite, group, and PvP quests before you read a word.
 * **Zone Info** // Under the map, see the quests from other towns you can pick up for that zone and the items its quests ask you to bring, so you never run back to town mid-trip.
-* **Never Lose Your Place in a Chain** // With Questie, a quest's details list every step of its chain, checking off the ones you've done.
+* **Never Lose Your Place in a Chain** // With Questie, see every step of a quest's chain with the ones you've done checked off. Click any step to see where it takes you and what it might reward.
 * **Quest Givers Get It Too** // Their windows have the same clean pages and level tags, and every quest links to Wowhead.
 * **Not for You?** // Switch back to Blizzard's quest log anytime and keep everything else.
 

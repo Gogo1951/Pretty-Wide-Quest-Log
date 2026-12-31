@@ -42,7 +42,7 @@ local TIE_ORDER = { "yellow", "green", "orange", "red", "gray" }
 -- Levels above the player's a quest is red or orange from, and below it is still yellow
 local RED_FROM, ORANGE_FROM, YELLOW_BELOW = 5, 3, 2
 
--- Quest tags (routes.QuestTagKind) that make a quest a group's, a dungeon's or a raid's, never counted
+-- Quest tags (routes.QuestTagKind) that make a quest a group's, a dungeon's or a raid's, never counted in a level color: they have a count of their own
 local GROUP_TAGS = { ELITE = true, GROUP = true, DUNGEON = true, RAID = true }
 
 -- Quests drawn as discs or zone map pick-ups; their Questie ! icons hide there (Routes-Map-Questie-Icons.lua)

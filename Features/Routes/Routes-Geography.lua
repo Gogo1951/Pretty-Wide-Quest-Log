@@ -175,8 +175,8 @@ local LINKED_ZONES = ns.LINKED_ZONE_MAP_IDS or {}
 --[[
 	Whether a map from Questie's database is the zone or inside it: a micro map (a cave, a building), a
 	city that's in the zone (CITY_ZONES), or the zone linked to it and what's inside that (LINKED_ZONES).
-	Questie draws such a city's NPCs on the zone's map too, so their turn-ins are on the route. Cached by
-	zone, as it's asked per spawn
+	Such a city's turn-ins are on the route only while the player is on the same side of its walls (AddSpawns,
+	Routes-Blobs.lua). Cached by zone, as it's asked per spawn
 ]]
 local inZone = {}
 local function IsInZone(mapID, zone)
