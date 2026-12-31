@@ -70,13 +70,13 @@ ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-31, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, each city's own map ID to the map ID of the zone it sits in
 	  (Features/Routes/Routes-Geography.lua). The game files these cities under the continent, so their parent
 	  maps don't say which zone holds them.
-	- CITY_EXITS: each city's gates onto the zone it's in, from Leatrix Maps 1.60.31's zone crossing arrows (Leatrix_Maps_Icons.lua,
+	- CITY_EXITS: each city's gates onto the zone it's in, from Leatrix Maps 1.60.48's zone crossing arrows (Leatrix_Maps_Icons.lua,
 	  "Arrow" rows on the city's map): x and y on the city's map (0-100), and the arrow's facing in radians, pointing
 	  out. Only gates onto the city's own zone: not Orgrimmar's west gate to the Barrens or Shattrath's to Nagrand. The
 	  route goes through one where it leaves or enters the city (Features/Routes/Routes-Cities.lua).
@@ -99,6 +99,8 @@ Notes
 	  four chapters, The Warsong Reports' three updates, The Test of Righteousness's Kor Gem and ore shipment,
 	  and the Hallow's End treats for Jesper and Spoops, four each), and Call of Water's Water Sapta and Catch of the Day's Fish in a Bucket, which Questie's corrections
 	  no longer tie to those quests.
+	- Left out: The Demon Seed, whose Flawed Power Stone the quest of that name hands out. Questie lists the stone as
+	  an item picked up from the objects beside Ak'Zeloth, so the route already fetches it before the altar.
 	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
 	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
@@ -109,14 +111,15 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/UiMap?build=1.60.1.71139
-	https://wago.tools/db2/Item?build=1.60.1.71139
+	https://wago.tools/db2/UiMap?build=1.60.1.71619
+	https://wago.tools/db2/Item?build=1.60.1.71619
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicNpcDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicQuestDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicQuestFixes.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicItemFixes.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseQuest.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseItem.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/foreverQuestFixes.lua

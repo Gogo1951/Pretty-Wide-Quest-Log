@@ -130,6 +130,8 @@ function routes.ApplyStopLook(marker, stop, textures)
 		texture = textures.pickUps[task.questID]
 	elseif task.kind == "flightPath" or task.kind == "fly" then
 		texture = routes.FLIGHT_ICON -- The minimap tracking menu's flight master icon
+	elseif task.kind == "hearth" then
+		texture = C_Item.GetItemIconByID(routes.HEARTHSTONE)
 	else
 		texture = textures.objectives[task.objective]
 	end

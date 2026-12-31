@@ -55,6 +55,7 @@ Locales/zhTW.lua
 # Data
 Data/Flavor.lua
 Data/Data.lua
+Data/Camelot/Caves-Camelot.lua
 Data/Camelot/Map-Icons-Camelot.lua
 Data/Camelot/Map-Reveal-Camelot.lua
 Data/Camelot/Quest-Tags-Camelot.lua
@@ -141,14 +142,11 @@ Diagnostics/Tracker-Taint.lua
 # Options
 Options/Options-Kit.lua
 Options/Options-Utilities.lua
-Options/Options-Fonts.lua
 Options/Options-General.lua
-Options/Options-Quest-Log.lua
-Options/Options-NPC-Dialogue.lua
-Options/Options-Quality-of-Life.lua
-Options/Options-Routes-Map.lua
-Options/Options-Quest-Arrow.lua
+Options/Options-Quests.lua
 Options/Options-Maps.lua
+Options/Options-Automation.lua
+Options/Options-Group-Questing.lua
 Options/Options-Profiles.lua
 Options/Options-Feedback-Support.lua
 Options/Options.lua

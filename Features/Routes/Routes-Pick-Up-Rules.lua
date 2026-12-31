@@ -2,7 +2,7 @@ local _, ns = ...
 
 --[[
 	Routes: the rules for which quests to pick up nearby count, and how: Questie's lookups for a quest's
-	givers, items and drops, its level and zone checks, and what the What to Route settings do with it
+	givers, items and drops, its level and zone checks, and what the Quests panel's settings do with it
 	(Handling). Routes-Pick-Ups.lua builds the pick-up nodes from them
 ]]
 local routes = ns.routes
@@ -407,7 +407,7 @@ local function IsElsewhere(QuestieDB, questID, zone, yield, objectivesOnly)
 end
 
 --[[
-	Quest Types to Pick Up Along the Route, by the kind of the quest's tag (routes.QuestTagKind): its
+	Quest Types, by the kind of the quest's tag (routes.QuestTagKind): its
 	setting, the reason a quest of it unchecked is off the route, and whether it's an instance's, whose
 	objectives are inside, so never count as another zone's
 ]]
@@ -422,7 +422,7 @@ local QUEST_TYPES = {
 --[[
 	What the settings do with a quest to pick up: ROUTE, or MAP and the reason for it ("elite", "group",
 	"pvp", "dungeon", "raid", "escort" or "elsewhere") for the map marker's tooltip, where its kind is
-	unchecked under Quest Types to Pick Up Along the Route. A dungeon or raid quest checked is on the
+	unchecked under Quest Types. A dungeon or raid quest checked is on the
 	route, its pick-up only (Routes-Nodes.lua leaves an instance's objectives off). One the player put on
 	the route with a right-click on its marker (routes.added) is on it, till the zone is reset
 ]]

@@ -80,6 +80,7 @@ function routes.MakeStops(order, start)
 				radius = point.radius,
 				names = { unpack(point.names or {}) }, -- Its own list: names from stops merged in join it
 				mapID = zone,
+				cave = point.cave, -- The one it's in, for the waypoints at its entrance (Routes-Caves.lua)
 				area = IsArea(point),
 				turnIns = AtQuestGiver(node) or nil, -- Turn-ins and pick-ups at one NPC, which nothing else joins
 				tasks = { node },
@@ -98,7 +99,7 @@ function routes.ObjectiveText(objective)
 	return text
 end
 
--- What a task asks for: its objective, the turn-in, the pick-up, the flight path, the flight, a city's gate, or the way back to the corpse
+-- What a task asks for: its objective, the turn-in, the pick-up, the flight path, the flight, the Hearthstone, a city's gate, or the way back to the corpse
 function routes.TaskText(task)
 	if task.kind == "turnIn" then
 		return L["ROUTES_TURN_IN"]
@@ -108,6 +109,8 @@ function routes.TaskText(task)
 		return L["ROUTES_FLIGHT_PATH"]
 	elseif task.kind == "fly" then
 		return string.format(L["ROUTES_FLY_FROM"], task.flightMaster or "", task.destination or "")
+	elseif task.kind == "hearth" then
+		return string.format(L["ROUTES_HEARTH_TO"], task.destination or "")
 	elseif task.kind == "exit" then
 		return routes.ExitText(task)
 	elseif task.kind == "corpse" then
@@ -117,8 +120,8 @@ function routes.TaskText(task)
 end
 
 --[[
-	The color Questie gave the task's objective, the turn-in's gold, a flight path's, a flight's or a gate's
-	green, the corpse's white, or a pick-up's level color (routes.QuestColorKey), an escort's too
+	The color Questie gave the task's objective, the turn-in's gold, a flight path's, a flight's, the
+	Hearthstone's or a gate's green, the corpse's white, or a pick-up's level color (routes.QuestColorKey), an escort's too
 ]]
 function routes.TaskColor(task)
 	if task.kind == "corpse" then
@@ -128,7 +131,7 @@ function routes.TaskColor(task)
 	if levelColor then
 		return routes.ZoneColorRGB(levelColor)
 	end
-	if task.kind == "flightPath" or task.kind == "fly" or task.kind == "exit" then
+	if task.kind == "flightPath" or task.kind == "fly" or task.kind == "hearth" or task.kind == "exit" then
 		return ns.GetColorRGB("ROUTE_FLIGHT")
 	end
 	local color = task.objective and task.objective.Color

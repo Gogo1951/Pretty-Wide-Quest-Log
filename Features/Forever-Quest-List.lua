@@ -19,7 +19,7 @@ searchBox:SetSize(LAYOUT.SEARCH_BOX_WIDTH, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
 searchBox:SetAutoFocus(false)
 frame.searchBox = searchBox -- For the window's look (Quest-Log-Skins.lua)
 searchBox:HookScript("OnTextChanged", function(self)
-	local search = ns.FoldSearchText((self:GetText() or ""):match("^%s*(.-)%s*$"))
+	local search = ns.FoldSearchText((self:GetText() or ""):match("^[ \t\r\n]*(.-)[ \t\r\n]*$"))
 	if search ~= ns.questListSearch then
 		ns.questListSearch = search
 		ns.RequestUpdate()
@@ -203,7 +203,7 @@ local function PlaceZoneShareButton(row)
 end
 
 --[[
-	A zone name shows its Share Quests button on hover (Zone-Share.lua); a quest lists the party
+	A zone name shows its Share Quests button on hover (Zone-Share.lua); resting on a quest lists the party
 	members who have it
 ]]
 local function Row_OnEnter(self)
@@ -213,16 +213,13 @@ local function Row_OnEnter(self)
 		ns.ShowZoneShareButton(self, data.title)
 		PlaceZoneShareButton(self)
 	elseif data and data.questID then
-		ShowPartyOnQuest(self, data.questID, data.questLogIndex)
+		ShowPartyOnQuest(self, (GetQuestColor(data)))
 	end
 end
 
 local function Row_OnLeave(self)
 	ColorRow(self, false)
 	ns.HideZoneShareButton(self)
-	if GameTooltip:IsOwned(self) then
-		GameTooltip:Hide()
-	end
 end
 
 local function SetupRow(row)
@@ -317,7 +314,7 @@ local function InitRow(row, data)
 		if (data.readyCount or 0) > 0 then
 			row.Tag:SetText(L["ZONE_READY_COUNT"]:format(data.readyCount, data.questCount))
 			-- Shorten the zone name if it would run into the count
-			local room = LAYOUT.LIST_ROWS_WIDTH - LAYOUT.HEADER_TEXT_X - row.Tag:GetStringWidth() - 6
+			local room = LAYOUT.LIST_ROWS_WIDTH - LAYOUT.HEADER_TEXT_X - row.Tag:GetStringWidth() - SPACE.NEAR
 			if row.Text:GetStringWidth() > room then
 				row.Text:SetWidth(room)
 			end
@@ -332,7 +329,7 @@ local function InitRow(row, data)
 		row.Icon:Hide()
 
 		--[[
-			With Show Quest Levels on, the level badge comes first and the title after it. Every badge is as
+			With showQuestLevels on (no control in Options), the level badge comes first and the title after it. Every badge is as
 			wide as the widest could be, so the titles line up
 		]]
 		local titleX = textX
@@ -363,7 +360,7 @@ local function InitRow(row, data)
 			row.Tag:SetText(PARENS_TEMPLATE:format(tag))
 		end
 
-		local used = tag and (row.Tag:GetStringWidth() + 6) or 2
+		local used = tag and (row.Tag:GetStringWidth() + SPACE.NEAR) or 2
 		local onQuest = CountPartyOnQuest(questID, data.questLogIndex)
 		if onQuest > 0 then
 			row.PartyCount:ClearAllPoints()
@@ -401,6 +398,77 @@ listView:SetElementExtentCalculator(function(_, data)
 end)
 listView:SetElementInitializer("Button", InitRow)
 ScrollUtil.InitScrollBoxListWithScrollBar(listBox, listBar, listView)
+
+--------------------------------------------------------------------------------
+-- Expand All
+--------------------------------------------------------------------------------
+
+--[[
+	Opens or closes every zone at once, on the toolbar line between the search box and Show Map, only with
+	showExpandAll on. Collapse All while any zone is open, Expand All once every zone is collapsed
+]]
+local expandButton = ns.CreateWindowButton(frame, L["QUEST_LOG_COLLAPSE_ALL"], nil, LAYOUT.TOOLBAR_CONTROL_HEIGHT)
+expandButton:Hide()
+
+expandButton:SetScript("OnClick", function(self)
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+	local collapse = not self.allCollapsed
+	for index = 1, ns.GetNumQuestLogEntries() do
+		local entry = ns.GetQuestLogEntry(index)
+		if entry and entry.isHeader and entry.isCollapsed ~= collapse then
+			ns.SetQuestZoneCollapsed(index, collapse)
+		end
+	end
+	ns.RequestUpdate()
+end)
+
+-- Wide enough for the longer of its two labels, once the font is ready
+local expandFitted
+expandButton:HookScript("OnShow", function(self)
+	if expandFitted then
+		return
+	end
+	expandFitted = true
+	local current, width = self:GetText(), 0
+	for _, label in ipairs({ L["QUEST_LOG_EXPAND_ALL"], L["QUEST_LOG_COLLAPSE_ALL"] }) do
+		self:SetText(label)
+		width = math.max(width, self:GetTextWidth() + LAYOUT.LABEL_PADDING)
+	end
+	self:SetText(current)
+	self:SetWidth(width)
+end)
+
+-- The search box gives up the button's room while it shows, and takes it back when it doesn't
+local expandShown
+local function ShowExpandButton(shown)
+	if shown == expandShown then
+		return
+	end
+	expandShown = shown
+	local gap = LAYOUT.LIST_BUTTONS_GAP
+	local showMap = ns.questMap and ns.questMap.toggleButton -- Quest-Map.lua
+	if showMap then
+		expandButton:SetPoint("RIGHT", showMap, "LEFT", -gap, 0)
+		searchBox:SetPoint("RIGHT", shown and expandButton or showMap, "LEFT", -gap, 0)
+	else
+		expandButton:SetPoint("LEFT", searchBox, "RIGHT", gap, 0)
+	end
+	expandButton:SetShown(shown)
+end
+
+local function UpdateExpandButton(entries)
+	local anyZone, anyOpen = false, false
+	for _, entry in ipairs(entries) do
+		if entry.isHeader then
+			anyZone = true
+			anyOpen = anyOpen or not entry.isCollapsed
+		end
+	end
+	expandButton.allCollapsed = anyZone and not anyOpen
+	expandButton:SetText(expandButton.allCollapsed and L["QUEST_LOG_EXPAND_ALL"] or L["QUEST_LOG_COLLAPSE_ALL"])
+	expandButton:SetEnabled(anyZone)
+	ShowExpandButton(ns.db.profile.showExpandAll and true or false)
+end
 
 --------------------------------------------------------------------------------
 -- Showing the entries
@@ -470,6 +538,7 @@ function ns.UpdateQuestList()
 	if ns.questMap then
 		ns.questMap.SetLogEmpty(total == 0)
 	end
+	UpdateExpandButton(entries)
 	UpdateList(entries)
 	return total
 end

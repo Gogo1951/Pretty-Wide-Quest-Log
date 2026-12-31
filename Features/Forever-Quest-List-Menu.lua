@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	The quest list's right-click menu (Forever-Quest-List.lua): Track or Untrack Quest, Share Quest, Leave Off
+	The quest list's right-click menu (Forever-Quest-List.lua): Track or Untrack Quest, Share Quest, Take off
 	or Put Back on the Route, the Wowhead link, and Abandon Quest. It closes when the window closes, or once the
 	cursor has been off it for QUEST_MENU_CLOSE_DELAY
 ]]
@@ -34,11 +34,20 @@ local function QuestMenu()
 	return questMenu
 end
 
+function ns.CloseQuestMenu()
+	if questMenu then
+		questMenu:Hide()
+	end
+end
+
 --[[
-	Opens at the cursor for a quest row, its title in color (the row's own). Abandon Quest comes last, in red,
-	under a spacer and a line, away from Share where a slip would land on it
+	Opens at the cursor for a quest row, its title in color (the row's own), in place of the row's menu of party
+	members (Forever-Quest-List-Party.lua). Abandon Quest comes last, in red, under a spacer and a line, away
+	from Share where a slip would land on it
 ]]
 function ns.OpenQuestMenu(row, color)
+	ns.routes.CancelRest()
+	ns.routes.CloseMapMenu()
 	local data = row.data
 	local questID = data.questID
 	-- The same rules as the Track, Share and Abandon buttons (ns.QuestActions)
@@ -73,7 +82,7 @@ function ns.OpenQuestMenu(row, color)
 			end,
 		},
 	}
-	-- Leave Off the Route while the route has the quest, Put Back on the Route once it's off
+	-- Take off the Route while the route has the quest, Put Back on the Route once it's off
 	local routes = ns.routes
 	if routes and routes.IsWanted() then
 		local ignoredKeys = routes.IgnoredQuestKeys(questID)
@@ -91,7 +100,7 @@ function ns.OpenQuestMenu(row, color)
 		elseif #routes.QuestTasksOnRoute(questID) > 0 then
 			entries[#entries + 1] = {
 				kind = "action",
-				left = L["QUEST_MENU_LEAVE_OFF_ROUTE"],
+				left = L["ROUTES_TAKE_OFF_ROUTE"],
 				leftColor = "INFO",
 				action = function()
 					routes.IgnoreQuest(questID, data.title)

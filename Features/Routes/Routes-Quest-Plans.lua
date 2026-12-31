@@ -159,7 +159,7 @@ local function ForgetOtherZones(start)
 	end
 end
 
--- Whether a plan can go to a capital (Routes-Capitals.lua): with Plan Ahead, for the player's own side of the zone
+-- Whether a plan can go to a capital (Routes-Capitals.lua): with All Quests in Zone, for the player's own side of the zone
 local function Capitals(start)
 	return routes.PlansZone() and not start.otherSide
 end
@@ -229,7 +229,7 @@ function routes.QuestPlan(QuestieDB, questID, start, yield)
 		end
 		if points.count > 0 then
 			local blobs = Cluster(points, yield)
-			blobs.spawns = { x = points.x, y = points.y, count = points.count }
+			blobs.spawns = { x = points.x, y = points.y, cave = points.cave, count = points.count }
 			plan.objectives[#plan.objectives + 1] =
 				{ text = spec.text or "", icon = spec.icon, blobs = blobs, npcs = spec.npcs }
 		end

@@ -95,7 +95,7 @@ local function PlaySoundEnabled()
 	return ns.db.profile.zoneShareOfferSound
 end
 
--- The notice's sound, on the Master channel so it's heard with sound effects off; Options previews it too
+-- The notice's sound, on the Master channel so it's heard with sound effects off
 function ns.PlayZoneShareAlert()
 	PlaySoundFile(ns.ZONE_SHARE_ALERT_SOUND, "Master")
 end

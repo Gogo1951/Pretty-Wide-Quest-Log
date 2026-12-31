@@ -15,8 +15,8 @@ local ADDON_NAME, ns = ...
 	the log, the zones with the most quests to pick up, and every zone by continent. Picking one of those
 	puts the map and the box there (questMap.browseMapID) until Back to Quest, or until another quest is
 	picked in the log. With the box
-	on, an empty quest log keeps the map, on the player's zone. Show Zone Info (showZoneInfo) in Window &
-	Map turns it off, leaving the map alone on its panel
+	on, an empty quest log keeps the map, on the player's zone. showZoneInfo, which has no control in
+	Options, turns it off, leaving the map alone on its panel
 ]]
 
 -- At file scope so Core.lua's events find their handlers; each does nothing until the box is built
@@ -144,7 +144,7 @@ ns.AddWideQuestLogPart(function()
 	]]
 	local askRow = ns.CreateWindowButton(content, L["ZONE_INFO_ASK"], nil, ASK_BUTTON_HEIGHT)
 	askRow:SetWidth(askRow:GetTextWidth() + 2 * ASK_BUTTON_PADDING)
-	askRow:SetMotionScriptsWhileDisabled(true) -- Its tooltip still says what it does while grayed out
+	askRow:SetMotionScriptsWhileDisabled(true) -- Its menu still says what it does while grayed out
 
 	local function SetAskEnabled(enabled)
 		askRow.enabled = enabled
@@ -853,6 +853,10 @@ ns.AddWideQuestLogPart(function()
 		if not self.enabled then
 			return
 		end
+		if MenuRows() then
+			ns.routes.CancelRest(self)
+			ns.routes.CloseMapMenu()
+		end
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		local result = current.result
 		local openChat = ChatFrameUtil and ChatFrameUtil.OpenChat or ChatFrame_OpenChat
@@ -868,11 +872,13 @@ ns.AddWideQuestLogPart(function()
 
 	-- As Share Quests says what it does
 	askRow:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip_AddNormalLine(GameTooltip, L["ZONE_INFO_ASK_DESCRIPTION"], true)
-		GameTooltip:Show()
+		if not MenuRows() then
+			return
+		end
+		ns.routes.OpenNoteMenu(self, "ask", L["ZONE_INFO_ASK"], function()
+			return L["ZONE_INFO_ASK_DESCRIPTION"]
+		end)
 	end)
-	askRow:SetScript("OnLeave", GameTooltip_Hide)
 
 	--------------------------------------------------------------------------------
 	-- Turning it on and off

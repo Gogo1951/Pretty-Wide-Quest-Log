@@ -42,6 +42,12 @@ function ns.BuildSharePrint(count, areaName)
 	return L["CHAT_SHARING_ZONE"]:format(count, areaName, ns.GetShareInterval())
 end
 
+-- What Share Quests You Pick Up prints once it shares a quest (Share-On-Pick-Up.lua); Options shows it as its Example
+function ns.BuildPickUpSharePrint(questID, title, names)
+	local link = ns.routes.QuestLink(questID, "[" .. title .. "]")
+	return L["SHARE_ON_PICK_UP_PRINT"]:format(link, table.concat(names, L["LIST_SEPARATOR"]))
+end
+
 --[[
 	A message for other players, not yet sent: the add-on's marker, the body from L[formatKey], then its
 	short name. WoW Forever blocks raid-marker tokens in group and channel chat but allows them in whispers

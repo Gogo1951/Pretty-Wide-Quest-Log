@@ -68,7 +68,7 @@ end
 
 --[[
 	Questie's dimmed icons for a party member's objective, on a quest the player doesn't have. The route
-	draws the ones it plans for as white-ringed waypoints; the rest it leaves out on purpose (Include Party
+	draws the ones it plans for as white-ringed waypoints; the rest it leaves out on purpose (Party
 	Members' Quests off, a member turned off in the Quest Arrow's menu or away from the zone, a dungeon
 	quest), so Questie's icons for those are hidden as well rather than crowding the map
 ]]
@@ -98,8 +98,8 @@ local function KeepsQuestieIcon(questID)
 end
 
 --[[
-	Questie's ! for a quest to pick up, hidden whatever its kind while the route draws pick-ups (My Quests +
-	Nearby Quest Pickups or All Quests in Zone): dungeon, raid, elite and group quests, ones below Lowest Quest Level and ones
+	Questie's ! for a quest to pick up, hidden whatever its kind while the route draws pick-ups (Nearby
+	Pick-Ups Too or All Quests in Zone): dungeon, raid, elite and group quests, ones below Lowest Quest Level and ones
 	whose giver has no place, as much as those with a marker. Only a many-source drop's stays
 	(KeepsQuestieIcon). With Only My Quests the route draws none, so Questie's stay but for those on the route
 ]]

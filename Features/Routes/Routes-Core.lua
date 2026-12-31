@@ -47,16 +47,6 @@ function routes.SetArrowPoint(point)
 end
 
 --[[
-	MIGRATION (remove after 2026-12-25): Route Focus's Easiest First ("easiest") is gone, so a profile that
-	chose it gets Fastest Clear, the default
-]]
-local function DropEasiestFirst()
-	if ns.db.profile.routes.routeFocus == "easiest" then
-		ns.db.profile.routes.routeFocus = "fastest"
-	end
-end
-
---[[
 	MIGRATION (remove after 2027-01-16): the last route in each zone is no longer kept over a logout
 	(routesWarmStarts), as every login plans fresh (Routes-Planner.lua), so the character's copy is dropped
 ]]
@@ -196,23 +186,16 @@ local function Notify()
 end
 routes.Notify = Notify -- For the planner (Routes-Planner.lua)
 
-function routes.ResetArrowPosition()
-	routes.SetArrowPoint(nil)
-	if routes.ResetArrow then
-		routes.ResetArrow()
-	end
-end
-
 --[[
-	Whether anything shows the route: the Waypoint Markers on the zone map or the Quest Arrow. The Quest
-	Route (showLine) is drawn only between the markers, so it never needs a plan of its own
+	Whether anything shows the route: Quest Route (showMap), its markers on the maps, or the Quest Arrow. The
+	line (showLine, with no control in Options) is drawn only between the markers, so it never needs a plan of its own
 ]]
 function routes.IsWanted()
 	local settings = routes.Settings()
 	return (settings.showMap or settings.showArrow) and true or false
 end
 
--- Whether the map shows the route at all: the Waypoint Markers, the camps, and the Quest Route between them
+-- Whether the map shows the route at all: Quest Route, for the markers, the camps and the line between them
 function routes.IsMapShown()
 	local settings = routes.Settings()
 	return settings.showMap
@@ -283,7 +266,6 @@ end
 -- Events arrive through Core's dispatcher (Core.lua's EVENTS, owner "routes"); the planner's are in Routes-Planner.lua
 
 function routes:OnPlayerLogin()
-	DropEasiestFirst() -- MIGRATION (remove after 2026-12-25)
 	DropSavedRoutes() -- MIGRATION (remove after 2027-01-16)
 	for _, handler in ipairs(routes.loginHandlers) do
 		handler()

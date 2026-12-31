@@ -18,7 +18,7 @@ local _, ns = ...
 	(QuestieTooltips:Initialize), so the hooks it sets take the wrapped ones. Plater and the like call
 	Questie's GetTooltip outside those handlers and get Questie's lines as ever.
 
-	All of it runs only while Enable Quest Tooltips (questTooltips) is on, read at each hover, so the switch
+	All of it runs only while Quest Tooltips (questTooltips) is on, read at each hover, so the switch
 	takes effect on the next tooltip without a reload. Off, every tooltip is Questie's or the game's own.
 ]]
 
@@ -43,7 +43,7 @@ local function Profile()
 	return _G.Questie and _G.Questie.db and _G.Questie.db.profile or {}
 end
 
--- Whether Enable Quest Tooltips is on; false before the saved settings load
+-- Whether Quest Tooltips is on; false before the saved settings load
 local function On()
 	return ns.db and ns.db.profile.questTooltips and true or false
 end
@@ -519,7 +519,7 @@ end
 
 --[[
 	Runs Questie's handler with its quest lines held back, then adds our block where it would have shown
-	them. Questie's errors stay its own, after the lines stop being held back. While Enable Quest Tooltips is
+	them. Questie's errors stay its own, after the lines stop being held back. While Quest Tooltips is
 	off, Questie's handler runs as ever. For the unit and item handlers (recount), Questie's saved line count
 	is set again after the block, as Questie saves it before the block exists and would otherwise skip a
 	redraw of the same tooltip, leaving it without the block
@@ -570,7 +570,7 @@ local function Plain(text)
 end
 
 local function Trim(text)
-	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+	return (text:gsub("^[ \t\r\n]+", ""):gsub("[ \t\r\n]+$", ""))
 end
 
 -- Questie-Tooltips-Minimap.lua and Questie-Tooltips-Map-Icons.lua lay their quests out with these

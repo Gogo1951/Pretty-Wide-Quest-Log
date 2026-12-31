@@ -1,8 +1,9 @@
 local _, ns = ...
 
 --[[
-	Routes: a city's gates as "exit" waypoints. Plan doesn't add them (Routes-Planner.lua): the route keeps
-	to the player's side of a city's walls (AddSpawns), so no leg crosses them
+	Routes: a city's gates as "exit" waypoints. Plan adds one only for the way back from a capital
+	(routes.GateBackStop): the route keeps to the player's side of a city's walls (AddSpawns), so no leg
+	crosses them
 ]]
 
 local routes = ns.routes
@@ -196,6 +197,23 @@ function routes.AddCityExitStops(stops, start)
 	return withGates
 end
 
+--[[
+	The gate waypoint back from a capital (routes.WayBack), on the way to a place in the zone the player came
+	from, which it names, as that can lie past the zone around the city: "Head to The Barrens". Nothing for a
+	city with no gates listed
+]]
+function routes.GateBackStop(city, zone, place, key, start)
+	local gate = BestGate(city, start, place, start.instance)
+	if not gate then
+		return nil
+	end
+	local stop = GateStop(city, gate, true, start)
+	local task, name = stop.tasks[1], MapName(zone)
+	task.key, task.destination = key, name
+	stop.names, task.candidates[1].names = { name }, { name }
+	return stop
+end
+
 -- The gate, then the point past it once at or through it, so the arrow never turns back on the city's map
 function routes.ExitPlace(task, point, x, y)
 	local aim = task.aim
@@ -211,13 +229,19 @@ function routes.ExitPlace(task, point, x, y)
 	return point
 end
 
--- What a gate waypoint asks for, on the arrow and the map's tooltip: "Head to Durotar"
+-- What a gate waypoint asks for, on the arrow and the map's tooltip: "Head to Durotar", or a cave's (Routes-Caves.lua)
 function routes.ExitText(task)
+	if task.cave then
+		return routes.CaveText(task)
+	end
 	return string.format(L["ROUTES_EXIT_TO"], task.destination or "")
 end
 
 -- What a gate waypoint is called on the Quest Arrow's menu and in chat: "Way to Durotar"
 function routes.ExitLabel(task)
+	if task.cave then
+		return routes.CaveLabel()
+	end
 	return string.format(L["ROUTES_MENU_EXIT"], task.destination or "")
 end
 

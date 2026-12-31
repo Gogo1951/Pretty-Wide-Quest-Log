@@ -13,7 +13,7 @@ Last Validated
 	Never.
 
 Notes
-	- The quests the Quality of Life panel's Example lines name (Options/Options-Quality-of-Life.lua).
+	- The quests the Group Questing panel's Example lines name (Options/Options-Group-Questing.lua).
 	- Empty: no quests have been picked for this flavor yet, so its panel shows no Example lines.
 
 SQL (CMaNGOS)

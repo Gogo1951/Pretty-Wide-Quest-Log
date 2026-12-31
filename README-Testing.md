@@ -1,25 +1,24 @@
 # Pretty Wide Quest Log // Test Plan
 
-Pretty Wide Quest Log turns the quest log into one wide window and, with Questie on, draws a route on the zone map with a Quest Arrow to follow. This time we most want you to try the new menus on the quest log, the Quest Arrow's smoother turns and the clearer route line.
+Pretty Wide Quest Log turns the quest log into one wide window and, with Questie on, draws a route on the zone map with a Quest Arrow to follow. This time we most want you to try the new, shorter options and the route's new ways around: through cave entrances, by Hearthstone, and back out of a city.
 
 **Play on Classic Era, Season of Discovery, WoW Forever, TBC Anniversary, and MoP Classic.** If something looks wrong, tell us the check number and what you saw on [Discord](https://discord.gg/eh8hKq992Q).
 
 ## What's New
 
-1. Follow the Quest Arrow and turn on the spot; it should swing round smoothly, not snap, and fade while your waypoint is behind you.
-2. With a route up, press **M**; each dot on the route line should have a dark ring, and the line past the next waypoint should be fainter.
-3. With Questie on and a quest ready to hand in, rest the cursor on the XP and gold total at the bottom left of the quest log; a menu should list each quest by zone, and clicking one should open it in the log.
-4. On the quest log's map, rest the cursor on a quest's icon, then on the zone name above the map; each should open its menu after a moment.
-5. In the Quest Arrow's menu (**Show Options**), rest on a row with an arrow and slide diagonally into its sub-menu; it should stay open on the way, and opening another Gogo add-on's menu should close it.
-6. Take a flight the route sends you on, then let it route you back that way later; it should fly only when flying is quicker.
-7. Set **Show on Zone Map** to **None** in the Quest Arrow's menu, then pick **Next 5 Objectives** for it under **Zone Map** in the options; the zone map's markers should come back.
-8. Pick up a quest that needs an item you don't have yet; the route should go after that item with one waypoint, never two.
+1. Type `/pwql` and try the new **Quests**, **Maps**, **Automation**, and **Group Questing** pages; fonts, sizes, and sort orders you changed before are gone and should be back to normal.
+2. On the **Quests** page, uncheck a box under **Quest Types**; those quests should turn gray on the zone map and leave the route.
+3. On any game but MoP Classic, follow the Quest Arrow to a quest inside a cave or mine; it should lead you to the entrance, then back out.
+4. Quest far from your inn with your Hearthstone ready and a quest to turn in back there; the route should say "Hearth to" your town when that's quicker than walking or flying.
+5. Set **Plan Ahead** to **All Quests in Zone** and follow the route into a capital city; once you're done there, it should lead you back to the zone you came from.
+6. Take a flight the route sends you on; when you land, the Quest Arrow should point to what you flew there for.
+7. In a party, rest the cursor on a quest in the quest log to see who else has it, then **Right-Click** the quest; only one menu should show at a time.
 
 ## Everything Else
 
-9. Press **L**, search for a quest, and change **Zone Order** and **Quest Order** under **Quest List** in the options.
-10. With Questie on, press **M** and follow the Quest Arrow through a zone's quests to the end.
-11. Turn on **Accept Quests Automatically** and **Turn in Quests Automatically** under **NPC Dialogue**, then talk to quest givers once normally and once holding Shift, where quests should show level tags like [40D].
-12. In a party, click **Share Quests** on a zone in the quest log, then walk into a dungeon you have quests for; your party should be offered each quest they're missing.
-13. On WoW Forever, press **L**, use a Quest Arrow item button, and share a quest, all **in combat**; each should work right away.
-14. Open the options with `/pwql` and from **Options > AddOns > Pretty Wide Quest Log**, then try `/pwql` in combat; it should refuse with a chat message.
+8. Press **L**, search for a quest, and click through your quests, their maps, and their quest chains.
+9. With Questie on, press **M** and follow the Quest Arrow through a zone's quests to the end.
+10. Turn on **Accept Quests** and **Turn in Quests** on the **Automation** page, then talk to quest givers once normally and once holding Shift.
+11. In a party, pick up a quest, click **Share Quests** on a zone in the quest log, then walk into a dungeon you have quests for; your party should be offered each quest they're missing.
+12. On WoW Forever, press **L**, use a Quest Arrow item button, and share a quest, all **in combat**; each should work right away.
+13. Open the options with `/pwql` and with **Show Options** in the Quest Arrow's menu, then try `/pwql` in combat; it should refuse with a chat message.

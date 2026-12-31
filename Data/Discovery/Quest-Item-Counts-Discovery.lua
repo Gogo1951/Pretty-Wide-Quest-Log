@@ -2849,7 +2849,7 @@ ns.QUEST_ITEM_COUNTS = "\n"
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-31, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- How many of each item a quest asks the player to bring, for Zone Info's Things to Bring column
@@ -2875,7 +2875,7 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/Item?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicQuestDB.lua

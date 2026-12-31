@@ -7,7 +7,7 @@ ns.WOWHEAD_QUEST_URL = "https://www.wowhead.com/mop-classic/quest="
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-31, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
 	- The page the quest log's Wowhead link opens, with the quest ID added on the end

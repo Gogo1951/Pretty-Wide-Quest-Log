@@ -648,7 +648,8 @@ ns.QUEST_ITEM_COUNTS = "\n"
 1034:5494,5
 1035:5508,1
 1038:5520,1,5521,1
-1046:5388,1,5462,1
+1045:5388,1
+1046:5462,1
 1049:5535,1
 1050:5536,1
 1051:5538,1
@@ -1517,7 +1518,6 @@ ns.QUEST_ITEM_COUNTS = "\n"
 5305:13351,1
 5306:13352,1
 5307:13350,1
-5321:13536,1
 5341:13471,1,13448,1,13450,1,13451,1
 5342:13469,1
 5343:13471,1,13448,1,13450,1,13451,1
@@ -2594,7 +2594,7 @@ ns.QUEST_ITEM_COUNTS = "\n"
 8957:16670,1,16668,1,16669,1
 8958:16704,1,16699,1,16701,1
 8959:16734,1,16732,1,16733,1
-8961:21987,1,21988,1,21989,1,22014,1
+8961:21987,1,21988,1,279415,1,22014,1
 8962:22226,1
 8963:22227,1
 8964:22228,1
@@ -2845,7 +2845,7 @@ ns.QUEST_ITEM_COUNTS = "\n"
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-31, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- How many of each item a quest asks the player to bring, for Zone Info's Things to Bring column
@@ -2858,6 +2858,10 @@ Notes
 	  player has the quest.
 	- QuestieDB lists 717 quests of WoW Forever's own that ask for items. No open database has their counts,
 	  so they're left to the objective text and the quest log.
+	- Changed by hand from the dump, where Questie's WoW Forever corrections (foreverQuestFixes) say this game asks
+	  for something else: Three Kings of Flame (8961) wants the Ash of Asharell, not the Cinder of Cynders; Ran
+	  Bloodtooth's Skull is asked for by the Raene's Cleansing before (1045), not by 1046; and The Sleeper Has
+	  Awakened (5321) asks for no item. One of each, as each comes from a single named foe.
 
 SQL (CMaNGOS)
 	CMaNGOS classic-db, Full_DB/ClassicDB_1_12_1_z2815.sql.gz (https://github.com/cmangos/classic-db)
@@ -2871,9 +2875,10 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/Item?build=1.60.1.71139
+	https://wago.tools/db2/Item?build=1.60.1.71619
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicQuestDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/generated/foreverBaseQuest.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Forever/foreverQuestFixes.lua
 ]]

@@ -27,7 +27,16 @@ local _, ns = ...
 
 	A flight leaves from the nearest flight master (start.flights, Routes-Flights.lua) and lands at the nearest
 	known one, so a leg can cost more one way than the other. A flight the player ignored
-	(start.skippedFlights) is walked instead
+	(start.skippedFlights) is walked instead.
+
+	The Hearthstone (start.hearth, Routes-Hearth.lua) can be used once, from anywhere. Solve gives it a node of
+	its own in its town: getting to it costs nothing, and the leg after it its cast and the way on from the
+	town, so it goes where it saves the most, or last, unused. Solve takes it out again, and HearthLeg says
+	which leg of the finished route it's for.
+
+	A place in a cave (point.cave, Routes-Caves.lua) is walked to and from through the cave's entrances, the ones
+	that make the walk shortest. Going into a cave is a trip however near it is, so what's in one is done
+	together. A cave the player ignored (start.skippedCaves) is open ground
 ]]
 
 local Solver = {}
@@ -60,8 +69,13 @@ local CAMP_SPAN = 200 -- Yards apart two places in a row can be and still be one
 local FLIGHT_FIXED = 70 -- Yards a flight counts for at the flight masters, whatever its length
 local FLIGHT_SHARE = 0.3 -- And for each yard between the two flight masters
 local RUN_SPEED = 7 -- Yards a second running, for a timed flight's seconds
+local HEARTH_FIXED = 10 * RUN_SPEED -- Yards the Hearthstone counts for: its 10 second cast
+local HEARTH_FAR = 600 -- Yards from the Hearthstone's town a leg sets out from at least for it to be used
 
 local sqrt = math.sqrt
+
+-- Where the Hearthstone takes the player ({ x, y }), or nil: the same table all through a plan, so legs know it
+local hearth = nil
 
 -- Flight masters to fly from ({ x, y, known, ... }; known ones can be landed at), or nil; flightPlan bumps each plan
 local flights, flightPlan = nil, 0
@@ -69,13 +83,52 @@ local flights, flightPlan = nil, 0
 -- The flights the player ignored, from flight master NPC ID to a set of the ones to fly to, or nil
 local skippedFlights = nil
 
+-- The caves the player ignored, as a set of their IDs, or nil
+local skippedCaves = nil
+
+-- The cave a place is in, or nil in the open or in one ignored
+local function CaveOf(point)
+	local cave = point.cave
+	return cave and not (skippedCaves and skippedCaves[cave.id]) and cave or nil
+end
+
+-- Yards in a straight line
+local function Straight(a, b)
+	local dx, dy = a.x - b.x, a.y - b.y
+	return sqrt(dx * dx + dy * dy)
+end
+
+--[[
+	The yards of a walk, straight, or through the entrances of the caves it leaves and goes into, with the ones it
+	takes: the way out of the cave a is in and the way into the one b is in
+]]
+local function Walk(a, b)
+	local from, to = CaveOf(a), CaveOf(b)
+	if from == to then
+		return Straight(a, b)
+	end
+	local exits, ways = from and from.entrances, to and to.entrances
+	local best, bestExit, bestWay
+	for i = 1, exits and #exits or 1 do
+		local exit = exits and exits[i]
+		local out = exit and Straight(a, exit) or 0
+		for j = 1, ways and #ways or 1 do
+			local way = ways and ways[j]
+			local yards = out + Straight(exit or a, way or b) + (way and Straight(way, b) or 0)
+			if not best or yards < best then
+				best, bestExit, bestWay = yards, exit, way
+			end
+		end
+	end
+	return best, bestExit, bestWay
+end
+
 -- Nearest flight master to fly from and nearest known one to land at, with yards: cached on the point once a plan
 local function FlightYards(point)
 	if point.flightPlan ~= flightPlan then
 		local fromYards, fromIndex, toYards, toIndex = math.huge, nil, math.huge, nil
 		for i, flight in ipairs(flights) do
-			local dx, dy = flight.x - point.x, flight.y - point.y
-			local yards = sqrt(dx * dx + dy * dy)
+			local yards = Walk(point, flight)
 			if yards < fromYards then
 				fromYards, fromIndex = yards, i
 			end
@@ -121,17 +174,34 @@ local function FlownYards(a, b)
 	return fromYards + toYards + FLIGHT_FIXED + flight, from, to
 end
 
--- What a leg costs: its yards, walked or partly flown, plus a share of TRIP_COST for setting off somewhere else
-local function LegCost(a, b)
-	local dx, dy = a.x - b.x, a.y - b.y
-	local yards = sqrt(dx * dx + dy * dy)
+-- A leg's yards, walked or partly flown, whichever is less
+local function TravelYards(a, b)
+	local yards = Walk(a, b)
 	if flights then
 		local flown = FlownYards(a, b)
 		if flown and flown < yards then
-			yards = flown
+			return flown
 		end
 	end
-	if yards <= TRIP_NEAR then
+	return yards
+end
+
+--[[
+	What a leg costs: its yards, plus a share of TRIP_COST for setting off somewhere else, all of it for going into
+	a cave. To the Hearthstone's node nothing, and from it the cast, the way on and all of TRIP_COST, as it's a
+	trip however near the town the leg ends
+]]
+local function LegCost(a, b)
+	if hearth and b == hearth then
+		return 0
+	elseif hearth and a == hearth then
+		return HEARTH_FIXED + TravelYards(a, b) + TRIP_COST
+	end
+	local yards = TravelYards(a, b)
+	local into = CaveOf(b)
+	if into and into ~= CaveOf(a) then
+		return yards + TRIP_COST
+	elseif yards <= TRIP_NEAR then
 		return yards
 	elseif yards >= TRIP_FAR then
 		return yards + TRIP_COST
@@ -628,15 +698,12 @@ end
 -- Keeping a camp whole
 --------------------------------------------------------------------------------
 
-local function Yards(a, b)
-	local dx, dy = a.x - b.x, a.y - b.y
-	return sqrt(dx * dx + dy * dy)
-end
-
 --[[
 	Whether the node at index splits a camp: the places either side of it within CAMP_SPAN of each other,
 	and going out to it and back more than CAMP_SPAN out of the way, and more than twice the walk it
-	interrupts, so a place of the camp's own between two others never counts
+	interrupts, so a place of the camp's own between two others never counts. Nor does the Hearthstone's node,
+	or the node before it, as the way there isn't walked. A cave is one camp however large: any place outside it
+	between two inside it splits it
 ]]
 local function SplitsCamp(start, route, index)
 	local previous = index == 1 and start or Point(route[index - 1])
@@ -645,8 +712,14 @@ local function SplitsCamp(start, route, index)
 		return false
 	end
 	local point, nextPoint = Point(route[index]), Point(nextNode)
-	local leg = Yards(previous, nextPoint)
-	local detour = Yards(previous, point) + Yards(point, nextPoint) - leg
+	if hearth and (point == hearth or nextPoint == hearth) then
+		return false
+	end
+	if Solver.LeavesCave(previous, point, nextPoint) then
+		return true
+	end
+	local leg = Walk(previous, nextPoint)
+	local detour = Walk(previous, point) + Walk(point, nextPoint) - leg
 	return leg <= CAMP_SPAN and detour > CAMP_SPAN and detour > 2 * leg
 end
 
@@ -831,6 +904,8 @@ function Solver.Solve(start, nodes, yield, previous)
 	yield = yield or NoYield
 	flights = start.flights
 	skippedFlights = start.skippedFlights
+	skippedCaves = start.skippedCaves
+	hearth = start.hearth
 	flightPlan = flightPlan + 1
 	if start ~= legsFor then
 		legs, legsFor = {}, start
@@ -859,6 +934,8 @@ function Solver.Solve(start, nodes, yield, previous)
 			node.requires = requires
 		end
 	end
+	local hearthNode = hearth and #usable > 0 and { candidates = { hearth }, choice = 1 } or nil
+	usable[#usable + 1] = hearthNode
 
 	local route
 	if previous then
@@ -870,7 +947,61 @@ function Solver.Solve(start, nodes, yield, previous)
 		route = LocalSearch(start, Construct(start, usable, yield), yield)
 		route = KeepCampsWhole(start, Shake(start, route, yield), yield)
 	end
-	return route, Solver.Cost(start, route)
+	local cost = Solver.Cost(start, route)
+	if hearthNode then
+		table.remove(route, Positions(route)[hearthNode]) -- HearthLeg says where it's used
+	end
+	return route, cost
+end
+
+-- Whether a place is far enough from the Hearthstone's town for the Hearthstone to be used there
+function Solver.IsFarFromHearth(point, spot)
+	return Straight(point, spot) >= HEARTH_FAR
+end
+
+-- The yards of a walk between two places, through the entrances of any caves they're in, as the last plan weighed it
+Solver.WalkYards = Walk
+
+-- Whether going from one place to the next by way of a third leaves the cave both are in
+function Solver.LeavesCave(a, through, b)
+	local cave = CaveOf(a)
+	return cave ~= nil and cave == CaveOf(b) and cave ~= CaveOf(through)
+end
+
+--[[
+	The entrances the walk between two places goes through: the cave it leaves and the entrance it leaves by, then
+	the cave it goes into and the entrance it goes in by, nil for one it doesn't
+]]
+function Solver.CaveWay(a, b)
+	local from, to = CaveOf(a), CaveOf(b)
+	if from == to then
+		return nil
+	end
+	local _, exit, entrance = Walk(a, b)
+	return from, exit, to, entrance
+end
+
+--[[
+	Which of the points, in route order from start, the route hearths to: the one the Hearthstone saves the most
+	getting to, over walking or flying there from the one before, or nil where it saves nothing
+]]
+function Solver.HearthLeg(start, points)
+	local spot = start.hearth
+	if not spot then
+		return nil
+	end
+	local best, bestSaving
+	local previous = start
+	for index, point in ipairs(points) do
+		if Solver.IsFarFromHearth(previous, spot) then
+			local saving = TravelYards(previous, point) - (HEARTH_FIXED + TravelYards(spot, point))
+			if saving > (bestSaving or EPSILON) then
+				best, bestSaving = index, saving
+			end
+		end
+		previous = point
+	end
+	return best
 end
 
 --[[
@@ -882,8 +1013,7 @@ function Solver.FlightLeg(a, b)
 		return nil
 	end
 	local flown, from, to = FlownYards(a, b)
-	local dx, dy = a.x - b.x, a.y - b.y
-	if flown and flown < sqrt(dx * dx + dy * dy) then
+	if flown and flown < Walk(a, b) then
 		return flights[from], flights[to]
 	end
 end

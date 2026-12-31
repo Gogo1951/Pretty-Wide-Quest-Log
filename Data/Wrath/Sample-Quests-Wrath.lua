@@ -17,9 +17,9 @@ Last Validated
 	Never. Copied from Data/TBC/.
 
 Notes
-	- Three quests from The Deadmines, a dungeon every current client has, that the Quality of Life panel's
+	- Three quests from The Deadmines, a dungeon every current client has, that the Group Questing panel's
 	  Example lines name: the share-failed whisper, the dungeon quest announcement and the share prints
-	  (Options/Options-Quality-of-Life.lua). Their names come from the client by ID, so the trailing names here
+	  (Options/Options-Group-Questing.lua). Their names come from the client by ID, so the trailing names here
 	  are labels only.
 	- SAMPLE_DUNGEON_AREA_ID is The Deadmines' area, whose name the share prints' Examples ask the client for
 	  (C_Map.GetAreaInfo).

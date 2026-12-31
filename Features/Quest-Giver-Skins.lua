@@ -41,7 +41,7 @@ if QuestFrame then
 	-- Skins style the window after this file loads, so it's checked each time the window opens
 	QuestFrame:HookScript("OnShow", UpdateWindowBackdrop)
 end
-ns.UpdateQuestGiverBackdrop = UpdateWindowBackdrop -- For the cleanup switch (Quest-Giver.lua)
+ns.UpdateQuestGiverBackdrop = UpdateWindowBackdrop -- For ns.ApplyQuestGiverCleanup (Quest-Giver.lua)
 
 --[[
 	Reward names, wherever QuestInfo shows rewards while the cleanup is on: the quest giver window, and

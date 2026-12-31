@@ -3,7 +3,7 @@ local _, ns = ...
 -- Every client: the two-pane quest log as a window of its own (ns.LAYOUT).
 
 --[[
-	Built at once rather than on the Quest Log switch, which only decides whether the window takes over the
+	Built at once rather than on the Wide Quest Log switch, which only decides whether the window takes over the
 	quest log key and Blizzard's quest log openings (ToggleQuestLog, the tracker, ShowUIPanel)
 ]]
 ns.questLogIsOwnWindow, ns.hasWideQuestLog = true, true
@@ -174,17 +174,16 @@ local function ForSelectedQuest(action)
 	end
 end
 
--- Says on hover why a Share Quest button is grayed out when the player isn't in a party
+-- Resting on Share Quest while it's gray and the player isn't in a group opens a menu to read that says so
 local function ExplainShareButton(button)
 	button:SetMotionScriptsWhileDisabled(true)
 	button:HookScript("OnEnter", function(self)
-		if not self:IsEnabled() and not IsInGroup() then
-			GameTooltip:SetOwner(self, "ANCHOR_TOP")
-			GameTooltip_SetTitle(GameTooltip, ERR_NOT_IN_GROUP)
-			GameTooltip:Show()
-		end
+		ns.routes.OpenNoteMenu(self, "share", SHARE_QUEST, function()
+			if not self:IsEnabled() and not IsInGroup() then
+				return ERR_NOT_IN_GROUP
+			end
+		end)
 	end)
-	button:HookScript("OnLeave", GameTooltip_Hide)
 end
 
 --[[
@@ -348,7 +347,7 @@ function ns:OnZoneChangedNewArea()
 	ns.RequestUpdate()
 end
 
--- Close When Combat Starts. The window isn't protected, so it can close in combat; open, its tracking controls grey out
+-- Closes as combat starts with closeInCombat on, which has no control in Options. The window isn't protected, so it can close in combat; open, its tracking controls grey out
 function ns:OnPlayerRegenDisabled()
 	if ns.db.profile.closeInCombat and frame:IsShown() then
 		frame:Hide()
@@ -464,29 +463,6 @@ local function Toggle()
 	frame:SetShown(not frame:IsShown())
 end
 ns.ToggleQuestLogWindow = Toggle -- The quest log key's button (Quest-Log-Key.lua)
-
-function ns.ResetWindow()
-	-- Height and point have no default, so clearing restores them; AceDB fills plain defaults only at load
-	ns.db.global.height, ns.db.global.point = nil, nil
-	ns.db.global.scale = ns.DATABASE_DEFAULTS.global.scale
-	ns.db.global.mapScale = ns.DATABASE_DEFAULTS.global.mapScale
-	frame:SetScale(ns.db.global.scale)
-	if ns.hasQuestMap then
-		ns.ApplyMapScale()
-	end
-	frame:ClearAllPoints()
-	frame:SetPoint(unpack(DEFAULT_POINT))
-	ApplyHeight(BASE_HEIGHT)
-end
-
--- The docked map is the window's child, so it scales with it; the height is clamped to the screen again
-function ns.ApplyWindowScale()
-	frame:SetScale(ns.db.global.scale)
-	if frame:IsShown() then
-		currentHeight = nil
-		ApplyHeight(ns.db.global.height)
-	end
-end
 
 -- After a settings change: zones re-sort rather than keeping the order the window opened with
 function ns.RefreshQuestLog()

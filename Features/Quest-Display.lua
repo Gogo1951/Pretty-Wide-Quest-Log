@@ -2,8 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-	How the quest log window names a quest: its title in the list, tagged with its level and kind, the legend for
-	those tags, and its quest ID. Its objective lines are drawn in Quest-Objectives.lua, its text's styling
+	How the quest log window names a quest: its title in the list, tagged with its level and kind, and its
+	quest ID. Its objective lines are drawn in Quest-Objectives.lua, its text's styling
 	is in Quest-Info-Style.lua, and its rewards in Forever-Quest-Details.lua and Forever-Quest-Details-Rewards.lua
 ]]
 
@@ -24,33 +24,6 @@ local ELITE_SUFFIX = L["QUEST_SUFFIX_ELITE"]
 
 function ns.QuestSuffix(tagID, isElite)
 	return (tagID and QUEST_TAG_SUFFIX[tagID]) or (isElite and ELITE_SUFFIX) or ""
-end
-
---[[
-	"Letters after the level show the quest type. D dungeon, R raid, E elite, P PvP." Each letter this client can show, with
-	what it stands for, for the Show Quest Levels tooltips. E is always in, as an elite quest without a tag
-	of its own gets it on any client
-]]
-local LEGEND_ORDER = { "DUNGEON", "RAID", "GROUP", "ELITE", "PVP" }
-
-local questLevelLegend
-do
-	local shown = { ELITE = true }
-	for _, kind in pairs(ns.QUEST_TAG_SUFFIXES) do
-		shown[kind] = true
-	end
-	local entries = {}
-	for _, kind in ipairs(LEGEND_ORDER) do
-		if shown[kind] then
-			entries[#entries + 1] =
-				L["QUEST_LEVEL_LEGEND_ENTRY"]:format(L["QUEST_SUFFIX_" .. kind], L["QUEST_TYPE_" .. kind])
-		end
-	end
-	questLevelLegend = L["QUEST_LEVEL_LEGEND"]:format(table.concat(entries, L["LIST_SEPARATOR"]))
-end
-
-function ns.QuestLevelLegend()
-	return questLevelLegend
 end
 
 -- "[13]", or "[13D]" for a dungeon quest, and so on

@@ -12,7 +12,7 @@ local _, ns = ...
 
 	The quests to pick up are the ones a zone's map draws a marker for (routes.ZonePickUps): every one Questie
 	shows as available (its AvailableQuests module, so its own level, repeatable, dungeon and hidden filters
-	hold) but one below Lowest Quest Level, and none with What to Route on Your Quests Only. A group,
+	hold) but one below Lowest Quest Level, and none with Plan Ahead on Only My Quests. A group,
 	dungeon or raid quest has its marker but isn't counted in a level color: the menu counts those on a row
 	of their own, in the dungeon marker's ring blue, and leaves the disc's color to the rest. A zone with
 	only those has a blue disc. A quest or objective is in the zone where the
@@ -24,7 +24,7 @@ local routes = ns.routes
 local L = ns.L
 
 local ROW_INDENT = " " -- A row a level in from its heading, as a stop's menu has them: the menu's indent (Routes-Map-Menu.lua)
-local OBJECTIVE_LIMIT = 5 -- Objectives listed before the rest are counted, in gray, as "And 3 more..."
+local OBJECTIVE_LIMIT = 5 -- Objectives listed before the rest are counted, in gray, as "+3 More"
 
 --[[
 	The level colors, as the menu lists them, each with its label and the client's quest difficulty color
@@ -400,8 +400,8 @@ end
 	zone leaves those off too. Each is off the route ("zone", the gray ring) till a right-click puts it on
 	(routes.AddPickUp, kept to that zone by homeZone), then on it once the player gets there, its ring black
 	and a right-click taking it back off. have: task keys the map already has a marker for, left out.
-	Questie's ! icons for them are hidden (routes.zoneDiscQuests). Nothing with What to Route on Your Quests
-	Only, which leaves every pick-up off the map.
+	Questie's ! icons for them are hidden (routes.zoneDiscQuests). Nothing with Plan Ahead on Only My
+	Quests, which leaves every pick-up off the map.
 
 	On the route's zone's map (routeZone), the ones left are those the route can't plan, Questie filing
 	their giver under another zone though it stands in this one (Routes-Blobs.lua's AddSpawns): each gets

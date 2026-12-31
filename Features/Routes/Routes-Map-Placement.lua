@@ -45,14 +45,14 @@ end
 -- Travel markers stack rather than spread
 local function IsTravel(pin)
 	local kind = pin.stop.tasks[1] and pin.stop.tasks[1].kind
-	return kind == "flightPath" or kind == "fly" or kind == "exit"
+	return kind == "flightPath" or kind == "fly" or kind == "hearth" or kind == "exit"
 end
 
 --[[
 	Markers that overlap are moved apart, so each keeps its own hover and right-click: in the order drawn
 	(the route's waypoints, then the camps), one whose middle comes within SPREAD_OVERLAP of a marker already
 	placed takes the first clear cell of a honeycomb around its own place (HONEYCOMB), so a pile packs into
-	a tight blob round the spot rather than a row off to one side. Flight paths, flights and changes of zone
+	a tight blob round the spot rather than a row off to one side. Flight paths, flights, the Hearthstone and changes of zone
 	stay where they are, stacked, placed first so the rest move off them. Worked out in the canvas's pixels
 	at this zoom. Only a marker new since the map opened is placed: every other goes back where it was
 	(lockedPlaces), the same number of marker widths off at any zoom, so a click, a replan or a zoom never

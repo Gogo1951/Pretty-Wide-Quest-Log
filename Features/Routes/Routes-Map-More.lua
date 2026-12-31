@@ -1,7 +1,7 @@
 local ADDON_NAME, ns = ...
 
 --[[
-	Routes: Waypoints Shown on the world map. The zone map draws only the next few waypoints, then the "…"
+	Routes: Show on Zone Map's count on the world map. The zone map draws only the next few waypoints, then the "…"
 	marker where it stops, on the first hidden waypoint and over every marker; hovering it brings in the rest
 	of the route faintly, and clicking it draws the whole route till the map closes (Routes-Map.lua draws the rest)
 ]]
@@ -26,7 +26,7 @@ local routeLine
 -- Clicking the "…" marker draws the whole route till the map closes
 local wholeRouteShown = false
 
--- The last waypoint the zone map draws, by the Waypoints Shown setting: the whole route at 0, or once the "…" is clicked
+-- The last waypoint the zone map draws, by the Show on Zone Map setting: the whole route at 0, or once the "…" is clicked
 local function LastShown(stops)
 	local limit = routes.Settings().waypointsShown or 0
 	if limit <= 0 or wholeRouteShown then

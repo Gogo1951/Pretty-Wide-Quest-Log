@@ -7,7 +7,7 @@ ns.CORPSE_ICON_COORDS = { 0.875, 1, 0, 0.125 }
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-31, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
 	- The cell of the POI icons (Interface\\Minimap\\POIIcons) holding the corpse's gravestone, as this client's
@@ -24,7 +24,7 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/ManifestInterfaceData?build=5.5.4.71089
+	https://wago.tools/db2/ManifestInterfaceData?build=5.5.4.71317
 
 QuestieDB
 	None.

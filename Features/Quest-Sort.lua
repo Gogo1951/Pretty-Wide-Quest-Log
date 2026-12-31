@@ -11,7 +11,7 @@ local _, ns = ...
 
 -- Alphabetical by full name, as Blizzard's quest log lists zones, so The Hinterlands goes under T
 function ns.NameSortKey(title)
-	return strlower(title or "")
+	return ns.LowerASCII(title or "")
 end
 
 function ns.AverageLevel(quests)

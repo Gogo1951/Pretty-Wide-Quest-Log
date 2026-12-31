@@ -58,7 +58,7 @@ local function NewMarker()
 	return marker
 end
 
--- Whether the minimap shows the route: with the Waypoint Markers on, and never on a flight path, where it's planned again on landing
+-- Whether the minimap shows the route: with Quest Route (showMap) on, and never on a flight path, where it's planned again on landing
 local function IsShown()
 	local settings = routes.Settings()
 	return routes.IsMapShown() and settings.showMinimapMarkers and not routes.IsOnTaxi()

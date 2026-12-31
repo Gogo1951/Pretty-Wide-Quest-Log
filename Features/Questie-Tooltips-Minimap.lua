@@ -10,7 +10,7 @@ local function Questie(name)
 	return ns.ImportQuestieModule(name)
 end
 
--- Whether Enable Quest Tooltips is on; false before the saved settings load
+-- Whether Quest Tooltips is on; false before the saved settings load
 local function On()
 	return ns.db and ns.db.profile.questTooltips and true or false
 end
@@ -70,9 +70,9 @@ end
 
 -- The quest's objective a minimap line names, by its name in Questie's data
 local function MatchObjective(questieQuest, name)
-	local wanted = name:lower()
+	local wanted = ns.LowerASCII(name)
 	for _, objective in ipairs(type(questieQuest.Objectives) == "table" and questieQuest.Objectives or {}) do
-		local description = type(objective.Description) == "string" and objective.Description:lower()
+		local description = type(objective.Description) == "string" and ns.LowerASCII(objective.Description)
 		if description and description ~= "" and (description == wanted or wanted:find(description, 1, true)) then
 			return objective
 		end

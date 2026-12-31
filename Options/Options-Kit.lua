@@ -675,20 +675,34 @@ end
 --[[
     A silver line that shows only while something elsewhere changes what this
     page does: Bag-Space Warnings holding slots back, a reload pending, the
-    parent feature switched off. getText returns nil to hide it.
+    parent feature switched off. getText returns nil to hide it. Under a set of
+    controls it can say what they add up to, and then it always shows. spaced
+    puts a spacer above it that leaves with it, for a line under a page's intro.
 ]]
-function Kit.StatusLine(getText, order)
-	return {
+function Kit.StatusLine(getText, order, spaced)
+	local function Hidden()
+		return getText() == nil
+	end
+	local line = {
 		type = "description",
 		name = function()
 			local text = getText()
 			return text and Kit.Color("HELP", text) or ""
 		end,
 		fontSize = "medium",
+		order = spaced and 2 or order,
+		hidden = Hidden,
+	}
+	if not spaced then
+		return line
+	end
+	return {
+		type = "group",
+		name = "",
+		inline = true,
 		order = order,
-		hidden = function()
-			return getText() == nil
-		end,
+		hidden = Hidden,
+		args = { space = Kit.Spacer(1), line = line },
 	}
 end
 
@@ -737,7 +751,7 @@ local function ExampleLabel()
 	local label = format(TEXT.example, "")
 	repeat
 		local before = label
-		label = string.gsub(label, "%s+$", "")
+		label = string.gsub(label, "[ \t\r\n]+$", "")
 		label = string.gsub(label, ":$", "")
 		label = string.gsub(label, FULL_WIDTH_COLON .. "$", "")
 	until label == before

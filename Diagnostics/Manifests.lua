@@ -65,8 +65,6 @@ end
 local SHARED_FUNCTIONS = {
 	"C_AddOns.GetAddOnMetadata",
 	"C_AddOns.IsAddOnLoaded",
-	"C_AddOns.GetAddOnInfo",
-	"C_AddOns.GetNumAddOns",
 	"C_Seasons.GetActiveSeason",
 	"C_Timer.After",
 	"Settings.OpenToCategory",
@@ -95,8 +93,6 @@ local SHARED_FUNCTIONS = {
 	"UnitLevel",
 	"StaticPopup_Show",
 	"StaticPopup_Hide",
-	"GameTooltip_SetTitle",
-	"GameTooltip_AddNormalLine",
 	"C_ChatInfo.SendChatMessage",
 	"C_ChatInfo.InChatMessagingLockdown",
 	"GetTime",
@@ -124,7 +120,7 @@ local SHARED_FUNCTIONS = {
 	"MapCanvasMixin.OnShow",
 	"GossipSharedAvailableQuestButtonMixin.Setup",
 	"GossipSharedActiveQuestButtonMixin.Setup",
-	-- The Example lines ask for a sample quest's title that hasn't loaded (Options-Quality-of-Life.lua)
+	-- The Example lines ask for a sample quest's title that hasn't loaded (Options-Group-Questing.lua)
 	"C_QuestLog.RequestLoadQuestByID",
 	-- The name a failed share's whisper goes to when the party frame has none yet (Announcements.lua)
 	"GetPlayerInfoByGUID",
@@ -137,6 +133,8 @@ local SHARED_FUNCTIONS = {
 	"C_Item.GetItemCount",
 	"C_Item.GetItemIconByID",
 	"C_Item.RequestLoadItemDataByID",
+	-- A Things to Bring item's name in its quality color, with no fallback (Zone-Info.lua)
+	"C_Item.GetItemQualityColor",
 	"GetChannelName",
 	"ScrollUtil.InitScrollFrameWithScrollBar",
 	"IsModifiedClick",
@@ -183,7 +181,6 @@ local SHARED_TABLES = {
 	"QUEST_TEMPLATE_REWARD",
 	"StaticPopupDialogs",
 	"GameTooltip",
-	"NORMAL_FONT_COLOR",
 	-- The chat colors the Example lines take; without it they fall back to the default colors
 	"ChatTypeInfo",
 }
@@ -243,12 +240,14 @@ local GIVER_PAGE_FUNCTIONS = {
 }
 
 --[[
-	Accept and Turn In Quests Automatically (Quest-Giver-Auto.lua): the quest's own pages, a gossip list, and
-	a quest greeting's list; a list's calls missing leave that list to the player
+	Accept Quests and Turn in Quests (Quest-Giver-Auto.lua): the quest's own pages, a gossip list, and a quest
+	greeting's list; a list's calls missing leave that list to the player
 ]]
 local QUEST_GIVER_AUTO_FUNCTIONS = {
 	"AcceptQuest",
 	"CompleteQuest",
+	-- A turn-in that costs gold waits for the player, read with no fallback
+	"GetQuestMoneyToGet",
 	"GetQuestReward",
 	"IsQuestCompletable",
 	"GetNumQuestChoices",
@@ -340,10 +339,14 @@ local ROUTES_FUNCTIONS = {
 	"C_Container.GetContainerItemID",
 	-- Where the player heads is noted only while alive (Routes-Heading.lua)
 	"UnitIsDeadOrGhost",
-	-- The Hearth line's town, and the zone and subzone names its spot is noted in (Routes-Arrow-List.lua)
+	-- The Hearthstone's town, and the zone and subzone names its spot is noted in (Routes-Hearth.lua)
 	"GetBindLocation",
 	"GetSubZoneText",
 	"GetZoneText",
+	-- Whether the player is in a cave or on the hill over it, and where the caves lie in the world (Routes-Caves.lua)
+	"IsIndoors",
+	"C_Map.GetWorldPosFromMapPos",
+	"CreateVector2D",
 }
 
 -- The font a tooltip's objective checks are set in (Routes-Map-Tooltip.lua)
@@ -381,17 +384,10 @@ local ROUTES_ROUTES = {
 }
 
 --[[
-	Zone Info (Zone-Info.lua): an item's name in its quality color, Shift-click linking it in chat, and Ask for
-	Shares on LFG opening the chat box, each through whichever call the client has
+	Zone Info (Zone-Info.lua): Shift-click linking an item in chat, and Ask for Shares on LFG opening the chat
+	box, each through whichever call the client has
 ]]
 local ZONE_INFO_ROUTES = {
-	{
-		"C_Item.GetItemQualityColor or GetItemQualityColor",
-		function()
-			return type(Resolve("C_Item.GetItemQualityColor")) == "function"
-				or type(Resolve("GetItemQualityColor")) == "function"
-		end,
-	},
 	{
 		"ChatFrameUtil.InsertLink or ChatEdit_InsertLink",
 		function()
@@ -620,8 +616,7 @@ local OWN_WINDOW_ROUTES = {
 --[[
 	The window's frame (Forever-Quest-Log.lua): Blizzard's portrait frame where the client has the template,
 	else a dark dialog frame; its two panes on whichever inset template the client has; the book icon in the
-	portrait ring through whichever call the client has. ButtonFrameTemplate builds on the portrait frame and
-	isn't used, but is checked beside it so a report says whether Classic Era and TBC have both
+	portrait ring through whichever call the client has
 ]]
 local function HasTemplate(template)
 	return ns.HasTemplate(template) == true
@@ -638,12 +633,6 @@ local OWN_WINDOW_FRAME_ROUTES = {
 		"PortraitFrameTemplate",
 		function()
 			return HasTemplate("PortraitFrameTemplate")
-		end,
-	},
-	{
-		"ButtonFrameTemplate",
-		function()
-			return HasTemplate("ButtonFrameTemplate")
 		end,
 	},
 	{
@@ -910,7 +899,9 @@ end
 	its value itself ("value"). The Game-IDs map tables hold uiMapIDs, which C_Map.GetMapInfo looks up
 	("map"); its flight master NPC IDs answer to no client lookup, so they print their row count ("other");
 	and its Hearthstone is one item ID, read as a one-row table keyed by its constant's name. The quest item
-	counts are one string, a line a quest, so their quests and items are read out of it.
+	counts are one string, a line a quest, so their quests and items are read out of it. The caves are keyed by
+	an ID of the file's own, so the maps they and their entrances are on are checked ("map"), and their room
+	layouts print their row count ("other").
 ]]
 local function KeyId(id)
 	return id
@@ -973,8 +964,45 @@ local function CollectCityZoneMaps(rows)
 	return entries
 end
 
+-- Each map a cave or an entrance to one is on, once, with how many caves name it
+local function CollectCaveMaps(caves)
+	local counts, entries = {}, {}
+	for _, cave in pairs(caves) do
+		local maps = { [cave.map] = true }
+		for _, entrance in ipairs(cave.entrances) do
+			maps[entrance[1]] = true
+		end
+		for mapID in pairs(maps) do
+			counts[mapID] = (counts[mapID] or 0) + 1
+		end
+	end
+	for mapID, count in pairs(counts) do
+		entries[#entries + 1] = { id = mapID, key = mapID, row = count }
+	end
+	return entries
+end
+
 ns.DIAGNOSTIC_DATA_SOURCES = {
 	-- { label, sources = { { table, kind, rowId or collect, dataColumns } } }
+	{
+		label = "Caves",
+		sources = {
+			{
+				table = "CAVES",
+				kind = "map",
+				collect = CollectCaveMaps,
+				dataColumns = {
+					{
+						"DATA_CAVES",
+						function(_, count)
+							return count
+						end,
+					},
+				},
+			},
+			{ table = "CAVE_ROOMS", kind = "other" },
+		},
+	},
 	{
 		label = "Game-IDs",
 		sources = {
@@ -1020,7 +1048,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 					},
 				},
 			},
-			-- The Quest Arrow's Hearth line (Routes-Arrow-List.lua)
+			-- The Hearthstone on the route (Routes-Hearth.lua)
 			{ table = "HEARTHSTONE_ITEM_ID", kind = "item", rowId = ListedId },
 		},
 	},
@@ -1105,7 +1133,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 --[[
 	Every Blizzard UI label the add-on shows or matches, for the Localization tab's Game Names report, read
 	exactly as the features read it: the global itself, so each one's id is its own constant name. The
-	Quality of Life panel's Example lines also name the flavor's sample quests, dungeon and zone by ID
+	Group Questing panel's Example lines also name the flavor's sample quests, dungeon and zone by ID
 	(Sample-Quests data), read through the same calls the panel makes.
 ]]
 local function UiLabel(constant)
@@ -1137,7 +1165,7 @@ local SHARED_LABELS = {
 	"ERR_QUEST_PUSH_BUSY_S",
 	"ERR_QUEST_PUSH_TOO_FAR_S",
 	"ERR_QUEST_PUSH_LOG_FULL_S",
-	-- How the Example lines lead a whisper and a line of party chat (Options-Quality-of-Life.lua)
+	-- How the Example lines lead a whisper and a line of party chat (Options-Group-Questing.lua)
 	"CHAT_WHISPER_GET",
 	"CHAT_PARTY_GET",
 	-- A key binding with no key on the General panel (Options-General.lua)
@@ -1218,6 +1246,8 @@ end
 ]]
 if ns.routes then
 	AddLabels({ "UNKNOWNOBJECT", "ERR_NEWTAXIPATH" })
+	-- The line under the Quest Arrow's list that opens its menu (Routes-Arrow-Menu.lua)
+	AddLabels({ "OPTIONS" })
 	-- The duration lines read off a quest item's tooltip for its time left (Routes-Timed-Items.lua)
 	AddLabels({ "ITEM_DURATION_DAYS", "ITEM_DURATION_HOURS", "ITEM_DURATION_MIN", "ITEM_DURATION_SEC" })
 end
@@ -1701,22 +1731,25 @@ local function RewardChoiceLines(lines)
 end
 
 --[[
-	Accept and Turn In Quests Automatically (Quest-Giver-Auto.lua): the switches, a Shift press holding both
-	off until the quest giver's windows close, the route rules accepting reads, and what the open page would get
+	Automation (Quest-Giver-Auto.lua, Quest-Reward-Pick.lua): its switch, which stands in front of the three
+	below it, a Shift press holding accepting and turning in off until the quest giver's windows close, the
+	route rules accepting reads, and what the open page would get
 ]]
-local function QuestGiverAutoLines(lines)
-	Setting(lines, "Accept quests automatically", "autoAccept")
-	Setting(lines, "Turn in quests automatically", "autoTurnIn")
+local function AutomationLines(lines)
+	Setting(lines, "Automation switch (off, the three below do nothing)", "enableAutomation")
+	Setting(lines, "Accept Quests", "autoAccept")
+	Setting(lines, "Turn in Quests", "autoTurnIn")
+	Setting(lines, "Pick the Best Reward", "pickBestReward")
 	local auto = ns.questGiverAuto
 	if not auto then
-		lines[#lines + 1] = "Accept and turn in automatically: not loaded"
+		lines[#lines + 1] = "Accept Quests and Turn in Quests: not loaded"
 		return
 	end
 	lines[#lines + 1] = string.format(
 		"Shift held this conversation (no automatic clicks until its windows close): %s",
 		YesNo(auto.IsHeldOff())
 	)
-	-- Accepting reads What to Route and Quest Difficulty through Routes, and Questie's database (below)
+	-- Accepting reads the Quests panel's Quest Types and Quest Levels through Routes, and Questie's database (below)
 	local helpers = ns.routes and ns.routes.pickUpHelpers
 	lines[#lines + 1] = string.format(
 		"Route rules for accepting (Routes): %s",
@@ -1725,15 +1758,19 @@ local function QuestGiverAutoLines(lines)
 	)
 	lines[#lines + 1] = string.format("Quest giver windows: quest %s, gossip %s", Shown(QuestFrame), Shown(GossipFrame))
 	if QuestFrame and QuestFrame:IsShown() then
-		-- A turn-in with more than one reward choice waits for the player
+		-- A turn-in with more than one reward choice, or one that costs gold, waits for the player
 		local questID = GetQuestID()
 		lines[#lines + 1] = string.format(
-			"Quest on the page: %s, would be accepted: %s, ready to hand in: %s, reward choices: %s",
+			"Quest on the page: %s, the route's rules would accept it: %s, ready to hand in: %s, reward choices: %s, gold it costs: %s",
 			tostring(questID),
 			YesNo(auto.WouldAccept(questID)),
 			YesNo(IsQuestCompletable()),
-			tostring(GetNumQuestChoices())
+			tostring(GetNumQuestChoices()),
+			tostring(GetQuestMoneyToGet())
 		)
+		if (questID or 0) == 0 then
+			lines[#lines + 1] = "  No quest is open: a quest list, or another add-on closed the quest first."
+		end
 	end
 end
 
@@ -1743,8 +1780,8 @@ function ns:BuildQuestLogContextReport()
 
 	-- Sorting, the zone gaps and the tracking marks all read the saved settings, and skip their work without them
 	lines[#lines + 1] = string.format("Saved settings loaded: %s", YesNo(ns.db))
-	-- The Quest Log switch applies as settings load (Core.lua); the rest of this report assumes it's on
-	Setting(lines, "Quest Log switch (this profile)", "enableWideQuestLog")
+	-- The Wide Quest Log switch applies as settings load (Core.lua); the rest of this report assumes it's on
+	Setting(lines, "Wide Quest Log switch (this profile)", "enableWideQuestLog")
 	lines[#lines + 1] = string.format("Wide quest log running this session: %s", YesNo(ns.wideQuestLogActive))
 	local wanted = ns.db and ns.db.profile.enableWideQuestLog
 	if ns.hasWideQuestLog and ns.db and (wanted and true or false) ~= (ns.wideQuestLogActive == true) then
@@ -1853,6 +1890,7 @@ function ns:BuildQuestLogContextReport()
 	-- Your Zone First and the zone mark match this name against the zone headers (Quest-Sort.lua)
 	lines[#lines + 1] = string.format("Player's zone: %s", tostring(GetRealZoneText()))
 	lines[#lines + 1] = string.format("Zone header matching it: %s", YesNo(CurrentZoneHeaderListed()))
+	Setting(lines, "Expand All button", "showExpandAll")
 	Setting(lines, "Space above zone names", "zoneGap")
 	Setting(lines, "Quest levels in the quest list", "showQuestLevels")
 	Setting(lines, "Quest order", "questSort")
@@ -1861,10 +1899,9 @@ function ns:BuildQuestLogContextReport()
 	Setting(lines, "Welcome message", "showWelcome")
 	Setting(lines, "Quest giver window cleanup", "giverCleanup")
 	Setting(lines, "Quest levels at quest givers", "giverLevels")
-	Setting(lines, "Pick the best reward", "pickBestReward")
 	Setting(lines, "Mark the most valuable reward", "markBestReward")
-	QuestGiverAutoLines(lines)
-	-- Its own switch on the NPC Dialogue panel (Quest-Giver.lua)
+	AutomationLines(lines)
+	-- The cleanup has no control in the options, so this follows its default (Quest-Giver.lua)
 	lines[#lines + 1] = string.format("Quest giver window cleanup in effect: %s", YesNo(ns.IsQuestGiverCleanupOn()))
 	--[[
 		The quest text's fade, put right whatever the cleanup says: cleared where the client can clear it
@@ -1881,12 +1918,24 @@ function ns:BuildQuestLogContextReport()
 	FontLines(lines)
 	-- Quest ID lines link to Wowhead only on a client with a Wowhead address (Wowhead-Link.lua)
 	lines[#lines + 1] = string.format("Wowhead quest address: %s", tostring(ns.WOWHEAD_QUEST_URL or "(none)"))
-	-- Hovering a quest ID line or the resize grip opens a small menu on the plate Routes builds (Wowhead-Link.lua, Window.lua)
+	--[[
+		Resting on a quest ID line, the resize grip, a quest's row in a group or a Share button opens a small menu
+		on the plate Routes builds (Wowhead-Link.lua, Window.lua, Forever-Quest-List-Party.lua, Zone-Share.lua,
+		Forever-Quest-Log.lua). A quest's row opens one only in a group
+	]]
+	local restMenus = ns.routes
 	lines[#lines + 1] = string.format(
-		"Quest ID and resize grip hover menus (Routes): %s",
-		(ns.routes and type(ns.routes.OpenMapMenu) == "function") and "found"
-			or "missing, so hovering them opens nothing"
+		"Quest ID, resize grip, quest row and Share button menus on a rest (Routes): %s",
+		(
+			restMenus
+			and type(restMenus.OpenMapMenu) == "function"
+			and type(restMenus.MapMenuRows) == "function"
+			and type(restMenus.OpenNoteMenu) == "function"
+		)
+				and "found"
+			or "missing, so resting on them opens nothing"
 	)
+	lines[#lines + 1] = string.format("In a group, where a quest's row opens its menu: %s", YesNo(IsInGroup()))
 
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = string.format(
@@ -2170,8 +2219,8 @@ end
 ]]
 local function DungeonQuestLines(lines)
 	lines[#lines + 1] = ""
-	Setting(lines, "Announce dungeon quests", "dungeonAnnounce")
-	Setting(lines, "Share dungeon quests", "dungeonShare")
+	Setting(lines, "Announce Dungeon Quests", "dungeonAnnounce")
+	Setting(lines, "Share Dungeon Quests", "dungeonShare")
 	Setting(lines, "Missed dungeon quests", "dungeonMissed")
 	lines[#lines + 1] = string.format("Group chat channel: %s", ns:GetGroupChatChannel() or "none (not in a group)")
 	-- Without ZoneDB the dungeon is known by name alone; without these queries only the quest log header places a quest (Dungeon-Quest-Lookup.lua)
@@ -2333,7 +2382,12 @@ local function PickUpShareLine(lines, questID)
 		end
 	end
 	local outcome
-	if IsInRaid() then
+	local profile = ns.db and ns.db.profile
+	if not (profile and profile.enableQualityOfLife) then
+		outcome = "no, the Group Questing switch is off"
+	elseif not profile.shareOnPickUp then
+		outcome = "no, it's off"
+	elseif IsInRaid() then
 		outcome = "no, not in a raid group"
 	elseif ns.sharingQuests then
 		outcome = "no, not while a run of shares is going"
@@ -2399,13 +2453,16 @@ function ns:BuildSharingContextReport()
 		ZoneShareLines(lines, QuestZone(questID))
 	end
 
-	-- A whisper goes out only with both switches on, for a result within the share interval of the share
+	--[[
+		The Group Questing switch stands in front of every automatic share, whisper and announcement below it. A
+		whisper goes out only with it and whispers on, for a result within the share interval of the share
+	]]
 	lines[#lines + 1] = ""
-	Setting(lines, "Quality of Life switch", "enableQualityOfLife")
+	Setting(lines, "Group Questing switch (off, nothing below happens by itself)", "enableQualityOfLife")
 	Setting(lines, "Whisper when a share fails", "shareWhispers")
-	Setting(lines, "Share quests you pick up", "shareOnPickUp")
-	Setting(lines, "Tell me when new members are missing zone quests", "zoneShareOffer")
-	Setting(lines, "Zone quests notice sound", "zoneShareOfferSound")
+	Setting(lines, "Share Quests You Pick Up", "shareOnPickUp")
+	Setting(lines, "Tell Me What New Party Members Need", "zoneShareOffer")
+	Setting(lines, "  Its sound", "zoneShareOfferSound")
 	-- Each party member's zone check: due, done or waiting, and why the last try did what it did (Zone-Share-Offer.lua)
 	if ns.ZoneShareOfferStatus then
 		local members, ready, checking = ns.ZoneShareOfferStatus()
@@ -2449,7 +2506,7 @@ function ns:BuildSharingContextReport()
 		)
 	lines[#lines + 1] = string.format("Questie quest links: %s", hasLinks and "found" or "not found")
 
-	-- The Example lines under the sharing settings name these; a client with no sample quests shows none (Options-Quality-of-Life.lua)
+	-- The Example lines under the sharing settings name these; a client with no sample quests shows none (Options-Group-Questing.lua)
 	local samples, titled = ns.SAMPLE_QUEST_IDS or {}, 0
 	for _, sampleID in ipairs(samples) do
 		if ns.GetQuestTitleByID(sampleID) then
@@ -2890,7 +2947,7 @@ function ns:BuildQuestTooltipsContextReport()
 	local lines = { GetClientHeader(), "" }
 	-- Read at each hover, so a change applies on the next tooltip (Questie-Tooltips.lua)
 	lines[#lines + 1] = string.format("Saved settings loaded: %s", YesNo(ns.db))
-	Setting(lines, "Enable Quest Tooltips switch", "questTooltips")
+	Setting(lines, "Quest Tooltips switch", "questTooltips")
 
 	--[[
 		Set up at load only where Questie's tooltip module has its handlers and GetTooltip; each one wrapped reads
@@ -3150,9 +3207,9 @@ local function RouteStopLines(lines, label, stop)
 end
 
 --[[
-	The Hearth line under the arrow (Routes-Arrow-List.lua): the Hearthstone's town, the spot noted for the
-	character as they stood in it, which the line needs, and how far away that is (it shows from 600 yards,
-	once everything left on the route is a turn-in there), and whether the Hearthstone is in the bags and ready
+	The Hearthstone on the route (Routes-Hearth.lua): its town, the spot noted for the character as they stood
+	in it, which the route needs, and how far away that is (it's used from 600 yards), whether the Hearthstone
+	is in the bags and ready, and whether the last plan could use it and does
 ]]
 local function HearthLines(lines)
 	local town = _G.GetBindLocation and _G.GetBindLocation()
@@ -3162,7 +3219,7 @@ local function HearthLines(lines)
 	lines[#lines + 1] = string.format(
 		"Hearthstone town: %s; its spot noted: %s",
 		tostring(town),
-		noted and WorldPosition(spot.x, spot.y, spot.instance) or "no, so no Hearth line until you stand in it"
+		noted and WorldPosition(spot.x, spot.y, spot.instance) or "no, so no Hearth waypoint until you stand in it"
 	)
 	if noted and x and spot.instance == instance then
 		lines[#lines + 1] =
@@ -3176,6 +3233,63 @@ local function HearthLines(lines)
 		tostring(itemID),
 		(countRead and ns.IsReadable(count)) and tostring(count) or "(unreadable)",
 		(cooldownRead and ns.IsReadable(duration)) and string.format("%s seconds", tostring(duration)) or "(unreadable)"
+	)
+	local start = ns.routes.start
+	--[[
+		Only a town the route goes to is used: in the zone, on the player's side of a city's walls, or in a capital
+		the route goes to. An ignored Hearth waypoint stays off for that zone and town
+	]]
+	if noted then
+		local key = string.format("hearth:%s:%s", tostring(start and start.zone or ns.routes.PlayerZone()), spot.name)
+		lines[#lines + 1] = MapLine("  Its map, which the route must go to", spot.mapID)
+		lines[#lines + 1] = string.format("  Ignored for this zone: %s", YesNo(ns.routes.skipped[key]))
+	end
+	local used = false
+	for _, stop in ipairs(ns.routes.stops or {}) do
+		used = used or stop.hearth == true
+	end
+	lines[#lines + 1] = string.format(
+		"  The last plan could hearth / does: %s / %s",
+		YesNo(type(start) == "table" and start.hearth ~= nil),
+		YesNo(used)
+	)
+end
+
+--[[
+	The caves on the route (Routes-Caves.lua): the one the player's place on the map is in or over, whether the
+	game has them indoors, which is what tells the two apart, the one that puts them in, and the last plan's
+]]
+local function CaveLines(lines)
+	local routes = ns.routes
+	local function Name(cave)
+		return cave and string.format("cave %d, %d entrances", cave.id, #cave.entrances) or "(none)"
+	end
+	-- An ignored cave counts as open ground: walked straight into, and never the one you're in
+	local ignored = {}
+	for id in pairs(routes.SkippedCaves() or {}) do
+		ignored[#ignored + 1] = tostring(id)
+	end
+	table.sort(ignored)
+	lines[#lines + 1] = string.format(
+		"Caves listed for this game: %d; ignored by you: %s",
+		CountKeys(ns.CAVES or {}),
+		#ignored > 0 and table.concat(ignored, ", ") or "(none)"
+	)
+	local indoors = IsIndoors()
+	lines[#lines + 1] = string.format(
+		"Cave at your spot / indoors / so you're in: %s / %s / %s",
+		Name(routes.CaveAt(routes.PlayerPosition())),
+		ns.IsReadable(indoors) and YesNo(indoors) or "(unreadable)",
+		Name(routes.PlayerCave())
+	)
+	local waypoints = 0
+	for _, stop in ipairs(routes.stops or {}) do
+		waypoints = waypoints + (stop.tasks[1] and stop.tasks[1].cave and 1 or 0)
+	end
+	lines[#lines + 1] = string.format(
+		"  The last plan set out from: %s; cave entrance waypoints on it: %d",
+		Name(routes.start and routes.start.cave),
+		waypoints
 	)
 end
 
@@ -3258,6 +3372,7 @@ local function ArrowLines(lines)
 	RouteSetting(lines, "Show distance", "showDistance")
 	RouteSetting(lines, "Show quests under the arrow", "showQuests")
 	HearthLines(lines)
+	CaveLines(lines)
 	RouteSetting(lines, "Quests listed at most", "questsListed")
 	RouteSetting(lines, "Show quest item buttons", "showItemButtons")
 	-- The Use Item buttons beside the listed quests, and whether any wait on combat to move (Routes-Arrow-Items.lua)
@@ -3289,17 +3404,18 @@ local function ArrowLines(lines)
 		(questieDB and type(questieDB.QueryNPCSingle) == "function") and "found" or "not found, so no target buttons"
 	)
 	RouteSetting(lines, "Show next objective", "showNextObjective")
-	RouteSetting(lines, "What to route: plan ahead", "planAhead")
-	RouteSetting(lines, "What to route: search range", "localQuestRange")
-	RouteSetting(lines, "What to route: highest level", "highestQuestLevel")
-	RouteSetting(lines, "What to route: lowest level", "lowestQuestLevel")
-	RouteSetting(lines, "What to route: elite or group quests", "pickUpElite")
-	RouteSetting(lines, "What to route: PvP quests", "pickUpPvP")
-	RouteSetting(lines, "What to route: dungeon quests", "pickUpDungeon")
-	RouteSetting(lines, "What to route: raid quests", "pickUpRaid")
-	RouteSetting(lines, "What to route: escort quests", "pickUpEscort")
-	RouteSetting(lines, "What to route: objectives in another zone", "pickUpOtherZone")
-	RouteSetting(lines, "What to route: route focus", "routeFocus")
+	-- The Quests panel's settings, which Accept Quests goes by too, then two with no control in the options
+	RouteSetting(lines, "Quests, Plan Ahead", "planAhead")
+	RouteSetting(lines, "Quests, Lowest Quest Level", "lowestQuestLevel")
+	RouteSetting(lines, "Quests, Highest Quest Level", "highestQuestLevel")
+	RouteSetting(lines, "Quests, Elite or Group", "pickUpElite")
+	RouteSetting(lines, "Quests, Dungeon", "pickUpDungeon")
+	RouteSetting(lines, "Quests, Raid", "pickUpRaid")
+	RouteSetting(lines, "Quests, PvP", "pickUpPvP")
+	RouteSetting(lines, "Quests, Escort Quests", "pickUpEscort")
+	RouteSetting(lines, "Quests, Objectives in Another Zone", "pickUpOtherZone")
+	RouteSetting(lines, "Pick-up search range (no control)", "localQuestRange")
+	RouteSetting(lines, "Route focus (no control)", "routeFocus")
 	-- How many quests Questie offers, and how many the route picks up nearby (Routes-Pick-Ups.lua)
 	local availableQuests = ns.ImportQuestieModule("AvailableQuests")
 	local available = availableQuests and availableQuests.__availableQuests
@@ -3341,7 +3457,7 @@ local function ArrowLines(lines)
 		end
 	end
 	lines[#lines + 1] = string.format("Quest log room for pick-ups: %d free of %d", math.max(most - taken, 0), most)
-	-- Waypoints of quests not taken yet, planned ahead with Plan Ahead (Routes-Chains.lua)
+	-- Waypoints of quests not taken yet, planned with Plan Ahead on All Quests in Zone (Routes-Chains.lua)
 	lines[#lines + 1] = string.format("Waypoints planned ahead for quests not taken yet: %d", predicted)
 	-- Follow-ups are found by reading every quest Questie lists; without that list nothing is planned ahead (Routes-Chains.lua)
 	local questPointers = questieDB and questieDB.QuestPointers
@@ -3361,7 +3477,7 @@ local function ArrowLines(lines)
 		has, how many flight masters of its faction Questie lists, how many the route goes to, and what the
 		last flight map said, its places lining up with the world's or not
 	]]
-	RouteSetting(lines, "Discover flight paths", "showFlightPaths")
+	RouteSetting(lines, "Quests, Undiscovered Flight Paths", "showFlightPaths")
 	local flights = 0
 	for _, node in ipairs(ns.routes and ns.routes.nodes or {}) do
 		if node.kind == "flightPath" then
@@ -3409,7 +3525,7 @@ local function ZoneMapLines(lines)
 			YesNo(ns.routes.IsMapShownOn(mapID))
 		)
 	end
-	-- None while What to Route is Your Quests Only or Questie's available quests can't be read (Routes-Map-Zones.lua)
+	-- None while Plan Ahead is Only My Quests or Questie's available quests can't be read (Routes-Map-Zones.lua)
 	lines[#lines + 1] = string.format(
 		"Quests to pick up on the last map's zone discs or other zone markers: %d",
 		CountKeys(ns.routes.zoneDiscQuests or {})
@@ -3425,11 +3541,11 @@ local function ZoneMapLines(lines)
 			)
 	)
 	--[[
-		Full Size Map turns the map's own miniWorldMap setting off (0), never in combat, as the map closes
-		and as settings change (Routes-Map-Size.lua)
+		Open the Zone Map Full Size turns the map's own miniWorldMap setting off (0), never in combat, as the
+		map closes and as settings change (Routes-Map-Size.lua)
 	]]
 	lines[#lines + 1] = string.format("miniWorldMap CVar: %s", tostring(GetCVar("miniWorldMap")))
-	RouteSetting(lines, "Full size map", "fullSizeMap")
+	RouteSetting(lines, "Maps, Open the Zone Map Full Size", "fullSizeMap")
 	RouteSetting(lines, "Hide quest icons for the route (Questie's, Blizzard's)", "hideQuestieIcons")
 	-- Blizzard's quest markers and objective areas (WoW Forever), hidden for the route on the map alone (Routes-Map-Blizzard-Quests.lua)
 	lines[#lines + 1] = string.format("questPOI CVar: %s", tostring(GetCVar("questPOI")))
@@ -3446,23 +3562,23 @@ local function ZoneMapLines(lines)
 		(type(Questie) == "table" and type(Questie.usedIcons) == "table") and "found" or "not found"
 	)
 	RouteSetting(lines, "Marker size (zone map)", "markerScale")
-	-- Turned off only by the Quest Arrow menu's Show on Zone Map: None, back on by the map's marker toggle (Routes-Map-Toggle.lua)
-	RouteSetting(lines, "Markers on a zone's map", "showZoneMapMarkers")
-	-- A quest not taken yet gets no marker, though the line still bends there (Routes-Map.lua)
-	RouteSetting(lines, "Hide markers for quests not taken yet", "hidePlannedMarkers")
+	-- Show on Zone Map is these two: off with None, back on by the map's marker toggle (Routes-Map-Toggle.lua)
+	RouteSetting(lines, "Maps, Show on Zone Map (false is None)", "showZoneMapMarkers")
 	-- The zone map draws this many waypoints ahead, close ones counting as one, then a "…" marker; 0 is all (Routes-Map.lua)
-	RouteSetting(lines, "Waypoints shown (zone map)", "waypointsShown")
-	-- Maps & Objectives: the markers on continent and world maps, and on the minimap (Routes-Minimap.lua)
-	RouteSetting(lines, "Markers on continent and world maps", "showWideMapMarkers")
+	RouteSetting(lines, "Maps, Show on Zone Map, waypoints ahead (0 is all)", "waypointsShown")
+	-- A quest not taken yet gets no marker, though the line still bends there (Routes-Map.lua)
+	RouteSetting(lines, "Maps, Hide Waypoints You Can't Do Yet", "hidePlannedMarkers")
+	-- The markers on continent and world maps, and on the minimap (Routes-Minimap.lua)
+	RouteSetting(lines, "Maps, Show Waypoint Markers on Continent and World Maps", "showWideMapMarkers")
 	RouteSetting(lines, "Marker size (continent and world maps)", "wideMarkerScale")
-	RouteSetting(lines, "Markers on the minimap", "showMinimapMarkers")
+	RouteSetting(lines, "Maps, Show Waypoint Markers on the Mini-map", "showMinimapMarkers")
 	RouteSetting(lines, "Marker size (minimap)", "minimapMarkerScale")
 	-- The minimap's markers are placed through Questie's copy of HereBeDragons-Pins (Routes-Minimap.lua)
 	lines[#lines + 1] = string.format(
 		"Questie's HereBeDragons-Pins for the minimap markers: %s",
 		ns.QuestieHereBeDragonsPins() and "found" or "not found (needs Questie 12.21.0 or later), so none show"
 	)
-	RouteSetting(lines, "Quest Route switch (the line)", "showLine")
+	RouteSetting(lines, "Line drawn (no control)", "showLine")
 	RouteSetting(lines, "Line speed", "lineSpeed")
 	RouteSetting(lines, "Line opacity", "lineOpacity")
 	-- Questie's icons the route stands in for are hidden again each time Questie redraws, through these (Routes-Map.lua)
@@ -3495,11 +3611,18 @@ end
 
 local function PartyLines(lines)
 	-- A party member's quests come from their Questie, in a party but not a raid group (Routes-Party.lua)
-	RouteSetting(lines, "Party members' quests", "partyQuests")
+	Setting(lines, "Group Questing switch (off, the two below do nothing)", "enableQualityOfLife")
+	RouteSetting(lines, "Party Members' Quests", "partyQuests")
 	-- Joining up (Routes-Group-Up.lua): whether the player is heading to the group, no names or places
-	RouteSetting(lines, "Join up with group", "groupUp")
+	RouteSetting(lines, "Group Up", "groupUp")
+	lines[#lines + 1] = string.format(
+		"Party members' quests wanted on the route, which Group Up needs too: %s",
+		YesNo(ns.routes.WantsPartyQuests())
+	)
 	if ns.routes.GroupUpState then
-		lines[#lines + 1] = string.format("Joining up: %s", ns.routes.GroupUpState())
+		-- Never in an instance either, where nothing marks a place to meet
+		lines[#lines + 1] =
+			string.format("Joining up: %s; in an instance: %s", ns.routes.GroupUpState(), YesNo((IsInInstance())))
 	end
 	lines[#lines + 1] = string.format("In a party, not a raid group: %s", YesNo(IsInGroup() and not IsInRaid()))
 	--[[
@@ -3581,7 +3704,7 @@ function ns:BuildRoutesContextReport()
 
 	-- Nothing plans or draws unless the map's route or the Quest Arrow is on (Routes-Core.lua)
 	lines[#lines + 1] = string.format("Saved settings loaded: %s", YesNo(ns.db))
-	RouteSetting(lines, "Waypoint Markers switch (anything on the zone map)", "showMap")
+	RouteSetting(lines, "Quest Route switch (anything on the maps)", "showMap")
 	RouteSetting(lines, "Quest Arrow switch", "showArrow")
 	lines[#lines + 1] = string.format("Route wanted: %s", YesNo(routes.IsWanted()))
 
@@ -3666,9 +3789,10 @@ function ns:BuildRoutesContextReport()
 			or "(not planned since the last zone change)"
 	)
 	--[[
-		With Plan Ahead, a quest whose giver or turn-in is only in one of the faction's capitals is a trip there
-		and back (Routes-Capitals.lua): the capitals the route goes to and the flight masters it can fly
-		between, and, inside a capital, the zone the player came from, whose quests given there go on the route
+		With Plan Ahead on All Quests in Zone, a quest whose giver or turn-in is only in one of the faction's
+		capitals is a trip there and back (Routes-Capitals.lua): the capitals the route goes to and the flight
+		masters it can fly between, and, inside a capital, the zone the player came from, whose quests given
+		there go on the route
 	]]
 	if start then
 		lines[#lines + 1] = start.city and MapLine("Planned inside a city's walls", start.city)
@@ -3700,6 +3824,23 @@ function ns:BuildRoutesContextReport()
 	end
 	lines[#lines + 1] =
 		MapLine("Zone of the last plan outside a city, whose capital quests go on the route", routes.TripZone())
+	--[[
+		The capitals that trip went to, saved for the character, and the one waypoint back to its zone once a
+		capital has nothing left: shown now, or ignored, which leaves the route empty (Routes-Capitals.lua)
+	]]
+	local trip = ns.db and ns.db.char.routesTrip
+	local tripCapitals = {}
+	for mapID in pairs(type(trip) == "table" and trip.capitals or {}) do
+		tripCapitals[#tripCapitals + 1] = tostring(mapID)
+	end
+	table.sort(tripCapitals)
+	local backKey = start and start.city and string.format("back:%s:%s", start.city, tostring(routes.TripZone()))
+	lines[#lines + 1] = string.format(
+		"  Capitals of that trip: %s; only the way back left: %s; way back ignored: %s",
+		#tripCapitals > 0 and table.concat(tripCapitals, ", ") or "(none)",
+		YesNo(routes.stops[1] and routes.stops[1].wayBack),
+		backKey and YesNo(routes.skipped[backKey]) or "(not in a capital)"
+	)
 	lines[#lines + 1] = string.format(
 		"Objectives on the ignore list: %d",
 		type(routes.skipped) == "table" and CountKeys(routes.skipped) or 0
@@ -3879,7 +4020,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "questLog",
 			title = "Quest Log Context",
-			description = "Shows which quest log loaded, your settings, the selected quest, the reward choice picked, its glow and the coin on the one worth the most, what Accept and Turn In Quests Automatically would do at the quest giver you're talking to, and every add-on or open window that can change what the quest log shows.",
+			description = "Shows which quest log loaded, your settings, the selected quest, the reward choice picked, its glow and the coin on the one worth the most, what Automation would do at the quest giver you're talking to, and every add-on or open window that can change what the quest log shows.",
 			build = function()
 				return ns:BuildQuestLogContextReport()
 			end,
@@ -3919,7 +4060,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "routes",
 			title = "Routes Context",
-			description = "Shows the Routes switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the flights timed for it, the route as last planned with any trip to a capital, and where the Quest Arrow and the zone map's route stand.",
+			description = "Shows the Quest Route and Quest Arrow switches, what a route needs from Questie and from where you stand, the timed quests and their warnings, the flights timed for it, the route as last planned with any trip to a capital, and where the Quest Arrow and the zone map's route stand.",
 			build = function()
 				return ns:BuildRoutesContextReport()
 			end,
