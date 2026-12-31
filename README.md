@@ -6,7 +6,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Quest Route
 
-<img width="1568" height="1003" alt="737aac09-3a75-4d7b-8920-a377804dda53" src="https://github.com/user-attachments/assets/cb0945fb-0070-4694-a57b-7c7ee5553bce" />
+<img width="800" alt="README-Infographic-Quest-Route" src="https://github.com/user-attachments/assets/b8e24261-ccb8-4098-a346-5d99abcde21e" />
 
 * **Icon Soup, Sorted** // Each objective's pile of quest icons becomes one marker, joined into a single route on your zone map, nearest first, turn-ins included.
 * **Plan Ahead** // Pick All Quests in Zone and the route lines up every quest and its follow-ups, so you clear each part of the zone in one trip with 18-38% less running.
@@ -16,7 +16,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Quest Arrow
 
-<img width="1568" height="1003" alt="fea02be3-b311-4eb7-966c-892d1789ab91" src="https://github.com/user-attachments/assets/9a40b2b5-05fd-4c7f-ad6b-49789af4b359" />
+<img width="800" alt="README-Infographic-Quest-Arrow" src="https://github.com/user-attachments/assets/edd560a1-9433-4d0c-9479-db45ee9f6a1d" />
 
 * **Always Know Where to Go** // An arrow on screen points to the next waypoint, with the distance in yards and what to do when you get there.
 * **Quest Items One Click Away** // A button beside each quest uses its item, or set one key for them all.
@@ -24,7 +24,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Wide Quest Log
 
-<img width="800" src="https://github.com/user-attachments/assets/4068cf0c-4d0e-4ddf-989b-0bf2682226ef" />
+<img width="800" alt="README-Infographic-Wide-Quest-Log" src="https://github.com/user-attachments/assets/d382559f-12a8-4b99-97bf-c22061a58742" />
 
 * **Everything at a Glance** // Your quests by zone with a search box, the selected quest's details, and its map side by side, with one shaded area per objective instead of icon soup.
 * **Spot the Tough Ones** // Level and type tags like [40D] flag dungeon, raid, elite, group, and PvP quests before you read a word.
@@ -35,7 +35,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Automation
 
-<img width="1568" height="1003" alt="78dbcb62-77bb-438a-9c8f-51205fd4c4ad" src="https://github.com/user-attachments/assets/1ae61368-407a-4204-931e-8f06dc95dca3" />
+<img width="800" alt="README-Infographic-Automation" src="https://github.com/user-attachments/assets/3564acef-73ff-4d43-8553-b65064ad8a92" />
 
 * **Skip the Clicking** // Quests of the levels and types you chose are accepted, and finished ones handed in, the moment you talk to the quest giver.
 * **Best Reward, Already Picked** // Pawn's upgrade if you run Pawn, or the reward that sells for the most, marked with a gold coin.
@@ -43,7 +43,7 @@ Wide quest log and quest helper for leveling: a quest route through the quests y
 
 ### Group Questing
 
-<img width="800" alt="README-Infographic-Quest-Sharing" src="https://github.com/user-attachments/assets/93f4dbe3-5672-4f37-b3a4-795e62b64d2a" />
+<img width="800" alt="README-Infographic-Group-Questing" src="https://github.com/user-attachments/assets/eb4198a4-bee7-4dc6-a384-8c0a6f7ddc16" />
 
 * **Dungeon Quests, Sorted** // Walk into a dungeon and your party hears which of your quests are inside, then gets every one they're missing.
 * **No Quest Left Behind** // Walk into a dungeon and see which of its quests you never picked up, who gives them, and where.
