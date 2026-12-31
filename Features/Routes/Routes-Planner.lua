@@ -206,7 +206,7 @@ local function Plan(keepFirst)
 	snapshot.zone, snapshot.instance = start.zone, start.instance
 	local order = Shown(solved)
 	routes.BringTurnInsForward(order, start)
-	-- No gate waypoints (routes.AddCityExitStops): spawns keep to the player's side of city walls (Routes-Blobs.lua's AddSpawns)
+	-- No gate waypoints between these: spawns keep to the player's side of city walls (Routes-Blobs.lua's AddSpawns)
 	local stops = routes.AddFlightStops(routes.AddHearthStop(routes.MakeStops(order, start), start), start)
 	stops = routes.AddCaveStops(stops, start) -- Routes-Caves.lua
 	if #stops == 0 then

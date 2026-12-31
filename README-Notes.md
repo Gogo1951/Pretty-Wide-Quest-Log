@@ -28,6 +28,12 @@
 - **Instead:** The add-on restyles Blizzard's quest giver and gossip windows on every client, and parents its own pieces, such as the quest ID and its Wowhead button, onto their pages.
 - **Why:** Those windows are unprotected, and pieces that live on a scrolling page must be its children to scroll and clip with it.
 
+### Quest Arrow hides Blizzard's quest tracker
+
+- **Departs from:** COMPATIBILITY, writing nothing to a Blizzard panel.
+- **Instead:** While the Quest Arrow is on and Questie is loaded, the add-on hides Blizzard's quest tracker on every client, in raid groups and instances too, and keeps it hidden when the game shows it again. It's never shown or hidden in combat, and Questie's own tracker is left alone.
+- **Why:** The maintainer chose to hide it while the Quest Arrow is on, and to keep it hidden in raids and dungeons, where the arrow itself hides.
+
 ### Party whispers are fixed text
 
 - **Departs from:** MESSAGES → Editable Messages, a message sent straight to one player is the player's to word.
@@ -140,7 +146,25 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Answer:** No. Taken out on 2026-12-16; the route works an area now unless taking a quest first saves the walk.
 - **Why:** It sent players away from work they stood in to fetch quests elsewhere and come back, and pushed whole camps like the Witchwing harpies to the end of the route.
 
+### Target buttons on the Quest Arrow
+
+- **Idea:** A button beside each quest the Quest Arrow lists that targets the mob the quest still needs, with a Target Buttons switch in the arrow's menu.
+- **Answer:** No. The unfinished switch and its buttons were taken out on 2026-12-31; the quest item buttons stay.
+- **Why:** The maintainer chose to remove them.
+
+### Replacing Questie
+
+- **Idea:** Run the add-on on QuestieDB alone, with its own quest logic, map icons and party progress in place of Questie's.
+- **Answer:** No.
+- **Why:** The maintainer tried a build of it and doesn't want the full replacement. The simpler options and the smaller route dots were kept from it.
+
 ## Tabled
+
+### Extras from the build that replaced Questie
+
+- **Idea:** Completion sounds, Announce Progress, Available and Coming Soon quests on a quest giver's tooltip, Kill, Farm and Low Drop Rate switches, and Reputation Turn-Ins.
+- **Answer:** Not for now. They were left behind with that build (Rejected Ideas → Replacing Questie).
+- **Why:** The maintainer kept only the simpler options and the smaller route dots from it.
 
 ### Real walking paths from Shortest Path Forever
 

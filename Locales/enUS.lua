@@ -76,7 +76,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	"One marker for each objective, joined into a route in the order to do them. Where it shows is set on the Maps page."
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"Shows an arrow on screen, the Quest Arrow, pointing to the next waypoint on the route, with the quests and objectives to do there. By default it hides in raid groups and instances."
+	"Shows an arrow on screen, the Quest Arrow, pointing to the next waypoint on the route, with the quests and objectives to do there. By default it hides in raid groups and instances. Hides Blizzard's quest tracker while it's on."
 L["RELOAD_PROMPT"] = "Pretty Wide Quest Log switches quest logs after a reload. Reload now?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Key Bindings"
 L["OPTIONS_KEY_SET"] = "Set Key"
@@ -95,7 +95,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accepts quests of the levels and types you chose on the Quests page. The rest wait for you."
 L["AUTO_TURN_IN"] = "Turn in Quests"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Hands in your finished quests. One with a choice of rewards, or one that costs gold, waits for you."
+	"Hands in your finished quests. One with a choice of rewards, or one that costs gold or crafting materials, waits for you."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -198,8 +198,10 @@ L["PLAN_AHEAD_NEARBY"] = "Nearby Pick-Ups Too"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "All Quests in Zone"
 L["QUEST_TYPES_HEADER"] = "Quest Types"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] = "Unchecked, they still show on the map in gray, with the reason."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "Unchecked, they leave the map too."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] = "Unchecked, they still show on the map in gray, with the reason."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Elite Quests"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
@@ -387,15 +389,9 @@ L["ROUTES_CAVE_OUT"] = "Head Out of the Cave"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "Cave Entrance"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "Escort Quest, Not on the Route"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Leads to Another Zone, Not on the Route"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "Dungeon Quest, Not on the Route"
-L["ROUTES_OFF_ROUTE_RAID"] = "Raid Quest, Not on the Route"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Quest Log Full, Not on the Route"
 L["ROUTES_OFF_ROUTE_FAR"] = "Too Far Away, Not on the Route"
-L["ROUTES_OFF_ROUTE_ELITE"] = "Elite Quest, Not on the Route"
-L["ROUTES_OFF_ROUTE_GROUP"] = "Group Quest, Not on the Route"
-L["ROUTES_OFF_ROUTE_PVP"] = "PvP Quest, Not on the Route"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "On the Route at Level %d"
 L["ROUTES_OFF_ROUTE_XP"] = "Low XP for the Walk, Not on the Route"
@@ -432,8 +428,6 @@ L["ROUTES_CLICK_MIDDLE"] = "Middle-Click"
 L["ROUTES_CLICK"] = "Click"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Use Item"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Target %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Use Quest Item"
 L["ROUTES_DRAG_MOVE"] = "Move Quest Arrow"
@@ -515,8 +509,6 @@ L["ROUTES_MENU_OFFLINE"] = "Offline"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distance to Next Objective"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Quests & Objectives"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Quest Item Buttons"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Target Buttons"
 L["ROUTES_MENU_OPTIONS"] = "Show Options"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s is done. Pick up more quests to keep the route going."

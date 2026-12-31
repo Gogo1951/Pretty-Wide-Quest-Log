@@ -77,7 +77,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	'每個目標一個標記，依完成順序連成一條路線。顯示在哪裡可在"地圖"頁面設定。'
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"在畫面上顯示一個箭頭，即任務箭頭，指向路線上的下一個路徑點，並列出要在那裡完成的任務和目標。預設在團隊和副本中隱藏。"
+	"在畫面上顯示一個箭頭，即任務箭頭，指向路線上的下一個路徑點，並列出要在那裡完成的任務和目標。預設在團隊和副本中隱藏。開啟時會隱藏暴雪的任務追蹤器。"
 L["RELOAD_PROMPT"] = "Pretty Wide Quest Log 需要重新載入介面才能切換任務日誌。現在重新載入嗎？"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "按鍵設定"
 L["OPTIONS_KEY_SET"] = "設定按鍵"
@@ -95,7 +95,7 @@ L["AUTO_ACCEPT"] = "接受任務"
 L["AUTO_ACCEPT_DESCRIPTION"] = '接受你在"任務"頁面選擇的等級和類型的任務。其餘的等你處理。'
 L["AUTO_TURN_IN"] = "回報任務"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"回報你已完成的任務。有獎勵可選或需要花費金幣的任務會等你處理。"
+	"回報你已完成的任務。有獎勵可選，或需要花費金幣或製作材料的任務會等你處理。"
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -200,8 +200,10 @@ L["PLAN_AHEAD_NEARBY"] = "加上附近可接任務"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "區域內所有任務"
 L["QUEST_TYPES_HEADER"] = "任務類型"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] = "未勾選時，它們仍會以灰色顯示在地圖上，並註明原因。"
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "未勾選時，它們也會從地圖上消失。"
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] = "未勾選時，它們仍會以灰色顯示在地圖上，並註明原因。"
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "精英任務"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
@@ -389,15 +391,9 @@ L["ROUTES_CAVE_OUT"] = "離開洞穴"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "洞穴入口"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "護送任務，不在路線上"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "通往其他區域，不在路線上"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "地城任務，不在路線上"
-L["ROUTES_OFF_ROUTE_RAID"] = "團隊副本任務，不在路線上"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "任務日誌已滿，不在路線上"
 L["ROUTES_OFF_ROUTE_FAR"] = "距離太遠，不在路線上"
-L["ROUTES_OFF_ROUTE_ELITE"] = "精英任務，不在路線上"
-L["ROUTES_OFF_ROUTE_GROUP"] = "團體任務，不在路線上"
-L["ROUTES_OFF_ROUTE_PVP"] = "PvP 任務，不在路線上"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "%d 級時加入路線"
 L["ROUTES_OFF_ROUTE_XP"] = "路程經驗太少，不在路線上"
@@ -434,8 +430,6 @@ L["ROUTES_CLICK_MIDDLE"] = "中鍵點擊"
 L["ROUTES_CLICK"] = "點擊"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "使用物品"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "選取%s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "使用任務物品"
 L["ROUTES_DRAG_MOVE"] = "移動任務箭頭"
@@ -517,8 +511,6 @@ L["ROUTES_MENU_OFFLINE"] = "離線"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "到下一個目標的距離"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "任務與目標"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "任務物品按鈕"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "選取按鈕"
 L["ROUTES_MENU_OPTIONS"] = "顯示選項"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s已完成。接取更多任務以繼續路線。"

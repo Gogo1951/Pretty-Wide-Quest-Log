@@ -45,16 +45,6 @@ local function Gates(city)
 	return gates
 end
 
-local function CitiesIn(zone)
-	local cities = {}
-	for city in pairs(CITY_EXITS) do
-		if CITY_ZONES[city] == zone then
-			cities[#cities + 1] = city
-		end
-	end
-	return cities
-end
-
 -- Whether a place is on the city's map at all (HereBeDragons). The edge of a city's map can take in a little ground outside its walls
 local function IsOnCityMap(city, x, y)
 	local hereBeDragons = routes.HereBeDragons()
@@ -63,15 +53,6 @@ local function IsOnCityMap(city, x, y)
 	end
 	local cityX, cityY = hereBeDragons:GetZoneCoordinatesFromWorld(x, y, city)
 	return cityX ~= nil and cityX >= 0 and cityX <= 1 and cityY >= 0 and cityY <= 1
-end
-
-local function CityAt(cities, x, y)
-	for _, city in ipairs(cities) do
-		if IsOnCityMap(city, x, y) then
-			return city
-		end
-	end
-	return nil
 end
 
 --[[
@@ -113,17 +94,13 @@ local function BestGate(city, from, to, instance)
 end
 
 --[[
-	A waypoint at the gate, its one task "Head to Durotar": out of the city to its zone, or into the city
-	from it. The marker's arrow points the way through, out of the city or into it. Going out, the
-	hidden point past the city map's edge too (ExitAim)
+	A waypoint at the gate, its one task "Head to Durotar": out of the city to its zone. The marker's arrow
+	points the way out, with the hidden point past the city map's edge too (ExitAim)
 ]]
-local function GateStop(city, gate, out, start)
-	local place = out and MapName(CITY_ZONES[city]) or MapName(city)
+local function GateStop(city, gate, start)
+	local place = MapName(CITY_ZONES[city])
 	local point = { x = gate.x, y = gate.y, radius = routes.MIN_STOP_RADIUS, count = 1, names = { place } }
-	local aimX, aimY
-	if out then
-		aimX, aimY = ExitAim(city, gate)
-	end
+	local aimX, aimY = ExitAim(city, gate)
 	local aim = aimX and { x = aimX, y = aimY, radius = point.radius, count = 1, names = { place } } or nil
 	return {
 		x = gate.x,
@@ -135,10 +112,10 @@ local function GateStop(city, gate, out, start)
 		area = false,
 		tasks = {
 			{
-				key = "exit:" .. city .. ":" .. gate.index .. ":" .. (out and "out" or "in"),
+				key = "exit:" .. city .. ":" .. gate.index .. ":out",
 				kind = "exit",
 				destination = place,
-				facing = out and gate.facing or (gate.facing + math.pi),
+				facing = gate.facing,
 				candidates = { point },
 				choice = 1,
 				aim = aim,
@@ -146,55 +123,6 @@ local function GateStop(city, gate, out, start)
 			},
 		},
 	}
-end
-
-local function AddGates(withGates, fromCity, toCity, from, to, start)
-	if fromCity == toCity then
-		return
-	end
-	if fromCity then
-		local gate = BestGate(fromCity, from, to, start.instance)
-		local stop = gate and GateStop(fromCity, gate, true, start)
-		if stop and not routes.skipped[stop.tasks[1].key] then
-			withGates[#withGates + 1] = stop
-			from = stop
-		end
-	end
-	if toCity then
-		local gate = BestGate(toCity, from, to, start.instance)
-		local stop = gate and GateStop(toCity, gate, false, start)
-		if stop and not routes.skipped[stop.tasks[1].key] then
-			withGates[#withGates + 1] = stop
-		end
-	end
-end
-
---[[
-	The stops with a gate waypoint before each one across a city's walls from the place before it. A
-	fly waypoint's leg starts where it lands (stop.landing). Not a gate the player ignored
-]]
-function routes.AddCityExitStops(stops, start)
-	local cities = CitiesIn(start.zone)
-	if #cities == 0 or #stops == 0 then
-		return stops
-	end
-	local withGates = {}
-	local previous = start
-	-- The player's own city, from the map the game puts them on; a ghost's corpse by where it lies
-	local previousCity
-	if start.corpse then
-		previousCity = CityAt(cities, start.x, start.y)
-	else
-		previousCity = routes.PlayerCity()
-	end
-	for _, stop in ipairs(stops) do
-		local city = CityAt(cities, stop.x, stop.y)
-		AddGates(withGates, previousCity, city, previous, stop, start)
-		withGates[#withGates + 1] = stop
-		previous = stop.landing or stop
-		previousCity = CityAt(cities, previous.x, previous.y)
-	end
-	return withGates
 end
 
 --[[
@@ -207,7 +135,7 @@ function routes.GateBackStop(city, zone, place, key, start)
 	if not gate then
 		return nil
 	end
-	local stop = GateStop(city, gate, true, start)
+	local stop = GateStop(city, gate, start)
 	local task, name = stop.tasks[1], MapName(zone)
 	task.key, task.destination = key, name
 	stop.names, task.candidates[1].names = { name }, { name }

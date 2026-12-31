@@ -64,11 +64,13 @@ local function QuestTypes()
 	}
 end
 
+-- Unchecked, a type leaves the map as well as the route, but another zone's quests stay on it in gray
 local function Toggles(rows)
 	local toggles = {}
 	for index, questType in ipairs(rows) do
 		local toggle = ns.OptionsRoutesToggle(questType.key, questType.nameKey, nil, questType.descKey)
-		toggle.desc = toggle.desc .. " " .. L["QUEST_TYPES_UNCHECKED"]
+		local staysOnMap = questType.key == "pickUpOtherZone"
+		toggle.desc = toggle.desc .. " " .. L[staysOnMap and "OTHER_ZONE_UNCHECKED" or "QUEST_TYPES_UNCHECKED"]
 		toggles[index] = toggle
 	end
 	return toggles

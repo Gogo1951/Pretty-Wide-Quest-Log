@@ -79,6 +79,7 @@ local EVENTS = {
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "questLogWindow" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "routesItems" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "routesMinimap" },
+	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "routesTracker" },
 	{ "PLAYER_REGEN_ENABLED", "OnPlayerRegenEnabled", "shareCombatWait" },
 	{ "BAG_UPDATE_DELAYED", "OnBagUpdateDelayed", "routesItems" },
 	{ "BAG_UPDATE_COOLDOWN", "OnBagUpdateCooldown", "routesItems" },
@@ -210,6 +211,7 @@ function ns:ApplyProfile()
 		end
 		if ns.zoneInfo and ns.zoneInfo.Apply then
 			ns.zoneInfo.Apply()
+			ns.zoneInfo.RequestRefresh() -- Its lists follow the Quests panel's levels and types
 		end
 	end
 	if ns.routes then
@@ -288,7 +290,7 @@ local function PruneOtherClientCharacters()
 	end
 end
 
--- MIGRATION (remove after 2027-01-30): saved values of settings the options panels no longer have
+-- MIGRATION (remove after 2027-01-30): saved values of settings the options panels and the Quest Arrow's menu no longer have
 local CUT_PROFILE_KEYS = {
 	"giverCleanup",
 	"giverLevels",
@@ -325,6 +327,7 @@ local CUT_ROUTES_KEYS = {
 	"routeFocus",
 	"hideInRaids",
 	"hideInInstances",
+	"showTargetButtons",
 }
 local CUT_GLOBAL_KEYS = { "scale", "mapScale" }
 

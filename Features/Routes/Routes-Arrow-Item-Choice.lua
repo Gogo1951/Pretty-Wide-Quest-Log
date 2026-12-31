@@ -110,24 +110,6 @@ local function DatabaseItems(questID)
 	return items
 end
 
-local function TargetName(quest)
-	if routes.QuestState(quest) == 1 then
-		return nil
-	end
-	local QuestieDB = ns.ImportQuestieModule("QuestieDB")
-	if not (QuestieDB and type(QuestieDB.QueryNPCSingle) == "function") then
-		return nil
-	end
-	for _, objective in ipairs(type(quest.Objectives) == "table" and quest.Objectives or {}) do
-		if type(objective) == "table" and objective.Type == "monster" and not objective.Completed then
-			local ok, name = pcall(QuestieDB.QueryNPCSingle, objective.Id, "name")
-			if ok and type(name) == "string" and name ~= "" then
-				return name
-			end
-		end
-	end
-end
-
 local function QuestItems(questID, quest)
 	local items = {}
 	local complete = routes.QuestState(quest) == 1
@@ -146,10 +128,8 @@ local function QuestItems(questID, quest)
 end
 
 --[[
-	Each { itemID or target, size, x, top, dim } in the arrow frame's units. Targets come after every item, and
-	with no item { empty = true } holds slot 1, as the Use Quest Item key clicks button 1 and must only use an item.
-	In front of each quest's title, outside the list: the first
-	button's right edge SPACE.GROUP before the block's left edge, a second item SPACE.NEAR further left,
+	Each { itemID, size, x, top, dim } in the arrow frame's units. In front of each quest's title, outside
+	the list: the first button's right edge SPACE.GROUP before the block's left edge, a second item SPACE.NEAR further left,
 	tops level with the title's. The block's left edge follows its widest line, so the buttons move with it,
 	out of combat only (Routes-Arrow-Items.lua). A party member's quest has none, as only the player's bags
 	count
@@ -157,19 +137,13 @@ end
 local function Wanted()
 	local wanted = {}
 	local settings = routes.Settings()
-	local items, targetButtons = settings.showItemButtons, settings.showTargetButtons
-	if not (frame:IsShown() and settings.showQuests and (items or targetButtons)) then
+	if not (frame:IsShown() and settings.showQuests and settings.showItemButtons) then
 		return wanted
 	end
-	local log, shown, targets, targeted = routes.QuestLog(), {}, {}, {}
+	local log, shown = routes.QuestLog(), {}
 	for _, row in ipairs(titleRows.rows) do
 		-- The Hearth line's own button, the Hearthstone (Routes-Hearth.lua)
-		if
-			items
-			and row.questID == routes.HEARTH_ROW
-			and Owned(routes.HEARTHSTONE)
-			and not shown[routes.HEARTHSTONE]
-		then
+		if row.questID == routes.HEARTH_ROW and Owned(routes.HEARTHSTONE) and not shown[routes.HEARTHSTONE] then
 			shown[routes.HEARTHSTONE] = true
 			local size = row.room + SPACE.GROUP >= BUTTON_SIZE + SPACE.LINE and BUTTON_SIZE or SMALL_BUTTON_SIZE
 			wanted[#wanted + 1] =
@@ -179,7 +153,7 @@ local function Wanted()
 		if type(quest) == "table" and not quest.party and routes.IsOnQuest(row.questID) then
 			local size = row.room + SPACE.GROUP >= BUTTON_SIZE + SPACE.LINE and BUTTON_SIZE or SMALL_BUTTON_SIZE
 			local placed = 0
-			for _, itemID in ipairs(items and QuestItems(row.questID, quest) or {}) do
+			for _, itemID in ipairs(QuestItems(row.questID, quest)) do
 				if placed < ITEMS_PER_QUEST and not shown[itemID] then
 					shown[itemID] = true
 					wanted[#wanted + 1] = {
@@ -192,24 +166,7 @@ local function Wanted()
 					placed = placed + 1
 				end
 			end
-			local name = targetButtons and TargetName(quest)
-			if name and not targeted[name] then
-				targeted[name] = true
-				targets[#targets + 1] = {
-					target = name,
-					size = size,
-					x = titleRows.left - SPACE.GROUP - size - placed * (size + SPACE.NEAR),
-					top = row.top,
-					dim = row.dim,
-				}
-			end
 		end
-	end
-	if #wanted == 0 and #targets > 0 then
-		wanted[1] = { empty = true }
-	end
-	for _, target in ipairs(targets) do
-		wanted[#wanted + 1] = target
 	end
 	return wanted
 end

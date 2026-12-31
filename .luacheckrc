@@ -95,6 +95,7 @@ read_globals = {
 	"GetNumQuestLogRewardCurrencies",
 	"GetNumQuestLogRewards",
 	"GetNumQuestChoices",
+	"GetNumQuestItems",
 	"GetQuestItemInfo",
 	"GetQuestItemLink",
 	"GetQuestMoneyToGet",

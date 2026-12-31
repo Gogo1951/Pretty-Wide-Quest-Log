@@ -77,7 +77,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	"Un marqueur pour chaque objectif, reliés en un itinéraire dans l'ordre où les faire. L'endroit où il s'affiche se choisit dans Cartes."
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"Affiche à l'écran une flèche, la Flèche de quête, qui pointe vers le prochain point de passage de l'itinéraire, avec les quêtes et objectifs à y accomplir. Par défaut, elle se masque en groupe de raid et en instance."
+	"Affiche à l'écran une flèche, la Flèche de quête, qui pointe vers le prochain point de passage de l'itinéraire, avec les quêtes et objectifs à y accomplir. Par défaut, elle se masque en groupe de raid et en instance. Tant qu'elle est activée, elle masque le suivi des quêtes de Blizzard."
 L["RELOAD_PROMPT"] = "Pretty Wide Quest Log change de journal de quêtes après un rechargement. Recharger maintenant ?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Raccourcis"
 L["OPTIONS_KEY_SET"] = "Attribuer une touche"
@@ -96,7 +96,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Accepte les quêtes des niveaux et des types choisis sur la page Quêtes. Les autres vous attendent."
 L["AUTO_TURN_IN"] = "Rendre les quêtes"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Rend vos quêtes terminées. Celles avec un choix de récompenses, ou qui coûtent de l'or, vous attendent."
+	"Rend vos quêtes terminées. Celles avec un choix de récompenses, ou qui coûtent de l'or ou des matériaux d'artisanat, vous attendent."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -205,8 +205,10 @@ L["PLAN_AHEAD_NEARBY"] = "Aussi les quêtes à prendre à proximité"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "Toutes les quêtes de la zone"
 L["QUEST_TYPES_HEADER"] = "Types de quêtes"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] = "Non cochées, elles apparaissent quand même sur la carte en gris, avec la raison."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "Non cochées, elles disparaissent aussi de la carte."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] = "Non cochées, elles apparaissent quand même sur la carte en gris, avec la raison."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Quêtes élites"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
@@ -395,15 +397,9 @@ L["ROUTES_CAVE_OUT"] = "Sortez de la grotte"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "Entrée de la grotte"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "Quête d'escorte, hors de l'itinéraire"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Mène à une autre zone, hors de l'itinéraire"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "Quête de donjon, hors de l'itinéraire"
-L["ROUTES_OFF_ROUTE_RAID"] = "Quête de raid, hors de l'itinéraire"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Journal de quêtes plein, hors de l'itinéraire"
 L["ROUTES_OFF_ROUTE_FAR"] = "Trop loin, hors de l'itinéraire"
-L["ROUTES_OFF_ROUTE_ELITE"] = "Quête élite, hors de l'itinéraire"
-L["ROUTES_OFF_ROUTE_GROUP"] = "Quête de groupe, hors de l'itinéraire"
-L["ROUTES_OFF_ROUTE_PVP"] = "Quête JcJ, hors de l'itinéraire"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "Sur l'itinéraire au niveau %d"
 L["ROUTES_OFF_ROUTE_XP"] = "Peu d'expérience pour la marche, hors de l'itinéraire"
@@ -440,8 +436,6 @@ L["ROUTES_CLICK_MIDDLE"] = "Clic milieu"
 L["ROUTES_CLICK"] = "Clic"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Utiliser l'objet"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Cibler %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Utiliser l'objet de quête"
 L["ROUTES_DRAG_MOVE"] = "Déplacer la Flèche de quête"
@@ -525,8 +519,6 @@ L["ROUTES_MENU_OFFLINE"] = "Hors ligne"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distance jusqu'au prochain objectif"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Quêtes et objectifs"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Boutons d'objets de quête"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Boutons de ciblage"
 L["ROUTES_MENU_OPTIONS"] = "Afficher les options"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s est terminée. Prenez d'autres quêtes pour que l'itinéraire continue."

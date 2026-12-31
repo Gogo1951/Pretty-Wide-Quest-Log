@@ -221,10 +221,11 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 		if starters and #starters > 0 and not isWanted and not routes.added[key] then
 			outside, opensAt = IsOutsideLevels(QuestieDB, questID, settings)
 		end
-		if outside == "high" and nearby then
+		if outside == "high" and nearby and not helpers.IsUnchecked(questID, settings) then
 			--[[
 				Too hard yet: on the map only, wherever in the zone its giver is, saying the level it goes on the
-				route at, so the player sees it's held back, not missed; a right-click puts it on the route
+				route at, so the player sees it's held back, not missed; a right-click puts it on the route. One
+				of a kind unchecked under Quest Types isn't on the map at any level
 			]]
 			local info, name = QuestInfo(QuestieDB, questID)
 			mapOnly[#mapOnly + 1] = {

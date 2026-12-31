@@ -77,7 +77,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	"Um marcador para cada objetivo, ligados em uma rota na ordem em que fazê-los. Onde ela aparece é definido em Mapas."
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"Mostra uma seta na tela, a Seta de missões, apontando para o próximo ponto de passagem da rota, com as missões e objetivos a fazer lá. Por padrão, ela fica oculta em grupos de raide e instâncias."
+	"Mostra uma seta na tela, a Seta de missões, apontando para o próximo ponto de passagem da rota, com as missões e objetivos a fazer lá. Por padrão, ela fica oculta em grupos de raide e instâncias. Enquanto está ativada, oculta o rastreador de missões da Blizzard."
 L["RELOAD_PROMPT"] = "O Pretty Wide Quest Log troca de registro de missões após recarregar. Recarregar agora?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Teclas de atalho"
 L["OPTIONS_KEY_SET"] = "Definir tecla"
@@ -97,7 +97,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	"Aceita missões dos níveis e tipos que você escolheu na página Missões. As demais esperam por você."
 L["AUTO_TURN_IN"] = "Entregar missões"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Entrega suas missões concluídas. Uma com recompensas à escolha, ou uma que custa ouro, espera por você."
+	"Entrega suas missões concluídas. Uma com recompensas à escolha, ou uma que custa ouro ou materiais de criação, espera por você."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -205,8 +205,10 @@ L["PLAN_AHEAD_NEARBY"] = "Pegar missões próximas também"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "Todas as missões da zona"
 L["QUEST_TYPES_HEADER"] = "Tipos de missão"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] = "Desmarcadas, elas ainda aparecem no mapa em cinza, com o motivo."
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "Desmarcadas, elas também somem do mapa."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] = "Desmarcadas, elas ainda aparecem no mapa em cinza, com o motivo."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Missões de elite"
 -- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
@@ -395,15 +397,9 @@ L["ROUTES_CAVE_OUT"] = "Saia da caverna"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "Entrada da caverna"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "Missão de escolta, fora da rota"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Leva a outra zona, fora da rota"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "Missão de masmorra, fora da rota"
-L["ROUTES_OFF_ROUTE_RAID"] = "Missão de raide, fora da rota"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Registro de missões cheio, fora da rota"
 L["ROUTES_OFF_ROUTE_FAR"] = "Longe demais, fora da rota"
-L["ROUTES_OFF_ROUTE_ELITE"] = "Missão de elite, fora da rota"
-L["ROUTES_OFF_ROUTE_GROUP"] = "Missão de grupo, fora da rota"
-L["ROUTES_OFF_ROUTE_PVP"] = "Missão JxJ, fora da rota"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "Na rota no nível %d"
 L["ROUTES_OFF_ROUTE_XP"] = "Pouca experiência para a caminhada, fora da rota"
@@ -440,8 +436,6 @@ L["ROUTES_CLICK_MIDDLE"] = "Clique do meio"
 L["ROUTES_CLICK"] = "Clique"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Usar item"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Selecionar %s"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Usar item de missão"
 L["ROUTES_DRAG_MOVE"] = "Mover a Seta de missões"
@@ -523,8 +517,6 @@ L["ROUTES_MENU_OFFLINE"] = "Desconectado"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Distância até o próximo objetivo"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Missões e objetivos"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Botões de itens de missão"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Botões de alvo"
 L["ROUTES_MENU_OPTIONS"] = "Mostrar opções"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] = "%s está concluída. Pegue mais missões para continuar a rota."

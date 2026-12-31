@@ -117,8 +117,7 @@ routes.OnLogin(function()
 end)
 
 --[[
-	Puts a map-only pick-up (a dungeon or raid quest's, an escort's or one leading to another zone) on the
-	route, a right-click on its map marker, until the zone it was added in is reset. One in another zone
+	Puts a map-only pick-up (one too far off, too high a level or leading to another zone) on the route, a right-click on its map marker, until the zone it was added in is reset. One in another zone
 	(task.homeZone, Routes-Map-Zones.lua) goes on the route once the player is there, and resetting that
 	zone takes it off
 ]]

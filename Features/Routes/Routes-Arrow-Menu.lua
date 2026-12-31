@@ -125,8 +125,6 @@ local SHOW_SWITCHES = {
 	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS" },
 	{ key = "showDistance", nameKey = "ROUTES_MENU_SHOWN_DISTANCE" },
 	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS" },
-	-- Off by default while it's being finished
-	{ key = "showTargetButtons", nameKey = "ROUTES_MENU_SHOWN_TARGET_BUTTON" },
 	{ key = "showNextObjective", nameKey = "ROUTES_MENU_SHOWN_NEXT" },
 }
 

@@ -83,7 +83,7 @@ L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
 	'Одна метка на каждую цель, а вместе они соединены в маршрут в том порядке, в каком их выполнять. Где он показывается, выбирается на странице "Карты".'
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
-	"Показывает на экране стрелку, Стрелку заданий, которая указывает на следующую путевую точку маршрута, с заданиями и целями, которые там нужно выполнить. По умолчанию она скрывается в рейдовых группах и подземельях."
+	"Показывает на экране стрелку, Стрелку заданий, которая указывает на следующую путевую точку маршрута, с заданиями и целями, которые там нужно выполнить. По умолчанию она скрывается в рейдовых группах и подземельях. Пока она включена, отслеживание заданий Blizzard скрыто."
 L["RELOAD_PROMPT"] =
 	"Pretty Wide Quest Log сменит журнал заданий после перезагрузки интерфейса. Перезагрузить сейчас?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Назначение клавиш"
@@ -104,7 +104,7 @@ L["AUTO_ACCEPT_DESCRIPTION"] =
 	'Принимает задания тех уровней и типов, которые вы выбрали на странице "Задания". Остальные ждут вас.'
 L["AUTO_TURN_IN"] = "Сдавать задания"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Сдаёт выполненные задания. Те, где есть выбор награды или нужно заплатить золотом, ждут вас."
+	"Сдаёт выполненные задания. Те, где есть выбор награды или нужно отдать золото либо материалы для ремесла, ждут вас."
 
 --------------------------------------------------------------------------------
 -- Options: Group Questing Panel
@@ -222,8 +222,10 @@ L["PLAN_AHEAD_NEARBY"] = "И задания поблизости"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "Все задания зоны"
 L["QUEST_TYPES_HEADER"] = "Типы заданий"
--- TRANSLATORS: added to the end of each Quest Types switch's tooltip
-L["QUEST_TYPES_UNCHECKED"] =
+-- TRANSLATORS: added to the end of each Quest Types switch's tooltip, but Objectives in Another Zone's
+L["QUEST_TYPES_UNCHECKED"] = "Если не отмечено, они исчезают и с карты."
+-- TRANSLATORS: added to the end of that one switch's tooltip
+L["OTHER_ZONE_UNCHECKED"] =
 	"Если не отмечено, они всё равно видны на карте серым, с причиной."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Элитные задания"
@@ -421,15 +423,9 @@ L["ROUTES_CAVE_OUT"] = "Выйдите из пещеры"
 -- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
 L["ROUTES_MENU_CAVE"] = "Вход в пещеру"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
-L["ROUTES_OFF_ROUTE_ESCORT"] = "Задание сопровождения, не на маршруте"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Ведёт в другую зону, не на маршруте"
-L["ROUTES_OFF_ROUTE_DUNGEON"] = "Задание подземелья, не на маршруте"
-L["ROUTES_OFF_ROUTE_RAID"] = "Задание рейда, не на маршруте"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Журнал заданий заполнен, не на маршруте"
 L["ROUTES_OFF_ROUTE_FAR"] = "Слишком далеко, не на маршруте"
-L["ROUTES_OFF_ROUTE_ELITE"] = "Элитное задание, не на маршруте"
-L["ROUTES_OFF_ROUTE_GROUP"] = "Групповое задание, не на маршруте"
-L["ROUTES_OFF_ROUTE_PVP"] = "PvP-задание, не на маршруте"
 -- TRANSLATORS: %d is the player level at which the quest goes on the route
 L["ROUTES_OFF_ROUTE_LEVEL"] = "На маршруте с уровня %d"
 L["ROUTES_OFF_ROUTE_XP"] = "Мало опыта за дорогу, не на маршруте"
@@ -466,8 +462,6 @@ L["ROUTES_CLICK_MIDDLE"] = "Средний щелчок"
 L["ROUTES_CLICK"] = "Щелчок"
 -- TRANSLATORS: beside ROUTES_CLICK, or the bound key, on a Quest Arrow item button's tooltip
 L["ROUTES_CLICK_USE_ITEM"] = "Использовать предмет"
--- TRANSLATORS: the title of a Quest Arrow target button's tooltip; %s is the mob a click targets
-L["ROUTES_TARGET_TIP"] = "Выбрать %s целью"
 -- TRANSLATORS: the key binding's name in the game's Key Bindings list, under the add-on's name
 L["BINDING_USE_QUEST_ITEM"] = "Использовать предмет задания"
 L["ROUTES_DRAG_MOVE"] = "Переместить Стрелку заданий"
@@ -554,8 +548,6 @@ L["ROUTES_MENU_OFFLINE"] = "Не в сети"
 L["ROUTES_MENU_SHOWN_DISTANCE"] = "Расстояние до следующей цели"
 L["ROUTES_MENU_SHOWN_QUESTS"] = "Задания и цели"
 L["ROUTES_MENU_SHOWN_ITEM_BUTTONS"] = "Кнопки предметов заданий"
--- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu, beside Quest Item Buttons
-L["ROUTES_MENU_SHOWN_TARGET_BUTTON"] = "Кнопки выбора цели"
 L["ROUTES_MENU_OPTIONS"] = "Показать настройки"
 -- TRANSLATORS: printed after "PWQL //" when nothing is left on the route in a zone; %s is the zone
 L["ROUTES_ZONE_DONE"] =

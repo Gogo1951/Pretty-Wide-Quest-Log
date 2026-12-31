@@ -233,38 +233,6 @@ function ns.AreaFont(area, blizzard)
 	return copy
 end
 
---[[
-	Sets a FontString to its area's copy of the font it has, keeping its color. blizzard, if given, is the
-	Blizzard font object to copy instead, for one whose font was already changed
-]]
-function ns.SetAreaFont(region, area, blizzard)
-	if not region then
-		return
-	end
-	local copy = ns.AreaFont(area, blizzard or region:GetFontObject())
-	if copy and region:GetFontObject() ~= copy then
-		local red, green, blue, alpha = region:GetTextColor()
-		region:SetFontObject(copy)
-		region:SetTextColor(red, green, blue, alpha)
-	end
-end
-
-local BUTTON_FONT_METHODS = {
-	{ "GetNormalFontObject", "SetNormalFontObject" },
-	{ "GetHighlightFontObject", "SetHighlightFontObject" },
-	{ "GetDisabledFontObject", "SetDisabledFontObject" },
-}
-
-function ns.SetButtonAreaFonts(button, area)
-	for _, methods in ipairs(BUTTON_FONT_METHODS) do
-		local current = button[methods[1]](button)
-		local copy = current and ns.AreaFont(area, current)
-		if copy and copy ~= current then
-			button[methods[2]](button, copy)
-		end
-	end
-end
-
 --------------------------------------------------------------------------------
 -- Applying Settings
 --------------------------------------------------------------------------------
