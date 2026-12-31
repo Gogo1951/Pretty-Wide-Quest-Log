@@ -31,7 +31,6 @@ local function QuestLine(questID, title)
 	end
 	return line
 end
-ns.DungeonMissedQuestLine = QuestLine -- For its Example in the options (Options-Quality-of-Life.lua)
 
 local function MissedQuests(dungeon)
 	local AvailableQuests = ns.ImportQuestieModule("AvailableQuests")

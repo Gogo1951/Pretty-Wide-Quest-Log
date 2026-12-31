@@ -66,7 +66,7 @@ function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 			rows:AddHints({ { L["ROUTES_CLICK_DRAG"], L["RESIZE_ACTION"] } })
 			rows:MakeHeader()
 			return rows.entries
-		end)
+		end, nil, nil, true)
 	end)
 
 	local startY, startHeight
@@ -81,6 +81,7 @@ function ns.CreateResizeGrip(frame, applyHeight, getHeight)
 	end
 
 	grip:SetScript("OnMouseDown", function(self)
+		ns.routes.CancelRest(self) -- A press before the menu opened keeps it shut
 		ns.routes.CloseMapMenu()
 		local _, y = GetCursorPosition()
 		startY, startHeight = y / frame:GetEffectiveScale(), getHeight()

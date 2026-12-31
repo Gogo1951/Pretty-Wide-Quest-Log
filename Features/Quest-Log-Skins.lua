@@ -1,11 +1,11 @@
 local _, ns = ...
 
 --[[
-	Every client: the quest log window's look (ns.QuestLogLook), set each time it opens and as Sleek Black
-	Borders is switched. Under ElvUI with its quest skin on, ElvUI's own handlers skin the window the first
-	time it opens. Otherwise Sleek Black Borders (sleekBorders) swaps the portrait frame's art for a flat dark
+	Every client: the quest log window's look (ns.QuestLogLook), set each time it opens and as the
+	profile changes. Under ElvUI with its quest skin on, ElvUI's own handlers skin the window the first
+	time it opens. Otherwise sleekBorders (no control in Options) swaps the portrait frame's art for a flat dark
 	fill inside thin black borders, and gives the buttons, the search box and the panes 1-point black
-	borders; switched off, the portrait frame comes back. Under every look the map's panel keeps the Quest
+	borders; with it off, the portrait frame comes back. Under every look the map's panel keeps the Quest
 	Arrow menu's plate and the game's own close button, as Good to Go's Buff Duty window does (Quest-Map.lua):
 	a window with the plate's slanted corners never takes ElvUI's close button
 ]]
@@ -31,7 +31,7 @@ local function ElvUISkins()
 	return E.GetModule and E:GetModule("Skins", true) or nil
 end
 
--- Which look the window has: "ElvUI", "Sleek Black" or "Blizzard" (the options and Diagnostics read it)
+-- Which look the window has: "ElvUI", "Sleek Black" or "Blizzard" (Diagnostics reads it)
 function ns.QuestLogLook()
 	if ElvUISkins() then
 		return "ElvUI"
@@ -101,9 +101,6 @@ local function SkinWithElvUI(skins)
 	if skins.HandleButton then
 		for _, button in ipairs(ns.windowButtons) do
 			skins:HandleButton(button, true)
-		end
-		if ns.zoneShareButton then
-			skins:HandleButton(ns.zoneShareButton, true)
 		end
 	end
 	if frame.searchBox and skins.HandleEditBox then
@@ -216,22 +213,12 @@ local function BuildSearchBox(searchBox)
 	AddRing(piece, searchBox, 0, BLACK, SEARCH_BOX_LEFT)
 end
 
--- Share Quests (Zone-Share.lua), Blizzard's red button: its art hidden and its highlight kept, as the window's buttons
-local function BuildShareButton(button)
-	local piece = NewPiece(TextureRegions(button, button:GetHighlightTexture()))
-	AddFill(piece, button, BUTTON_FILL)
-	AddRing(piece, button, 0, BLACK)
-end
-
 local function Build()
 	BuildWindow()
 	BuildPane(frame.listPane)
 	BuildPane(frame.detailsPane)
 	if frame.searchBox then
 		BuildSearchBox(frame.searchBox)
-	end
-	if ns.zoneShareButton then
-		BuildShareButton(ns.zoneShareButton)
 	end
 end
 
@@ -279,7 +266,7 @@ end
 -- Applying
 --------------------------------------------------------------------------------
 
--- ElvUI's skin where it's on (it can't be taken off), else Sleek Black Borders on or off
+-- ElvUI's skin where it's on (it can't be taken off), else the black borders on or off (sleekBorders)
 function ns.ApplyQuestLogLook()
 	local skins = ElvUISkins()
 	if skins then

@@ -2,7 +2,7 @@ local _, ns = ...
 
 --[[
 	Every client: which party members have a quest, for the quest list's rows (Forever-Quest-List.lua):
-	the count beside a quest's title, and the names on hovering it
+	the count beside a quest's title, and the menu of names on resting on it
 ]]
 
 --[[
@@ -26,7 +26,7 @@ end
 --[[
 	How many party members have a quest, their names (class-colored where the class is readable), and whether
 	any member's answer is unknown (IsPartyMemberOnQuest). Only the player's party (their raid subgroup in a
-	raid). A secret name or class only leaves the member's name off the tooltip
+	raid). A secret name or class only leaves the member's name off the menu
 ]]
 local function GetPartyOnQuest(questID, questLogIndex)
 	local count, names, anyUnknown = 0, {}, false
@@ -51,7 +51,7 @@ local function GetPartyOnQuest(questID, questLogIndex)
 	return count, names, anyUnknown
 end
 
--- How many party members have a quest, for the row's count: GetPartyOnQuest without the tooltip's names
+-- How many party members have a quest, for the row's count: GetPartyOnQuest without the menu's names
 function ns.CountPartyOnQuest(questID, questLogIndex)
 	local count = 0
 	if not IsInGroup() then
@@ -66,29 +66,50 @@ function ns.CountPartyOnQuest(questID, questLogIndex)
 end
 
 --[[
-	While in a group, hovering a quest's row lists the party members who have it, as Blizzard's own quest
-	log rows do on Classic Era and TBC, under the client's own labels. With any answer unknown (secret, or a
-	member out of range), "none" would be a guess, so it isn't shown
+	The menu's rows: the quest's title in color, then the party members who have it, under the client's own
+	labels. With any answer unknown (secret, or a member out of range), "none" would be a guess, so nothing
+	shows. Nothing either once the row, which the list recycles, shows another quest
 ]]
-function ns.ShowPartyOnQuest(row, questID, questLogIndex)
+local function PartyMenuEntries(row, questID, color)
+	local data = row.data
+	if not (data and data.questID == questID and IsInGroup()) then
+		return nil
+	end
+	local count, names, anyUnknown = GetPartyOnQuest(questID, data.questLogIndex)
+	if count == 0 and (anyUnknown or not PARTY_QUEST_STATUS_NONE) then
+		return nil
+	end
+	if count > 0 and not PARTY_QUEST_STATUS_ON then
+		return nil
+	end
+	local rows = ns.routes.MapMenuRows()
+	local tagID, elite = ns.GetQuestTagByID(questID)
+	local title = ns.QuestListTitle(data.difficultyLevel or data.level, data.title, ns.QuestSuffix(tagID, elite))
+	rows:AddLine(title, color.r, color.g, color.b)
+	rows:MakeHeader()
+	local red, green, blue = ns.GetColorRGB("BODY")
+	if count > 0 then
+		rows:AddSection(PARTY_QUEST_STATUS_ON)
+		for _, name in ipairs(names) do
+			rows:AddLine(" " .. name, red, green, blue)
+		end
+	else
+		rows:AddLine(PARTY_QUEST_STATUS_NONE, red, green, blue)
+	end
+	return rows.entries
+end
+
+--[[
+	While in a group, resting on a quest's row opens a menu to read of the party members who have it, as
+	Blizzard's own quest log rows list them on Classic Era and TBC. It closes the row's right-click menu
+	(Forever-Quest-List-Menu.lua), so one shows at a time
+]]
+function ns.ShowPartyOnQuest(row, color)
 	if not IsInGroup() then
 		return
 	end
-	local count, names, anyUnknown = GetPartyOnQuest(questID, questLogIndex)
-	if count == 0 and (anyUnknown or not PARTY_QUEST_STATUS_NONE) then
-		return
-	end
-	if count > 0 and not PARTY_QUEST_STATUS_ON then
-		return
-	end
-	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	if count > 0 then
-		GameTooltip:AddLine(PARTY_QUEST_STATUS_ON)
-		for _, name in ipairs(names) do
-			GameTooltip:AddLine(name)
-		end
-	else
-		GameTooltip:AddLine(PARTY_QUEST_STATUS_NONE, 1, 1, 1)
-	end
-	GameTooltip:Show()
+	local questID = row.data.questID
+	ns.routes.OpenMapMenu(row, questID, function()
+		return PartyMenuEntries(row, questID, color)
+	end, nil, ns.CloseQuestMenu, true)
 end

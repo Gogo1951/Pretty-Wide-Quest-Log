@@ -183,7 +183,6 @@ local function PlaceFrame()
 		frame:SetPoint("TOP", UIParent, "CENTER", 0, UIParent:GetHeight() / 4 / scale)
 	end
 end
-routes.ResetArrow = PlaceFrame
 
 --[[
 	The arrow turns active once the cursor rests on it, or on a Left-Click that wasn't a drag
@@ -446,8 +445,8 @@ local function HideLittleArrows()
 end
 
 --[[
-	Joining up: the arrow points to the party member, or the middle of everyone, as it moves, with "Join Up
-	with Group" under it, and with showNextObjective the route's next waypoint dimmed below as the Next
+	Joining up: the arrow points to the party member, or the middle of everyone, as it moves, with "Group
+	Up" under it, and with showNextObjective the route's next waypoint dimmed below as the Next
 	Objective, where the group goes once together. Nothing is at the arrow to ignore: right-click does nothing
 	and the menu's Ignore Current Objectives row is gray (routes.IgnoreArrowObjective)
 ]]
@@ -745,9 +744,9 @@ frame:SetScript("OnUpdate", Point)
 --------------------------------------------------------------------------------
 
 --[[
-	In a raid group or an instance, as the settings hide it there, or on a flight path, with nowhere to steer.
-	Hide in Instances gives way inside a dungeon or raid with quests left in it, where the eye lists them
-	(PointInDungeon); Hide in Raid Groups doesn't
+	In a raid group or an instance, where hideInRaids and hideInInstances (no control in Options) hide it, or on
+	a flight path, with nowhere to steer. hideInInstances gives way inside a dungeon or raid with quests left in
+	it, where the eye lists them (PointInDungeon); hideInRaids doesn't
 ]]
 local function IsAway(settings)
 	return routes.IsOnTaxi()

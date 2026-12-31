@@ -1,8 +1,8 @@
 local _, ns = ...
 
 --[[
-	Routes: flight paths the player hasn't discovered, as objectives on the route, with Discover Flight
-	Paths (showFlightPaths) on. Every flight master of the player's faction in the zone whose flight path
+	Routes: flight paths the player hasn't discovered, as objectives on the route, with Undiscovered
+	Flight Paths (showFlightPaths) on. Every flight master of the player's faction in the zone whose flight path
 	the character doesn't have is a node of kind "flightPath", at the flight master, as a turn-in is at its
 	NPC.
 
@@ -459,7 +459,7 @@ local function NamePlaces(flights, start)
 		local x, y = NodePosition(node)
 		local worldX, worldY, instance
 		-- "zz" marks a retired flight path the game still lists ("zzOLDPowderfuse Port"), never a real name
-		if x and type(node.name) == "string" and not node.name:lower():match("^zz") then
+		if x and type(node.name) == "string" and not node.name:match("^[zZ][zZ]") then
 			worldX, worldY, instance = hereBeDragons:GetWorldCoordinatesFromZone(x, y, start.zone)
 		end
 		if worldX and instance == start.instance then
@@ -569,7 +569,8 @@ end
 
 --[[
 	The stops with a fly waypoint before each one the plan flies to (ns.routesSolver.FlightLeg): at the
-	flight master to fly from, the leg after it drawn from the one it lands at. Not one the player ignored
+	flight master to fly from, the leg after it drawn from the one it lands at. Not one the player ignored,
+	nor one to the Hearth waypoint, which the Hearthstone takes them to (Routes-Hearth.lua)
 ]]
 function routes.AddFlightStops(stops, start)
 	if not start.flights then
@@ -577,7 +578,10 @@ function routes.AddFlightStops(stops, start)
 	end
 	local withFlights, previous = {}, start
 	for _, stop in ipairs(stops) do
-		local from, to = ns.routesSolver.FlightLeg(previous, stop)
+		local from, to
+		if not stop.hearth then
+			from, to = ns.routesSolver.FlightLeg(previous, stop)
+		end
 		if from then
 			local key = "fly:" .. from.npcID .. ":" .. to.npcID
 			if not routes.skipped[key] then
@@ -588,6 +592,135 @@ function routes.AddFlightStops(stops, start)
 		previous = stop
 	end
 	return withFlights
+end
+
+--[[
+	The waypoint the player was flown to: its tasks' keys, each to its place (routes.BlobKey), from landing
+	where the route's first flight goes until the route sends them somewhere else or they take off again. The
+	plan made on landing starts fresh, so it can order the route another way and fly straight on; the player
+	came here for this waypoint, so it goes first instead of a second flight (KeepLandedFor)
+]]
+local landedFor
+
+function routes.ForgetLandedFor()
+	landedFor = nil
+end
+
+-- Landed: routes.stops is still the route from before the flight, as nothing plans in the air
+function routes.NoteLandedFor()
+	landedFor = nil
+	local x, y, instance = routes.PlayerPosition()
+	if not x then
+		return
+	end
+	for index, stop in ipairs(routes.stops or {}) do
+		local landing, after = stop.landing, routes.stops[index + 1]
+		if landing then
+			local dx, dy = landing.x - x, landing.y - y
+			if after and stop.instance == instance and dx * dx + dy * dy <= MATCH_REACH * MATCH_REACH then
+				landedFor = {}
+				for _, task in ipairs(after.tasks) do
+					local point = task.key and routes.IsTaskLeft(task) and routes.TaskPoint(task)
+					if point then
+						landedFor[task.key] = routes.BlobKey(point)
+					end
+				end
+			end
+			return -- Only the first flight: a later one isn't the one the route sent the player on
+		end
+	end
+end
+
+-- The place a node was planned at (a routes.BlobKey), from its candidates, else its blobs; nil when it's in neither
+local function PlannedCandidate(node, place)
+	for _, list in ipairs({ node.candidates, node.blobs or {} }) do
+		for _, point in ipairs(list) do
+			if routes.BlobKey(point) == place then
+				return point
+			end
+		end
+	end
+end
+
+--[[
+	The solved route, or, where it would set out on a flight or hearth before the waypoint the player was just flown to
+	(landedFor), the route solved again with that waypoint first, at the place it was planned. Whatever goes
+	first anyway (a camp the player is in, a timed or escort quest) still does (routes.KeepFirstNodes)
+]]
+function routes.KeepLandedFor(start, engaged, solved, yield)
+	if not landedFor then
+		return solved
+	end
+	local first
+	local points = {}
+	for _, node in ipairs(solved) do
+		if not node.hidden then
+			first = first or node
+			points[#points + 1] = routes.TaskPoint(node)
+		end
+	end
+	local Solver = ns.routesSolver
+	local flies = first and (Solver.FlightLeg(start, points[1]) or Solver.HearthLeg(start, points) == 1) -- To another camp of the same objective too
+	if first and not flies and landedFor[first.key] then
+		return solved
+	end
+	local keep = flies and routes.KeepFirstNodes(solved, start, engaged, landedFor)
+	if not keep then
+		landedFor = nil -- Done, or the route goes on from here on foot
+		return solved
+	end
+	local snapshot = Solver.Snapshot(solved)
+	for _, node in ipairs(keep) do
+		local point = PlannedCandidate(node, landedFor[node.key])
+		if point then
+			point.penalty = 0
+			node.candidates = { point }
+		end
+	end
+	routes.PutFirst(solved, keep)
+	return (Solver.Solve(start, solved, yield, snapshot))
+end
+
+--[[
+	The fly waypoint back from a capital (routes.WayBack): from its flight master, whose flight path talking to
+	it discovers, to the known one of the trip's zone, or of a city in it, nearest a place there. Nothing with
+	none known there
+]]
+function routes.FlightBackStop(city, trip, place, key, start, yield)
+	local inCity = { instance = trip.instance, capitals = { [city] = true } }
+	local inZone = { instance = trip.instance, capitals = {} }
+	for other, zone in pairs(ns.CITY_ZONE_MAP_IDS or {}) do
+		inZone.capitals[other] = zone == trip.zone or nil
+	end
+	local from, to, toSquared
+	for _, master in ipairs(FlightMasters()) do
+		local known = routes.IsFlightMasterKnown(master.npcID)
+		local spot = not from
+			and (known or not routes.skipped["flight:" .. master.npcID])
+			and routes.CapitalFlightSpot(master.spawns, inCity, yield)
+		if spot then
+			from = { x = spot.x, y = spot.y, npcID = master.npcID, name = master.name or "" }
+		elseif known then
+			local blob, capital = FlightMasterBlobs(master, trip, yield)[1], nil
+			if not blob then
+				blob, capital = routes.CapitalFlightSpot(master.spawns, inZone, yield)
+			end
+			if blob then
+				local dx, dy = blob.x - place.x, blob.y - place.y
+				local squared = dx * dx + dy * dy
+				if not toSquared or squared < toSquared then
+					to = { x = blob.x, y = blob.y, npcID = master.npcID, name = master.name or "", capital = capital }
+					toSquared = squared
+				end
+			end
+		end
+	end
+	if not (from and to) then
+		return nil
+	end
+	NamePlaces({ to }, trip)
+	to.place = to.capital and routes.CapitalName(to.capital) or placeNames[to.npcID] or to.name
+	return FlightStop(from, to, key, start)
 end
 
 -- What a fly waypoint is called on the Quest Arrow's menu and in chat: "Flight to Camp Taurajo"

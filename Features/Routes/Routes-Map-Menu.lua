@@ -223,20 +223,40 @@ end
 	onOpen runs once it shows and onClose as it closes. The same marker for the same thing, hovered again,
 	keeps the menu as it is. While no map menu is open it waits for the cursor to rest on the marker, or a
 	Left-Click on it (routes.OpenOnRest, Routes-Arrow-Menu-Panel.lua); once one is open, hovering another
-	marker swaps to its menu at once
+	marker swaps to its menu at once. restOnly is for a button or a row whose click is its own: it always waits
+	for the rest, and a Left-Click never opens it
 ]]
-function routes.OpenMapMenu(pin, what, build, onClose, onOpen)
+function routes.OpenMapMenu(pin, what, build, onClose, onOpen, restOnly)
 	if menu:IsShown() and owner == pin and subject == what then
 		lastOver = GetTime()
 		return
 	end
-	if menu:IsShown() then
+	if menu:IsShown() and not restOnly then
 		Open(pin, what, build, onClose, onOpen)
 		return
 	end
 	routes.OpenOnRest(pin, function()
 		Open(pin, what, build, onClose, onOpen)
-	end)
+	end, nil, not restOnly)
+end
+
+--[[
+	A menu to read that says what a button does, on a rest only: title as its header, then getText()'s line. It
+	closes, or never opens, while getText returns nothing
+]]
+function routes.OpenNoteMenu(button, what, title, getText, onClose, onOpen)
+	routes.OpenMapMenu(button, what, function()
+		local text = getText()
+		if not text then
+			return nil
+		end
+		local rows = routes.MapMenuRows()
+		rows:AddLine(title)
+		rows:MakeHeader()
+		local red, green, blue = ns.GetColorRGB("BODY")
+		rows:AddLine(text, red, green, blue, true)
+		return rows.entries
+	end, onClose, onOpen, true)
 end
 
 function routes.CloseMapMenu()

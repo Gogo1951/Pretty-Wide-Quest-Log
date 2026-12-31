@@ -1,10 +1,9 @@
 local _, ns = ...
-local L = ns.L
 
 --[[
 	Every client: the fonts of the add-on's text, set apart by area (ns.FONT_AREAS), each with its own
-	font, size, outline, shadow and Slug settings (profile.fonts, the font sections of the Wide Quest Log
-	panels). An area's text takes a font object of the add-on's own for each of Blizzard's it would use
+	font, size, outline, shadow and Slug settings (profile.fonts, which have no control
+	in Options). An area's text takes a font object of the add-on's own for each of Blizzard's it would use
 	(ns.AreaFont): a copy of Blizzard's with the area's settings on top. Left at their defaults the copy
 	matches Blizzard's but for Slug, which is on by default, so the text follows the game's fonts and any
 	add-on (ElvUI, a font add-on) that changes them; a change to Blizzard's is copied again at once. A
@@ -14,17 +13,12 @@ local L = ns.L
 
 --[[
 	list: the quest list's rows. details: the quest log window's details pane. dialogue: the quest
-	giver and gossip windows' text, while the quest giver window cleanup is on. window: the quest log
+	giver and gossip windows' text, while the quest giver window's styling (giverCleanup) is on. window: the quest log
 	window's own lines, its title, quest count and Turn-In line
 ]]
 ns.FONT_AREAS = { "list", "details", "dialogue", "window" }
 
--- The outline choices, in the dropdown's order. DEFAULT keeps whatever outline Blizzard's font has
-ns.FONT_OUTLINES = { "DEFAULT", "NONE", "OUTLINE", "THICKOUTLINE" }
-
--- How far the Size slider moves an area's text from the game's size, either way, and the smallest it ever draws
-ns.FONT_SIZE_MIN, ns.FONT_SIZE_MAX = -4, 6
-local SMALLEST_SIZE = 6
+local SMALLEST_SIZE = 6 -- Points: the smallest an area's text ever draws
 
 --------------------------------------------------------------------------------
 -- Font Files
@@ -38,9 +32,9 @@ local SharedMedia = LibStub("LibSharedMedia-3.0")
 	Korean, Chinese or Russian client gets fonts with its letters in them
 ]]
 local GAME_FONTS = {
-	{ key = "GAME_STANDARD", global = "STANDARD_TEXT_FONT", nameKey = "FONT_GAME_STANDARD" },
-	{ key = "GAME_NAMES", global = "UNIT_NAME_FONT", nameKey = "FONT_GAME_NAMES" },
-	{ key = "GAME_DAMAGE", global = "DAMAGE_TEXT_FONT", nameKey = "FONT_GAME_DAMAGE" },
+	{ key = "GAME_STANDARD", global = "STANDARD_TEXT_FONT" },
+	{ key = "GAME_NAMES", global = "UNIT_NAME_FONT" },
+	{ key = "GAME_DAMAGE", global = "DAMAGE_TEXT_FONT" },
 }
 
 --[[
@@ -60,29 +54,6 @@ local function FontFile(face)
 	if SharedMedia:IsValid("font", face) then
 		return SharedMedia:Fetch("font", face, true)
 	end
-end
-
---[[
-	The Font dropdown's choices and their order: the game's own first, then SharedMedia's by name. A saved
-	choice SharedMedia no longer has stays listed, so the dropdown never shows blank
-]]
-function ns.FontChoices(saved)
-	local values, sorting = { [""] = L["FONT_GAME_DEFAULT"] }, { "" }
-	for _, font in ipairs(GAME_FONTS) do
-		values[font.key] = L[font.nameKey]
-		sorting[#sorting + 1] = font.key
-	end
-	for _, name in ipairs(SharedMedia:List("font")) do
-		if not values[name] then
-			values[name] = name
-			sorting[#sorting + 1] = name
-		end
-	end
-	if saved and saved ~= "" and not values[saved] then
-		values[saved] = saved
-		sorting[#sorting + 1] = saved
-	end
-	return values, sorting
 end
 
 --------------------------------------------------------------------------------

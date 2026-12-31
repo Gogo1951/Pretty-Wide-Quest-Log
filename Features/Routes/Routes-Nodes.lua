@@ -3,7 +3,7 @@ local _, ns = ...
 --[[
 	Routes: the route's nodes, from Questie's quest log and database. Every objective not yet done becomes
 	a node whose candidates are its blobs (Routes-Blobs.lua), and every done quest's turn-in a node too (a
-	quest not yet done has its turn-in planned ahead, shown only with Plan Ahead). A
+	quest not yet done has its turn-in planned ahead, shown only with All Quests in Zone). A
 	dungeon or raid quest's objectives are left out, as they're inside the instance, but its turn-in is a
 	node like any other's, where the NPC or object is out in the world: one inside the instance is left out
 	too. Routes-Solver.lua orders them; Routes-Stops.lua
@@ -13,7 +13,7 @@ local _, ns = ...
 	(routes.IsInZone), on the player's side of a city's walls (start.city): an objective's spawns or a
 	turn-in elsewhere are left out, whichever zone the quest is filed under, so a quest from another zone
 	with mobs in this one is on the route, and a quest of this zone's whose mobs are all elsewhere isn't.
-	The one exception is a capital step's turn-in in its capital, with Plan Ahead (Routes-Capitals.lua)
+	The one exception is a capital step's turn-in in its capital, with All Quests in Zone (Routes-Capitals.lua)
 ]]
 
 local routes = ns.routes
@@ -77,7 +77,7 @@ local function GatherObjectiveBlobs(objective, start, yield)
 	end
 	local blobs = Cluster(points, yield)
 	-- The spawns themselves too, kept with the blobs, for telling whether the player is among them
-	blobs.spawns = { x = points.x, y = points.y, count = points.count }
+	blobs.spawns = { x = points.x, y = points.y, cave = points.cave, count = points.count }
 	return blobs
 end
 
@@ -130,7 +130,7 @@ end
 
 --[[
 	Its own version outdoors, so a quest whose dungeon tag loads late doesn't keep the blobs from before,
-	and with Plan Ahead, which can find a capital's
+	and with All Quests in Zone, which can find a capital's
 ]]
 local function TurnInBlobs(quest, start, yield, outdoors)
 	local version = routes.PlansZone() and 10 or 0
@@ -196,7 +196,7 @@ local function GatherSourceBlobs(spec, start, yield)
 		end
 	end
 	local blobs = Cluster(points, yield)
-	blobs.spawns = { x = points.x, y = points.y, count = points.count }
+	blobs.spawns = { x = points.x, y = points.y, cave = points.cave, count = points.count }
 	return blobs
 end
 
@@ -249,8 +249,11 @@ end
 	Nodes, start ({ x, y, instance, zone }) and engaged; nil while Questie isn't ready or there's no position.
 	quest and objective are Questie's live tables; requires lists the nodes one must wait on
 ]]
--- side: a city's map, or false for outside its walls, to plan that side of the zone instead of the player's
-function routes.BuildNodes(yield, side)
+--[[
+	side: a city's map, or false for outside its walls, to plan that side of the zone instead of the player's.
+	inZone: with side, a zone to plan instead of the player's (routes.WayBack)
+]]
+function routes.BuildNodes(yield, side, inZone)
 	if not routes.IsQuestieReady() then
 		return nil
 	end
@@ -259,10 +262,10 @@ function routes.BuildNodes(yield, side)
 		return nil
 	end
 	if side ~= nil then
-		city = side or nil
+		city, zone = side or nil, inZone or zone
 	end
 	-- city: the side of a city's walls the route keeps to (Routes-Blobs.lua's AddSpawns), nil outside one
-	-- otherSide: planned only to see whether the zone's other side has anything left (Routes-Planner.lua)
+	-- otherSide: planned only to see what's left on the zone's other side (Routes-Planner.lua) or in another zone
 	local start =
 		{ x = x, y = y, instance = instance, zone = zone, corpse = corpse, city = city, otherSide = side ~= nil }
 	if side == nil then
@@ -359,7 +362,7 @@ function routes.BuildNodes(yield, side)
 				The turn-in: once the quest is done and the party needs none of it, ready now; before then
 				(or while helping), planned ahead, waiting on every one of its objectives' nodes (requires),
 				so the route and the Quest Arrow's Next Objective show it where it falls once they're done.
-				Without Plan Ahead (routes.PlansZone) it's still planned, hidden: the player
+				Without All Quests in Zone (routes.PlansZone) it's still planned, hidden: the player
 				walks back to hand the quest in either way, and a route planned as if they didn't would end
 				out in the fields, sending them to town first for a turn-in that's ready and then back out
 				again. The planner drops hidden ones from what's drawn (Routes-Planner.lua). None ahead for a
@@ -395,7 +398,7 @@ function routes.BuildNodes(yield, side)
 	--[[
 		The party's quests the player doesn't have, their objectives planned as the player's own, and their
 		turn-ins (questID:pt), from Questie's database: ready once nobody needs any of it, else planned ahead
-		of the objectives and hidden without Plan Ahead, as the player's own are. The route
+		of the objectives and hidden without All Quests in Zone, as the player's own are. The route
 		then heads back to town with the party rather than ending out where their last objective is, and the
 		party's follow-ups grow from these (Routes-Chains.lua). None of a dungeon's, and no turn-in ahead
 		while an objective the party still needs has nowhere to go
@@ -456,10 +459,10 @@ function routes.BuildNodes(yield, side)
 	-- An item a quest needs and the player doesn't have, one that ran out too, got first (Routes-Missing-Items.lua)
 	routes.AddMissingItemNodes(nodes, start, yield)
 
-	-- Quests to pick up, nearby with Nearby Pick-Ups or Plan Ahead, across the zone with Plan Ahead (Routes-Pick-Ups.lua)
+	-- Quests to pick up, nearby with Nearby Pick-Ups Too, across the zone with All Quests in Zone (Routes-Pick-Ups.lua)
 	local chainStarts = routes.AddLocalQuestNodes(nodes, start, log, yield)
 
-	-- Quests the zone can finish, planned whole with their follow-ups, with Plan Ahead (Routes-Chains.lua)
+	-- Quests the zone can finish, planned whole with their follow-ups, with All Quests in Zone (Routes-Chains.lua)
 	routes.AddChainNodes(nodes, start, log, chainStarts, yield)
 
 	-- A quest whose item another quest hands out waits on that quest, done first (Routes-Sub-Quests.lua)
@@ -489,7 +492,7 @@ function routes.BuildNodes(yield, side)
 	-- A pick-up only one creature drops waits for the route's trip to kill it (Routes-Chains.lua)
 	routes.WaitForDropperKills(nodes)
 
-	-- Flight paths not yet discovered, with Discover Flight Paths on (Routes-Flights.lua)
+	-- Flight paths not yet discovered, with Undiscovered Flight Paths on (Routes-Flights.lua)
 	routes.AddFlightPathNodes(nodes, start, yield)
 
 	-- Questie's log is a hash, so its order changes; the same quests always make the same route

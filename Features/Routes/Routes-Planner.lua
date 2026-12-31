@@ -81,8 +81,8 @@ local function Yield()
 end
 
 --[[
-	The route as drawn: the solved order without the turn-ins planned but hidden (Plan Ahead
-	off, Routes-Nodes.lua), which still shaped it, so it heads back where the quests are handed in last
+	The route as drawn: the solved order without the turn-ins planned but hidden (without
+	All Quests in Zone, Routes-Nodes.lua), which still shaped it, so it heads back where the quests are handed in last
 ]]
 local function Shown(order)
 	local shown = {}
@@ -106,9 +106,11 @@ end
 	and a bad order stuck until the player had walked far enough to break it
 ]]
 local lastSolve
+local lastWayBack -- The same for the zone a capital's way back leads to (routes.WayBack)
 
 function routes.ForgetLastSolve()
-	lastSolve = nil
+	lastSolve, lastWayBack = nil, nil
+	routes.ForgetLandedFor()
 end
 
 --[[
@@ -190,8 +192,14 @@ local function Plan(keepFirst)
 		or nil
 	start.flights = routes.KnownFlights(start, Yield) -- Flight paths as shortcuts (Routes-Flights.lua)
 	start.skippedFlights = routes.SkippedFlights() -- Fly waypoints the player ignored, walked instead
-	local solved, cost = routes.SolveForFocus(start, nodes, Yield, previous) -- By What to Route's Route Focus (Routes-Focus.lua)
-	if keepFirst then
+	start.hearth = routes.HearthPoint(start) -- The Hearthstone, while it's ready (Routes-Hearth.lua)
+	start.cave = routes.StartCave(start) -- The cave the route sets out from, walked out of by its entrance (Routes-Caves.lua)
+	start.skippedCaves = routes.SkippedCaves() -- Caves the player ignored, walked straight into (Routes-Caves.lua)
+	local solved, cost = routes.SolveForFocus(start, nodes, Yield, previous) -- By routeFocus (Routes-Focus.lua)
+	local landed = routes.KeepLandedFor(start, engaged, solved, Yield) -- Never a second flight on landing (Routes-Flights.lua)
+	if landed ~= solved then
+		solved = landed
+	elseif keepFirst then
 		solved = KeepFirst(start, engaged, solved, cost)
 	end
 	local snapshot = ns.routesSolver.Snapshot(solved)
@@ -199,7 +207,12 @@ local function Plan(keepFirst)
 	local order = Shown(solved)
 	routes.BringTurnInsForward(order, start)
 	-- No gate waypoints (routes.AddCityExitStops): spawns keep to the player's side of city walls (Routes-Blobs.lua's AddSpawns)
-	local stops = routes.AddFlightStops(routes.MakeStops(order, start), start)
+	local stops = routes.AddFlightStops(routes.AddHearthStop(routes.MakeStops(order, start), start), start)
+	stops = routes.AddCaveStops(stops, start) -- Routes-Caves.lua
+	if #stops == 0 then
+		-- Nothing left in a capital: back to the zone the player came from (Routes-Capitals.lua)
+		stops[1], lastWayBack = routes.WayBack(start, Yield, lastWayBack)
+	end
 	local elsewhere = #stops == 0 and LeftOtherSide(start)
 	return stops, start, nodes, engaged, routes.BuildCamps(Yield), snapshot, elsewhere
 end
@@ -231,9 +244,14 @@ local function HasTurnInLeft(stops)
 	return false
 end
 
+-- Nothing left to do where the player is: an empty route, or one with only the way back from a capital
+local function IsDoneHere(stops)
+	return #stops == 0 or stops[1].wayBack == true
+end
+
 local function HoldEmpty(stops, start)
 	local drawn = routes.start
-	local hold = #stops == 0
+	local hold = IsDoneHere(stops)
 		and not heldEmpty
 		and GetTime() - questLogChangedAt <= EMPTY_HOLD
 		and drawn ~= nil
@@ -281,7 +299,7 @@ planner:SetScript("OnUpdate", function(self, elapsed)
 		local zone = start and start.zone
 		-- Still routing the zone while its other side of a city's walls has work left (LeftOtherSide)
 		local finished = #stops == 0 and not elsewhere and zone ~= nil and zone == routedZone
-		routedZone = (#stops > 0 or elsewhere) and zone or nil
+		routedZone = (not IsDoneHere(stops) or elsewhere) and zone or nil
 		-- Together, so the watcher never compares a new plan's pins with the old plan's nodes
 		routes.stops, routes.start, routes.nodes, routes.engaged = stops, start, nodes, engaged
 		routes.camps = camps
@@ -414,7 +432,7 @@ local function OnNewArea()
 	routes.CancelPlan()
 	routes.ResetHeading(true) -- Routes-Heading.lua
 	routes.start = nil
-	lastSolve = nil
+	lastSolve, lastWayBack = nil, nil
 	checkElapsed = CHECK_INTERVAL
 	sincePlan = REPLAN_INTERVAL
 end
@@ -434,9 +452,11 @@ local function SetOnTaxi(now)
 	end
 	if now then
 		routes.ResetHeading(true)
+		routes.ForgetLandedFor()
 		job, replanQueued, keepFirstNext = nil, nil, nil
 		planner:Hide()
 	else
+		routes.NoteLandedFor() -- Before the new plan replaces the route that sent the player here
 		OnNewArea()
 	end
 	Notify()
@@ -531,7 +551,7 @@ end
 --[[
 	Every CHECK_INTERVAL: plans again when what's in the log has changed in a way that moves the route (a
 	quest picked up, dropped or done, an objective done, Questie having placed an objective's spawns) and
-	settled, when the player has walked into or out of one of the route's blobs (routes.PinEngaged), when
+	settled, when the player has walked into or out of one of the route's blobs (routes.PinEngaged) or a cave, when
 	the player's heading changes (routes.NoteHeading), and every REPLAN_INTERVAL when the player has moved
 	far from where the route was planned. Every frame, whether the player is on a flight path, which no
 	event says reliably (PLAYER_CONTROL_LOST comes before UnitOnTaxi turns true, and for fears and stuns
@@ -581,7 +601,7 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
 	local changed = signature ~= routes.signature
 	local settled = changed and signature == settling and GetTime() >= groupSettleUntil
 	settling = changed and signature or nil
-	if settled or walkedIn or headed then
+	if settled or walkedIn or headed or routes.HasChangedCave() then
 		sincePlan, settling = 0, nil
 		routes.RequestPlan()
 	elseif sincePlan >= REPLAN_INTERVAL and PlayerMovedFar() then

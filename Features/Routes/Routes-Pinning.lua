@@ -66,8 +66,9 @@ end
 	Whether the player is in an objective's area: within routes.AREA_REACH of any of its spawns, and,
 	once in, until routes.AREA_GRACE further. Its spawns, not the blobs the route picks between, so mobs
 	spread over a whole zone count wherever the player meets them, with no gaps between blobs. An
-	objective of one spawn, a chest or an NPC, is a place, not an area. The route and the Quest Arrow
-	both ask this
+	objective of one spawn, a chest or an NPC, is a place, not an area. Spawns in a cave count only from
+	inside it, and those in the open only from outside (routes.CaveTest), so the player on the hill above
+	isn't in the area below. The route and the Quest Arrow both ask this
 ]]
 function routes.InArea(node, x, y, wasIn)
 	local spawns = node.spawns
@@ -76,10 +77,10 @@ function routes.InArea(node, x, y, wasIn)
 	end
 	local reach = routes.AREA_REACH + (wasIn and routes.AREA_GRACE or 0)
 	local reachSquared = reach * reach
-	local xs, ys = spawns.x, spawns.y
+	local xs, ys, isReachable = spawns.x, spawns.y, routes.CaveTest(spawns)
 	for i = 1, spawns.count do
 		local dx, dy = xs[i] - x, ys[i] - y
-		if dx * dx + dy * dy <= reachSquared then
+		if dx * dx + dy * dy <= reachSquared and (not isReachable or isReachable(i)) then
 			return true
 		end
 	end
@@ -92,21 +93,24 @@ end
 	routes.AREA_GRACE past its edge. An area's blob is a circle round its spawns' middle, often well past
 	the spawns themselves, so for an area only routes.InArea's measure from the spawns counts, as the
 	Quest Arrow's does. An objective whose count went up in the last WORKING_WINDOW counts within
-	WORKING_REACH: the player is working on it, even walking between its spread-out spawns. Any node
-	counts, but a turn-in planned ahead, which waits on its objectives and IsPinnable turns down
+	WORKING_REACH: the player is working on it, even walking between its spread-out spawns. A place in a cave
+	counts only from inside it. Any node counts, but a turn-in planned ahead, which waits on its objectives
+	and IsPinnable turns down
 ]]
 local function EngagedBlob(node, x, y, wasEngaged)
 	local inArea = routes.InArea(node, x, y, wasEngaged)
 	local isArea = node.spawns and node.spawns.count > 1
 	local margin = not isArea and (wasEngaged and routes.AREA_GRACE or 0) or nil
-	if IsWorkingOn(node) then
+	local working = IsWorkingOn(node)
+	if working then
 		margin = math.max(margin or 0, WORKING_REACH)
 	end
 	local best, bestDistance
 	for _, blob in ipairs(node.blobs or {}) do
 		local dx, dy = blob.x - x, blob.y - y
 		local distance = math.sqrt(dx * dx + dy * dy)
-		local within = inArea or (margin and distance <= blob.radius + margin)
+		local within = inArea
+			or (margin and distance <= blob.radius + margin and (working or routes.IsPlayerSide(blob)))
 		if within and (not bestDistance or distance < bestDistance) then
 			best, bestDistance = blob, distance
 		end
@@ -149,13 +153,13 @@ end
 -- What goes first
 --------------------------------------------------------------------------------
 
--- The tasks at the last plan's first waypoint with anything left
+-- The tasks at the last plan's first waypoint with anything left, past a cave's entrance, which is only the way there
 local function DestinationKeys()
 	local keys = {}
 	for _, stop in ipairs(routes.stops or {}) do
 		local any = false
 		for _, task in ipairs(stop.tasks) do
-			if task.key and routes.IsTaskLeft(task) then
+			if task.key and not task.cave and routes.IsTaskLeft(task) then
 				keys[task.key] = true
 				any = true
 			end
@@ -384,13 +388,14 @@ end
 	The nodes at the waypoint the last plan sent the player to, for a plan made only because the player
 	moved on (Routes-Planner.lua), so it can keep them first: walking toward the waypoint mustn't swap it
 	for another. Nothing where something else goes first already (the player's pick, a camp being worked, a
-	timed or escort quest) or a node there now waits on another
+	timed or escort quest) or a node there now waits on another. With keys, a set of node keys, those nodes
+	instead: the waypoint the player was flown to (routes.KeepLandedFor)
 ]]
-function routes.KeepFirstNodes(nodes, start, engaged)
+function routes.KeepFirstNodes(nodes, start, engaged, keys)
 	if start.heading or next(engaged or {}) or IsHurrying(nodes) then
 		return nil
 	end
-	local destination = DestinationKeys()
+	local destination = keys or DestinationKeys()
 	local keep = {}
 	for _, node in ipairs(nodes) do
 		if destination[node.key] and not node.hidden then
@@ -415,9 +420,9 @@ end
 -- Turning in on the way
 --------------------------------------------------------------------------------
 
+-- A walk's yards, through the entrances of any caves on the way, as the plan just solved weighed them
 local function Yards(a, b)
-	local dx, dy = a.x - b.x, a.y - b.y
-	return math.sqrt(dx * dx + dy * dy)
+	return (ns.routesSolver.WalkYards(a, b))
 end
 
 local function Point(node)
@@ -454,7 +459,7 @@ end
 	more. So between camps, with the next one far off, a turn-in close by goes first; but in the middle of
 	a camp, with more to do a few steps on, it waits until the camp is done, rather than sending the player
 	out to the NPC and back. Further off, it stays where the route has it, last with the quests handed in
-	at the same place
+	at the same place. Never between two places in one cave, however near its entrance
 ]]
 function routes.BringTurnInsForward(order, start)
 	if IsHurrying(order) then
@@ -480,8 +485,9 @@ function routes.BringTurnInsForward(order, start)
 		for at = first, from - 1 do
 			local previous = at == 1 and start or Point(order[at - 1])
 			local choice, yards = NearestCandidate(turnIn, previous)
-			if yards <= TURN_IN_REACH then
-				local nextPoint = Point(order[at])
+			local nextPoint = Point(order[at])
+			local leaves = ns.routesSolver.LeavesCave(previous, turnIn.candidates[choice], nextPoint)
+			if yards <= TURN_IN_REACH and not leaves then
 				local leg = Yards(previous, nextPoint)
 				local detour = yards + Yards(turnIn.candidates[choice], nextPoint) - leg
 				if detour <= math.max(TURN_IN_SLACK, leg) then

@@ -33,7 +33,7 @@ local function Toggle()
 	if routes.IsMapShownOn(mapID) then
 		routes.SetSetting(SwitchKey(), false)
 	else
-		-- A continent's map needs the Waypoint Markers on as well as its own switch
+		-- A continent's map needs Quest Route (showMap) on as well as its own switch
 		if not routes.Settings().showMap then
 			routes.SetSetting("showMap", true)
 		end

@@ -177,7 +177,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The Quest Log switch decides, as the saved settings load, whether the wide quest log runs this
+	The Wide Quest Log switch decides, as the saved settings load, whether the wide quest log runs this
 	session; a change takes effect at the next /reload. On every client the quest log is a window of its
 	own that stays closed with the switch off (Forever-Quest-Log.lua), so its pieces, and the parts the map
 	files hand here, build at once as their files load; only the takeover of the quest log key waits
@@ -288,6 +288,76 @@ local function PruneOtherClientCharacters()
 	end
 end
 
+-- MIGRATION (remove after 2027-01-30): saved values of settings the options panels no longer have
+local CUT_PROFILE_KEYS = {
+	"giverCleanup",
+	"giverLevels",
+	"markBestReward",
+	"shareInterval",
+	"shareWhispers",
+	"zoneShareOfferSound",
+	"dungeonMissed",
+	"zoneGap",
+	"showQuestLevels",
+	"markUntracked",
+	"zoneSort",
+	"currentZoneFirst",
+	"questSort",
+	"completedFirst",
+	"closeInCombat",
+	"sleekBorders",
+	"showObjectiveAreas",
+	"showZoneInfo",
+	"fonts",
+}
+local CUT_ROUTES_KEYS = {
+	"hideQuestieIcons",
+	"markerScale",
+	"wideMarkerScale",
+	"minimapMarkerScale",
+	"showLine",
+	"lineSpeed",
+	"lineOpacity",
+	"arrowScale",
+	"lockArrow",
+	"questsListed",
+	"localQuestRange",
+	"routeFocus",
+	"hideInRaids",
+	"hideInInstances",
+}
+local CUT_GLOBAL_KEYS = { "scale", "mapScale" }
+
+---@param saved any
+---@param keys string[]
+---@return nil
+local function DropKeys(saved, keys)
+	if type(saved) ~= "table" then
+		return
+	end
+	for _, key in ipairs(keys) do
+		saved[key] = nil
+	end
+end
+
+--[[
+	MIGRATION (remove after 2027-01-30): a setting with no control left goes back to its default in every
+	profile, as nobody could change it back. It works on the saved table before anything reads a section:
+	AceDB fills in a section's defaults on its first read, and a key dropped after that would stay nil
+]]
+---@return nil
+local function DropCutSettings()
+	local sv = ns.db.sv
+	if type(sv) ~= "table" then
+		return
+	end
+	for _, profile in pairs(type(sv.profiles) == "table" and sv.profiles or {}) do
+		DropKeys(profile, CUT_PROFILE_KEYS)
+		DropKeys(type(profile) == "table" and profile.routes, CUT_ROUTES_KEYS)
+	end
+	DropKeys(sv.global, CUT_GLOBAL_KEYS)
+end
+
 function ns:OnAddonLoaded(name)
 	if name ~= ADDON_NAME then
 		return
@@ -295,6 +365,7 @@ function ns:OnAddonLoaded(name)
 
 	ns.db = LibStub("AceDB-3.0"):New(ns.SAVED_VARIABLES_NAME, ns.DATABASE_DEFAULTS, true)
 	PruneOtherClientCharacters()
+	DropCutSettings() -- MIGRATION (remove after 2027-01-30)
 	-- The fonts made as the files loaded take the saved font settings before anything is laid out
 	ns.SyncFonts()
 	for _, message in ipairs({ "OnProfileChanged", "OnProfileReset", "OnProfileCopied" }) do

@@ -9,7 +9,7 @@ end
 
 L["ADDON_TITLE"] = "Pretty Wide Quest Log"
 L["ADDON_SHORT_NAME"] = "PWQL"
--- TRANSLATORS: joins the items of a list, such as quest links, party members' names, or the QUEST_LEVEL_LEGEND_ENTRY pairs
+-- TRANSLATORS: joins the items of a list, such as quest links or party members' names
 L["LIST_SEPARATOR"] = ", "
 L["CHAT_LOADED"] =
 	"Версия %s. Параметры (в том числе возможность отключить это сообщение) находятся в разделе Настройки > Модификации > Pretty Wide Quest Log. Нравится этот аддон? Расскажите о нём другу, добавьте его в избранное на CurseForge или поставьте ему Star на GitHub. (="
@@ -36,239 +36,98 @@ L["ENABLE_WELCOME_MESSAGE"] = "Включить приветственное с�
 L["ENABLE_WELCOME_MESSAGE_DESCRIPTION"] =
 	"Показывает приветственное сообщение Pretty Wide Quest Log при входе в игру."
 L["OPTIONS_FEATURES_HEADER"] = "Функции"
-L["ENABLE_WIDE_QUEST_LOG"] = "Включить широкий журнал заданий"
-L["FEATURE_QUEST_LOG_DESCRIPTION"] =
+L["WIDE_QUEST_LOG"] = "Широкий журнал заданий"
+L["FEATURE_WIDE_QUEST_LOG_DESCRIPTION"] =
 	"Заменяет журнал заданий Blizzard широким, с картой рядом. Вступает в силу после перезагрузки интерфейса."
-L["ENABLE_QUALITY_OF_LIFE"] = "Включить обмен заданиями в группе"
-L["FEATURE_QUALITY_OF_LIFE_SUMMARY"] =
-	'Помогает группе получить ваши задания. Передаёт то, что вы берёте, шепчет тем, до кого передача не дошла, подсказывает, что нужно новым участникам группы, а также объявляет и передаёт задания подземелий. Кнопка "Поделиться заданиями" у зоны в журнале заданий работает и при выключенном параметре.'
+L["SHOW_EXPAND_ALL"] = "Показывать кнопку, чтобы развернуть и свернуть все"
+L["SHOW_EXPAND_ALL_DESCRIPTION"] =
+	"Добавляет рядом с полем поиска в журнале заданий кнопку, которая разворачивает или сворачивает сразу все зоны."
+-- TRANSLATORS: the button SHOW_EXPAND_ALL adds to the quest log; opens every zone in the quest list, or closes them all
+L["QUEST_LOG_EXPAND_ALL"] = "Развернуть все"
+L["QUEST_LOG_COLLAPSE_ALL"] = "Свернуть все"
+-- TRANSLATORS: a switch on the main page
+L["QUEST_ROUTE"] = "Маршрут заданий"
+L["QUEST_ARROW"] = "Стрелка заданий"
+-- TRANSLATORS: a switch on the main page, and the name of its own page
+L["AUTOMATION"] = "Автоматизация"
+L["FEATURE_AUTOMATION_DESCRIPTION"] =
+	'Принимает задания, сдаёт их и выбирает награды за вас, как настроено на странице "Автоматизация". Если выключено, каждый щелчок за вами.'
+-- TRANSLATORS: a switch on the main page, and the name of its own page
+L["GROUP_QUESTING"] = "Задания в группе"
+L["FEATURE_GROUP_QUESTING_DESCRIPTION"] =
+	'Передача, объявление и совместное выполнение заданий, как настроено на странице "Задания в группе".'
+-- TRANSLATORS: the page's name in the list of pages; TAB_QUESTS_TITLE is the title at its top
+L["TAB_QUESTS"] = "Задания"
+L["TAB_QUESTS_TITLE"] = "Задания, которые можно взять"
+L["QUEST_LEVELS_HEADER"] = "Уровни заданий"
+-- TRANSLATORS: the first %d is your level, then the lowest and the highest quest level that show
+L["QUEST_LEVELS_RANGE"] = "На уровне %d это задания с уровня %d по %d."
+L["YOUR_ROUTE_HEADER"] = "Ваш маршрут"
+L["TAB_MAPS"] = "Карты"
+L["ZONE_MAP_HEADER"] = "Карта зоны"
+L["OTHER_MAPS_HEADER"] = "Другие карты"
+L["TAB_AUTOMATION_DESCRIPTION"] = "Что аддон нажимает за вас."
+L["ENABLE_AUTOMATION"] = "Включить автоматизацию"
+L["ENABLE_AUTOMATION_DESCRIPTION"] =
+	"Если выключено, каждый щелчок за вами. Выбранное ниже сохраняется."
+L["AUTOMATION_HOLD_SHIFT"] =
+	"Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
+L["TAB_GROUP_QUESTING_DESCRIPTION"] = "Задания вместе с друзьями."
+L["ENABLE_GROUP_QUESTING"] = "Включить задания в группе"
+L["ENABLE_GROUP_QUESTING_DESCRIPTION"] =
+	"Включает или выключает всё на этой странице."
 L["QUEST_TOOLTIPS"] = "Подсказки заданий"
-L["ENABLE_QUEST_TOOLTIPS"] = "Включить Подсказки заданий"
 L["FEATURE_QUEST_TOOLTIPS_DESCRIPTION"] =
 	"Выстраивает строки заданий, которые Questie добавляет в подсказки существ, объектов, предметов и значков на карте, так же, как Стрелка заданий показывает путевую точку, с прогрессом группы под каждой целью. Выключите, чтобы видеть строки самого Questie."
-L["ENABLE_WAYPOINT_MARKERS"] = "Включить Карты и цели"
-L["FEATURE_WAYPOINT_MARKERS_DESCRIPTION"] =
-	"Собирает значки заданий для каждой цели на карте зоны в одну метку, путевую точку, там, где больше всего её существ или предметов, и ставит по метке на каждое место сдачи. Наведите курсор на метку, чтобы увидеть значки, которые она заменяет."
-L["ENABLE_QUEST_ROUTE"] = "Включить Маршрут заданий"
+-- TRANSLATORS: Maps is the page named TAB_MAPS
 L["FEATURE_QUEST_ROUTE_DESCRIPTION"] =
-	"Прокладывает на карте зоны маршрут через ваши метки путевых точек в том порядке, в каком их стоит выполнять, в виде бегущих точек от вас к каждой метке по очереди. Нужны Карты и цели."
-L["ENABLE_QUEST_ARROW"] = "Включить Стрелку заданий"
+	'Одна метка на каждую цель, а вместе они соединены в маршрут в том порядке, в каком их выполнять. Где он показывается, выбирается на странице "Карты".'
 L["FEATURE_QUEST_ARROW_DESCRIPTION"] =
 	"Показывает на экране стрелку, Стрелку заданий, которая указывает на следующую путевую точку маршрута, с заданиями и целями, которые там нужно выполнить. По умолчанию она скрывается в рейдовых группах и подземельях."
-L["FEATURE_QUEST_LOG_RELOAD_PENDING"] =
-	"Параметр Включить широкий журнал заданий вступит в силу после перезагрузки интерфейса, которую предложат при закрытии окна настроек."
 L["RELOAD_PROMPT"] =
 	"Pretty Wide Quest Log сменит журнал заданий после перезагрузки интерфейса. Перезагрузить сейчас?"
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Назначение клавиш"
 L["OPTIONS_KEY_SET"] = "Назначить клавишу"
 L["OPTIONS_KEY_SET_DESCRIPTION"] =
 	"Открывает окно назначения клавиш игры, где у Pretty Wide Quest Log есть свой раздел."
-L["OPTIONS_KEY_BINDING_USE_QUEST_ITEM_DESCRIPTION"] =
-	'Использует предмет с первой кнопки "Использовать предмет" у Стрелки заданий, как при щелчке по ней, в том числе в бою.'
-L["OPTIONS_COMMANDS_HEADER"] = "/Команды"
-L["OPTIONS_COMMAND"] = "/pwql"
-L["OPTIONS_COMMAND_DESCRIPTION"] = "Открывает окно настроек этого аддона."
 
 --------------------------------------------------------------------------------
--- Options: Wide Quest Log Panels
+-- Options: Automation Panel
 --------------------------------------------------------------------------------
 
-L["TAB_WIDE_QUEST_LOG"] = "Широкий журнал заданий"
-L["TAB_QUEST_LOG_DESCRIPTION"] =
-	"Заменяет журнал заданий Blizzard широким. Задания сгруппированы по зонам, а рядом видны подробности выбранного задания и его карта."
-L["QUEST_LOG_SORTING_HEADER"] = "Сортировка"
-L["QUEST_LOG_SORTING_DESCRIPTION"] = "Выберите порядок зон и заданий в них."
-L["QUEST_LOG_ROWS_HEADER"] = "Строки заданий"
-L["QUEST_LOG_ROWS_DESCRIPTION"] = "Выберите, что показывать в каждой строке."
-L["TAB_WINDOW_MAP"] = "Окно и карта"
-L["QUEST_LOG_WINDOW_MAP_DESCRIPTION"] =
-	"Подгоните размер окна и карты под свой экран и выберите их поведение."
-L["ZONE_ORDER"] = "Порядок зон"
-L["ZONE_ORDER_DESCRIPTION"] = "Меняет порядок зон в списке заданий."
-L["SORT_AVERAGE_LEVEL_HIGHEST_DEFAULT"] =
-	"Средний уровень, сначала высокий (по умолчанию)"
-L["SORT_AVERAGE_LEVEL_LOWEST"] = "Средний уровень, сначала низкий"
-L["SORT_ALPHABETICAL"] = "По алфавиту"
-L["CURRENT_ZONE_FIRST"] = "Показывать текущую зону первой"
-L["CURRENT_ZONE_FIRST_DESCRIPTION"] =
-	"Ставит зону, в которой вы находитесь, в начало списка при любом порядке зон."
-L["ZONE_GAP"] = "Добавлять отступ над названиями зон"
-L["ZONE_GAP_DESCRIPTION"] =
-	"Добавляет небольшой отступ над каждым названием зоны. Удобно, если ваши задания разбросаны по многим зонам."
-L["QUEST_ORDER"] = "Порядок заданий"
-L["QUEST_ORDER_DESCRIPTION"] = "Меняет порядок заданий внутри каждой зоны."
-L["SORT_LEVEL_HIGHEST_DEFAULT"] = "Уровень, сначала высокий (по умолчанию)"
-L["SORT_LEVEL_LOWEST"] = "Уровень, сначала низкий"
-L["COMPLETED_FIRST"] = "Показывать выполненные задания первыми"
-L["COMPLETED_FIRST_DESCRIPTION"] =
-	"Поднимает задания, которые можно сдать, в начало их зоны."
-L["SHOW_QUEST_LEVELS"] = "Показывать уровни заданий"
--- TRANSLATORS: %s is the level tag for a level 40 dungeon quest, such as [40D], built from QUEST_SUFFIX_DUNGEON
-L["SHOW_QUEST_LEVELS_DESCRIPTION"] =
-	"Ставит уровень и тип каждого задания перед его названием в списке, например %s для задания 40-го уровня в подземелье."
-L["MARK_UNTRACKED"] = "Отмечать неотслеживаемые задания"
--- TRANSLATORS: each %s is an icon that follows the word it pictures
-L["MARK_UNTRACKED_DESCRIPTION"] =
-	"Отслеживаемые задания теряют галочку %s, а неотслеживаемые вместо этого получают глаз %s. Удобно, если вы отслеживаете почти всё."
-L["CLOSE_IN_COMBAT"] = "Закрывать при начале боя"
-L["CLOSE_IN_COMBAT_DESCRIPTION"] =
-	"Закрывает журнал заданий, когда начинается бой, чтобы он никогда не загораживал происходящее."
-L["SLEEK_BORDERS"] = "Тонкие чёрные рамки"
-L["SLEEK_BORDERS_DESCRIPTION"] =
-	"Делает рамки журнала заданий тонкими и чёрными, а фон ровным и тёмным, под интерфейс, оформленный с помощью Leatrix или похожих аддонов."
-L["SHOW_OBJECTIVE_AREAS"] = "Показывать области целей"
-L["SHOW_OBJECTIVE_AREAS_DESCRIPTION"] =
-	"Выделяет цветом на карте рядом с журналом заданий места, где находятся противники и объекты каждой цели, с одним значком на область вместо значка на каждой точке появления."
-L["NEEDS_QUESTIE_HINT"] = "Включите Questie, чтобы пользоваться этим."
-L["SHOW_ZONE_INFO"] = "Показывать сведения о зоне"
-L["SHOW_ZONE_INFO_DESCRIPTION"] =
-	"Перечисляет под картой задания из других зон, которые можно взять для показанной зоны, и предметы, которые просят задания этой зоны."
-L["WINDOW_SCALE"] = "Масштаб журнала заданий"
-L["WINDOW_SCALE_DESCRIPTION"] =
-	"Увеличивает или уменьшает журнал заданий. Карта рядом с ним меняет размер вместе с ним."
-L["MAP_SCALE"] = "Масштаб карты"
-L["MAP_SCALE_DESCRIPTION"] =
-	"Увеличивает или уменьшает карту рядом с журналом заданий, в дополнение к масштабу журнала заданий."
-L["RESET_WINDOW"] = "Сбросить окно"
-L["RESET_WINDOW_MOVE_DESCRIPTION"] =
-	"Возвращает высоту и масштаб журнала заданий, а также масштаб карты к значениям по умолчанию и перемещает окно на начальное место."
-L["RESET_WINDOW_MOVE_CONFIRM"] =
-	"Сбросить высоту и масштаб журнала заданий, масштаб карты и положение окна на экране?"
-L["HANDY_CLICKS_HEADER"] = "Полезные щелчки"
-L["HANDY_CLICK_TRACK"] = "Shift + левый щелчок по заданию"
-L["HANDY_CLICK_TRACK_DESCRIPTION"] = "Отслеживать его или снять отслеживание."
-L["HANDY_CLICK_MENU"] = "Правый щелчок по заданию"
-L["HANDY_CLICK_MENU_DESCRIPTION"] = "Отслеживать, поделиться или отказаться."
-L["HANDY_CLICK_ID"] = "Левый щелчок по ID задания"
-L["HANDY_CLICK_ID_DESCRIPTION"] = "Получить ссылку на Wowhead."
-L["QUEST_LOG_SUB_PANELS_DESCRIPTION"] =
-	'Его параметры находятся на страницах под этой. Ищите страницы "Список заданий", "Подробности задания", "Окно и карта" и "Диалог с НИП".'
-L["NEEDS_WIDE_QUEST_LOG"] =
-	"Широкий журнал заданий выключен, поэтому эти параметры не используются. Его переключатель находится на странице Широкий журнал заданий."
-L["TAB_QUEST_LIST"] = "Список заданий"
-L["TAB_QUEST_LIST_DESCRIPTION"] =
-	"Ваши задания, сгруппированные по зонам, в левой части журнала заданий."
-L["TAB_QUEST_DETAILS"] = "Подробности задания"
-L["TAB_QUEST_DETAILS_DESCRIPTION"] =
-	"Подробности выбранного задания на пергаменте рядом со списком заданий."
-
---------------------------------------------------------------------------------
--- Options: NPC Dialogue Panel
---------------------------------------------------------------------------------
-
-L["TAB_NPC_DIALOGUE"] = "Диалог с НИП"
-L["TAB_NPC_DIALOGUE_DESCRIPTION"] =
-	"Окно заданий и окно диалога, которые открывает НИП, когда вы с ним говорите. Эти параметры работают и с широким журналом заданий, и без него."
-L["QUEST_GIVERS_HEADER"] = "НИП с заданиями"
-L["QUEST_GIVERS_DESCRIPTION"] =
-	"Окно, которое открывает НИП, где вы берёте и сдаёте задания."
-L["GIVER_CLEANUP"] = "Улучшенное окно заданий НИП"
-L["GIVER_CLEANUP_DESCRIPTION"] =
-	"Оформляет текст окна заданий НИП так же, как в журнале заданий, с теми же заголовками и межстрочным интервалом, и показывает под заданием его ID со ссылкой на Wowhead."
--- TRANSLATORS: %s is a level tag such as [40D], as in SHOW_QUEST_LEVELS_DESCRIPTION
-L["GIVER_LEVELS_DESCRIPTION"] =
-	"Добавляет метки уровня из журнала заданий, например %s, в список заданий НИП."
 L["PICK_BEST_REWARD"] = "Выбирать лучшую награду"
 L["PICK_BEST_REWARD_DESCRIPTION"] =
-	"При сдаче задания с выбором награды выбирает одну ещё до вашего щелчка. Берётся первая, которую Pawn считает улучшением, а если такой нет, та, что продаётся дороже всех. Щёлкните другую, чтобы взять её."
-L["MARK_BEST_REWARD"] = "Отмечать самую ценную награду"
-L["MARK_BEST_REWARD_DESCRIPTION"] =
-	"Ставит золотую монету на награду, которая продаётся дороже всех, у НИП и в журнале заданий."
-L["AUTO_ACCEPT"] = "Принимать задания автоматически"
+	"Выбирает улучшение по мнению Pawn, если вы им пользуетесь, а иначе награду, которая продаётся дороже всех. Щёлкните другую, чтобы взять её."
+L["AUTO_ACCEPT"] = "Принимать задания"
+-- TRANSLATORS: Quests is the page named TAB_QUESTS
 L["AUTO_ACCEPT_DESCRIPTION"] =
-	"Принимает задания, за которыми вас отправили бы параметры маршрута заданий. Задания сопровождения, подземелий и другие, не входящие в эти параметры, по-прежнему ждут вас. Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
-L["AUTO_TURN_IN"] = "Сдавать задания автоматически"
+	'Принимает задания тех уровней и типов, которые вы выбрали на странице "Задания". Остальные ждут вас.'
+L["AUTO_TURN_IN"] = "Сдавать задания"
 L["AUTO_TURN_IN_DESCRIPTION"] =
-	"Сдаёт выполненные задания. Сдача с выбором награды ждёт, пока вы её выберете. Сдача, за которую нужно заплатить золотом, тоже ждёт вас. Чтобы сделать это самому, удерживайте Shift во время разговора с НИП."
-L["FONT_DIALOGUE_NEEDS_CLEANUP"] =
-	'Шрифт входит в параметр "Улучшенное окно заданий НИП", поэтому тот должен быть включён.'
+	"Сдаёт выполненные задания. Те, где есть выбор награды или нужно заплатить золотом, ждут вас."
 
 --------------------------------------------------------------------------------
--- Options: Font Sections
+-- Options: Group Questing Panel
 --------------------------------------------------------------------------------
 
-L["FONT_HEADER"] = "Шрифт"
-L["FONT_LIST_DESCRIPTION"] = "Шрифт названий зон и заданий в списке заданий."
-L["FONT_DETAILS_DESCRIPTION"] =
-	"Шрифт подробностей задания для названия, заголовков и текста задания."
-L["FONT_DIALOGUE_DESCRIPTION"] =
-	"Шрифт окна заданий НИП и окна диалога для названия, заголовков и текста задания."
-L["FONT_WINDOW_DESCRIPTION"] =
-	'Шрифт заголовка окна, счётчика заданий и строки "Сдача".'
-L["FONT_FACE"] = "Гарнитура"
-L["FONT_FACE_DESCRIPTION"] =
-	'Гарнитура. Вариант "Как в игре" следует шрифту игры и любому аддону, который его меняет. Шрифты, добавленные через SharedMedia, тоже есть в списке.'
--- TRANSLATORS: the first choice of both the Typeface (FONT_FACE) and Outline (FONT_OUTLINE) dropdowns
-L["FONT_GAME_DEFAULT"] = "Как в игре"
-L["FONT_GAME_STANDARD"] = "Обычный текст"
-L["FONT_GAME_NAMES"] = "Имена персонажей"
-L["FONT_GAME_DAMAGE"] = "Числа урона"
-L["FONT_SIZE"] = "Размер"
-L["FONT_SIZE_DESCRIPTION"] =
-	"Увеличивает или уменьшает текст на заданное число пунктов относительно размера в игре. 0 оставляет размер как в игре."
-L["FONT_OUTLINE"] = "Контур"
-L["FONT_OUTLINE_DESCRIPTION"] =
-	'Чёрный контур вокруг каждой буквы. Вариант "Как в игре" сохраняет контур, который есть у шрифта игры, а "Нет" убирает его.'
-L["FONT_OUTLINE_NONE"] = "Нет"
-L["FONT_OUTLINE_THIN"] = "Тонкий"
-L["FONT_OUTLINE_THICK"] = "Толстый"
-L["FONT_SHADOW"] = "Тень текста"
-L["FONT_SHADOW_DESCRIPTION"] =
-	"Сохраняет тень за текстом, которая есть у шрифта игры. Выключите, чтобы убрать тень. Это помогает, если шрифт выглядит размытым или смазанным."
-L["FONT_SLUG"] = "Более чёткий текст (Slug)"
-L["FONT_SLUG_DESCRIPTION"] =
-	"Рисует текст новым движком отрисовки Slug от Blizzard, чтобы буквы были чётче при любом размере. Slug не умеет рисовать толстый контур и тень, поэтому текст с любым из них рисуется обычным способом."
-L["FONT_RESET"] = "Сбросить шрифт"
-L["FONT_RESET_CONFIRM"] =
-	"Вернуть начертание, размер, контур, тень и Slug этого шрифта к значениям по умолчанию?"
-L["FONT_RESET_DESCRIPTION"] =
-	"Возвращает параметры этого шрифта к значениям по умолчанию."
-
---------------------------------------------------------------------------------
--- Options: Party Quest Sharing Panel
---------------------------------------------------------------------------------
-
-L["TAB_QUALITY_OF_LIFE"] = "Обмен заданиями в группе"
-L["TAB_QUALITY_OF_LIFE_DESCRIPTION"] =
-	"Помогает группе получить ваши задания, и в открытом мире, и в подземельях."
-L["QUEST_SHARING_HEADER"] = "Передача заданий"
-L["QUEST_SHARING_INTRO"] =
-	'Кнопка "Поделиться заданиями" у названия зоны в журнале заданий по очереди предлагает группе её задания.'
-L["ZONE_SHARE_NEEDS_WIDE_LOG"] =
-	'Для кнопки "Поделиться заданиями" у названия зоны нужен Широкий журнал заданий. Передача заданий подземелья работает и без него.'
-L["SHARE_INTERVAL"] = "Секунд между передачами"
-L["SHARE_INTERVAL_DESCRIPTION"] =
-	"Сколько ждать между одним переданным заданием и следующим, когда вы передаёте задания зоны или подземелья. Чем дольше, тем больше времени у группы, чтобы принять каждое."
-L["SHARE_WHISPERS"] = "Шептать, если передача не удалась"
-L["SHARE_WHISPERS_DESCRIPTION"] =
-	"Если участник группы занят, слишком далеко или его журнал заданий заполнен, ему отправляется шёпот с названием задания, которое вы пытались передать, и просьбой напомнить вам. Ничего не отправляется, если задание ему недоступно, он уже выполняет его или уже выполнил."
 L["SHARE_ON_PICK_UP"] = "Делиться взятыми заданиями"
 L["SHARE_ON_PICK_UP_DESCRIPTION"] =
-	"В группе взятое задание передаётся участникам, у которых его ещё нет, а одна строка в чате называет, кто его получил."
+	"В группе передаёт взятое вами задание участникам, у которых его нет."
 -- TRANSLATORS: the first %s is the quest's name, the second the party members' names, joined by LIST_SEPARATOR
 L["SHARE_ON_PICK_UP_PRINT"] = "Вы поделились заданием %s с %s."
 L["ZONE_SHARE_OFFERS"] = "Сообщать, что нужно новым участникам группы"
 L["ZONE_SHARE_OFFERS_DESCRIPTION"] =
-	'Когда кто-то вступает в вашу группу, сообщает вам в чате, скольких ваших заданий в этой зоне у него нет и какими вы можете поделиться, чтобы вы могли нажать "Поделиться заданиями". Никому ничего не отправляется. Не работает в подземельях и рейдовых группах.'
-L["ZONE_SHARE_OFFERS_SOUND"] = "Проигрывать звук"
-L["ZONE_SHARE_OFFERS_SOUND_DESCRIPTION"] =
-	"Проигрывает сигнал вместе с сообщением на случай, если в чате оживлённо."
+	"Когда кто-то вступает в группу, сообщает, сколько ваших здешних заданий могли бы ему пригодиться."
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
 	"Проигрывает этот звук сейчас, даже если звук выключен."
 L["SAMPLE_EXAMPLE"] = "Пример"
 L["SAMPLE_QUEST_LOADING"] = "Загрузка ID задания: %d"
-L["DUNGEON_QUESTS_HEADER"] = "Задания подземелий"
-L["DUNGEON_QUESTS_INTRO"] =
-	"Когда вы входите в подземелье с группой, ваши задания для него объявляются и передаются, а в чате появляется список тех, что вы пропустили."
-L["DUNGEON_ANNOUNCE"] = "Автоматическое объявление заданий подземелья"
+L["DUNGEON_ANNOUNCE"] = "Объявлять задания подземелий"
 L["DUNGEON_ANNOUNCE_DESCRIPTION"] =
-	"Сообщает группе, какие ваши задания ещё нужно выполнить в подземелье, куда вы только что вошли, чтобы все знали, на что обратить внимание. Задания, готовые к сдаче, не упоминаются. С Questie учитываются и задания, цели которых находятся внутри, включая классовые. В рейдовой группе ничего не происходит."
-L["DUNGEON_SHARE"] = "Автоматическая передача заданий подземелья"
+	"Когда вы входите в подземелье, сообщает группе, какие задания у вас в нём есть."
+L["DUNGEON_SHARE"] = "Передавать задания подземелий"
 L["DUNGEON_SHARE_DESCRIPTION"] =
-	"Передаёт каждое задание подземелья, куда вы только что вошли, каждому участнику группы, у которого его нет, в темпе, заданном в разделе Передача заданий. Каждый участник получает их один раз за подземелье, поэтому тот, кто присоединится позже, тоже их получит. Начинается, как только все окажутся в зоне досягаемости, в WoW Forever сразу."
-L["DUNGEON_MISSED"] = "Пропущенные задания подземелья"
-L["DUNGEON_MISSED_DESCRIPTION"] =
-	"При входе в подземелье чат перечисляет задания для него, которые вы могли взять, но не взяли, по одному в строке, с тем, кто их выдаёт, где и можно ли ими поделиться."
+	"Когда вы входите в подземелье, передаёт группе его задания."
 -- TRANSLATORS: the heading line above the quest lines; %s is the dungeon
 L["DUNGEON_MISSED_QUESTS"] = "Пропущенные задания (%s)"
 -- TRANSLATORS: one line per quest: the quest's link, who gives it, then the zone they stand in
@@ -277,101 +136,68 @@ L["DUNGEON_MISSED_QUEST"] = "%s выдаёт %s, %s."
 L["DUNGEON_MISSED_QUEST_NO_ZONE"] = "%s выдаёт %s."
 -- TRANSLATORS: %s is the quest's line, DUNGEON_MISSED_QUEST or just the quest's link; used when the quest can be shared
 L["DUNGEON_MISSED_SHARABLE"] = "%s (можно передать)"
+-- TRANSLATORS: a switch on the Group Questing page, and in the Quest Arrow menu's Plan sub-menu
+L["PARTY_QUESTS"] = "Задания участников группы"
+L["PARTY_QUESTS_DESCRIPTION"] =
+	"Добавляет на ваш маршрут задания, которые есть у вашей группы, но нет у вас."
+L["GROUP_UP"] = "Сбор группы"
+L["GROUP_UP_DESCRIPTION"] =
+	"Когда кто-то в вашей зоне находится за пределами вашей миникарты, Стрелка заданий ведёт вас друг к другу."
 
 --------------------------------------------------------------------------------
--- Options: Maps & Objectives Panels
+-- Options: Maps Panel
 --------------------------------------------------------------------------------
 
-L["TAB_MAPS_OBJECTIVES"] = "Карты и цели"
 L["TAB_WAYPOINT_MARKERS_DESCRIPTION"] =
 	"Одна метка на карте зоны для каждой цели и места сдачи вместо россыпи значков заданий."
-L["MAPS_SUB_PANELS_DESCRIPTION"] =
-	'Параметры каждой карты находятся на страницах под этой. Ищите страницы "Миникарта", "Карта зоны" и "Карта континента и мира".'
 L["ROUTES_NEED_QUESTIE"] =
 	"Questie выключен, поэтому маршрута нет. Включите Questie в списке модификаций."
-L["MAPS_NEED_MARKERS"] =
-	"Карты и цели выключены, поэтому эти параметры не используются. Их переключатель находится на странице Карты и цели."
-L["TAB_MINIMAP"] = "Миникарта"
-L["TAB_MINIMAP_DESCRIPTION"] =
-	"Метки путевых точек маршрута могут показываться на миникарте рядом со значками Questie."
+-- TRANSLATORS: %s is QUEST_ROUTE
+L["MAPS_ROUTE_OFF"] =
+	'Функция "%s" выключена, поэтому эти настройки не используются. Включить её можно на странице Pretty Wide Quest Log.'
 L["SHOW_MINIMAP_MARKERS"] = "Показывать метки путевых точек на миникарте"
 L["SHOW_MINIMAP_MARKERS_DESCRIPTION"] =
 	"Ставит на миникарту маленькую метку для каждой путевой точки маршрута рядом со значками Questie. Наведите курсор на метку, чтобы увидеть её задания."
-L["MINIMAP_MARKER_SIZE_DESCRIPTION"] =
-	"Насколько крупные метки маршрута на миникарте."
-L["TAB_ZONE_MAP"] = "Карта зоны"
-L["TAB_ZONE_MAP_DESCRIPTION"] =
-	"Карта зоны, на которой маршрут проходит между метками путевых точек."
 L["FULL_SIZE_MAP"] = "Открывать карту зоны в полном размере"
 L["FULL_SIZE_MAP_DESCRIPTION"] =
-	"Открывает карту зоны развёрнутой, как это делает её собственная кнопка развёртывания, чтобы маршруту хватало места. Если вы уменьшите карту, в следующий раз она снова откроется в полном размере."
-L["HIDE_QUESTIE_ICONS"] = "Скрывать значки заданий на маршруте"
-L["HIDE_QUESTIE_ICONS_DESCRIPTION"] =
-	"Для всего, что есть на маршруте, скрывает значки Questie на карте, а также маркеры заданий и области целей Blizzard, чтобы их заменили метки маршрута. Также скрывает бледные значки Questie для целей участников группы. Наведите курсор на метку, чтобы увидеть значки Questie."
+	"Открывает карту зоны развёрнутой, чтобы маршруту хватало места."
 L["HIDE_PLANNED_MARKERS"] = "Скрывать пока недоступные путевые точки"
 L["HIDE_PLANNED_MARKERS_DESCRIPTION"] =
-	'Скрывает метки заданий, которые пока нельзя взять, а также их целей и сдачи, то есть те, где написано "После того как…". Маршрут по-прежнему проходит через эти места, а каждая метка появляется, как только задание можно взять или сдать.'
-L["MARKER_SIZE"] = "Размер меток"
-L["MARKER_SIZE_DESCRIPTION"] = "Насколько крупные метки маршрута на карте зоны."
-L["MARKER_SIZE_SMALL"] = "Маленький"
-L["MARKER_SIZE_MEDIUM"] = "Средний"
-L["MARKER_SIZE_LARGE"] = "Большой"
-L["MARKER_SIZE_HUGE"] = "Огромный"
--- TRANSLATORS: a setting on the Zone Map page, and the Quest Arrow menu's row whose sub-menu picks the same thing
+	"Скрывает метки заданий, которые пока нельзя взять, а также метки их целей и мест сдачи."
+-- TRANSLATORS: a setting on the Maps page, and the Quest Arrow menu's row whose sub-menu picks the same thing
 L["WAYPOINTS_SHOWN"] = "Показывать на карте зоны"
-L["WAYPOINTS_SHOWN_DESCRIPTION"] =
-	"Какую часть маршрута рисует карта зоны. Весь маршрут по-прежнему планируется. После этих путевых точек метка … показывает, куда он идёт дальше, а при наведении на неё виден остальной путь. Щелчок по ней показывает весь маршрут, пока вы не закроете карту."
--- TRANSLATORS: a choice of WAYPOINTS_SHOWN, on the Zone Map page and the Quest Arrow's menu; %d is how many waypoints, 5, 10 or 20
+L["WAYPOINTS_SHOWN_DESCRIPTION"] = "Какую часть маршрута рисует карта зоны."
+-- TRANSLATORS: a choice of WAYPOINTS_SHOWN, on the Maps page and the Quest Arrow's menu; %d is how many waypoints, 5, 10 or 20
 L["WAYPOINTS_SHOWN_NEXT"] = "Следующие %d целей"
 L["WAYPOINTS_SHOWN_ALL"] = "Весь маршрут"
-L["TAB_WIDE_MAP"] = "Карта континента и мира"
-L["TAB_WIDE_MAP_DESCRIPTION"] =
-	"Карты, на которых сразу много зон и где каждая цель и каждая сдача задания получает одну метку поменьше."
 L["SHOW_WIDE_MAP_MARKERS"] =
 	"Показывать метки путевых точек на картах континента и мира"
 L["SHOW_WIDE_MAP_MARKERS_DESCRIPTION"] =
 	"Ставит на карты континента и мира метку для каждой цели и сдачи задания вместо значков Questie. Выключите, чтобы видеть там значки Questie."
-L["WIDE_MAP_MARKER_SIZE_DESCRIPTION"] =
-	"Насколько крупные метки маршрута на картах континента и мира. Каждый размер там меньше, чем на карте зоны, так как эти карты вмещают много зон."
 
 --------------------------------------------------------------------------------
--- Options: Quest Route Panel
+-- Options: Quests Panel
 --------------------------------------------------------------------------------
 
-L["TAB_QUEST_ROUTE"] = "Маршрут заданий"
-L["TAB_QUEST_ROUTE_DESCRIPTION"] =
-	"Маршрут через ваши метки путевых точек на карте зоны, в том порядке, в котором их выполнять, от того места, где вы стоите."
-L["FEATURE_QUEST_ROUTE_NEEDS_MARKERS"] =
-	"Маршрут заданий проходит между метками путевых точек, поэтому он виден, только пока включены Карты и цели."
-L["QUEST_ROUTE_OFF_STILL_ARROW"] =
-	"Маршрут заданий выключен, поэтому линия не рисуется. Эти параметры по-прежнему выбирают путевые точки Стрелки заданий."
-L["ROUTES_LINE_HEADER"] = "Линия маршрута"
-L["ROUTES_LINE_DESCRIPTION"] = "Бегущие точки, ведущие от вас к каждой метке."
-L["LINE_SPEED"] = "Скорость линии"
-L["LINE_SPEED_DESCRIPTION"] = "Как быстро точки бегут к следующей метке."
-L["LINE_SPEED_STILL"] = "Неподвижная"
-L["LINE_SPEED_SLOW"] = "Медленная"
-L["LINE_SPEED_NORMAL"] = "Обычная"
-L["LINE_SPEED_FAST"] = "Быстрая"
-L["LINE_OPACITY"] = "Непрозрачность линии"
-L["LINE_OPACITY_DESCRIPTION"] =
-	"Насколько плотные точки; чем ниже, тем больше карты просвечивает сквозь них."
+-- TRANSLATORS: the %s are QUEST_ROUTE and QUEST_ARROW
+L["QUESTS_ROUTE_OFF"] =
+	'Функции "%s" и "%s" выключены, поэтому эти настройки не используются. Включить их можно на странице Pretty Wide Quest Log.'
+-- TRANSLATORS: as QUESTS_ROUTE_OFF, while Accept Quests (AUTO_ACCEPT) is on
+L["QUESTS_ROUTE_OFF_ACCEPT"] =
+	'Функции "%s" и "%s" выключены, поэтому выбранные здесь уровни и типы использует только "Принимать задания". Включить их можно на странице Pretty Wide Quest Log.'
 -- TRANSLATORS: a popup with an Okay button each time Plan Ahead (PLAN_AHEAD_ZONE) is chosen
 L["PREDICTIVE_ROUTES_POPUP"] =
-	'Внимание! "Планировать заранее" планирует всю зону наперёд, поэтому карта может выглядеть немного безумно. Но в этом безумии есть система! Следуйте за стрелкой заданий, чтобы меньше бегать и больше получать опыта. (='
--- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_FLIGHTS
-L["SHOW_FLIGHT_PATHS"] = "Показывать неоткрытые пути полёта как цели"
+	'Внимание! "Планировать заранее" планирует всю зону наперёд, поэтому карта может выглядеть немного безумно. Но в этом безумии есть система! Следуйте за Стрелкой заданий, чтобы меньше бегать и больше получать опыта. (='
+-- TRANSLATORS: a switch on the Quests page, and in the Quest Arrow menu's Plan sub-menu
+L["SHOW_FLIGHT_PATHS"] = "Неоткрытые пути полёта"
 L["SHOW_FLIGHT_PATHS_DESCRIPTION"] =
-	"Добавляет в маршрут распорядителей полётов вашей зоны, чей путь полёта у вас ещё не открыт, со значком распорядителя полётов. Если у персонажа уже были пути полёта, откройте один раз любую карту полётов, чтобы маршрут узнал, какие у вас есть; до этого ни один не добавляется."
-L["LOCAL_QUEST_RANGE"] = "Радиус поиска"
-L["LOCAL_QUEST_RANGE_DESCRIPTION"] =
-	"На скольких метрах от вас может стоять тот, кто даёт задание, чтобы оно учитывалось. Если меньше 400, можно пройти мимо того, кто даёт задание, раньше, чем маршрут его заметит."
+	"Добавляет в маршрут распорядителей полётов, с которыми вы ещё не говорили."
 L["LOCAL_ESCORT_QUESTS"] = "Задания сопровождения"
 L["LOCAL_ESCORT_QUESTS_DESCRIPTION"] =
-	"Ведёт вас за заданиями, где вы охраняете НИП в пути. Они требуют времени и часто группы."
-L["LOCAL_OTHER_ZONE_QUESTS"] = "Задания с целями в другой зоне"
+	"Охрана НИП в пути. Требует времени и часто группы."
+L["LOCAL_OTHER_ZONE_QUESTS"] = "Цели в другой зоне"
 L["LOCAL_OTHER_ZONE_QUESTS_DESCRIPTION"] =
-	"Ведёт вас за заданиями, у которых цель или сдача есть только за пределами вашей зоны, например отправляющими в следующий город."
+	"Задания, у которых цель или место сдачи за пределами зоны, где вы находитесь."
 L["LOCAL_QUEST_LEVEL"] = "Минимальный уровень задания"
 L["LOCAL_QUEST_LEVEL_DESCRIPTION"] =
 	'Задания ниже вашего уровня больше чем на столько не учитываются. "Без ограничений" берёт и серые задания, сколько их показывает Questie.'
@@ -385,8 +211,6 @@ L["LOCAL_LEVELS_YOUR_LEVEL"] = "Ваш уровень"
 L["LOCAL_LEVELS_BELOW"] = "На %d ниже вашего"
 -- TRANSLATORS: Lowest Quest Level's choice that leaves no quest off for being too low, gray ones included
 L["LOCAL_LEVELS_NO_LIMIT"] = "Без ограничений"
--- TRANSLATORS: a section of the Quest Route panel: which quests the route guides you to pick up
-L["WHAT_TO_ROUTE_HEADER"] = "Что вести по маршруту"
 L["WHAT_TO_ROUTE_DESCRIPTION"] =
 	"Задания из журнала всегда на маршруте; эти настройки выбирают, какие задания он поведёт вас взять."
 L["PLAN_AHEAD_HEADER"] = "Планировать заранее"
@@ -394,107 +218,26 @@ L["PLAN_AHEAD_DESCRIPTION"] =
 	"Как далеко вперёд маршрут ищет задания, которые можно взять."
 -- TRANSLATORS: Plan Ahead's three choices, also the choices under ROUTES_MENU_ROUTE_HEADER on the Quest Arrow's menu
 L["PLAN_AHEAD_YOURS"] = "Только мои задания"
-L["PLAN_AHEAD_YOURS_DESCRIPTION"] =
-	"Только задания из вашего журнала, как в старом аддоне QuestHelper."
-L["PLAN_AHEAD_NEARBY"] = "Мои задания + задания поблизости"
-L["PLAN_AHEAD_NEARBY_DESCRIPTION"] =
-	"Персонажи с заданиями рядом с вами, как точки маршрута, где их взять."
+L["PLAN_AHEAD_NEARBY"] = "И задания поблизости"
 -- TRANSLATORS: the choice that plans the whole zone ahead
 L["PLAN_AHEAD_ZONE"] = "Все задания зоны"
-L["PLAN_AHEAD_ZONE_DESCRIPTION"] =
-	"Взятие, цели и сдача по всей зоне, с последующими заданиями, чтобы вы брали всё для части зоны до того, как туда идти. Цели ещё не взятых заданий отмечены серым. Чем дальше план, тем дольше он рассчитывается."
-L["QUEST_DIFFICULTY_HEADER"] = "Сложность заданий"
-L["QUEST_DIFFICULTY_DESCRIPTION"] =
-	"Уровни заданий, к которым маршрут ведёт вас, чтобы их взять."
-L["QUEST_TYPES_HEADER"] = "Типы заданий, которые брать по пути"
-L["QUEST_TYPES_DESCRIPTION"] =
-	"Типы заданий, к которым маршрут ведёт вас, чтобы их взять."
+L["QUEST_TYPES_HEADER"] = "Типы заданий"
 -- TRANSLATORS: added to the end of each Quest Types switch's tooltip
 L["QUEST_TYPES_UNCHECKED"] =
-	"Если не отмечено, всё равно видно на карте серым, с причиной."
+	"Если не отмечено, они всё равно видны на карте серым, с причиной."
 -- TRANSLATORS: Era and Forever call quests with tag 1 Elite; TBC and later call them Group (PICK_UP_GROUP)
 L["PICK_UP_ELITE"] = "Элитные задания"
+-- TRANSLATORS: the tooltip of PICK_UP_ELITE and PICK_UP_GROUP; One is a quest
 L["PICK_UP_ELITE_DESCRIPTION"] =
-	"Ведёт вас за элитными заданиями. Задание вашего уровня можно сделать в одиночку; на 4 уровня выше может понадобиться друг-другой."
+	"Задание вашего уровня можно сделать в одиночку. Для задания на 4 уровня выше может понадобиться друг-другой."
 L["PICK_UP_GROUP"] = "Групповые задания"
-L["PICK_UP_GROUP_DESCRIPTION"] =
-	"Ведёт вас за заданиями для группы. Задание вашего уровня часто можно сделать в одиночку; на несколько уровней выше может понадобиться друг-другой."
 L["PICK_UP_PVP"] = "PvP-задания"
-L["PICK_UP_PVP_DESCRIPTION"] =
-	"Ведёт вас за заданиями, где вы сражаетесь с другими игроками или отправляетесь на поле боя."
+L["PICK_UP_PVP_DESCRIPTION"] = "Сражения с другими игроками или поле боя."
 L["PICK_UP_DUNGEON"] = "Задания подземелий"
 -- TRANSLATORS: PICK_UP_DUNGEON on games with heroic dungeons (TBC and later)
 L["PICK_UP_DUNGEON_HEROIC"] = "Задания подземелий и героические"
 L["PICK_UP_RAID"] = "Рейдовые задания"
-L["PICK_UP_INSTANCE_DESCRIPTION"] = "Ведёт только к месту взятия; цели внутри."
-L["ROUTE_FOCUS_HEADER"] = "Приоритет маршрута"
-L["ROUTE_FOCUS_DESCRIPTION"] =
-	"Как маршрут выбирает и упорядочивает то, что вы берёте."
-L["ROUTE_FOCUS_FASTEST"] = "Быстрее всего"
-L["ROUTE_FOCUS_FASTEST_DESCRIPTION"] =
-	"Все задания, что позволяют ваши настройки, с наименьшей ходьбой."
--- TRANSLATORS: Experimental: the option is new and may change
-L["ROUTE_FOCUS_XP"] = "Больше всего опыта в час (экспериментально)"
-L["ROUTE_FOCUS_XP_DESCRIPTION"] =
-	"Пропускает задания, которые дают слишком мало за дорогу к ним. Это новинка, поэтому отзывы приветствуются."
-L["ROUTES_PARTY_HEADER"] = "Группа"
-L["ROUTES_PARTY_DESCRIPTION"] = "Что ваша группа добавляет к маршруту."
-L["PARTY_QUESTS"] = "Учитывать задания участников группы"
-L["PARTY_QUESTS_DESCRIPTION"] =
-	"В группе маршрут и Стрелка заданий учитывают и задания, которые есть у участников группы, но нет у вас, и показывают их так же, как ваши. Чтобы делиться ими, Questie нужен у обеих сторон. Их задания подземелий не учитываются, так как их цели находятся внутри подземелья."
-L["GROUP_UP"] = "Сбор группы"
-L["GROUP_UP_DESCRIPTION"] =
-	'В группе, когда кто-то в вашей зоне находится за пределами вашей миникарты, Стрелка заданий показывает "Сбор группы" и указывает на него или на середину между всеми, а карта мира отмечает это место, чтобы вы выполняли задания вместе.'
-
---------------------------------------------------------------------------------
--- Options: Quest Arrow Panel
---------------------------------------------------------------------------------
-
-L["TAB_QUEST_ARROW"] = "Стрелка заданий"
-L["TAB_QUEST_ARROW_DESCRIPTION"] =
-	"Стрелка на экране, указывающая на следующую путевую точку маршрута, с тем, что там нужно сделать. Наведите на неё курсор, чтобы открыть её меню."
-L["QUEST_ARROW_HEADER"] = "Стрелка"
-L["QUEST_ARROW_DESCRIPTION"] =
-	"Где находится Стрелка заданий и какого она размера."
-L["ARROW_SIZE"] = "Размер стрелки"
-L["ARROW_SIZE_DESCRIPTION"] =
-	"Насколько крупная Стрелка заданий вместе с текстом под ней."
-L["LOCK_ARROW"] = "Закрепить Стрелку заданий"
-L["LOCK_ARROW_DESCRIPTION"] =
-	"Оставляет Стрелку заданий на месте, так что перетаскивание ничего не делает."
-L["RESET_ARROW"] = "Сбросить положение стрелки"
-L["RESET_ARROW_DESCRIPTION"] =
-	"Возвращает Стрелку заданий на исходное место, вверху по центру экрана."
-L["QUEST_ARROW_TEXT_HEADER"] = "Под стрелкой"
-L["QUEST_ARROW_TEXT_DESCRIPTION"] = "Что Стрелка заданий перечисляет под собой."
-L["SHOW_DISTANCE"] = "Показывать расстояние до следующей цели"
--- TRANSLATORS: the first %s is ROUTES_OBJECTIVE_AREA and the second is ROUTES_ARRIVED, as the Quest Arrow shows them
-L["SHOW_DISTANCE_DESCRIPTION"] =
-	'Показывает, сколько метров до следующей путевой точки. "%s" и "%s" показываются в любом случае.'
-L["SHOW_ARROW_QUESTS"] = "Показывать задания и цели"
-L["SHOW_ARROW_QUESTS_DESCRIPTION"] =
-	"Перечисляет задания у следующей путевой точки, у каждого то, что там осталось сделать."
-L["QUESTS_LISTED"] = "Максимум заданий в списке"
--- TRANSLATORS: %s is ROUTES_MORE_TASKS for 2 quests, as the Quest Arrow shows it
-L["QUESTS_LISTED_DESCRIPTION"] =
-	'Сколько заданий самое большее Стрелка заданий перечисляет под собой для одной путевой точки. Остальные считаются отдельной строкой, например "%s".'
-L["SHOW_ITEM_BUTTONS"] = "Показывать кнопки предметов заданий"
-L["SHOW_ITEM_BUTTONS_DESCRIPTION"] =
-	'Ставит кнопку рядом с каждым заданием в списке Стрелки заданий, для которого нужно использовать предмет, например бросить его, посадить или применить на цель. Нажмите кнопку, чтобы использовать предмет, или назначьте клавишу для команды "Использовать предмет задания" в разделе Назначение клавиш на странице Pretty Wide Quest Log, чтобы использовать первый из них. В бою кнопки остаются на месте, пока бой не закончится.'
--- TRANSLATORS: the same setting is a switch on the Quest Arrow's menu, labeled ROUTES_MENU_SHOWN_NEXT
-L["SHOW_NEXT_OBJECTIVE"] = "Показывать следующие цели"
--- TRANSLATORS: the first %s is ROUTES_OBJECTIVE_AREA and the second is ROUTES_NEXT_OBJECTIVE, as the Quest Arrow shows them
-L["SHOW_NEXT_OBJECTIVE_DESCRIPTION"] =
-	'Когда показана "%s", ниже приглушённо выводится "%s" с маленькой стрелкой к следующей путевой точке и тем, что там нужно сделать.'
-L["QUEST_ARROW_HIDING_HEADER"] = "Скрытие"
-L["QUEST_ARROW_HIDING_DESCRIPTION"] =
-	"Когда Стрелка заданий скрывается, чтобы не мешать."
-L["HIDE_IN_RAIDS"] = "Скрывать в рейдовых группах"
-L["HIDE_IN_RAIDS_DESCRIPTION"] =
-	"Скрывает Стрелку заданий, пока вы в рейдовой группе."
-L["HIDE_IN_INSTANCES"] = "Скрывать в подземельях"
-L["HIDE_IN_INSTANCES_DESCRIPTION"] =
-	"Скрывает Стрелку заданий в подземельях, рейдах и на полях боя."
+L["PICK_UP_INSTANCE_DESCRIPTION"] = "Показывает, где их взять. Цели внутри."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -534,16 +277,6 @@ L["QUEST_SUFFIX_RAID"] = "Р"
 L["QUEST_SUFFIX_PVP"] = "П"
 L["QUEST_SUFFIX_GROUP"] = "Г"
 L["QUEST_SUFFIX_ELITE"] = "Э"
--- TRANSLATORS: each QUEST_TYPE_* is what the matching QUEST_SUFFIX_* letter above stands for
-L["QUEST_TYPE_DUNGEON"] = "подземелье"
-L["QUEST_TYPE_RAID"] = "рейд"
-L["QUEST_TYPE_GROUP"] = "группа"
-L["QUEST_TYPE_ELITE"] = "элитное"
-L["QUEST_TYPE_PVP"] = "ПвП"
--- TRANSLATORS: %s is the QUEST_LEVEL_LEGEND_ENTRY pairs, joined by LIST_SEPARATOR
-L["QUEST_LEVEL_LEGEND"] = "Буквы после уровня обозначают тип задания. %s."
--- TRANSLATORS: the first %s is a QUEST_SUFFIX_* letter and the second is its QUEST_TYPE_* word, as in "D dungeon"
-L["QUEST_LEVEL_LEGEND_ENTRY"] = "%s %s"
 L["QUEST_ID"] = "ID задания %d"
 -- TRANSLATORS: a quest reward choice's tooltip line, under the item; it has the coin that marks the choice worth the most at a vendor
 L["REWARD_SELLS_MOST"] = "Продаётся дороже остальных наград."
@@ -558,11 +291,10 @@ L["WOWHEAD_LINK_COPY"] =
 	"Нажмите Ctrl+C (Cmd+C на Mac), чтобы скопировать ссылку на Wowhead."
 -- TRANSLATORS: in the quest list's place while the search box over it matches no quest
 L["QUEST_LOG_SEARCH_NONE"] = "Нет подходящих заданий."
-L["QUEST_MENU_LEAVE_OFF_ROUTE"] = "Убрать с маршрута"
 L["HIDE_MAP"] = "Скрыть карту"
--- TRANSLATORS: a menu row, beside ROUTES_CLICK_LEFT on a quest giver on the quest log's map, and on a world map marker with one quest to pick up; hides the quest from the maps and the route
+-- TRANSLATORS: a menu row on a quest giver on the quest log's map, and on a world map marker, with one quest to pick up; hides the quest from the maps and the route
 L["HIDE_QUEST"] = "Скрыть задание"
--- TRANSLATORS: a world map marker's menu row when the marker has several quests to pick up; %s is a quest's name
+-- TRANSLATORS: as HIDE_QUEST, a row for each quest when there are several to pick up; %s is a quest's name
 L["HIDE_QUEST_NAMED"] = "Скрыть %s"
 -- TRANSLATORS: a row in the quest log map's zone menu and the world map button's menu; brings back the zone's quests hidden with HIDE_QUEST
 L["RESTORE_HIDDEN_QUESTS"] = "Вернуть скрытые задания"
@@ -681,15 +413,20 @@ L["ROUTES_FLIGHT_PATH"] = "Открыть путь полёта"
 L["ROUTES_FLIGHT_PATH_FROM"] = "Открыть путь полёта у %s"
 -- TRANSLATORS: first %s is the flight master's name, such as "Omusa Thunderhorn"; second is where the flight lands, as the flight map names it, such as "Camp Taurajo"
 L["ROUTES_FLY_FROM"] = "Поговорите с %s, чтобы улететь в %s"
--- TRANSLATORS: %s is where a city's gate leads, the zone around it or the city itself, such as "Durotar" or "Orgrimmar"
+-- TRANSLATORS: %s is where a city's gate leads, the zone around it, the city itself or a zone past it, such as "Durotar", "Orgrimmar" or "The Barrens"
 L["ROUTES_EXIT_TO"] = "Идите в %s"
+-- TRANSLATORS: the waypoint at the way into a cave, mine, crypt or tunnel, and the one coming out of it again
+L["ROUTES_CAVE_IN"] = "Идите ко входу в пещеру"
+L["ROUTES_CAVE_OUT"] = "Выйдите из пещеры"
+-- TRANSLATORS: either of those waypoints, named in a menu and in "Ignoring %s until you reset the zone."
+L["ROUTES_MENU_CAVE"] = "Вход в пещеру"
 -- TRANSLATORS: under a quest to pick up on the world map, why the route doesn't go there
 L["ROUTES_OFF_ROUTE_ESCORT"] = "Задание сопровождения, не на маршруте"
 L["ROUTES_OFF_ROUTE_ELSEWHERE"] = "Ведёт в другую зону, не на маршруте"
 L["ROUTES_OFF_ROUTE_DUNGEON"] = "Задание подземелья, не на маршруте"
 L["ROUTES_OFF_ROUTE_RAID"] = "Задание рейда, не на маршруте"
 L["ROUTES_OFF_ROUTE_LOG_FULL"] = "Журнал заданий заполнен, не на маршруте"
-L["ROUTES_OFF_ROUTE_FAR"] = "За радиусом поиска, не на маршруте"
+L["ROUTES_OFF_ROUTE_FAR"] = "Слишком далеко, не на маршруте"
 L["ROUTES_OFF_ROUTE_ELITE"] = "Элитное задание, не на маршруте"
 L["ROUTES_OFF_ROUTE_GROUP"] = "Групповое задание, не на маршруте"
 L["ROUTES_OFF_ROUTE_PVP"] = "PvP-задание, не на маршруте"
@@ -719,8 +456,9 @@ L["ROUTES_LOOK_FOR_NAMED"] = "Ищите %s"
 -- TRANSLATORS: the title of the "…" marker's tooltip where the zone map stops drawing the route; in ROUTES_MORE_WAYPOINTS, %d is how many waypoints it hides
 L["ROUTES_MORE_WAYPOINT"] = "Ещё 1 путевая точка"
 L["ROUTES_MORE_WAYPOINTS"] = "Ещё путевые точки (%d)"
+-- TRANSLATORS: Show on Zone Map is WAYPOINTS_SHOWN, and Maps is the page named TAB_MAPS
 L["ROUTES_MORE_WAYPOINTS_DESCRIPTION"] =
-	'Остальной маршрут, виден, пока вы наводите курсор. Сколько точек рисует карта, задаёт "Показывать на карте зоны" в разделе "Карта зоны" окна настроек.'
+	'Остальной маршрут, виден, пока вы наводите курсор. Сколько точек рисует карта, задаёт "Показывать на карте зоны" в разделе "Карты" окна настроек.'
 L["ROUTES_CLICK_DRAG"] = "Перетаскивание"
 L["ROUTES_CLICK_RIGHT"] = "Правый щелчок"
 L["ROUTES_CLICK_LEFT"] = "Левый щелчок"
@@ -739,8 +477,9 @@ L["ROUTES_RIGHT_CLICK_IGNORE"] = "Игнорировать эту цель"
 L["ROUTES_RIGHT_CLICK_UNIGNORE"] = "Вернуть на маршрут"
 -- TRANSLATORS: beside ROUTES_CLICK or ROUTES_CLICK_RIGHT, on Zone Info and on a map marker for a quest to pick up; puts the quest on the route
 L["ROUTES_ADD_TO_ROUTE"] = "Добавить в маршрут"
--- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off
+-- TRANSLATORS: as ROUTES_ADD_TO_ROUTE, for a quest to pick up already put on the route; takes it back off. Also on the quest list's right-click menu, for a quest on the route
 L["ROUTES_TAKE_OFF_ROUTE"] = "Убрать из маршрута"
+-- TRANSLATORS: beside ROUTES_CLICK_MIDDLE, on a world map marker's menu and the Quest Arrow's
 L["ROUTES_MIDDLE_CLICK_RESET_ZONE"] = "Сбросить эту зону"
 -- TRANSLATORS: beside ROUTES_CLICK on the "…" marker's tooltip; the whole route shows until the map closes
 L["ROUTES_CLICK_SHOW_ROUTE"] = "Показать весь маршрут"
@@ -789,12 +528,10 @@ L["ROUTES_MENU_IGNORED"] = "Игнорировать"
 L["ROUTES_MENU_ROUTE_HEADER"] = "Маршрут"
 -- TRANSLATORS: a switch in the Quest Arrow menu's Arrow sub-menu: the dimmed Next Objective line under the arrow
 L["ROUTES_MENU_SHOWN_NEXT"] = "Следующие цели"
--- TRANSLATORS: a choice under WAYPOINTS_SHOWN on the Quest Arrow's menu (no markers on the zone map), and the gray row in the Ignore sub-menu while nothing is ignored
+-- TRANSLATORS: a choice of WAYPOINTS_SHOWN, on the Maps page and the Quest Arrow's menu (no markers on the zone map), and the gray row in the Ignore sub-menu while nothing is ignored
 L["ROUTES_MENU_NONE"] = "Нет"
 -- TRANSLATORS: the Quest Arrow menu's row naming what a right-click on the arrow does
 L["ROUTES_MENU_IGNORE_CURRENT"] = "Игнорировать текущие цели"
--- TRANSLATORS: the Quest Arrow menu's row naming what a middle-click on the arrow does
-L["ROUTES_MENU_RESET_ZONE"] = "Сбросить текущую зону"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
 L["ROUTES_MENU_TURN_IN"] = "Сдача задания %s"
 -- TRANSLATORS: %s is a quest's name, such as "Wayward Weapons"
@@ -805,8 +542,6 @@ L["ROUTES_MENU_FLIGHT_PATH"] = "Путь полёта у %s"
 L["ROUTES_MENU_FLY"] = "Полёт в %s"
 -- TRANSLATORS: %s is where a city's gate leads, such as "Durotar"
 L["ROUTES_MENU_EXIT"] = "Путь в %s"
-L["ROUTES_MENU_SHOWN_FLIGHTS"] = "Пути полёта"
-L["ROUTES_MENU_SHOWN_PARTY"] = "Задания участников группы"
 L["ROUTES_MENU_ON"] = "Вкл."
 L["ROUTES_MENU_OFF"] = "Выкл."
 -- TRANSLATORS: beside Arrow on the Quest Arrow's menu, how many of its switches are on; %d is the count

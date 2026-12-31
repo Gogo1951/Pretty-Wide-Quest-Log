@@ -50,6 +50,15 @@ end
 ns.GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 
 --------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+-- Lower case for A to Z alone: string.lower works by the byte, and on some computers breaks up a UTF-8 letter
+function ns.LowerASCII(text)
+	return (text:gsub("[A-Z]", string.lower))
+end
+
+--------------------------------------------------------------------------------
 -- Secret Values
 --------------------------------------------------------------------------------
 
@@ -189,7 +198,7 @@ end
 -- Quest Sharing
 --------------------------------------------------------------------------------
 
--- Seconds between Share Quests' shares: the Quality of Life panel's setting, or the default while that switch is off
+-- Seconds between Share Quests' shares: shareInterval, which has no control in Options, or its default with Group Questing off
 function ns.GetShareInterval()
 	local profile = ns.db.profile
 	return profile.enableQualityOfLife and profile.shareInterval or ns.DATABASE_DEFAULTS.profile.shareInterval

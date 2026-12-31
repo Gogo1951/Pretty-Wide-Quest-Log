@@ -332,7 +332,7 @@ frame:HookScript("OnShow", function()
 	sinceCheck = CHECK_INTERVAL
 end)
 
--- A setting changed: Show Quest Item Buttons, Show Quests and Objectives, the arrow itself
+-- A setting changed: the arrow menu's Quest Item Buttons or Quests & Objectives, the arrow itself
 routes.AddListener(function()
 	sinceCheck = CHECK_INTERVAL
 	if not frame:IsShown() then

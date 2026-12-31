@@ -16,22 +16,16 @@
 - **Instead:** A data file holding one setting rather than a table gets a kind of its own, which prints the setting's value, or `TABLE MISSING` where this client's folder never set it.
 - **Why:** A setting has no rows or IDs for the game to look up, yet every data file still needs its Validate Data row.
 
-### Show Quest Levels uses our own string
-
-- **Departs from:** GAME NAMES, a Blizzard UI label comes from the client.
-- **Instead:** The Show Quest Levels option uses the add-on's own string on every client, though WoW Forever has a Blizzard label for it.
-- **Why:** The labels read the same on every client.
-
 ### Quest log window keeps Blizzard's layout
 
-- **Departs from:** WINDOWS, the title at the left of the title bar and Reset Position putting the window back in the center.
-- **Instead:** The quest log window centers its title on the title bar, and Reset Position puts it back where Blizzard's quest log opens, at the top left.
-- **Why:** The window stands in for Blizzard's quest log, so it keeps that window's title placement and opening spot.
+- **Departs from:** WINDOWS, the title at the left of the title bar.
+- **Instead:** The quest log window centers its title on the title bar.
+- **Why:** The window stands in for Blizzard's quest log, so it keeps that window's title placement.
 
 ### Quest giver windows restyled in place
 
 - **Departs from:** COMPATIBILITY, writing nothing to a Blizzard panel.
-- **Instead:** Quest Giver Window Cleanup restyles Blizzard's quest giver and gossip windows on every client, and parents its own pieces, such as the quest ID and its Wowhead button, onto their pages.
+- **Instead:** The add-on restyles Blizzard's quest giver and gossip windows on every client, and parents its own pieces, such as the quest ID and its Wowhead button, onto their pages.
 - **Why:** Those windows are unprotected, and pieces that live on a scrolling page must be its children to scroll and clip with it.
 
 ### Party whispers are fixed text
@@ -139,12 +133,6 @@ Ideas the maintainer has turned down. No review, UX pass or feature prompt raise
 - **Idea:** A Track / Untrack button on the quest log's bottom line beside Abandon Quest, or a Track All / Untrack All button on the toolbar line.
 - **Answer:** No. Both were taken out on 2026-12-13; tracking a quest is in the quest list's right-click menu.
 - **Why:** The right-click menu already tracks and untracks a quest, so the buttons were clutter.
-
-### Expand All and Collapse All buttons
-
-- **Idea:** A toolbar button that opens or closes every zone in the quest list at once.
-- **Answer:** No. Taken out on 2026-12-13; each zone opens and closes on its own row.
-- **Why:** The maintainer called them clutter.
 
 ### Every quest for an area before working it
 

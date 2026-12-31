@@ -53,11 +53,6 @@ local function UnitFor(name)
 	end
 end
 
-function routes.IsMemberOutOfZone(name)
-	local unit = UnitFor(name)
-	return unit ~= nil and routes.IsUnitOutOfZone(unit)
-end
-
 --[[
 	Whether a member is online and in the player's zone, worked out once a frame, as the Quest Arrow's list
 	asks for every quest and objective it shows. A connection WoW Forever keeps secret in combat counts as
@@ -85,7 +80,8 @@ end
 	Arrow's menu (routes.ignoredMembers): Questie lets a member hide one from the party
 ]]
 local function IsSharing(name, questID, visibility)
-	if routes.ignoredMembers[ShortName(name)] then
+	-- By full name, as the menu saves it; the short one matches a key that carries a realm
+	if routes.ignoredMembers[name] or routes.ignoredMembers[ShortName(name)] then
 		return false
 	end
 	if not IsPresent(name) then
@@ -255,11 +251,16 @@ function routes.QuestieHasUnitOnQuest(unit, questID)
 	return false
 end
 
+-- Party Members' Quests, off with the Group Questing switch (enableQualityOfLife) in front of it
+function routes.WantsPartyQuests()
+	return ns.db ~= nil and ns.db.profile.enableQualityOfLife and routes.Settings().partyQuests and true or false
+end
+
 -- Questie's party quest logs, by quest ID, while the setting is on and the player is in a party
 local function RemoteLogs()
 	local QuestieComms = ns.ImportQuestieModule("QuestieComms")
 	local logs = QuestieComms and QuestieComms.remoteQuestLogs
-	if routes.Settings().partyQuests and IsInParty() and type(logs) == "table" then
+	if routes.WantsPartyQuests() and IsInParty() and type(logs) == "table" then
 		return logs
 	end
 end
@@ -319,7 +320,7 @@ end
 --[[
 	Which objectives of one of the player's own quests someone in the party still needs, by the objective's
 	place in the quest: a set, or nothing for none. Members count as for the party's quests (online, in the
-	zone, sharing it, not switched off), and only with Party Objectives on in a party. The route keeps an
+	zone, sharing it, not switched off), and only with Party Members' Quests on in a party. The route keeps an
 	objective the player has done while anyone here still needs it, so they help rather than run off to
 	turn in (Routes-Nodes.lua)
 ]]
@@ -363,11 +364,11 @@ function routes.IsInParty()
 end
 
 --[[
-	Whether the route's lists show the party: in a party with Show Party Objectives (partyQuests) on. With it
+	Whether the route's lists show the party: in a party with Party Members' Quests (partyQuests) on. With it
 	off, the arrow and the map's tooltip list the player's objectives as they do alone, with no names
 ]]
 function routes.ShowsParty()
-	return routes.Settings().partyQuests and IsInParty() or false
+	return routes.WantsPartyQuests() and IsInParty() or false
 end
 
 --[[
@@ -462,7 +463,7 @@ function routes.PartyQuestHolderUnits(questID)
 	return units
 end
 
--- Whether anyone in the party has shared that they have a quest, with Party Objectives on
+-- Whether anyone in the party has shared that they have a quest, with Party Members' Quests on
 function routes.PartyHasQuest(questID)
 	local logs = RemoteLogs()
 	return logs ~= nil and type(logs[questID]) == "table" and next(logs[questID]) ~= nil

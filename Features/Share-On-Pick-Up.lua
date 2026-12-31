@@ -6,8 +6,6 @@ local _, ns = ...
 	combat is shared once combat ends
 ]]
 
-local L = ns.L
-
 -- Seconds after the quest is taken: the quest log has it and the party's Questie has heard of it by then
 local SHARE_DELAY = 1
 
@@ -41,10 +39,15 @@ local function SomeoneHas(questID)
 	return false
 end
 
-local function ShareTaken(questID)
+-- Share Quests You Pick Up, off with the Group Questing switch (enableQualityOfLife) in front of it
+local function IsOn()
 	local profile = ns.db.profile
-	if not (profile.enableQualityOfLife and profile.shareOnPickUp) then
-		return
+	return profile.enableQualityOfLife and profile.shareOnPickUp
+end
+
+local function ShareTaken(questID)
+	if not IsOn() then
+		return -- Turned off while the quest waited
 	end
 	if not IsInGroup() or IsInRaid() or ns.sharingQuests then
 		return
@@ -63,8 +66,7 @@ local function ShareTaken(questID)
 	local units, names = needing.units, needing.names
 	ns.ShareQuests({ questID }, units)
 	local title = ns.GetQuestTitleByID(questID) or tostring(questID)
-	local link = ns.routes.QuestLink(questID, "[" .. title .. "]")
-	ns:PrintMessage(L["SHARE_ON_PICK_UP_PRINT"]:format(link, table.concat(names, L["LIST_SEPARATOR"])))
+	ns:PrintMessage(ns.BuildPickUpSharePrint(questID, title, names)) -- Announcements.lua
 end
 
 --[[
@@ -114,7 +116,7 @@ ns.shareOnPickUp = {}
 -- Core's EVENTS (owner "shareOnPickUp"). QUEST_ACCEPTED has the quest ID last: after the quest log index on clients that send one
 function ns.shareOnPickUp:OnQuestAccepted(...)
 	local questID = select(select("#", ...), ...)
-	if type(questID) ~= "number" or questID <= 0 then
+	if type(questID) ~= "number" or questID <= 0 or not IsOn() then
 		return
 	end
 	C_Timer.After(SHARE_DELAY, function()

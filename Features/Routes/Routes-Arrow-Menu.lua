@@ -43,8 +43,8 @@ local function MenuTasks(view)
 				turnIns[task.questID] = task
 			elseif task.kind == "pickUp" then
 				pickUps[task.questID] = task
-			elseif task.kind == "flightPath" or task.kind == "fly" or task.kind == "exit" then
-				flightPaths[task.key] = task -- A flight path to discover or a flight to take, neither a quest's
+			elseif task.kind == "flightPath" or task.kind == "fly" or task.kind == "hearth" or task.kind == "exit" then
+				flightPaths[task.key] = task -- A flight path to discover, a flight to take or the Hearthstone, none a quest's
 			end
 		end
 	end
@@ -74,7 +74,7 @@ end
 
 --[[
 	Right-click on the arrow (Routes-Arrow.lua): leaves the objective it shows first off the route. Nothing
-	while it says Join Up with Group, which the setting turns off, not a click
+	while it says Group Up, which the setting turns off, not a click
 ]]
 function routes.IgnoreArrowObjective()
 	if routes.groupUpTarget then
@@ -120,12 +120,12 @@ local function ToggleEntry(left, on, action, indent)
 	}
 end
 
--- Arrow's flyout: what only the arrow draws, each switch the same setting Options switches (Options-Quest-Arrow.lua)
+-- Arrow's flyout: what only the arrow draws
 local SHOW_SWITCHES = {
 	{ key = "showQuests", nameKey = "ROUTES_MENU_SHOWN_QUESTS" },
 	{ key = "showDistance", nameKey = "ROUTES_MENU_SHOWN_DISTANCE" },
 	{ key = "showItemButtons", nameKey = "ROUTES_MENU_SHOWN_ITEM_BUTTONS" },
-	-- Menu only, with no Options switch: off by default while it's being finished
+	-- Off by default while it's being finished
 	{ key = "showTargetButtons", nameKey = "ROUTES_MENU_SHOWN_TARGET_BUTTON" },
 	{ key = "showNextObjective", nameKey = "ROUTES_MENU_SHOWN_NEXT" },
 }
@@ -153,7 +153,7 @@ end
 -- The small red mark beside an ignored name under the mouse: a click takes it off the ignore list
 local REMOVE_MARK = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
 
--- Plan's Route choices, in Options' order and with Options' names (Options-Routes-Map.lua)
+-- Plan's Route choices, in Options' order and with Options' names (Options-Quests.lua)
 local PLAN_AHEAD_CHOICES = {
 	{ value = "yours", nameKey = "PLAN_AHEAD_YOURS" },
 	{ value = "nearby", nameKey = "PLAN_AHEAD_NEARBY" },
@@ -170,10 +170,10 @@ local function PlanAheadName()
 end
 
 --[[
-	Show on Zone Map's choices: the zone map's Waypoints Shown (Options-Maps.lua), the next 5 or 10 or the whole
-	route (0), or None, the zone map's markers off (showZoneMapMarkers). Continent and world maps keep their own switch
+	Show on Zone Map's choices, as the Maps page has them (Options-Maps.lua): the next 5, 10 or 20 or the whole
+	route (0), then None, the zone map's markers off (showZoneMapMarkers). Continent and world maps keep their own switch
 ]]
-local MAP_COUNTS = { 5, 10, 0 }
+local MAP_COUNTS = { 5, 10, 20, 0 }
 
 local function MapCountName(count)
 	return count == 0 and L["WAYPOINTS_SHOWN_ALL"] or L["WAYPOINTS_SHOWN_NEXT"]:format(count)
@@ -188,13 +188,12 @@ local function ZoneMapCount()
 	return settings.waypointsShown or 0
 end
 
--- Options' Next 20 too, which the menu names though it doesn't offer it
 local function MapShownName()
 	local count = ZoneMapCount()
 	return count and MapCountName(count) or L["ROUTES_MENU_NONE"]
 end
 
--- A count turns the Waypoint Markers on if Options had them off, as the world map's route button does
+-- A count turns Quest Route (showMap) on if Options had it off, as the world map's route button does
 local function SetMapShown(count)
 	if count then
 		routes.SetSetting("waypointsShown", count)
@@ -203,7 +202,7 @@ local function SetMapShown(count)
 		end
 	end
 	routes.SetSetting("showZoneMapMarkers", count ~= nil)
-	ns.RefreshSettings() -- The Waypoint Markers switch in Options
+	ns.RefreshSettings() -- The Quest Route switch and the Maps panel's Show on Zone Map
 end
 
 --[[
@@ -263,7 +262,7 @@ local function Entries()
 	})
 	Add({
 		kind = "hint",
-		left = L["ROUTES_MENU_RESET_ZONE"],
+		left = L["ROUTES_MIDDLE_CLICK_RESET_ZONE"],
 		right = L["ROUTES_CLICK_MIDDLE"],
 		rightColor = "MUTED",
 		action = routes.ResetZone,
@@ -275,7 +274,7 @@ local function Entries()
 		rightColor = "MUTED",
 		action = function()
 			menu:Hide()
-			ns:OpenOptionsPanel("QuestArrow")
+			ns:OpenOptionsPanel()
 		end,
 	})
 
@@ -298,13 +297,13 @@ local function RouteEntries()
 	end
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "section", left = L["ROUTES_MENU_SECTION_ALSO_ROUTE"] }
-	entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_FLIGHTS"], settings.showFlightPaths, function()
+	entries[#entries + 1] = ToggleEntry(L["SHOW_FLIGHT_PATHS"], settings.showFlightPaths, function()
 		routes.SetSetting("showFlightPaths", not routes.Settings().showFlightPaths)
 		routes.RequestPlan()
 	end)
-	if routes.IsInParty() then
+	if routes.IsInParty() and ns.db.profile.enableQualityOfLife then
 		local on = settings.partyQuests
-		entries[#entries + 1] = ToggleEntry(L["ROUTES_MENU_SHOWN_PARTY"], on, function()
+		entries[#entries + 1] = ToggleEntry(L["PARTY_QUESTS"], on, function()
 			routes.SetPartyQuests(not routes.Settings().partyQuests)
 		end)
 		--[[
@@ -330,10 +329,10 @@ local function RouteEntries()
 			end
 		end
 	else
-		-- Out of a party it has nothing to route: gray rather than gone
+		-- Out of a party, or with Group Questing off, it has nothing to route: gray rather than gone
 		entries[#entries + 1] = {
 			kind = "toggle",
-			left = L["ROUTES_MENU_SHOWN_PARTY"],
+			left = L["PARTY_QUESTS"],
 			indent = 1,
 			right = L["ROUTES_MENU_OFF"],
 			disabled = true,

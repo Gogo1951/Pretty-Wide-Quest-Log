@@ -8,7 +8,7 @@ local ADDON_NAME, ns = ...
 	for the objectives on the route. Hovering a marker brings back Questie's icons for its objectives,
 	every place they can be done, and lists its quests. Drawn through a data provider, as Questie and HandyNotes draw theirs, on
 	whatever map the world map shows, zone or continent. The whole route is planned, but the zone map draws
-	only the next few waypoints (Waypoints Shown) and then a "…" marker; hovering it brings in the rest
+	only the next few waypoints (Show on Zone Map) and then a "…" marker; hovering it brings in the rest
 ]]
 
 local routes = ns.routes
@@ -184,14 +184,14 @@ local function MarkerSize(map)
 	local settings = routes.Settings()
 	local size = settings.markerScale
 	if IsWideMap(map:GetMapID()) then
-		size = settings.wideMarkerScale * WIDE_MAP_SCALE -- Its own size there (Maps & Objectives)
+		size = settings.wideMarkerScale * WIDE_MAP_SCALE -- Its own size there (no control in Options)
 	end
 	return size * UIParent:GetEffectiveScale() / map:GetEffectiveScale()
 end
 routes.MapMarkerSize = MarkerSize -- The "…" marker is sized as a waypoint's (Routes-Map-More.lua)
 
 --[[
-	dimmable: a camp in the route's zone (CampAlpha). tail: past Waypoints Shown, placed unseen and mouseless
+	dimmable: a camp in the route's zone (CampAlpha). tail: past Show on Zone Map's count, placed unseen and mouseless
 	till the "…" marker is hovered, and never spread. landing: a flight's marker where it lands
 ]]
 local function AddStopPin(map, stop, position, textures, dimmable, tail, landing)
@@ -324,7 +324,7 @@ local function IsHiddenAhead(marker)
 end
 
 --[[
-	The line and the waypoints, on a map of the route's zone. Past the last one Waypoints Shown lets it draw,
+	The line and the waypoints, on a map of the route's zone. Past the last one Show on Zone Map lets it draw,
 	a "…" marker, and the rest placed unseen for its hover
 ]]
 local function DrawRoute(map, mapID, textures)
@@ -348,7 +348,7 @@ local function DrawRoute(map, mapID, textures)
 		stub = routes.AddMoreMarker(map, from, positions[lastShown + 1] or nil, #stops - lastShown)
 	end
 
-	-- No line pin, and so nothing running each frame, while Quest Route is off or there's no leg to draw
+	-- No line pin, and so nothing running each frame, while the line (showLine) is off or there's no leg to draw
 	if routes.Settings().showLine and #positions > 0 then
 		local pin = map:AcquirePin(LINE_TEMPLATE)
 		if not pin.legs then
@@ -449,7 +449,7 @@ local function Gathered(camps)
 end
 
 --[[
-	The task keys the route draws a waypoint for: those up to the last one Waypoints Shown lets it draw. An
+	The task keys the route draws a waypoint for: those up to the last one Show on Zone Map lets it draw. An
 	objective further on keeps its camp marker, so nothing the route will take is missing from the map
 ]]
 local function RouteKeys()
@@ -468,7 +468,7 @@ local function RouteKeys()
 end
 
 --[[
-	The route's quests to pick up with no waypoint drawn on this map: past Waypoints Shown, on another zone's
+	The route's quests to pick up with no waypoint drawn on this map: past Show on Zone Map's count, on another zone's
 	map, or on a flight. A pick-up has no camp, and Questie's icon for it is hidden, so each is drawn here as
 	a camp marker of its own rather than left off the map
 ]]

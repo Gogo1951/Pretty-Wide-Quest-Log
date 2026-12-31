@@ -1,6 +1,5 @@
 local _, ns = ...
 local L = ns.L
-local GetColor = ns.GetColor
 local Kit = ns.OptionsKit
 
 -- A key binding row: its caption in the label column, the bound key, and Set Key, filling the row
@@ -8,15 +7,15 @@ local KEY_STATUS_WIDTH = 0.75
 local KEY_BUTTON_WIDTH = 0.55
 
 --------------------------------------------------------------------------------
--- General Panel
+-- Main Panel
 --------------------------------------------------------------------------------
 
 local function BindingStatus(command)
 	local key = GetBindingKey(command)
 	if not key then
-		return GetColor("MUTED") .. NOT_BOUND .. "|r"
+		return Kit.Color("MUTED", NOT_BOUND)
 	end
-	return GetColor("TEXT") .. GetBindingText(key) .. "|r"
+	return Kit.Color("TEXT", GetBindingText(key))
 end
 
 --[[
@@ -30,7 +29,7 @@ local function AddKeyBindings(args, order)
 	local command = ns.routes.USE_ITEM_COMMAND
 	Kit.Section(args, "KeyBindings", order, L["OPTIONS_KEY_BINDINGS_HEADER"])
 	args.rowKeyBinding = Kit.Row(order + 1, nil, {
-		Kit.Label(GetColor("INFO") .. L["BINDING_USE_QUEST_ITEM"] .. "|r"),
+		Kit.Label(Kit.Color("INFO", L["BINDING_USE_QUEST_ITEM"])),
 		{
 			type = "description",
 			name = function()
@@ -49,42 +48,26 @@ local function AddKeyBindings(args, order)
 			end,
 		},
 	})
-	args.descKeyBinding =
-		Kit.Desc(GetColor("HELP") .. L["OPTIONS_KEY_BINDING_USE_QUEST_ITEM_DESCRIPTION"] .. "|r", order + 2)
 end
 
-local function AddCommands(args, order)
-	Kit.Section(args, "Commands", order, L["OPTIONS_COMMANDS_HEADER"])
-	args.descCommands = Kit.Desc(
-		GetColor("INFO") .. L["OPTIONS_COMMAND"] .. "|r" .. "  " .. L["OPTIONS_COMMAND_DESCRIPTION"],
-		order + 1
-	)
+-- The Wide Quest Log's own setting leaves with its switch above
+local function WideQuestLogOff()
+	return not ns.db.profile.enableWideQuestLog
 end
 
 function ns.BuildGeneralOptions()
 	local args = {
-		addonDescription = Kit.Desc(L["OPTIONS_DESCRIPTION"], 1),
-		spaceWelcome0 = Kit.Spacer(2),
-		showWelcome = {
-			type = "toggle",
-			name = L["ENABLE_WELCOME_MESSAGE"],
-			desc = L["ENABLE_WELCOME_MESSAGE_DESCRIPTION"],
-			width = "full",
-			order = 3,
-			get = Kit.Get("profile", "showWelcome"),
-			set = Kit.Set("profile", "showWelcome"),
-		},
-		-- Each but Quest Tooltips is also at the top of its own panel
+		descIntro = Kit.Desc(L["OPTIONS_DESCRIPTION"], 1),
+		spaceIntro = Kit.Spacer(2),
+		showWelcome = ns.OptionsToggle("showWelcome", "ENABLE_WELCOME_MESSAGE", 3),
 		features = Kit.FeatureSwitches(11),
+		-- An open quest log shows or drops the button at once
+		showExpandAll = ns.OptionsToggle("showExpandAll", "SHOW_EXPAND_ALL", 21, WideQuestLogOff, function()
+			ns.RequestUpdate()
+		end),
 	}
 	Kit.Section(args, "Features", 10, L["OPTIONS_FEATURES_HEADER"])
-
+	Kit.Section(args, "WideQuestLog", 20, L["WIDE_QUEST_LOG"], nil, WideQuestLogOff)
 	AddKeyBindings(args, 80)
-	AddCommands(args, 100)
-
-	return {
-		type = "group",
-		name = L["ADDON_TITLE"],
-		args = args,
-	}
+	return { type = "group", name = L["ADDON_TITLE"], args = args }
 end

@@ -66,11 +66,13 @@ end
 	Whether a task is still to do: an objective not yet done, a turn-in, or a flight path not yet
 	discovered, which is done the moment the flight master says so, not at the next plan. An objective of
 	the player's that they've done but someone in the party still needs (helping, Routes-Nodes.lua) is
-	left until nobody does
+	left until nobody does. A cave's entrance is done the moment the player is through it (routes.IsCavePassed)
 ]]
 function routes.IsTaskLeft(task)
 	if task.kind == "flightPath" then
 		return not routes.IsFlightMasterKnown(task.npcID)
+	elseif task.cave then
+		return not routes.IsCavePassed(task)
 	end
 	local objective = task.objective
 	if not (objective and objective.Completed) then
@@ -107,8 +109,8 @@ routes.PositionAt = PositionAt
 	its tasks there, here the set of its objectives done at the stop, left those of them still to do
 	(routes.IsTaskLeft), turnIn whether it's turned in there, pickUp whether it's picked up there, with
 	pickUpTask the task that picks it up, and tasks all of its tasks there. A flight
-	path to discover or a flight to take, which have no quest, are entries of their own with flightPath or
-	fly set. Given the player's position,
+	path to discover, a flight to take or the Hearthstone, which have no quest, are entries of their own with
+	flightPath or fly set. Given the player's position,
 	nearest first, each with distance[objective] for its objectives' places; else in route order
 ]]
 function routes.QuestsAt(stop, x, y)
@@ -128,8 +130,8 @@ function routes.QuestsAt(stop, x, y)
 			entry.pickUp, entry.pickUpTask = true, task
 		elseif task.kind == "flightPath" then
 			entry.flightPath = true
-		elseif task.kind == "fly" or task.kind == "exit" then
-			entry.fly = true -- A flight to take or a city's gate: one line, routes.TaskText
+		elseif task.kind == "fly" or task.kind == "hearth" or task.kind == "exit" then
+			entry.fly = true -- A flight to take, the Hearthstone or a city's gate: one line, routes.TaskText
 		elseif task.objective then
 			entry.here[task.objective] = true
 		end
@@ -330,11 +332,11 @@ routes.StillNeeded = StillNeeded -- For the dungeon's list under the eye (Routes
 	Quest Arrow's item buttons go by (Routes-Arrow-Items.lua), and on every title the place its line's own
 	little arrow points to (QuestPoint): the middle of its objective area, or the giver of one to pick up. Under each quest, only what's to do at the stop: its
 	objectives there still to do (routes.IsTaskLeft, so a done one the party needs too), each with its count, "4 / 12", as the quest log writes it. In a party,
-	with Show Party Objectives on (routes.ShowsParty), who still needs each objective is listed under it with their own count, the player first, the rest by
+	with Party Members' Quests on (routes.ShowsParty), who still needs each objective is listed under it with their own count, the player first, the rest by
 	name, each in their class color; the objective has no count of its own then. Where it's only turned in
 	there, the quest is one line, "Turn in [2] Wayward Weapons". At most maxQuests quests, then a count of
 	the rest. A corpse is one line too, "Run Back to Your Corpse", in the same gold as a turn-in. Action lines
-	(corpse, turn-in, flight) stay standard TITLE gold: a maintainer choice
+	(corpse, turn-in, flight, Hearth) stay standard TITLE gold: a maintainer choice
 ]]
 function routes.ForEachStopLine(stop, maxQuests, callback)
 	if stop.corpse then
@@ -365,7 +367,7 @@ function routes.ForEachStopLine(stop, maxQuests, callback)
 		end)
 		--[[
 			A flight path to discover is one line, "Get the Flight Path from Devrak", in the turn-in's gold, and a
-			flight to take is too, "Talk to Omusa Thunderhorn to fly to Camp Taurajo". A
+			flight to take is too, "Talk to Omusa Thunderhorn to fly to Camp Taurajo", and "Hearth to Orgrimmar". A
 			quest to pick up is one line too, "Pick up [12] Quest Name", in its difficulty color, so how worth the
 			walk it is shows at a glance. The turn-in comes after the quest's objectives, so once none are left
 			here it's the one line, in the turn-in's gold (routes.TaskColor) rather than the quest's difficulty
@@ -378,7 +380,9 @@ function routes.ForEachStopLine(stop, maxQuests, callback)
 			callback("title", text, red, green, blue, nil, nil, point)
 		elseif entry.fly then
 			local red, green, blue = ns.GetColorRGB("TITLE")
-			callback("title", routes.TaskText(entry.task), red, green, blue, nil, nil, point)
+			-- The Hearth line's row, for the Hearthstone button beside it (Routes-Arrow-Item-Choice.lua)
+			local row = entry.task.kind == "hearth" and routes.HEARTH_ROW or nil
+			callback("title", routes.TaskText(entry.task), red, green, blue, nil, row, point)
 		elseif entry.pickUp then
 			local title, red, green, blue = routes.QuestTitle(entry.task)
 			point = routes.TaskPoint(entry.pickUpTask or entry.task)

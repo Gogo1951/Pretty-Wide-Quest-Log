@@ -163,7 +163,7 @@ local function Wanted()
 	end
 	local log, shown, targets, targeted = routes.QuestLog(), {}, {}, {}
 	for _, row in ipairs(titleRows.rows) do
-		-- The Hearth line's own button, the Hearthstone (Routes-Arrow-List.lua)
+		-- The Hearth line's own button, the Hearthstone (Routes-Hearth.lua)
 		if
 			items
 			and row.questID == routes.HEARTH_ROW

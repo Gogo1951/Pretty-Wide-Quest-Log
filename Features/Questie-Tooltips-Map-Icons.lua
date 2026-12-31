@@ -10,7 +10,7 @@ local function Questie(name)
 	return ns.ImportQuestieModule(name)
 end
 
--- Whether Enable Quest Tooltips is on; false before the saved settings load
+-- Whether Quest Tooltips is on; false before the saved settings load
 local function On()
 	return ns.db and ns.db.profile.questTooltips and true or false
 end
@@ -79,7 +79,7 @@ local function NamedObjectives(questieQuest, texts)
 			n = n + 1
 			local description = type(objective) == "table"
 				and type(objective.Description) == "string"
-				and objective.Description:lower()
+				and ns.LowerASCII(objective.Description)
 			if description and description ~= "" then
 				for _, text in ipairs(texts) do
 					if text.lower:find(description, 1, true) then
@@ -105,7 +105,7 @@ local function MapQuest(questID, textList)
 		for text in pairs(type(textData) == "table" and textData or {}) do
 			if type(text) == "string" then
 				local plain = Trim(Plain(text))
-				texts[#texts + 1] = { plain = plain, lower = plain:lower() }
+				texts[#texts + 1] = { plain = plain, lower = ns.LowerASCII(plain) }
 			end
 		end
 	end
@@ -128,7 +128,7 @@ local function MapQuest(questID, textList)
 		if #matched == 0 then
 			-- Nothing matched by name: each line's own name and count, less a player's name after it
 			for n, text in ipairs(texts) do
-				local line = text.plain:gsub("%s*%b()%s*$", "")
+				local line = text.plain:gsub("[ \t]*%b()[ \t]*$", "")
 				local have, need = line:match("(%d+)%s*/%s*(%d+)")
 				have, need = tonumber(have), tonumber(need)
 				quest.own[1000 + n] =

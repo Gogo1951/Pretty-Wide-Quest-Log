@@ -29,17 +29,18 @@ local GetHereBeDragons = routes.HereBeDragons
 
 --[[
 	Spawns as three flat lists (x, y, name by index) and a count, not a table each: an objective can have
-	hundreds of spawns, and a table apiece would be most of the memory a plan uses
+	hundreds of spawns, and a table apiece would be most of the memory a plan uses. cave has the cave of each
+	spawn in one (Routes-Caves.lua), with gaps
 ]]
 local function NewPoints()
-	return { x = {}, y = {}, name = {}, count = 0 }
+	return { x = {}, y = {}, name = {}, cave = {}, count = 0 }
 end
 routes.NewPoints = NewPoints
 
-local function AddPoint(points, x, y, name)
+local function AddPoint(points, x, y, name, cave)
 	local n = points.count + 1
 	points.count = n
-	points.x[n], points.y[n], points.name[n] = x, y, name or false
+	points.x[n], points.y[n], points.name[n], points.cave[n] = x, y, name or false, cave
 end
 
 --[[
@@ -87,7 +88,7 @@ local function AddSpawns(points, spawns, name, start, yield, outdoors)
 			and not (outdoors and IsInstanceMap(mapID))
 	end, function(x, y, instance)
 		if instance == start.instance then
-			AddPoint(points, x, y, name)
+			AddPoint(points, x, y, name, routes.CaveAt(x, y, instance))
 		end
 	end)
 end
@@ -185,7 +186,8 @@ end
 	because spawns crowd into far fewer squares than there are spawns, and a yield follows each blob.
 
 	Squares are kept as flat lists by number too, and each spawn only notes its square; one last pass over
-	the spawns finds each blob's reach and names. Each blob is { x, y, count, radius, names }
+	the spawns finds each blob's reach and names. Each blob is { x, y, count, radius, names, cave }, cave the
+	one most of its spawns are in (routes.MarkCaves)
 ]]
 local function Cluster(points, yield)
 	local xs, ys, names = points.x, points.y, points.name
@@ -263,6 +265,9 @@ local function Cluster(points, yield)
 		blob.radius = math.max(MIN_STOP_RADIUS, math.sqrt(blob.radius))
 		table.sort(blob.names)
 	end
+	routes.MarkCaves(points, function(i)
+		return blobOf[cellOf[i]]
+	end)
 	table.sort(blobs, ByCountThenPosition)
 	return blobs
 end

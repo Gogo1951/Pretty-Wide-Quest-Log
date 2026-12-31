@@ -18,13 +18,13 @@ local SHARED_CREDIT = 300 -- Yards nearer a blob counts for each other objective
 -- Two objectives at once
 --------------------------------------------------------------------------------
 
--- How many of a node's spawns lie within reach of a point
-local function SpawnsNear(spawns, x, y, reach)
+-- How many of a node's spawns lie within reach of a spot, on its side of any cave's entrance (Routes-Caves.lua)
+local function SpawnsNear(spawns, spot, reach)
 	local count, reachSquared = 0, reach * reach
-	local xs, ys = spawns.x, spawns.y
+	local xs, ys, caves = spawns.x, spawns.y, spawns.cave or {}
 	for i = 1, spawns.count do
-		local dx, dy = xs[i] - x, ys[i] - y
-		if dx * dx + dy * dy <= reachSquared then
+		local dx, dy = xs[i] - spot.x, ys[i] - spot.y
+		if dx * dx + dy * dy <= reachSquared and (caves[i] == true or caves[i] == spot.cave) then
 			count = count + 1
 		end
 	end
@@ -115,7 +115,7 @@ function routes.LinkOverlaps(nodes, yield)
 			local spot = anchor.blobs[1]
 			for _, other in ipairs(objectives) do
 				if other ~= anchor and not other.rider and not other.urgent and #other.blobs > 1 then
-					local near = SpawnsNear(other.spawns, spot.x, spot.y, RIDE_REACH)
+					local near = SpawnsNear(other.spawns, spot, RIDE_REACH)
 					-- Not when another of its blobs has more must-visit objectives near it than this spot
 					local outdone = MostMustVisit(objectives, other, Unworked(other.key, other.blobs))
 						> MustVisitNear(objectives, other, spot.x, spot.y)
@@ -126,6 +126,7 @@ function routes.LinkOverlaps(nodes, yield)
 							{
 								x = spot.x,
 								y = spot.y,
+								cave = spot.cave,
 								count = math.max(near, 2),
 								radius = math.max(spot.radius, RIDE_RADIUS),
 								names = own and own.names or {},

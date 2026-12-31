@@ -3912,7 +3912,7 @@ ns.QUEST_ITEM_COUNTS = "\n"
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-31, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- How many of each item a quest asks the player to bring, for Zone Info's Things to Bring column
@@ -3936,7 +3936,7 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/Item?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcQuestDB.lua

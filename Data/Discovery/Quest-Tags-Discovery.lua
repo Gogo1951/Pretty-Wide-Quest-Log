@@ -16,7 +16,7 @@ ns.QUEST_TAG_SUFFIXES = {
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-31, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- The quest tags that put a letter after a quest's level, D for a dungeon, R for a raid, P for PvP, G for a
@@ -35,7 +35,7 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/QuestInfo?build=1.15.9.70576
+	https://wago.tools/db2/QuestInfo?build=1.15.9.71313
 
 QuestieDB
 	None.

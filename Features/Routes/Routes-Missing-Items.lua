@@ -101,7 +101,7 @@ local function ItemBlobs(itemID, start, yield)
 		end
 	end
 	local blobs = Cluster(points, yield)
-	blobs.spawns = { x = points.x, y = points.y, count = points.count }
+	blobs.spawns = { x = points.x, y = points.y, cave = points.cave, count = points.count }
 	blobCache[itemID] = { zone = start.zone, city = start.city, instance = start.instance, blobs = blobs }
 	return blobs
 end

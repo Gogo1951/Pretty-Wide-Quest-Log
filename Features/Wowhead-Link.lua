@@ -66,9 +66,10 @@ function ns.LinkQuestIDToWowhead(parent, text, getQuestID)
 			rows:AddHints({ { L["ROUTES_CLICK_LEFT"], L["WOWHEAD_LINK_ACTION"], ShowLink } })
 			rows:MakeHeader()
 			return rows.entries
-		end)
+		end, nil, nil, true)
 	end)
-	button:SetScript("OnClick", function()
+	button:SetScript("OnClick", function(self)
+		ns.routes.CancelRest(self) -- A click before the menu opened keeps it shut
 		ns.routes.CloseMapMenu()
 		ShowLink()
 	end)

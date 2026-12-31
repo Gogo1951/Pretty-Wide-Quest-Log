@@ -42,7 +42,7 @@ ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-31, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, plus The Exodar, Silvermoon City and Shattrath City, each
@@ -76,8 +76,8 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/UiMap?build=5.5.4.71089
-	https://wago.tools/db2/Item?build=5.5.4.71089
+	https://wago.tools/db2/UiMap?build=5.5.4.71317
+	https://wago.tools/db2/Item?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopNpcDB.lua

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Every client: Accept Quests Automatically and Turn In Quests Automatically (NPC Dialogue). Accepting takes
+	Every client: Accept Quests and Turn in Quests (Automation). Accepting takes
 	what the route's quest type and level rules would guide the player to pick up, and every quest the player
 	added to the route themselves; a turn-in with a choice of rewards, or one that costs gold, waits. Shift held at any point while
 	talking to a quest giver leaves every click to the player for the rest of that conversation, until its
@@ -31,12 +31,15 @@ local function NoteShift()
 	end
 end
 
+-- The Automation switch stands in front of both; off, their own choices are kept for when it's back on
 local function IsAcceptOn()
-	return Profile().autoAccept and not heldOff
+	local profile = Profile()
+	return profile.enableAutomation and profile.autoAccept and not heldOff
 end
 
 local function IsTurnInOn()
-	return Profile().autoTurnIn and not heldOff
+	local profile = Profile()
+	return profile.enableAutomation and profile.autoTurnIn and not heldOff
 end
 
 local function EndIfClosed()
@@ -64,7 +67,7 @@ end
 local function NoYield() end
 
 --[[
-	What to Route's quest type rules (Handling) and Quest Difficulty's levels; Plan Ahead and Search Range don't
+	The Quests panel's Quest Types (Handling) and Quest Levels; Plan Ahead and localQuestRange don't
 	apply. A quest the player added to the route (Zone Info's wanted pick-ups, a right-clicked Add to the Route)
 	skips both, as on the route (Routes-Pick-Up-Rules.lua). A quest hidden from a giver's menu, or whose pick-up was
 	ignored, is never taken, as the route leaves both out. Never without Routes and Questie, which those rules read
@@ -110,8 +113,16 @@ function questGiverAuto:OnQuestDetail()
 	end
 end
 
+-- Nothing open: another add-on's automatic click, such as Questie's or Leatrix Plus', may have closed the quest first
+local function IsQuestOpen()
+	return (GetQuestID() or 0) ~= 0
+end
+
 function questGiverAuto:OnQuestProgress()
 	NoteShift()
+	if not IsQuestOpen() then
+		return
+	end
 	-- A turn-in that costs gold stays open for the player
 	if (GetQuestMoneyToGet() or 0) > 0 then
 		return
@@ -123,6 +134,9 @@ end
 
 function questGiverAuto:OnQuestComplete()
 	NoteShift()
+	if not IsQuestOpen() then
+		return
+	end
 	local choices = GetNumQuestChoices() or 0
 	if IsTurnInOn() and choices <= 1 then
 		GetQuestReward(choices)

@@ -157,7 +157,7 @@ function routes.RemovePickUp(task)
 	end
 end
 
--- What ignoring a world map waypoint prints, naming what it ignored; the Maps & Objectives panel's Example draws it too
+-- What ignoring a world map waypoint prints, naming what it ignored
 function routes.BuildSkippedMessage(names)
 	return string.format(L["ROUTES_SKIPPED"], table.concat(names, L["LIST_SEPARATOR"]))
 end
@@ -169,7 +169,7 @@ function routes.SkipStop(stop)
 	end
 	local names, seen = {}, {}
 	for _, task in ipairs(stop.tasks) do
-		if task.kind == "flightPath" or task.kind == "fly" or task.kind == "exit" then
+		if task.kind == "flightPath" or task.kind == "fly" or task.kind == "hearth" or task.kind == "exit" then
 			Ignore(task)
 			names[#names + 1] = routes.TaskLabel(task)
 		elseif task.kind ~= "corpse" then
@@ -195,7 +195,7 @@ function routes.SkipStop(stop)
 	routes.RequestPlan()
 end
 
--- What a task is called in chat and the Quest Arrow's menu: its objective, "Wayward Weapons Turn-In", "Devrak Flight Path", "Flight to Camp Taurajo" or "Way to Durotar"
+-- What a task is called in chat and the Quest Arrow's menu: its objective, "Wayward Weapons Turn-In", "Devrak Flight Path", "Flight to Camp Taurajo", "Hearth to Orgrimmar" or "Way to Durotar"
 function routes.TaskLabel(task)
 	if task.kind == "turnIn" then
 		return string.format(L["ROUTES_MENU_TURN_IN"], task.questName or "")
@@ -205,6 +205,8 @@ function routes.TaskLabel(task)
 		return routes.FlightPathLabel(task)
 	elseif task.kind == "fly" then
 		return routes.FlightLabel(task)
+	elseif task.kind == "hearth" then
+		return routes.TaskText(task)
 	elseif task.kind == "exit" then
 		return routes.ExitLabel(task)
 	end
@@ -212,7 +214,7 @@ function routes.TaskLabel(task)
 end
 
 --[[
-	What ignoring an objective or turn-in prints; the Quest Arrow panel's Example draws it too. A party
+	What ignoring an objective or turn-in prints. A party
 	member's lasts while they're in the group, the player's own until the zone is reset
 ]]
 function routes.BuildIgnoredMessage(label, questID, questName, party)
@@ -233,7 +235,7 @@ function routes.IgnoreTask(task, zone)
 	end
 	task = task.pickUpNode or task -- One of a quest not taken yet goes with its pick-up, and says so
 	Ignore(task, zone)
-	if task.kind == "flightPath" or task.kind == "fly" or task.kind == "exit" then
+	if task.kind == "flightPath" or task.kind == "fly" or task.kind == "hearth" or task.kind == "exit" then
 		-- No quest to name: "Ignoring Devrak Flight Path until you reset the zone."
 		routes.Print(routes.BuildSkippedMessage({ routes.TaskLabel(task) }))
 	else
@@ -303,7 +305,7 @@ end
 	only the ones still in play: a quest the player or the party still has, so a quest turned in or dropped
 	leaves it; a pick-up of a quest not yet taken or done; a party follow-up while someone it's for is in the
 	group (PruneGroupIgnores drops it once they've all gone); flight paths not yet discovered; and fly
-	waypoints, until the zone is reset
+	waypoints, the Hearth waypoint, a cave's entrance and the way back from a capital, until the zone is reset
 ]]
 function routes.IgnoredTasks()
 	local log = routes.IsQuestieReady() and routes.QuestLog() or {}
@@ -313,7 +315,13 @@ function routes.IgnoredTasks()
 		local held = entry.questID ~= nil and log[entry.questID]
 		if not IsHere(entry.zone) then
 			held = false
-		elseif key:find("^fly:") or key:find("^exit:") then
+		elseif
+			key:find("^fly:")
+			or key:find("^hearth:")
+			or key:find("^exit:")
+			or key:find("^cave:")
+			or key:find("^back:")
+		then
 			held = true
 		elseif entry.npcID then
 			held = not routes.IsFlightMasterKnown(entry.npcID)

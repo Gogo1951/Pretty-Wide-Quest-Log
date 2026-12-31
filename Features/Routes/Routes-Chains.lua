@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Routes: quest chains planned ahead, with What to Route's Plan Ahead (planAhead "zone",
+	Routes: quest chains planned ahead, with Plan Ahead on All Quests in Zone (planAhead "zone",
 	routes.PlansZone). A quest the player doesn't have yet is planned whole: its pick-up (Routes-Pick-Ups.lua), then
 	its objectives, then its turn-in, and then the quests its turn-in unlocks, each one's pick-up waiting
 	on that turn-in. The route then knows a follow-up waits in the north before the player goes there,
@@ -17,7 +17,7 @@ local _, ns = ...
 	its kind; the pick-up's own node stands for it when ignored. Taking the quest replaces them with its
 	real objectives on the next plan.
 
-	In a party, with Party Objectives on, a member's quest the player doesn't have grows follow-ups the same
+	In a party, with Party Members' Quests on, a member's quest the player doesn't have grows follow-ups the same
 	way from its turn-in (questID:pt, Routes-Nodes.lua): each one a member who has the quest could take, by
 	their level, race and class (MemberCouldTake), keyed questID:pp, its objectives questID:pf<index> and its
 	turn-in questID:pft, all marked party, so the route plans the trip once for the whole party. Questie
@@ -29,7 +29,7 @@ local routes = ns.routes
 local helpers = routes.pickUpHelpers -- Routes-Pick-Up-Rules.lua
 
 --[[
-	The popup each time Plan Ahead turns on (routes.SetSetting, Routes-Core.lua), from Options or the Quest
+	The popup each time All Quests in Zone is picked (routes.SetSetting, Routes-Core.lua), from Options or the Quest
 	Arrow's menu: the map can look wild with the whole zone planned, but following the arrow is faster
 ]]
 StaticPopupDialogs.PRETTYWIDEQUESTLOG_PREDICTIVE = {

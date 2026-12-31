@@ -6,7 +6,7 @@ local _, ns = ...
 	and points to the middle of everyone and the group's first waypoint (Routes-Arrow.lua), so the group
 	meets on the way to what it does together first; the world map marks the spot (Routes-Map.lua). Every
 	client works the same out alone, so the members head toward each other and gather near it. It needs Party
-	Objectives (partyQuests) on too: with the party's quests off the route, the player is questing alone.
+	Members' Quests (partyQuests) on too: with the party's quests off the route, the player is questing alone.
 
 	It lasts until everyone here is within TOGETHER yards, so drifting a little apart doesn't start it again,
 	or until the player changes zone. There's no skipping it, which nothing could undo: the setting turns it
@@ -47,8 +47,7 @@ local place = {}
 routes.groupUpTarget = nil
 
 local function IsWanted()
-	local settings = routes.Settings()
-	return settings.groupUp and settings.partyQuests and routes.IsInParty() and (IsInInstance()) ~= true
+	return routes.Settings().groupUp and routes.WantsPartyQuests() and routes.IsInParty() and (IsInInstance()) ~= true
 end
 
 --[[

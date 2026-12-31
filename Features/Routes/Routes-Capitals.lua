@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Routes: capital steps, with Plan Ahead. A quest whose objectives are all in the zone, but whose giver or
+	Routes: capital steps, with All Quests in Zone. A quest whose objectives are all in the zone, but whose giver or
 	turn-in is only in one of the faction's capitals, is a clean trip there and back: Rilli Greasygob, taken
 	in the Barrens and turned in at Rilli in Orgrimmar, and the Samophlange Manual she then gives, whose
 	pages drop in the Barrens and which goes back to her. The route plans such a step as any other, its
@@ -14,7 +14,8 @@ local _, ns = ...
 	capital, like Zor Lonetree's, would send the player there for its own sake, so it isn't.
 
 	Inside the capital the route keeps to the city's walls, as in any city (Routes-Blobs.lua's AddSpawns),
-	with the steps given there for the zone the player came from on it too (routes.IsCapitalErrand)
+	with the steps given there for the zone the player came from on it too (routes.IsCapitalErrand). With
+	nothing left to do there, one waypoint leads back to that zone (routes.WayBack)
 ]]
 
 local routes = ns.routes
@@ -157,26 +158,41 @@ local function CapitalOfStep(QuestieDB, questID, zone, yield)
 	return capital or nil
 end
 
--- Whether a quest is a capital step from the zone, with Plan Ahead (the pick-up rules' Handling, chains)
+-- Whether a quest is a capital step from the zone, with All Quests in Zone (the pick-up rules' Handling, chains)
 function routes.IsCapitalStep(QuestieDB, questID, zone, yield)
 	return routes.PlansZone() and CapitalOfStep(QuestieDB, questID, zone, yield) ~= nil
 end
 
 --[[
-	The zone of the last plan made outside a city's walls: the one a player in a capital came from, whose
-	steps given there go on the route
+	The zone of the last plan made outside a city's walls, the one a player in a capital came from, whose
+	steps given there go on the route and which the route leads back to; and the capitals that plan went to.
+	Saved for the character (char.routesTrip, { zone, capitals }), so a reload in the capital keeps the trip
 ]]
-local tripZone
+local function Trip()
+	return ns.db and ns.db.char.routesTrip
+end
+
+-- Walking to a capital the trip goes to crosses the zone around it, which is no new trip
+local function IsOnTheWay(trip, zone)
+	for capital in pairs(trip.capitals or {}) do
+		if CITY_ZONES[capital] == zone then
+			return true
+		end
+	end
+	return false
+end
 
 function routes.NoteTripZone(start)
-	if not start.city then
-		tripZone = start.zone
+	local trip = Trip()
+	if trip and not start.city and trip.zone ~= start.zone and not IsOnTheWay(trip, start.zone) then
+		trip.zone, trip.capitals = start.zone, nil
 	end
 end
 
--- For Routes Context (Diagnostics/Manifests.lua)
+-- For the way back, and Routes Context (Diagnostics/Manifests.lua)
 function routes.TripZone()
-	return tripZone
+	local trip = Trip()
+	return trip and trip.zone
 end
 
 --[[
@@ -184,6 +200,7 @@ end
 	route won't be back. Not for the capital's own zone
 ]]
 function routes.IsCapitalErrand(QuestieDB, questID, start, yield)
+	local tripZone = routes.TripZone()
 	if not (routes.PlansZone() and start.city and tripZone and tripZone ~= start.zone) then
 		return false
 	end
@@ -248,7 +265,7 @@ end
 
 --[[
 	The capitals the nodes go to (start.capitals, a set of map IDs), so their flight masters are flown to
-	(Routes-Flights.lua's KnownFlights)
+	(Routes-Flights.lua's KnownFlights), and kept with the trip (NoteTripZone)
 ]]
 function routes.NoteCapitals(nodes, start)
 	for _, node in ipairs(nodes) do
@@ -258,6 +275,10 @@ function routes.NoteCapitals(nodes, start)
 				start.capitals[blob.capital] = true
 			end
 		end
+	end
+	local trip = Trip()
+	if trip and not start.city and not start.otherSide and trip.zone == start.zone then
+		trip.capitals = start.capitals
 	end
 end
 
@@ -286,4 +307,52 @@ end
 function routes.CapitalName(capital)
 	local info = C_Map.GetMapInfo(capital)
 	return info and info.name or nil
+end
+
+--------------------------------------------------------------------------------
+-- The way back
+--------------------------------------------------------------------------------
+
+--[[
+	One waypoint back to the zone the player came from (routes.TripZone), for a plan in a capital with nothing
+	left to do there: at the capital's flight master, flying to the flight path nearest the next work in that
+	zone, or at the capital's gate with no flight path known there. Nothing while that zone has no work, for the
+	capital's own zone, without All Quests in Zone, which plans the trips, or once the player ignored it. previous is
+	the zone's last Snapshot, and the new one is returned after the waypoint, so a replan starts from it
+]]
+function routes.WayBack(start, yield, previous)
+	local city, zone = start.city, routes.TripZone()
+	if not (routes.PlansZone() and city and zone and zone ~= start.zone) or start.corpse then
+		return nil
+	end
+	-- One key however it leads back, so an ignored one stays ignored when the next work moves
+	local key = "back:" .. city .. ":" .. zone
+	if routes.skipped[key] then
+		return nil
+	end
+	local mapOnly = routes.mapOnlyPickUps -- The capital's, which planning the zone replaces
+	local nodes, trip = routes.BuildNodes(yield, false, zone)
+	local order = {}
+	if nodes and #nodes > 0 then
+		trip.capitals = { [city] = true }
+		trip.flights = routes.KnownFlights(trip, yield)
+		order = routes.SolveForFocus(trip, nodes, yield, previous)
+	end
+	routes.mapOnlyPickUps = mapOnly
+	local nextWork
+	for _, node in ipairs(order) do
+		if not node.hidden then
+			nextWork = routes.TaskPoint(node)
+			break
+		end
+	end
+	if not nextWork then
+		return nil
+	end
+	local stop = routes.FlightBackStop(city, trip, nextWork, key, start, yield)
+		or routes.GateBackStop(city, zone, nextWork, key, start)
+	if stop then
+		stop.wayBack = true -- The capital itself is done (Routes-Planner.lua)
+	end
+	return stop, ns.routesSolver.Snapshot(order)
 end

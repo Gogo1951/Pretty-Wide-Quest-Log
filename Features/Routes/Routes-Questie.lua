@@ -209,8 +209,8 @@ routes.IsInstanceQuest = IsInstanceQuest
 
 --[[
 	A quest's tag as its kind on this game (ns.QUEST_TAG_SUFFIXES): "ELITE" on Era and Forever, "GROUP" from
-	TBC on, "PVP", "DUNGEON" (Heroic too) or "RAID", nil for none, for What to Route's Quest Types to Pick Up
-	Along the Route (Routes-Pick-Up-Rules.lua). Remembered once it has one, as IsInstanceQuest is
+	TBC on, "PVP", "DUNGEON" (Heroic too) or "RAID", nil for none, for the Quests panel's Quest
+	Types (Routes-Pick-Up-Rules.lua). Remembered once it has one, as IsInstanceQuest is
 ]]
 function routes.QuestTagKind(questID)
 	local known = questTagKinds[questID]
@@ -295,6 +295,7 @@ function routes.Signature()
 	parts[#parts + 1] = routes.LocalQuestSignature()
 	parts[#parts + 1] = routes.FlightPathSignature()
 	parts[#parts + 1] = routes.FlyingSignature()
+	parts[#parts + 1] = routes.HearthSignature() -- Routes-Hearth.lua
 	parts[#parts + 1] = routes.MissingItemSignature() -- Routes-Missing-Items.lua
 	parts[#parts + 1] = tostring(routes.PlayerZone())
 	parts[#parts + 1] = routes.CitySignature()

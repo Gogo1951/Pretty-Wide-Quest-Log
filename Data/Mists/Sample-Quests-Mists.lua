@@ -14,12 +14,12 @@ ns.SAMPLE_ZONE_AREA_ID = 40 -- Westfall
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, MoP Classic 5.5.4.71089
+	2026-12-31, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
-	- Three quests from The Deadmines, a dungeon every current client has, that the Quality of Life panel's
+	- Three quests from The Deadmines, a dungeon every current client has, that the Group Questing panel's
 	  Example lines name: the share-failed whisper, the dungeon quest announcement and the share prints
-	  (Options/Options-Quality-of-Life.lua). Their names come from the client by ID, so the trailing names here
+	  (Options/Options-Group-Questing.lua). Their names come from the client by ID, so the trailing names here
 	  are labels only.
 	- The dungeon's quests were replaced when Cataclysm rebuilt it, so these are the Alliance quests given
 	  inside, not the older ones the Classic Era and TBC files use (167, 168, 214), which have no quest giver
@@ -38,8 +38,8 @@ Wowhead
 	https://www.wowhead.com/mop-classic/quest=27781
 
 wago.tools
-	https://wago.tools/db2/QuestV2?build=5.5.4.71089
-	https://wago.tools/db2/AreaTable?build=5.5.4.71089
+	https://wago.tools/db2/QuestV2?build=5.5.4.71317
+	https://wago.tools/db2/AreaTable?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopQuestDB.lua

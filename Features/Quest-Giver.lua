@@ -8,8 +8,8 @@ local _, ns = ...
 ]]
 
 --[[
-	The quest giver window's styling, here and in Forever-Quest-Giver.lua, runs while giverCleanup (the NPC
-	Dialogue panel's switch) is on. It never follows the Quest Log switch, so it works alongside
+	The quest giver window's styling, here and in Forever-Quest-Giver.lua, runs while giverCleanup is on
+	(no control in Options). It never follows the Wide Quest Log switch, so it works alongside
 	Blizzard's quest log too
 ]]
 function ns.IsQuestGiverCleanupOn()
@@ -154,7 +154,7 @@ end
 	description is meant to be showing. Elsewhere a fade that ended short of the description's length is
 	set past the end, and one that ran to the end, or instant text, is left alone. Either way over a few
 	frames, so it takes once the text has settled. This puts right Blizzard's own fade, so it runs
-	whatever the cleanup switch says
+	whatever giverCleanup says
 ]]
 local detailPanel, descriptionText = QuestFrameDetailPanel, QuestInfoDescriptionText
 if detailPanel and descriptionText and descriptionText.SetAlphaGradient then
@@ -189,7 +189,7 @@ end
 --[[
 	The window's own pages and the shared QuestInfo text, styled with the cleanup on and put
 	back to Blizzard's with it off. Done as the saved settings load, before Blizzard first lays any of
-	them out, so its measurements match, and again when the switch or the profile changes. A window
+	them out, so its measurements match, and again when the profile changes. A window
 	already open is laid out to match the next time it opens
 ]]
 function ns.ApplyQuestGiverCleanup()
@@ -212,7 +212,7 @@ end
 
 --[[
 	Puts the quest log's tag ("[36]", "[40D]") in front of a quest's line, in the line's own color (dark
-	on the parchment), while the quest giver window cleanup and its giverLevels sub-option are both on.
+	on the parchment), while giverCleanup and giverLevels are both on (neither has a control in Options).
 	Blizzard sets the line's text before this runs, but may run this more than once on the same text, so a
 	line already tagged is left alone
 ]]

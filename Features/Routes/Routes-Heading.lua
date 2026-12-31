@@ -126,6 +126,11 @@ function routes.NoteHeading()
 		table.remove(samples, 1)
 	end
 
+	local caveKey, caveX, caveY = routes.CaveAhead()
+	if caveKey then
+		sample.yards[caveKey] = Yards(caveX, caveY, x, y)
+	end
+
 	-- The pick: let go of once reached, finished or turned away from
 	local heading = routes.heading
 	if heading then
@@ -150,6 +155,11 @@ function routes.NoteHeading()
 		walked = walked + Yards(samples[i].x, samples[i].y, samples[i - 1].x, samples[i - 1].y)
 	end
 	if walked < HEADING_MOVE then
+		return false
+	end
+
+	-- Walking to the cave entrance the route sends them to follows the route, whatever else lies that way
+	if caveKey and IsClosingIn(caveKey, walked) then
 		return false
 	end
 

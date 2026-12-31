@@ -60,8 +60,8 @@ ns.PALETTE = {
 	ROUTE_LINE = "333333", -- Dark Gray: The Route's Line, Plain on the Yellow Maps
 	ROUTE_DUNGEON_RING = "00BBFF", -- Blue: A Marker's Ring for a Dungeon Objective, the Info Color
 	ROUTE_IGNORED_RING = "CCCCCC", -- Light Gray: A Marker's Ring for an Ignored Objective
-	ROUTE_PARTY_RING = "FFFFFF", -- White: A Marker's Ring for a Party Member's Objective, and Join Up with Group's
-	ROUTE_MEET = "FFD100", -- Gold: Join Up with Group's Disc, Under the Quest Log's Blue Party Icon
+	ROUTE_PARTY_RING = "FFFFFF", -- White: A Marker's Ring for a Party Member's Objective, and Group Up's
+	ROUTE_MEET = "FFD100", -- Gold: Group Up's Disc, Under the Quest Log's Blue Party Icon
 	ROUTE_PREDICTED = "808080", -- Gray: A Marker's Disc for an Objective of a Quest Not Picked Up Yet
 	ROUTE_FLIGHT = "33CC33", -- Green: A Flight Path's Marker, a Flight Master Not Yet Talked To
 	ROUTE_MORE = "FFFFFF", -- White: The "…" Marker's Fill Where the Zone Map Stops Drawing the Route, Its Ring and Dots the Line's
@@ -90,18 +90,10 @@ ns.CLASS_COLORS = {
 
 ns.OPTIONS_REGISTRY = {
 	General = ADDON_NAME,
-	QuestLog = ADDON_NAME .. "_QuestLog",
-	QuestList = ADDON_NAME .. "_QuestList",
-	QuestDetails = ADDON_NAME .. "_QuestDetails",
-	WindowMap = ADDON_NAME .. "_WindowMap",
-	NPCDialogue = ADDON_NAME .. "_NPCDialogue",
-	QualityOfLife = ADDON_NAME .. "_QualityOfLife",
-	QuestRoute = ADDON_NAME .. "_QuestRoute",
-	QuestArrow = ADDON_NAME .. "_QuestArrow",
-	MapsObjectives = ADDON_NAME .. "_MapsObjectives",
-	Minimap = ADDON_NAME .. "_Minimap",
-	ZoneMap = ADDON_NAME .. "_ZoneMap",
-	WideMap = ADDON_NAME .. "_WideMap",
+	Quests = ADDON_NAME .. "_Quests",
+	Maps = ADDON_NAME .. "_Maps",
+	Automation = ADDON_NAME .. "_Automation",
+	GroupQuesting = ADDON_NAME .. "_GroupQuesting",
 	Profiles = ADDON_NAME .. "_Profiles",
 	FeedbackSupport = ADDON_NAME .. "_FeedbackSupport",
 	Diagnostics = ADDON_NAME .. "_Diagnostics",
@@ -313,7 +305,8 @@ LAYOUT.ZONE_SHARE_BUTTON_PADDING = SPACE.GROUP
 	The toolbar line, left to right: the quest list's search box from clear of the portrait ring, then Show
 	Map, LIST_BUTTONS_GAP apart. Show Map is as wide as its longer label and LABEL_PADDING, and sits against
 	the quest count at its right end, and the search box takes the room left (Quest-Map.lua);
-	SEARCH_BOX_WIDTH is its width until then
+	SEARCH_BOX_WIDTH is its width until then. With showExpandAll on, Expand All, sized the same way, sits
+	between the two (Forever-Quest-List.lua)
 ]]
 LAYOUT.SEARCH_BOX_X = SPACE.BLOCK
 LAYOUT.SEARCH_BOX_WIDTH = 208
@@ -341,13 +334,6 @@ ns.TARGET_MARKER = "{rt3}"
 
 -- SendChatMessage rejects anything longer, in bytes
 ns.CHAT_MESSAGE_MAX_LENGTH = 255
-
---[[
-	Share Quests shares one quest at a time, ns.GetShareInterval() seconds apart, within these bounds (the
-	Quality of Life panel's slider). Any sooner than the shortest and the game calls a party member busy
-]]
-ns.SHARE_INTERVAL_MIN = 3
-ns.SHARE_INTERVAL_MAX = 10
 
 --[[
 	In a dungeon with a party (Dungeon-Quests.lua): how often to look whether the party has gathered, and

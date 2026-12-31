@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[
-	Routes: Route Focus (routeFocus) on top of the solver's order. Log quests are always routed: Most XP per
+	Routes: routeFocus, which has no control in Options, on top of the solver's order. Log quests are always routed: Most XP per
 	Hour drops only pick-ups.
 
 	No area waits for every quest planned there to be taken first: that rule sent the player away from
@@ -97,9 +97,9 @@ local function AllKills(questID)
 	return math.max(1, total)
 end
 
+-- Through the entrances of any caves on the way, once the route is solved
 local function Seconds(a, b)
-	local dx, dy = b.x - a.x, b.y - a.y
-	return math.sqrt(dx * dx + dy * dy) / RUN_SPEED
+	return ns.routesSolver.WalkYards(a, b) / RUN_SPEED
 end
 
 --[[

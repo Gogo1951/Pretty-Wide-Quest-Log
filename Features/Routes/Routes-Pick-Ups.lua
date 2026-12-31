@@ -3,7 +3,7 @@ local _, ns = ...
 --[[
 	Routes: quests to pick up nearby, as "pickUp" nodes at their giver. A quest counts where Questie shows it as
 	available (its AvailableQuests module, which keeps to Questie's own level, repeatable, dungeon and hidden
-	filters). What to Route only guides pick-ups; a log quest is always routed (Routes-Nodes.lua). Map-only
+	filters). The Quests panel only guides pick-ups; a log quest is always routed (Routes-Nodes.lua). Map-only
 	pick-ups become camps (Routes-Camps.lua): a marker on the map with no route line to it, so the Quest
 	Arrow never points there
 ]]
@@ -23,7 +23,7 @@ local QuestInfo = helpers.QuestInfo
 local ROUTE, MAP, OFF = helpers.ROUTE, helpers.MAP, helpers.OFF
 
 --[[
-	Yards from the player a quest giver can be and still count: the Search Range setting. Its default, 400,
+	Yards from the player a quest giver can be and still count: localQuestRange, which has no control in Options. Its default, 400,
 	is as far as the player walks before the route is planned again (REPLAN_DISTANCE in
 	Routes-Planner.lua), so a giver they pass between plans isn't missed; a shorter range can miss one
 ]]
@@ -31,7 +31,7 @@ function routes.LocalQuestRange()
 	return tonumber(routes.Settings().localQuestRange) or 400
 end
 
--- "yours" (Your Quests Only), "nearby" (Nearby Pick-Ups), "zone" (Plan Ahead, Routes-Chains.lua)
+-- "yours" (Only My Quests), "nearby" (Nearby Pick-Ups Too), "zone" (All Quests in Zone, Routes-Chains.lua)
 local PLAN_AHEAD = { yours = true, nearby = true, zone = true }
 
 function routes.PlanAhead()
@@ -179,8 +179,8 @@ local function OrderByArea(entries, nodes, QuestieDB, start, yield)
 end
 
 --[[
-	Map-only and ignored pick-ups go on routes.mapOnlyPickUps. Plan Ahead chain quests, wanted, added and
-	party quests count zone-wide, not only within the Search Range. Returns the chain starts, which
+	Map-only and ignored pick-ups go on routes.mapOnlyPickUps. All Quests in Zone's chain quests, wanted, added and
+	party quests count zone-wide, not only within localQuestRange. Returns the chain starts, which
 	Routes-Chains.lua plans whole
 ]]
 function routes.AddLocalQuestNodes(nodes, start, log, yield)
@@ -253,13 +253,13 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 			]]
 			local errand = not chained and routes.IsCapitalErrand(QuestieDB, questID, start, yield)
 			--[[
-				One someone in the party has (Party Objectives on): from across the zone, whatever the Search
-				Range, as taking it lets the two do it together and both get the credit
+				One someone in the party has (Party Members' Quests on): from across the zone, whatever
+				localQuestRange, as taking it lets the two do it together and both get the credit
 			]]
 			local shared = routes.PartyHasQuest(questID)
 			--[[
 				One put on the route from its map marker (routes.added) counts from across the zone, as a wanted
-				one does: else a giver past the Search Range would fall straight back to "far", off the route
+				one does: else a giver past localQuestRange would fall straight back to "far", off the route
 			]]
 			local isAdded = routes.added[key] ~= nil
 			local blobs = (chained or errand or shared or isWanted or isAdded) and starters
@@ -271,7 +271,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 				handling, reason = Handling(QuestieDB, questID, start.zone, settings, yield)
 			elseif nearby then
 				--[[
-					Givers in the zone but past the Search Range stay on the map, off the route, so Questie's own
+					Givers in the zone but past localQuestRange stay on the map, off the route, so Questie's own
 					icon for them is hidden as for every other pick-up; a right-click puts one on the route
 				]]
 				handling, reason = Handling(QuestieDB, questID, start.zone, settings, yield)
@@ -335,7 +335,7 @@ function routes.AddLocalQuestNodes(nodes, start, log, yield)
 	if planChains then
 		onRoute = OrderByArea(onRoute, nodes, QuestieDB, start, yield)
 	end
-	-- No cap on Plan Ahead quests: only the log's room limits them
+	-- No cap on All Quests in Zone's quests: only the log's room limits them
 	local chainStarts, added = {}, 0
 	local free = FreeQuestSlots(log)
 	for _, entry in ipairs(onRoute) do
@@ -419,7 +419,7 @@ function routes.WaitForCampPickUps(nodes)
 	end
 end
 
--- Quest Types to Pick Up Along the Route's settings, in the signature's order
+-- Quest Types' settings, in the signature's order
 local TYPE_SETTINGS = { "pickUpElite", "pickUpPvP", "pickUpDungeon", "pickUpRaid", "pickUpEscort", "pickUpOtherZone" }
 
 --[[
@@ -441,7 +441,7 @@ local function AvailableSignature()
 end
 
 --[[
-	The level counts as Questie offers more quests with each; with Your Quests Only, Route Focus still
+	The level counts as Questie offers more quests with each; with Only My Quests, routeFocus still
 	counts as it orders the log's quests. Which quests are near enough is worked out each plan
 ]]
 function routes.LocalQuestSignature()

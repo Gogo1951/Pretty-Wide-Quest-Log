@@ -73,13 +73,13 @@ ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-31, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- CITY_ZONE_MAP_IDS: the six old-world capitals, each city's own map ID to the map ID of the zone it sits in
 	  (Features/Routes/Routes-Geography.lua). The game files these cities under the continent, so their parent
 	  maps don't say which zone holds them.
-	- CITY_EXITS: each city's gates onto the zone it's in, from Leatrix Maps 1.15.166's zone crossing arrows (Leatrix_Maps_Icons.lua,
+	- CITY_EXITS: each city's gates onto the zone it's in, from Leatrix Maps 1.15.177's zone crossing arrows (Leatrix_Maps_Icons.lua,
 	  "Arrow" rows on the city's map): x and y on the city's map (0-100), and the arrow's facing in radians, pointing
 	  out. Only gates onto the city's own zone: not Orgrimmar's west gate to the Barrens or Shattrath's to Nagrand. The
 	  route goes through one where it leaves or enters the city (Features/Routes/Routes-Cities.lua).
@@ -103,6 +103,8 @@ Notes
 	- Not added: The Bad News..., Season of Discovery's own quest, asks for Decharged Void-Powered Vambraces, and
 	  Questie's corrections make The Lost Vambraces its sub-quest, but Questie's Season of Discovery items list
 	  no quest rewards, so nothing confirms The Lost Vambraces hands that item out.
+	- Left out: The Demon Seed, whose Flawed Power Stone the quest of that name hands out. Questie lists the stone as
+	  an item picked up from the objects beside Ak'Zeloth, so the route already fetches it before the altar.
 	- HEARTHSTONE_ITEM_ID: the Hearthstone, whose bag count and cooldown the Quest Arrow's Hearth line reads
 	  (Features/Routes/Routes-Arrow-List.lua). Item 6948 on every current client.
 
@@ -113,14 +115,15 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/UiMap?build=1.15.9.70576
-	https://wago.tools/db2/Item?build=1.15.9.70576
+	https://wago.tools/db2/UiMap?build=1.15.9.71313
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicNpcDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicQuestDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicQuestFixes.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Era/classicItemFixes.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodBaseQuests.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodQuestFixes.lua
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Sod/sodBaseItems.lua

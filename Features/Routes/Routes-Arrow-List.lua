@@ -90,71 +90,6 @@ local nextShown = false -- Whether the Next Objective is laid out, which ListQue
 local titleRows = { rows = {}, left = 0, version = 0 }
 routes.arrowTitleRows = titleRows
 
---------------------------------------------------------------------------------
--- Hearth to the town where only turn-ins are left
---------------------------------------------------------------------------------
-
-local HEARTHSTONE = ns.HEARTHSTONE_ITEM_ID -- Data/{Game}/Game-IDs-{Game}.lua
-local HEARTH_NEAR = 200 -- Yards from where the player stood in the Hearthstone's town that count as in it
-local HEARTH_FAR = 600 -- Yards from that town the player is at least, so the Hearthstone saves a walk
-routes.HEARTH_ROW = "hearth" -- The Hearth line's place in titleRows, where its Hearthstone button goes
-
-local function Yards(ax, ay, bx, by)
-	local dx, dy = ax - bx, ay - by
-	return math.sqrt(dx * dx + dy * dy)
-end
-
---[[
-	The game names the bind town (GetBindLocation) but not where it is, so the spot is learned each time the
-	character stands in it (char.hearthSpot), and nothing shows until it has. Only a subzone match moves a
-	saved spot: a capital's bind name is the whole city's, and its zone match would follow the player around it
-]]
-local function HearthTown()
-	local town = GetBindLocation and GetBindLocation()
-	local char = ns.db and ns.db.char
-	if type(town) ~= "string" or town == "" or not char then
-		return nil
-	end
-	local x, y, instance = routes.PlayerPosition()
-	if not x then
-		return nil
-	end
-	local saved = char.hearthSpot and char.hearthSpot.name == town
-	if GetSubZoneText() == town or (not saved and GetZoneText() == town) then
-		char.hearthSpot = { name = town, x = x, y = y, instance = instance }
-	end
-	local spot = char.hearthSpot
-	if not (spot and spot.name == town and spot.instance == instance) then
-		return nil
-	end
-	if Yards(x, y, spot.x, spot.y) < HEARTH_FAR or #routes.stops == 0 then
-		return nil
-	end
-	for _, stop in ipairs(routes.stops) do
-		if stop.instance ~= spot.instance or Yards(stop.x, stop.y, spot.x, spot.y) > HEARTH_NEAR then
-			return nil
-		end
-		for _, task in ipairs(stop.tasks) do
-			if task.kind ~= "turnIn" and routes.IsTaskLeft(task) and not routes.skipped[task.key] then
-				return nil
-			end
-		end
-	end
-	local ok, count = pcall(C_Item.GetItemCount, HEARTHSTONE)
-	if not (ok and type(count) == "number" and count > 0) then
-		return nil
-	end
-	local cooldownOK, start, duration = pcall(C_Container.GetItemCooldown, HEARTHSTONE)
-	if not cooldownOK or not ns.IsReadable(start, duration) then
-		return nil
-	end
-	if type(duration) == "number" and duration > 2 then
-		return nil
-	end
-	return town
-end
-routes.HEARTHSTONE = HEARTHSTONE
-
 --[[
 	passing: listed dimmed under "While You're Here". nextStop: where the route goes after, dimmed, its arrow
 	and distance in a left column. meet: joining up's point (Routes-Group-Up.lua), listed in place of view.
@@ -242,7 +177,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 	end
 	--[[
 		A quest away from the route: its objectives left, or once done "Turn in" in the turn-in's gold.
-		withParty: with Show Party Objectives, a done objective the party needs too, and who still needs each
+		withParty: with Party Members' Quests, a done objective the party needs too, and who still needs each
 	]]
 	local function AddQuestLeft(questID, quest, withParty)
 		local task = { quest = quest, questID = questID, questName = quest.name or tostring(questID) }
@@ -279,7 +214,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 			for _, row in ipairs(rows) do
 				red, green, blue = routes.ClassColor(row.unit)
 				-- First name only: "Gogodruid Gogo" shows as "Gogodruid"
-				local first = row.name:match("^(%S+)") or row.name
+				local first = row.name:match("^[^ ]+") or row.name
 				Add("name", first, red, green, blue, row.need and routes.CountText(row.have, row.need))
 			end
 		end
@@ -317,24 +252,7 @@ local function ListQuests(view, noteText, passing, nextStop, meet, underArrow)
 		end
 		AddTimedQuests()
 	end
-	-- Only turn-ins left, in the Hearthstone's town: "Hearth to Sentinel Hill" first, its Hearthstone beside it
 	local dungeonQuests = routes.arrowDungeonQuests -- In a dungeon or raid (Routes-Arrow.lua)
-	local hearthTown = settings.showQuests and not meet and not dungeonQuests and HearthTown()
-	if hearthTown then
-		local red, green, blue = ns.GetColorRGB("TITLE")
-		Add(
-			"title",
-			string.format(L["ROUTES_HEARTH_TO"], hearthTown),
-			red,
-			green,
-			blue,
-			nil,
-			false,
-			nil,
-			nil,
-			routes.HEARTH_ROW
-		)
-	end
 	if dungeonQuests then
 		if settings.showQuests then
 			AddDungeonQuests(dungeonQuests)

@@ -125,8 +125,9 @@ ns.AddWideQuestLogPart(function()
 	--[[
 		A giver's menu (Routes-Map-Menu.lua): the giver's name, then their quests to pick up as the quest list
 		names them, "[45] A Strange Request" in its level's color, one space in as the add-on's tooltip rows
-		are. A click on a quest hides it (routes.HideQuest), which the hint row under them says. Nothing once
-		the pin shows another giver, which closes the menu
+		are. At the foot a row for each quest hides it (routes.HideQuest), as HideHints in
+		Routes-Map-Clicks.lua has them: Hide Quest for one, each named for several. Nothing once the pin shows
+		another giver, which closes the menu
 	]]
 	local function GiverMenuEntries(pin, giver)
 		if pin.giver ~= giver then
@@ -137,25 +138,26 @@ ns.AddWideQuestLogPart(function()
 		rows:AddLine(giver.name or " ")
 		rows:MakeHeader()
 		local mapID = pin:GetMap() and pin:GetMap():GetMapID()
-		local hide
+		local hints = {}
 		for _, quest in ipairs(giver.quests) do
 			local tagID, isElite = ns.GetQuestTagByID(quest.Id)
-			local title = ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite))
 			local color = ns.QuestColor(quest.Id, quest.level)
 			local questID = quest.Id
-			hide = function()
-				routes.HideQuest(questID, mapID)
-			end
 			rows:Add({
-				kind = "action",
-				left = title,
+				kind = "status",
+				left = ns.QuestListTitle(quest.level, quest.name, ns.QuestSuffix(tagID, isElite)),
 				indent = 1,
 				leftColor = { color.r, color.g, color.b },
-				action = hide,
 			})
+			hints[#hints + 1] = {
+				nil,
+				#giver.quests == 1 and ns.L["HIDE_QUEST"] or ns.L["HIDE_QUEST_NAMED"]:format(quest.name or ""),
+				function()
+					routes.HideQuest(questID, mapID)
+				end,
+			}
 		end
-		-- The hint hides the quest itself when there's only one
-		rows:AddHints({ { ns.L["ROUTES_CLICK_LEFT"], ns.L["HIDE_QUEST"], #giver.quests == 1 and hide or nil } })
+		rows:AddHints(hints)
 		return rows.entries
 	end
 
@@ -283,7 +285,7 @@ ns.AddWideQuestLogPart(function()
 	end
 
 	--[[
-		With Show Objective Areas on, each objective Questie has spawns for on the map is drawn as its areas
+		With showObjectiveAreas on (no control in Options), each objective Questie has spawns for on the map is drawn as its areas
 		(Questie-Map-Areas.lua), shaded under one marker in each with one of its icons there, in place of its
 		icons. The rest of the quest's icons, the turn-in among them, each get a marker of their own. In a zone
 		looked at from Zone Info, every giver of a quest to pick up there gets a marker, under the quest's own.

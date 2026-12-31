@@ -299,7 +299,8 @@ ns.AddWideQuestLogPart(function()
 	--[[
 		The toolbar line laid out from its right end: Show Map clear of the quest count at its widest, and
 		the search box taking the room left from where it starts, so the line fits the window whatever the
-		label's language. Until the count is measured, Show Map sits at the end
+		label's language. Until the count is measured, Show Map sits at the end. With showExpandAll on, Expand
+		All comes between the two (Forever-Quest-List.lua)
 	]]
 	if searchBox and window.WidestQuestCountWidth then
 		toggleButton:ClearAllPoints()

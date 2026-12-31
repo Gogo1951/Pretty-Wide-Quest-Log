@@ -2,7 +2,7 @@ local _, ns = ...
 
 --[[
 	Every client: the window's quest list as entries, the zones and quests that show in the
-	order the Quest Log settings ask for. Forever-Quest-List.lua draws them
+	order the saved sort settings ask for (no control in Options). Forever-Quest-List.lua draws them
 ]]
 
 --------------------------------------------------------------------------------
@@ -37,7 +37,7 @@ end
 -- Folded (ns.FoldSearchText); set by Forever-Quest-List.lua
 ns.questListSearch = ""
 
--- lower() folds only A to Z, so the two-byte UTF-8 Latin (À to Þ, not ×) and Cyrillic (А to Я, Ё) capitals fold here
+-- ns.LowerASCII folds only A to Z, so the two-byte UTF-8 Latin (À to Þ, not ×) and Cyrillic (А to Я, Ё) capitals fold here
 local function FoldCyrillicLow(second)
 	return "\208" .. string.char(second:byte() + 32)
 end
@@ -54,7 +54,7 @@ local function FoldLatin(second)
 end
 
 function ns.FoldSearchText(text)
-	text = text:lower()
+	text = ns.LowerASCII(text)
 	text = text:gsub("\195([\128-\158])", FoldLatin)
 	text = text:gsub("\208\129", "\209\145")
 	text = text:gsub("\208([\144-\159])", FoldCyrillicLow)

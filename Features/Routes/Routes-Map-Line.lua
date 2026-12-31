@@ -4,16 +4,12 @@ local ADDON_NAME, ns = ...
 	Routes: the route's line on the world map, a line of small dots marching from the player through every
 	waypoint (Routes-Map.lua draws it). While joining up with the group (Routes-Group-Up.lua) it runs to the
 	join-up spot first, and on from there. A flight's leg runs from the flight master it leaves from to the one
-	it lands at. Each dot has a dark ring under it so the line reads on any ground, and the legs past the next
-	waypoint are fainter than the one under way
+	it lands at. The legs past the next waypoint are fainter than the one under way
 ]]
 
 local routes = ns.routes
 
 local DOT_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Dot"
--- The same dots a screen pixel wider all round, in black: tiled the same under the line, a ring round each dot
-local OUTLINE_TEXTURE = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Route-Dot-Outline"
-local OUTLINE_ALPHA = 0.6 -- The ring's strength, times the dot's own
 local LATER_ALPHA = 0.5 -- Legs past the next waypoint, behind the one under way
 local LINE_WIDTH = ns.LAYOUT.SPACE.NEAR -- On screen, whatever the zoom; the dot art is three quarters of it across
 local DOT_SPACING = ns.LAYOUT.SPACE.GROUP -- On screen: one dot and its gap
@@ -34,11 +30,9 @@ function linePinMixin:CanvasScale()
 	return self:GetMap():GetCanvasScale()
 end
 
--- A leg is one straight run of dots: its line, and the outline under it
+-- A leg is one straight run of dots
 function linePinMixin:NewLeg()
 	local leg = {}
-	leg.outline = self:CreateLine(nil, "BORDER")
-	leg.outline:SetTexture(OUTLINE_TEXTURE, "REPEAT", "CLAMP")
 	leg.line = self:CreateLine(nil, "ARTWORK")
 	leg.line:SetTexture(DOT_TEXTURE, "REPEAT", "CLAMP")
 	return leg
@@ -51,27 +45,19 @@ function linePinMixin:PlaceLeg(leg, from, to)
 	leg.line:SetStartPoint("TOPLEFT", self, ax, ay)
 	leg.line:SetEndPoint("TOPLEFT", self, bx, by)
 	leg.line:Show()
-	leg.outline:SetStartPoint("TOPLEFT", self, ax, ay)
-	leg.outline:SetEndPoint("TOPLEFT", self, bx, by)
-	leg.outline:Show()
 	leg.length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
 end
 
 function linePinMixin:HideLeg(leg)
 	leg.line:Hide()
-	leg.outline:Hide()
 	leg.length = nil
 end
 
 -- A leg's color, as see-through as the lineOpacity setting times alpha (1 if none), and its width
 function linePinMixin:DressLeg(leg, alpha)
 	local red, green, blue = ns.GetColorRGB("ROUTE_LINE")
-	local opacity = routes.Settings().lineOpacity * (alpha or 1)
-	local thickness = LINE_WIDTH / self:CanvasScale()
-	leg.line:SetVertexColor(red, green, blue, opacity)
-	leg.line:SetThickness(thickness)
-	leg.outline:SetVertexColor(1, 1, 1, opacity * OUTLINE_ALPHA)
-	leg.outline:SetThickness(thickness)
+	leg.line:SetVertexColor(red, green, blue, routes.Settings().lineOpacity * (alpha or 1))
+	leg.line:SetThickness(LINE_WIDTH / self:CanvasScale())
 end
 
 --[[
@@ -130,15 +116,12 @@ function linePinMixin:ApplyWidths()
 	local thickness = LINE_WIDTH / self:CanvasScale()
 	for _, leg in ipairs(self.legs) do
 		leg.line:SetThickness(thickness)
-		leg.outline:SetThickness(thickness)
 	end
 	for _, leg in ipairs(self.flightLegs) do
 		leg.line:SetThickness(thickness)
-		leg.outline:SetThickness(thickness)
 	end
 	if self.meetLeg then
 		self.meetLeg.line:SetThickness(thickness)
-		self.meetLeg.outline:SetThickness(thickness)
 	end
 end
 
@@ -146,7 +129,6 @@ local function MarchLeg(leg, scale, phase)
 	if leg.length then
 		local dots = leg.length * scale / DOT_SPACING
 		leg.line:SetTexCoord(-phase, dots - phase, 0, 1)
-		leg.outline:SetTexCoord(-phase, dots - phase, 0, 1)
 	end
 end
 
@@ -250,7 +232,7 @@ end
 function linePinMixin:Draw(mapID, positions, landings, lastShown, stub, exit)
 	local settings = routes.Settings()
 	if not settings.showLine then
-		positions = {} -- Quest Route off, Waypoint Markers only: no legs, and nothing to follow the player with
+		positions = {} -- The line off, markers only: no legs, and nothing to follow the player with
 	end
 	self.mapID, self.positions, self.speed = mapID, positions, settings.lineSpeed
 	-- A copy, as PlaceGateLeg changes the first; the map draws the fly waypoints' markers from the original
